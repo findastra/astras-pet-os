@@ -1,0 +1,52 @@
+# Pets Board (Astra, 2026-10-18): every 30 minutes, rebuild the one chart of every pet from GitHub and save it on the
+# `board` branch, so https://github.com/findastra/astras-pet-os/blob/board/BOARD.md is never more than half an hour
+# old. It only reads other repos and only writes BOARD.md on `board`: never main, never a pull request, nothing to
+# merge. A new commit is made only when the chart changed. Claude Opus 5.5 (claude-opus-5-5), 2026-10-18.
+#
+# Optional secret FARMER_TOKEN (the same one the Farmer's round uses): a fine-grained token for the findastra account
+# with read-only "Contents", "Metadata" and "Pull requests" on all repositories. Without it, private pets show as private.
+name: Pets Board
+
+on:
+  schedule:
+    - cron: '*/30 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: pets-board
+  cancel-in-progress: true
+
+jobs:
+  board:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+      - name: Build the board
+        env:
+          BOARD_TOKEN: ${{ secrets.FARMER_TOKEN || secrets.GITHUB_TOKEN }}
+        run: node scripts/pets-board-20261018.mjs --out "$RUNNER_TEMP/BOARD.md"
+      - name: Save it on the board branch (only when it changed)
+        run: |
+          git config user.name "Friendly Farmer"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git ls-remote --exit-code --heads origin board >/dev/null; then
+            git fetch --depth 1 origin board
+            git worktree add "$RUNNER_TEMP/board" -B board origin/board
+          else
+            git worktree add --orphan -b board "$RUNNER_TEMP/board"
+          fi
+          cd "$RUNNER_TEMP/board"
+          old="$(grep -v 'last change to this chart' BOARD.md 2>/dev/null || true)"
+          new="$(grep -v 'last change to this chart' "$RUNNER_TEMP/BOARD.md")"
+          if [ "$old" = "$new" ]; then echo "No change."; exit 0; fi
+          cp "$RUNNER_TEMP/BOARD.md" BOARD.md
+          git add BOARD.md
+          git commit -q -m "Pets Board, $(date -u +%Y-%m-%dT%H:%MZ)"
+          git push -q origin HEAD:board
