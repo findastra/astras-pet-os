@@ -82,6 +82,9 @@ export const PETS = [
   { id: 'voicemeeter-bug', what: 'a tiny cute compact neckless bug with a single round joined head-and-body silhouette, short antennae and little feet, no separate head stalk, no long neck, no props and no lettering', colours: 'soft silver-grey body, vivid signal-red shell details, charcoal-black antennae and feet, tiny pink cheeks' },
   // Platform Platypus: the seed sheet from generate-seeds-20261012.mjs, registered with Astra's OK on 2026-10-17. Same prompt, so a --match redo keeps this body.
   { id: 'platform-platypus', what: 'a cheerful platypus standing upright, with a wide flat duck-like bill, a flat paddle tail and webbed feet, holding a small smartphone', colours: 'deep plum-purple fur, bright banana-yellow bill and feet, neon cyan phone' },
+  // Role Fairy (Fairy Ring, #83): her wings carry the five Discord role colours she hands out (Raver, DJ, Dancer,
+  // Drinker, Dreamer), so she never reads as API Fairy. Astra OK'd the art, 2026-10-18. Claude Opus 5.5.
+  { id: 'role-fairy', what: 'a tiny cheerful fairy girl with LARGE butterfly wings made of five clearly separate coloured panels, a short ruffled tutu dress, hair in two round buns, holding a small star wand topped with a round badge, no key and no props besides the wand', colours: 'wing panels in royal blue, bubblegum pink, lavender purple, ice blue and butter yellow, hot pink tutu, snow-white hair, gold wand and star' },
 ];
 
 const prompt = (p) => `${STYLE} The character is ${p.what}, in NEON unconventional colours: ${p.colours}. It must clearly read as ${p.what.split(',')[0]}.`;
