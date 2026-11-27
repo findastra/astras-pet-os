@@ -22,6 +22,12 @@
      window narrows, 16px on a phone. CSS inches are not real inches on every screen. */
   --gutter: clamp(20px, 6vw, 72px);
 }
+/* Kernel Grove: bamboo green, requested by Astra, 2026-11-27. By Astra; implemented with Codex. */
+:root[data-pet="kernel-koala"] {
+  --slate: #35552a; --slate-2: #263f20; --surface: var(--slate); --grid: none;
+  --chalk: #f5f8e9; --chalk-dim: #d4dfc4; --line: #dce8c9; --line-dim: #9db585;
+  --page-ink: var(--chalk); --page-ink-dim: var(--chalk-dim);
+}
 /* Wonderland Launchpad's own colours, a dark stormy sky (Astra, 2026-10-26: "I want the Wonderland Launchpad to be a
    Dark Stormy vibe, so change the color theme"): storm-cloud navy and graphite, steel-blue lines, pale lightning-blue
    links; every other pet page keeps the raspberry one. */
