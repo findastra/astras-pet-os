@@ -826,6 +826,13 @@ namespace AstraDesktopPets {
       // started. Its menu here says what runs and offers Quit (it writes that menu itself).
       string whirlpool=ServerIn("workflow-whirlpool",Path.Combine(parent,"workflow-whirlpool"),null);
       if(whirlpool!=null)list.Add(new Entry{Repo="workflow-whirlpool",Pet="Workflow Whale",Exe=node,Marker=Path.GetFileName(whirlpool),Folder=Path.Combine(DataRoot,"workflow-whirlpool"),Needs=whirlpool,StartArgs=new[]{Quote(whirlpool)},MenuPrefix=new[]{Quote(whirlpool)}});
+      // Light Hive's server (RGBee's program), behind every Light Hive page and the light-hive connector: it sends her
+      // colours, themes and spotify-sync to the Razer, Corsair, Govee and APC64 lights. On 2026-11-28 the star restarted
+      // at 13:17 without it, so nothing answered and Astra said "its not working". It is installed in Astra's PetOS Data
+      // (rgbee's build script puts it there, never in the repo); its file is named once, as `server` in pets.json, and
+      // without that line it is not started. Starting it sends nothing to the lights by itself.
+      string lightHive=ServerIn("rgbee",Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),"Astra's PetOS Data","rgbee","server"),null);
+      if(lightHive!=null)list.Add(new Entry{Repo="rgbee",Pet="RGBee",Exe=lightHive,Folder=Path.Combine(DataRoot,"rgbee"),StartArgs=new[]{"--startup"}});
       // Voicemeeter Bug (Astra, 2026-10-21, "4. A"): his menu moves here too; the star already hosts him.
       list.Add(new Entry{Repo="voicemeeter-bug",Pet="Voicemeeter Bug",Exe=PetFiles.BugExe,Folder=Path.GetDirectoryName(PetFiles.BugExe)==null?null:Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"findastra","voicemeeter-bug"),StartArgs=new[]{"--hosted"}});
       return list;
@@ -837,8 +844,9 @@ namespace AstraDesktopPets {
     // start too, with no alarmed face (card 061, answer 4: at sign-in, quietly). Since 2026-11-08 so do Inference Iguana's
     // watch (the 3rd party lights on the pet pages need it: benchmark-rock#10), Live Sync, the three Discord presences
     // and Desktop Commander, which had their own Startup entries (Astra: "Yes, simplify it"), and the Flash Audit helper
-    // behind the Run buttons on The Farm's flash-audit checks.
-    static readonly string[] AlsoAtSignIn={"rift-rabbit","pet-chat","benchmark-rock","live-sync","openai-discord-presence","anthropic-discord-presence","ableton-live-discord-presence","desktop-commander","flash-audit","pet-moods","white-hat-lab","chat-rat","pc-master-race","the-pilot-plant","workflow-whirlpool"};
+    // behind the Run buttons on The Farm's flash-audit checks. Since 2026-11-28 Light Hive's server too, so her lights
+    // answer after every sign-in and every star restart (it was started by hand until then).
+    static readonly string[] AlsoAtSignIn={"rift-rabbit","pet-chat","benchmark-rock","live-sync","openai-discord-presence","anthropic-discord-presence","ableton-live-discord-presence","desktop-commander","flash-audit","pet-moods","white-hat-lab","chat-rat","pc-master-race","the-pilot-plant","workflow-whirlpool","rgbee"};
     // Since 2026-11-08 Log Den's program runs Packet Piranha's and Forensic Ferret's watches too (log-den 0.3.0), so the
     // star starts one crash watch, not three.
     internal static List<Entry> AtSignIn() { return All().FindAll(e=>e.Host==null&&(Watches(e.Repo)||Array.IndexOf(AlsoAtSignIn,e.Repo)>=0)); }
@@ -886,7 +894,14 @@ namespace AstraDesktopPets {
     // timer). It is never taken over either: one still looking when a new star starts finishes by itself.
     static readonly string[] RunOnce={"the-pilot-plant"};
     internal static bool RunsOnce(string repo) { return repo!=null&&Array.IndexOf(RunOnce,repo)>=0; }
-    internal static bool Adoptable(Entry e) { return e.Host==null&&Array.IndexOf(NeverAdopted,e.Repo)<0&&!RunsOnce(e.Repo); }
+    // A server that holds Astra's lights is never stopped to be taken over (2026-11-28). Stopping Light Hive's server
+    // lets go of the Razer and Corsair lights, and they jump to Synapse's and iCUE's own looks at full brightness; Astra
+    // sleeps with them at the lowest ("stop turning the lights all the way on we are trying to sleep", rgbee card 002),
+    // and the star restarts whenever main changes, at night too. One an older star started keeps running, in its own
+    // Task Manager row, until the next sign-in; the star still starts it whenever it is not running.
+    static readonly string[] HoldsTheLights={"rgbee"};
+    internal static bool HoldsLights(string repo) { return repo!=null&&Array.IndexOf(HoldsTheLights,repo)>=0; }
+    internal static bool Adoptable(Entry e) { return e.Host==null&&Array.IndexOf(NeverAdopted,e.Repo)<0&&!RunsOnce(e.Repo)&&!HoldsLights(e.Repo); }
     // A copy and everything it started, children first.
     internal static List<int> Tree(int root,List<Proc> all) {
       var order=new List<int>();var seen=new HashSet<int>();
@@ -1628,7 +1643,7 @@ namespace AstraDesktopPets {
       int signIn=testActions.Count;StartBackgroundPets();
       var started=new List<string>();bool quiet=true;
       foreach(var a in testActions.GetRange(signIn,testActions.Count-signIn)){started.Add(a.Split(':')[1]);if(started.Count<=4&&!a.EndsWith(":--startup"))quiet=false;}
-      if(String.Join(",",started.ToArray())!="log-den,benchmark-rock,rift-rabbit,pet-chat,live-sync,openai-discord-presence,anthropic-discord-presence,ableton-live-discord-presence,desktop-commander,flash-audit,pet-moods,white-hat-lab,chat-rat,pc-master-race,the-pilot-plant,workflow-whirlpool"||!quiet)throw new Exception("The star must start the one crash watch (Log Den's program), Inference Iguana's watch, Rift Rabbit's launcher, the pet chat helper, Live Sync, the three Discord presences, Desktop Commander, the Flash Audit helper, pet-moods, the port watch, Chat Rat's server, PC Master's server, Flowsheet Flamingo's look and Workflow Whirlpool's server quietly, and only them.");
+      if(String.Join(",",started.ToArray())!="log-den,benchmark-rock,rift-rabbit,pet-chat,live-sync,openai-discord-presence,anthropic-discord-presence,ableton-live-discord-presence,desktop-commander,flash-audit,pet-moods,white-hat-lab,chat-rat,pc-master-race,the-pilot-plant,workflow-whirlpool,rgbee"||!quiet)throw new Exception("The star must start the one crash watch (Log Den's program), Inference Iguana's watch, Rift Rabbit's launcher, the pet chat helper, Live Sync, the three Discord presences, Desktop Commander, the Flash Audit helper, pet-moods, the port watch, Chat Rat's server, PC Master's server, Flowsheet Flamingo's look, Workflow Whirlpool's server and Light Hive's server quietly, and only them.");
       int helpers=0;
       foreach(var x in BackgroundPets.AtSignIn()){if(x.Marker==null)continue;helpers++;if(x.Needs==null||Array.IndexOf(x.StartArgs,BackgroundPets.Quote(x.Needs))<0)throw new Exception("Each helper run by node, PowerShell or wscript starts its own script.");}
       if(helpers!=12)throw new Exception("Twelve helpers are found by their command line.");
@@ -1681,6 +1696,21 @@ namespace AstraDesktopPets {
         var chatLeft=BackgroundPets.Leftovers(chat,procs,10);
         if(chatLeft.Count!=1||chatLeft[0].Id!=40)throw new Exception("Chat Rat's own server is a leftover; another chat's Temp test copy is not.");
         if(Adoptable().Find(x=>x.Repo=="voicemeeter-bug")==null||Adoptable().Exists(x=>x.Host!=null))throw new Exception("The Bug is adopted too; a watch hosted in Log Den is not.");
+      }
+      // Light Hive's server (2026-11-28): the program named in pets.json, in its install folder in Astra's PetOS Data,
+      // started at sign-in, and never stopped to be taken over: stopping it puts Synapse's and iCUE's full-brightness
+      // looks on her lights while she sleeps. A copy an older star left behind is found as a leftover, and left alone.
+      {
+        var lights=BackgroundPets.Find("rgbee");string lightServer;
+        if(lights==null||lights.Pet!="RGBee"||!BackgroundPets.Servers().TryGetValue("rgbee",out lightServer)||!System.Text.RegularExpressions.Regex.IsMatch(lightServer,"^light-hive-server-[0-9]{8}\\.exe$")
+          ||lights.Exe!=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),"Astra's PetOS Data","rgbee","server",lightServer)||lights.Marker!=null||lights.Host!=null
+          ||lights.Folder!=Path.Combine(BackgroundPets.DataRoot,"rgbee")||BackgroundPets.Watches("rgbee")||BackgroundPets.AtSignIn().Find(x=>x.Repo=="rgbee")==null)
+          throw new Exception("Light Hive's server must be the program named in pets.json, started at sign-in from its folder in Astra's PetOS Data, with no alarmed face.");
+        var lightProcs=new List<BackgroundPets.Proc>{
+          new BackgroundPets.Proc{Id=10,Parent=1,Name="desktop-pets-20261008.exe",Line="star"},
+          new BackgroundPets.Proc{Id=60,Parent=999,Name=lightServer,Line="\""+lights.Exe+"\" --startup"}};
+        if(BackgroundPets.Leftovers(lights,lightProcs,10).Count!=1)throw new Exception("A light server an older star started is still found as one of its copies.");
+        if(Adoptable().Exists(x=>x.Repo=="rgbee")||!BackgroundPets.HoldsLights("rgbee")||BackgroundPets.HoldsLights("benchmark-rock"))throw new Exception("Light Hive's server is never stopped to be taken over; the other servers still are.");
       }
       var rabbit=BackgroundPets.Find("rift-rabbit");string rabbitServer;
       if(rabbit==null||!BackgroundPets.Servers().TryGetValue("rift-rabbit",out rabbitServer)||!System.Text.RegularExpressions.Regex.IsMatch(rabbitServer,"^wonderland-launchpad-server-[0-9]{8}\\.exe$")
