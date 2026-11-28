@@ -228,6 +228,11 @@ the first section, also make those devices look like tools like the other sectio
   takes to be drawn (`live.now.heard_to_drawn_ms`), e.g. "drawn 23 ms after it's heard".
 - **Stop** stays `{"on": false}`. Astra: "when i stop the show the lights are still moving....". 1.21.1 rests every light on
   one steady colour and darkens the APC64 before letting it go (it isn't installed yet).
+- **The long description is at the bottom now** (Astra, 2026-11-28: "put this in the details section at the bottom not
+  top.."): spotify-sync's tool box on Light Hive's page no longer opens with the long paragraph above the show; the
+  System Map's `job` for `spotify-sync-tool` is the one-line summary, and the long words (brought up to date: Black
+  spots first, the APC64's looks, what folds under More settings) are the first entry, **What it is**, in the page's
+  own **More details** fold at the bottom.
 
 ## light-hive-server 1.21.0 (later 2026-11-27)
 
