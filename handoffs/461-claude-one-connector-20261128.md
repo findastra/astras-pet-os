@@ -1,4 +1,4 @@
-status: open (waiting on Astra: merge #461)
+status: open (#461 merged; waiting on Astra: merge the 1.1.1 fix, then the PC switch)
 for: claude
 from: Claude Opus 5.5 (claude-opus-5-5), 2026-11-28
 needs: docs/astras-pet-os-mcp-20261026.md ("One connector"), docs/mcp-roadmap-20261109.md, pull request #461
@@ -13,7 +13,7 @@ Astra, 2026-11-28: "These shouldn't be connectors. Only [PetOS] should be a conn
 
 ## Ownership and state
 
-State: READY_FOR_REVIEW (merge waits on Astra's OK in chat)
+State: READY_FOR_REVIEW (#461 merged; the 1.1.1 fix waits on Astra's OK in chat)
 Implementer: the Claude chat that opened #461; writable files: the files in #461; ownership: held until the PC switch
 Reviewer: a separate read-only Claude reviewer (maker-checker); next action: Astra's merge, then the PC switch below
 
@@ -38,6 +38,15 @@ Reviewer: a separate read-only Claude reviewer (maker-checker); next action: Ast
   amendment line in ASTRAS_PET_OS.md (the one connector is how the seat reaches tools, not a middleman between pets),
   The Farm's INTELLIGENCE-LEVELS row, and the permissions and other-farm notes in the docs.
 
+- 2026-11-28: #461 merged with Astra's OK in chat ("Yes, merge #461"), merge commit `0ab4764b`; checks green, open
+  pull requests re-checked first (only generated-file conflicts with #456 and #457). Her hub checkout fast-forwarded.
+- Before touching Claude's settings, the merged server was started on her PC the way the settings start it: 266
+  tools (farm 6 + `list_pet_tools`, REA 255, Light Hive 4, Unity 0 while closed), longest name 42. REA's read-only
+  `search_guidance` came back as an error: REA 6.9.0's answers do not match its own output schemas, and the relay's
+  SDK `callTool` checked them. Claude talking to REA directly takes them. Fixed in 1.1.1 on
+  `claude/one-connector-raw-results-20261128` (plain `tools/call`, answer passed on as given) with a test that failed
+  on 1.1.0; through the fix the real REA answered. The PC switch waits for this fix.
+
 ## Done when
 
 1. #461 is merged with Astra's OK in chat, and her hub checkout is fast-forwarded.
@@ -61,4 +70,7 @@ Record the merge commit, the PC switch (which entries were removed, the backup's
   broken address file stopped the farm's tools; a relayed name could take a farm tool's name; prefixes could overlap;
   tool-list paging had no cap. Docs fixed for the 30-minute call limit, command addresses and Codex. Codex getting the
   tools was already in Astra's deck answer (question 1).
-- Astra's merge OK: pending.
+- Astra's merge OK for #461: given 2026-11-28 ("Yes, merge #461"). For the 1.1.1 fix: pending.
+- 2026-11-28: Codex's `astras-pet-os` entry got `startup_timeout_sec = 30` and `tool_timeout_sec = 600` on Astra's PC
+  (backup `config.toml.before-one-connector-20261128`; the register script writes them since 1.1.1). Claude's settings
+  backed up as `.claude.json.before-one-connector-20261128`; nothing removed yet.

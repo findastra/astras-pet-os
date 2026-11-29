@@ -268,12 +268,16 @@ export class PetToolsRelay {
   /**
    * Forward one call to its pet's own server, under the tool's own name. A connection that turns out to be gone is
    * closed and made again; the call is sent a second time only when it never reached a server that could have run it.
+   * The answer is passed on as the pet's server gave it, never checked against the tool's output schema: the seat
+   * checks it or not, as it would talking to that server directly (REA 6.9.0's answers do not match its own schemas,
+   * and the SDK client's callTool turned every REA answer into an error; found on Astra's PC, 2026-11-28).
    */
   async call(name, args, { signal, onprogress } = {}) {
     const hit = this.index.get(name);
     if (!hit) return toolError(`No pet tool is called ${name}; ${STATUS_TOOL} lists them.`);
     const { p, original } = hit;
     if (!p.on) return toolError(`${p.label}: switched off.`);
+    const { CallToolResultSchema } = await import('@modelcontextprotocol/sdk/types.js');
     for (let attempt = 0; attempt < 2; attempt += 1) {
       if (!p.client) await this.connect(p);
       const client = p.client;
@@ -281,7 +285,7 @@ export class PetToolsRelay {
         return toolError(`${p.label}: its server is not answering (${p.why}). Start it on this PC, then try again; ${STATUS_TOOL} shows every pet server's state.`);
       }
       try {
-        return await client.callTool({ name: original, arguments: args ?? {} }, undefined,
+        return await client.request({ method: 'tools/call', params: { name: original, arguments: args ?? {} } }, CallToolResultSchema,
           { signal, timeout: this.callTimeoutMs, resetTimeoutOnProgress: true, ...(onprogress ? { onprogress } : {}) });
       } catch (e) {
         if (signal?.aborted) return toolError(`${p.label}: cancelled.`);

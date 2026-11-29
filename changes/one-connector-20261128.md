@@ -28,6 +28,11 @@ is supposed to be a tool of [White Hat Lab]." The deck "One Connector Questions"
   `list_pet_tools` instead of stopping the farm's tools; a relayed tool never takes a farm tool's name and prefixes
   may not overlap; `list_pet_tools` pings every server first; the tool-list paging is capped. Each fix has a test that
   failed on the earlier code. The register script and `npm test` in `mcp/` now run both test files.
+- **After the merge (1.1.1):** the first real call on Astra's PC, REA's read-only `search_guidance`, came back as an
+  error: REA 6.9.0 declares an output schema with `result` on all 255 tools and answers without it, and the relay
+  called through the SDK client's `callTool`, which checks every answer against that schema. Claude talking to REA
+  directly takes the answer. The relay now sends a plain `tools/call` and passes the answer on as REA gave it; a
+  stand-in that answers like REA failed on 1.1.0 with the same error and passes now. The settings switch waited for it.
 - On Astra's PC, after the merge: the address file, then the `rea`, `light-hive` and `UnityMCP` entries come out of
   Claude's settings. A link from the server to the Light Hive server's map node waits for that node's rename in the
   open Light Hive pull requests.

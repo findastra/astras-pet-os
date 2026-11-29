@@ -243,6 +243,49 @@ test('gateway: a pet tool call reaches that pet\'s server with its own name and 
   } finally { await g.close(); }
 });
 
+/**
+ * A stand-in like REA 6.9.0 (found on Astra's PC, 2026-11-28): every tool declares an output schema that wants a
+ * `result` property, and every answer's structured content has none. Claude, talking to REA directly, takes the answer.
+ */
+function reaLikePet() {
+  const calls = [];
+  const make = () => {
+    const s = new sdk.Server({ name: 'rea-like', version: '0.0.1' }, { capabilities: { tools: {} } });
+    s.setRequestHandler(sdk.ListToolsRequestSchema, () => ({
+      tools: [{
+        name: 'search_guidance', description: 'Finds guidance (stand-in).',
+        inputSchema: { type: 'object', properties: { query: { type: 'string' } }, required: ['query'] },
+        outputSchema: { type: 'object', properties: { result: { type: 'object' } }, required: ['result'] },
+        annotations: { readOnlyHint: true },
+      }],
+    }));
+    s.setRequestHandler(sdk.CallToolRequestSchema, (req) => {
+      calls.push([req.params.name, req.params.arguments]);
+      const body = { status: 'matches', query: req.params.arguments.query, total_matches: 4 };
+      return { content: [{ type: 'text', text: JSON.stringify(body) }], structuredContent: body };
+    });
+    return s;
+  };
+  return { calls, make };
+}
+
+test('gateway: a pet\'s answer passes on as its server gave it, even when it does not match the tool\'s own output schema (REA)', { skip }, async () => {
+  const rea = reaLikePet();
+  const REA = { id: 'rea', repo: 'white-hat-lab', tool: 'REA', prefix: 'rea_', on: true };
+  const g = await gatewayWith({ switches: [REA], addresses: { rea: { url: 'http://127.0.0.1:2/mcp' } }, pets: { 'http://127.0.0.1:2/mcp': rea } });
+  try {
+    const listed = (await g.client.listTools()).tools.find((t) => t.name === 'rea_search_guidance');
+    assert.deepEqual(listed.outputSchema.required, ['result'], 'the pet\'s own output schema passes through unchanged');
+    // Like Claude: a tools/call that takes the answer without checking it against the output schema.
+    const res = await g.client.request({ method: 'tools/call', params: { name: 'rea_search_guidance', arguments: { query: 'electron app' } } },
+      sdk.CallToolResultSchema);
+    assert.notEqual(res.isError, true, `the relay must not turn REA's answer into an error: ${res.content?.[0]?.text}`);
+    assert.deepEqual(res.structuredContent, { status: 'matches', query: 'electron app', total_matches: 4 });
+    assert.equal(JSON.parse(res.content[0].text).status, 'matches');
+    assert.deepEqual(rea.calls, [['search_guidance', { query: 'electron app' }]], 'sent once, under its own name');
+  } finally { await g.close(); }
+});
+
 test('gateway: a pet server that is not answering is reported, retried, and its tools arrive with tools/list_changed', { skip }, async () => {
   const unity = standInPet('unity');
   const pets = {};

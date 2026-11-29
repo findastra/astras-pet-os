@@ -27,7 +27,7 @@ import {
 import { startRelay, createGateway, gatewayInstructions } from './pet-tools-relay-20261128.mjs';
 
 export const NAME = 'astras-pet-os';
-export const VERSION = '1.1.0';
+export const VERSION = '1.1.1';
 export const LABEL = 'the-farm-v1.0-astras-pet-os-mcp-v1.1';
 export const TOOL_NAMES = ['list_pets', 'get_pet', 'search_pets', 'list_open_handoffs', 'get_rule', 'list_rules'];
 
