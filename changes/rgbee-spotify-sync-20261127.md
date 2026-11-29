@@ -283,6 +283,15 @@ the first section, also make those devices look like tools like the other sectio
   - Stop now says each light goes back to its own app (Synapse, iCUE, Govee's own), and the strip's music mode says
     "Stop ends it". The mouse pad's box says "Not ticking: DBD is on." All of this shows only with a server that has
     `dbd`.
+- **Try DBD's game moments** (light-hive-server 1.26.0; Astra, 2026-11-29: "every time I repair a generator, my keyboard
+  lights up all rewardingly", "WANT FULL ROOM AFFECTS FOR WHEN I GET THE SABLE BASEMEN PERK, LITERALLY WHITE RED
+  FLASHING STROBE CRAZY FOR WHEN IM GETTING CHASED"): the DBD box has a Try button for each show the server offers
+  (`options.dbd_moments`): Round start, Generator, Reward, Achievement, Sable's perk, Exit gates powered, Gate opened,
+  Totem cleansed, Escape and Chase (the server's names, from its build after Astra's "I don't want to see any colors
+  but like white and red really, unless it's super awesome up moves"; Hatch went, a hatch escape is an escape). Each sends
+  `POST /dbd/moment {"moment": …}` and says the server's answer; Chase is a toggle (`chase`, then `chase-end`, shown as
+  "End the chase" while `live.dbd.chasing`). The playing one is lit (`live.dbd.moment`). The row is dimmed, with the
+  reason, while DBD isn't on. Nothing in the game sets the shows off yet: that waits on her yes to screen reading.
 
 ## light-hive-server 1.21.0 (later 2026-11-27)
 
