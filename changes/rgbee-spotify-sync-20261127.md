@@ -246,9 +246,11 @@ the first section, also make those devices look like tools like the other sectio
     differ), or why it isn't ticking (show off, not Pulse, nothing playing, no beat yet); the live view keeps one BPM,
     the song's (it showed two that disagreed). The tick's line had the Start button's pink pill by mistake (both used
     the class `go`);
-  - the Light Strip's line says when it is on Govee's cloud (Bluetooth not connected): about once a second, behind the
-    music, and it can keep changing for a few seconds after Stop; Stop says "every light goes dark" and adds that. Why
-    it lags and what to change went to light-hive-server's session;
+  - the Light Strip's line says what it does when Bluetooth isn't connected. From light-hive-server 1.24.0 that is its
+    `strip_cloud` setting: its own Govee music mode by default (`strip_music`, e.g. Rhythm; Stop turns it off), the
+    show's colours through the cloud, or dark. Before 1.24.0 every frame went through Govee's cloud, about once a
+    second, behind the music, and it kept changing for a few seconds after Stop, so with an older server the line
+    and Stop ("every light goes dark") say so;
   - a shorter intro for the devices; Colour groups say plainly when only the mouse pad's colour comes from them.
 
 ## light-hive-server 1.21.0 (later 2026-11-27)

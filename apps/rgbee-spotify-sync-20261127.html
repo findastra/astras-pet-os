@@ -570,6 +570,12 @@ function change(part) {
   clearTimeout(sendT); sendT = setTimeout(() => post(null), 250);
 }
 const stripCloud = () => !!(live && /cloud/i.test(String(live.strip_link || '')));
+// What the strip does without Bluetooth: from light-hive-server 1.24.0 it is the strip_cloud setting (its own Govee
+// music mode by default); before, every frame went through Govee's cloud and it kept changing after Stop.
+const stripAway = () => !serverKeys.has('strip_cloud') ? 'it goes through Govee’s cloud: about once a second, behind the music, and it can keep changing for a few seconds after Stop'
+  : raw.strip_cloud === 'dark' ? 'it stays dark until Bluetooth connects'
+  : raw.strip_cloud === 'show' ? 'the show’s colours go through Govee’s cloud: about once a second, behind the music'
+  : 'it runs its own music mode' + (raw.strip_music ? ' (' + String(raw.strip_music) + ')' : '') + ', following the beat with its own mic; Stop turns it off';
 async function post(turn, note) {
   clearTimeout(sendT);
   const body = { ...pending }; pending = {};
@@ -579,14 +585,14 @@ async function post(turn, note) {
   if (!r || !r.ok) { online = false; said(offline()); drawPower(); return; }
   online = true;
   take(r, !Object.keys(pending).length);
-  said(note || (turn === true ? 'The show is on: play something on Spotify on this PC.' : turn === false ? 'The show is off: every light goes dark.' + (stripCloud() ? ' The Light Strip is on Govee’s cloud right now, so it can take a few seconds to follow.' : '')
+  said(note || (turn === true ? 'The show is on: play something on Spotify on this PC.' : turn === false ? 'The show is off: every light goes dark.' + (stripCloud() && !serverKeys.has('strip_cloud') ? ' The Light Strip is on Govee’s cloud right now, so it can take a few seconds to follow.' : '')
     : on ? 'Saved on the PC: the lights follow it now.' : 'Saved on the PC. Start the show to see it.'));
 }
 // Settings the server has and this page has no words for (it keeps learning new ones): a list when the server offers
 // its choices, a number box for a number. They go to the server as they are; it checks and limits every value.
 const KNOWN = new Set([...CHOICE_KEYS, 'segments', 'groups', 'song_colors', 'palette', 'band_colors', 'assign', 'side', 'light_brightness', ...FEEL.map((f) => f[0])]);
 // The settings the running server has: a control for a newer setting stays hidden until the server has it.
-let serverKeys = new Set(), gateSig = '';
+let serverKeys = new Set(), gateSig = '', raw = {};   // raw: the server's own settings, newer ones included
 function gate() {
   const has = (k) => !serverKeys.size || serverKeys.has(k), sig = [...serverKeys].join();
   if (sig === gateSig) return; gateSig = sig;
@@ -626,7 +632,7 @@ function more(r) {
 }
 function take(r, withSettings) {
   on = !!r.on; live = r.live && typeof r.live === 'object' ? r.live : null;
-  if (r.settings && typeof r.settings === 'object') serverKeys = new Set(Object.keys(r.settings));
+  if (r.settings && typeof r.settings === 'object') { serverKeys = new Set(Object.keys(r.settings)); raw = r.settings; }
   const nc = r.options && Array.isArray(r.options.note_colors) && r.options.note_colors.length === 12 && r.options.note_colors.every(isHex) ? r.options.note_colors.map((c) => c.toLowerCase()) : null;
   if (JSON.stringify(nc) !== JSON.stringify(serverNotes)) { serverNotes = nc; noteKey(); }
   more(r); gate();
@@ -1147,8 +1153,7 @@ function drawLive() {
     : live && !live.hearing ? 'Not ticking: nothing is playing on this PC.' : 'Not ticking yet: it starts once it has the song’s beat.';
   // The Light Strip's own line says how it is reached now: on Govee's cloud it is a second behind and slow to stop.
   const sn = $('note-strip');
-  if (sn) sn.textContent = stripCloud() ? 'H619E · on Govee’s cloud now (Bluetooth isn’t connected): about once a second, behind the music, and it can keep changing for a few seconds after Stop'
-    : 'H619E · 15 sections over Bluetooth';
+  if (sn) sn.textContent = !stripCloud() ? 'H619E · 15 sections over Bluetooth' : 'H619E · Bluetooth isn’t connected, so ' + stripAway();
   document.documentElement.style.setProperty('--c', S.palette[beatIndex % S.palette.length]);
   const hear = $('hear');
   if (!live) { hear.textContent = online ? 'Not hearing anything yet.' : offline(); hear.classList.toggle('no', online); return; }
