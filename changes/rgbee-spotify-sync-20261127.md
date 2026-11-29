@@ -252,6 +252,23 @@ the first section, also make those devices look like tools like the other sectio
     second, behind the music, and it kept changing for a few seconds after Stop, so with an older server the line
     and Stop ("every light goes dark") say so;
   - a shorter intro for the devices; Colour groups say plainly when only the mouse pad's colour comes from them.
+- **Controls for light-hive-server 1.22.0 to 1.24.0** (2026-11-29, once they were pushed to findastra/rgbee#17; these
+  settings were plain boxes under More from the server until now):
+  - **The Light Strip without Bluetooth**, in its box: No Bluetooth (`strip_cloud`: its own music mode, the show
+    through the cloud, or dark) and its Music mode (`strip_music`, Govee's eleven, e.g. Rhythm; dimmed unless it runs
+    its own).
+  - **Govee's own effects**, a box under More settings after Patterns and moments (Astra: "there were many cool affects
+    on the govee app that I want to see here too, like on the squiggle, there was RBG rainbow 2"): when (`govee_fx`: at
+    song moments, always, never), on which lights (`govee_fx_lights`: Squiggle, Mirror, Light Strip), Each for
+    (`govee_fx_beats`, in bars), One every (`govee_fx_every` phrases), how bright (`govee_fx_brightness`; Like each
+    light = 0), and the three lists of Govee's effect names (`govee_fx_loud`, `govee_fx_calm`, `govee_fx_rainbow`):
+    take one off with ✕, or type a name (the ticked lights' own effects, from `options.govee_scenes`, come up as you
+    type). A name none of the ticked lights has is faded. Only in Pulse; dimmed with the reason when off, when no light
+    is ticked, or (the rainbow list) when Rainbows are off. Reset keeps its brightness, like every other brightness.
+  - **Live:** a Govee light's box says when it runs an effect itself (`live.now.govee_fx`, e.g. "Now: Govee's
+    "Party" effect", or the strip's own music mode without Bluetooth), and each part's bar says how many hits it has
+    counted since the server started (`live.hit_stages` through `options.part_kinds`; the tooltip says how many rises
+    were too quiet, the wrong shape or too soon). The bass line showed 0 on 2026-11-29.
 
 ## light-hive-server 1.21.0 (later 2026-11-27)
 
