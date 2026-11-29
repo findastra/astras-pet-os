@@ -32,6 +32,11 @@ Reviewer: a separate read-only Claude reviewer (maker-checker); next action: Ast
   (4 tools) in 7.4 s; MCP for Unity "not answering" (Unity closed). Only tool lists were read; no tool was called. No
   REA process was left running.
 - The address file is written on her PC (private: Astra's PetOS Data, the farm's folder; never committed).
+- Rules read before building: AGENTS.md, CLAUDE.md, PROTECTION-RINGS.md and six skills by this chat; the rest of the
+  required list (ASTRAS_PET_OS.md, PET-FILES.md, PET-WORDS.md, INTELLIGENCE-LEVELS.md, docs/migration/PLAN.md, every
+  other skill, every open card for claude, any or farmer, the branch skills) by a read-only helper. From it: an
+  amendment line in ASTRAS_PET_OS.md (the one connector is how the seat reaches tools, not a middleman between pets),
+  The Farm's INTELLIGENCE-LEVELS row, and the permissions and other-farm notes in the docs.
 
 ## Done when
 
@@ -50,4 +55,10 @@ Record the merge commit, the PC switch (which entries were removed, the backup's
 
 ## Receipt and review
 
-Pending.
+- 2026-11-28, maker-checker: a separate read-only Claude reviewer read commit bc9e655b and found ten points. Fixed in
+  0ebb2991, each with a test that failed on bc9e655b's code: a reconnect could leave a second connection (and a second
+  REA) running; a server gone over HTTP was never noticed; the server did not exit when the chat closed the pipe; a
+  broken address file stopped the farm's tools; a relayed name could take a farm tool's name; prefixes could overlap;
+  tool-list paging had no cap. Docs fixed for the 30-minute call limit, command addresses and Codex. Codex getting the
+  tools was already in Astra's deck answer (question 1).
+- Astra's merge OK: pending.
