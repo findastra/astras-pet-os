@@ -269,6 +269,20 @@ the first section, also make those devices look like tools like the other sectio
     "Party" effect", or the strip's own music mode without Bluetooth), and each part's bar says how many hits it has
     counted since the server started (`live.hit_stages` through `options.part_kinds`; the tooltip says how many rises
     were too quiet, the wrong shape or too soon). The bass line showed 0 on 2026-11-29.
+- **DBD, and the show only while the page is open** (light-hive-server 1.25.0; Astra, 2026-11-29: "there needs to be a
+  setting for when I am playing DBD, just a button on there that makes everything dim red, and my key boaed a
+  breathing bright red", "put the setting for DBD on auto detect, if I click it off then it goes back to the show
+  lighting if its on", and "it should only be working if I have the program open and the show is set to on.
+  otherwise I think everything needs to go back to its hosts settings"):
+  - a **DBD** button by Random mix, lit while DBD shows (`live.dbd.lights`). A click turns it off (`{"dbd":"off"}`,
+    until the game closes) or on (`{"dbd":"on"}`); the line under it says why it is lit and what a click does;
+  - a **DBD** box under More settings ("bro wwayyy too red"): Room red (`dbd_brightness`, 1 to 50%), Breath peak
+    (`dbd_peak`, 10 to 100%) and Breath (`dbd_breath_s`, 2 to 12 s). Reset keeps both brightnesses;
+  - the page holds `GET /sync/watch` open while it is open, on screen or not, so the show keeps running behind other
+    windows. Without it, 1.25.0 pauses the show about 90 s after the page stops asking;
+  - Stop now says each light goes back to its own app (Synapse, iCUE, Govee's own), and the strip's music mode says
+    "Stop ends it". The mouse pad's box says "Not ticking: DBD is on." All of this shows only with a server that has
+    `dbd`.
 
 ## light-hive-server 1.21.0 (later 2026-11-27)
 
