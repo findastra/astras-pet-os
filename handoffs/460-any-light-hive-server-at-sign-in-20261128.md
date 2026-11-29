@@ -1,4 +1,4 @@
-status: open (waiting on Astra: the two questions in the light-hive night-restarts deck)
+status: open (questions answered 2026-11-28; hub part waits on Astra's merge, rgbee part not started)
 for: any (the Light Hive server chat: rgbee's one writer)
 from: Claude Opus 5.5 (claude-opus-5-5), 2026-11-28
 needs: findastra/astras-pet-os#460 (this card's pull request); findastra/rgbee card 002 (`handoffs/002-any-pc-lights-and-sign-in.md`); findastra/rgbee#16 and #17
@@ -35,7 +35,13 @@ rgbee part is below, for the chat that owns `Documents\Astra's PetOS\rgbee`.
   lights. Razer (and Synapse's start) and Corsair open only on the first colour; spotify-sync's saved settings load
   without starting the show. It keeps no colour, theme or show across a restart.
 - Not done here: the deck could not be published from that session (the app's permission check refused an outward
-  publish); its file is in the side sessions' shared notes, for the session that started this one to show her.
+  publish); its file is in the side sessions' shared notes. She answered the two questions in chat instead.
+
+## Astra's answers (2026-11-28, in chat: "All recommended")
+1. **The light server keeps running when the star restarts:** yes. The star never stops it to take it over (this pull
+   request, `HoldsTheLights`). After a star restart it sits in its own Task Manager row until the next sign-in: the one
+   exception to her 2026-11-19 "only the star in Task Manager", for this server only.
+2. **The light server starts iCUE the way it starts Synapse:** yes (rgbee work, step 2 below).
 
 ## For the Light Hive server chat (rgbee)
 1. **Remember the last look** (Astra, 2026-11-27: "keep it on"). Save on every change, to a file next to the other
@@ -44,7 +50,7 @@ rgbee part is below, for the chat that owns `Documents\Astra's PetOS\rgbee`.
    (`/sync`), lights off (`lights_off`). Not flashes, `/find` or corrector previews. On start, put it back once. Razer
    needs Synapse (`Razer.Open` starts it and waits) and answers "not asked yet" for about 10 s, so the first colour
    lands late on Razer; that is fine.
-2. **iCUE**, only if Astra answers yes (deck question 2, recommended A): start iCUE the way `Razer.Open` starts
+2. **iCUE** (Astra said yes, 2026-11-28): start iCUE the way `Razer.Open` starts
    Synapse, when there is a colour for the Corsair keyboard and iCUE is not running
    (`C:\Program Files\Corsair\Corsair iCUE5 Software\iCUE.exe`).
 3. **A new build date** changes the program's file name: change RGBee's `server` line in the hub's `pets.json` in the
@@ -62,8 +68,8 @@ rgbee part is below, for the chat that owns `Documents\Astra's PetOS\rgbee`.
 
 ## Done when
 After a sign-in and after a star restart, `light-hive-server` is running and the light-hive connector answers; no
-star restart stops it; Astra's two answers are recorded here; and the server puts her last look back when it starts
-(rgbee part).
+star restart stops it; Astra's two answers are recorded here (done, 2026-11-28); and the server puts her last look
+back when it starts and starts iCUE when the keyboard needs it (rgbee part).
 
 ## Return
 Record receipt, review and Astra's answers in this card's pull request; the rgbee part in rgbee's card 002 or its own

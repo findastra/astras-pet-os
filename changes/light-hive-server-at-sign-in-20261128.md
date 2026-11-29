@@ -17,8 +17,9 @@ could not connect, and Astra said "its not working". It came back once it was st
   of the Razer and Corsair lights, and they jump to Synapse's and iCUE's own looks at full brightness. Astra sleeps
   with her lights at the lowest ("stop turning the lights all the way on we are trying to sleep", rgbee card 002), and
   Live Sync restarts the star whenever `main` changes, at night too. So a light server an older star started keeps
-  running, in its own Task Manager row, until the next sign-in. The star's self-test checks both (and fails without
-  the guard: checked by taking `rgbee` out of the list).
+  running, in its own Task Manager row, until the next sign-in. Astra said yes to that exception to her one-row rule
+  (2026-11-28, "All recommended"). The star's self-test checks both (and fails without the guard: checked by taking
+  `rgbee` out of the list).
 - **Starting it never flashes the lights by itself:** the server sends nothing until something asks for a colour (it
   opens Razer's and Corsair's lights, and starts Synapse, only on the first colour). The server keeps no look across
   restarts yet, so after a sign-in the lights stay as they were until a colour, theme or show is sent. Remembering the
