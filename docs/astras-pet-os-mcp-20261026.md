@@ -69,7 +69,13 @@ Claude's settings. To an engineer this is an **MCP gateway** (aggregating proxy)
 - **Instructions.** The connector's instructions name the switches and pass on each connected pet server's own
   instructions (REA's rules about untrusted content, Light Hive's flash rule).
 - **What it can do.** The farm's six tools still only read. The carried tools can change things (Astra's lights, REA's
-  analysis and tests on what she owns): that is what Astra switched on, and each pet's own rules still apply.
+  analysis and tests on what she owns): that is what Astra switched on, and each pet's own rules still apply (White
+  Hat Weasel's: her OK before every test).
+- **Ask before each call.** Never allow-list the whole connector (`mcp__astras-pet-os`) in Claude's or Codex's
+  permissions: that would let the carried tools change things without the seat asking. Allow-list single read-only
+  tools only.
+- **Another farm.** The switches come with the hub, but they reach nothing until that farm's owner writes their own
+  address file on their own PC: a switch and an address are both needed.
 
 ## Tools
 
