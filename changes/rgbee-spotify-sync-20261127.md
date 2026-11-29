@@ -214,12 +214,9 @@ the first section, also make those devices look like tools like the other sectio
   smaller swatches with the remove mark on the corner, a shorter note key, shorter words; hints are smaller page-wide.
 - **The live view asks eight times a second** (was four). Astra: "i feel like this thing needs to respond faster". The
   lights' own delay (hearing, beat finding, each light's path) is light-hive-server's; her words went to its session.
-- **Easier to understand** (Astra: "this thing is still really hard to understand"):
-  - right under the live view, **What your lights are doing now**: one plain line per device (the wall line's stretches
-    and what each lights on, what each device flashes on, the mouse pad's metronome, the APC64's look), then the colours
-    and the brightness; it says so when the show is off or out of Pulse;
-  - then the presets, the devices and the colours; How the lights move, Patterns and moments and Feel fold away under
-    **More settings** (it stays open or shut in this browser).
+- **Easier to understand** (Astra: "this thing is still really hard to understand"): under the live view come the
+  presets, the devices and the colours; How the lights move, Patterns and moments and Feel fold away under **More
+  settings** (it stays open or shut in this browser).
 - **Black spots**, a new first preset (Astra, 22:08: "i need more black spots and less overall light"): Base 0 and
   Between hits 0 (black between hits), Flash 40% (25% was "NOW NOT BRIGHT ENOUGH HAHA"), Hold 100 ms, 10 sparkle keys, no rainbows, white strobes on drops only
   (2). Applied to her show at her ask; her settings before (Flash 51, Base 8, Between hits 66, Hold 200, 32 sparkle keys,
@@ -238,6 +235,9 @@ the first section, also make those devices look like tools like the other sectio
   already kept it on the metronome, and if the server has it on anything else the page puts it back, once per load.
   (light-hive-server already plays it in Pulse as the metronome only: one colour a song, never a strobe, a one-colour
   moment, a rainbow or a section's colours. In the older shows it still takes the palette colours.)
+- **The plain-words card is gone** (Astra, 2026-11-29: "get rid of the entire section 'what your lights are doing
+  now'"): under the live view come the presets straight away; the live view's own Now line still says what the show is
+  doing.
 
 ## light-hive-server 1.21.0 (later 2026-11-27)
 
