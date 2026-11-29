@@ -44,4 +44,4 @@ Still open:
 - In the star's code, `Entry.Host` still means the pet whose program runs another's watch, not a device. It now
   says so in a comment.
 
-Claude Opus 5.5 (`claude-opus-5-5`), 2026-11-28. Card 451, pull request #PRNUMBER.
+Claude Opus 5.5 (`claude-opus-5-5`), 2026-11-28. Card 451, pull request #465.
