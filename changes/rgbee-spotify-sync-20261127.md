@@ -238,6 +238,18 @@ the first section, also make those devices look like tools like the other sectio
 - **The plain-words card is gone** (Astra, 2026-11-29: "get rid of the entire section 'what your lights are doing
   now'"): under the live view come the presets straight away; the live view's own Now line still says what the show is
   doing.
+- **Clearer devices** (Astra, 2026-11-29: "audit the page for clarity of funciton", with "the line/light strip is still
+  going when i click stop show" and "also think the metronome only still isnt working"):
+  - each box shows only what the show uses: Ping-pong sides only in Ping-pong, and the Light Strip's box holds its
+    stretches (they were under all the boxes) instead of a part it never follows in Pulse;
+  - the mouse pad's box shows its tick as the server sends it ("ticking now · 155 BPM", and the song's BPM if they
+    differ), or why it isn't ticking (show off, not Pulse, nothing playing, no beat yet); the live view keeps one BPM,
+    the song's (it showed two that disagreed). The tick's line had the Start button's pink pill by mistake (both used
+    the class `go`);
+  - the Light Strip's line says when it is on Govee's cloud (Bluetooth not connected): about once a second, behind the
+    music, and it can keep changing for a few seconds after Stop; Stop says "every light goes dark" and adds that. Why
+    it lags and what to change went to light-hive-server's session;
+  - a shorter intro for the devices; Colour groups say plainly when only the mouse pad's colour comes from them.
 
 ## light-hive-server 1.21.0 (later 2026-11-27)
 
