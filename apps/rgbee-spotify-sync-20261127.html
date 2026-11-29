@@ -140,9 +140,6 @@ select{font:inherit;font-size:15px;color:var(--ink);background:#101016;border:1p
 
 /* More details: the same four lines as every panel on the pet program page. */
 .about{color:var(--soft);font-size:15px}
-.plainlist{margin:0;padding:0;list-style:none;display:grid;gap:3px;font-size:14.5px;color:var(--soft)}
-.plainlist b{color:var(--ink);font-weight:650}
-.plainlist li.off{color:var(--amber)}
 .moreset{color:var(--soft)}
 .moreset>summary{font-size:15px;padding:6px 2px}
 .moresetbody{display:grid;gap:12px;margin-top:8px}
@@ -191,12 +188,9 @@ select{font:inherit;font-size:15px;color:var(--ink);background:#101016;border:1p
   </section>
   <p class="said" id="said" role="status"></p>
 
-  <!-- Astra, 2026-11-27: "this thing is still really hard to understand". First, in plain words, what each device is
-       doing now; then the presets, the devices and the colours; the finer settings fold away under More settings. -->
-  <section class="card plain" aria-labelledby="plainTitle">
-    <h2 id="plainTitle">What your lights are doing now</h2>
-    <ul class="plainlist" id="plain"></ul>
-  </section>
+  <!-- Astra, 2026-11-27: "this thing is still really hard to understand": the presets, the devices and the colours
+       first; the finer settings fold away under More settings. The plain-words card above them went on 2026-11-29
+       (Astra: "get rid of the entire section 'what your lights are doing now'"). -->
 
   <section class="card" aria-labelledby="presetsTitle">
     <h2 id="presetsTitle">Presets</h2>
@@ -286,7 +280,7 @@ select{font:inherit;font-size:15px;color:var(--ink);background:#101016;border:1p
   <details class="about">
     <summary>More details</summary>
     <dl>
-      <dt>What it is</dt><dd>The storm and Light Hive’s other themes react to whatever Voicemeeter plays (its A-bus meters), so Spotify on the PC drives the lightning. This page holds the spotify-sync show’s settings: start and stop, reset to default and a random mix; a plain-words list of what each device is doing; a cyan ring on every setting the show uses right now (the others dimmed, with the reason); a box for each device saying which part of the song it follows (kick and bass, bass line, vocals and melody, snares and claps, hi-hats and cymbals, every beat, the tempo or the song’s sections), how bright it flashes and its Ping-pong side (the mouse pad is only the metronome, so its box has just its brightness), and the APC64’s look (changing with the song, bars, drums, steps, session or a snake); presets (Black spots first, then Synesthesia, Patterns with the song and Song structure); four colour boxes (synesthesia, colour groups, the palette, part colours) with the one in use ringed; and, under More settings, everything else: the wall line (changing with the music’s pace, or segments, wave, chase, fill, halves, stack, comet, snake or roll), the keyboard’s picture (changing with the song, ripple, sparkle, sweep, gradient, chase, fill, halves, comet, snake, roll or solid; no bars), one-colour moments, colours that slow down when calm, rainbows at drops or new sections, colour scaling, the song colour converter (each song its own colours), how many colours the room shares each section, white strobes on drops and hard kicks, flash, base and hold, how many beats it finds and the shortest gap. The live view shows the song playing and its colours, the notes it hears, its BPM, sections, drops and accents, the mouse pad’s metronome, the five parts, the 15-section line and what the show is doing now (its pace, the strip’s and keyboard’s patterns, the room’s colours, the Squiggle and the APC64).</dd>
+      <dt>What it is</dt><dd>The storm and Light Hive’s other themes react to whatever Voicemeeter plays (its A-bus meters), so Spotify on the PC drives the lightning. This page holds the spotify-sync show’s settings: start and stop, reset to default and a random mix; a cyan ring on every setting the show uses right now (the others dimmed, with the reason); a box for each device saying which part of the song it follows (kick and bass, bass line, vocals and melody, snares and claps, hi-hats and cymbals, every beat, the tempo or the song’s sections), how bright it flashes and its Ping-pong side (the mouse pad is only the metronome, so its box has just its brightness), and the APC64’s look (changing with the song, bars, drums, steps, session or a snake); presets (Black spots first, then Synesthesia, Patterns with the song and Song structure); four colour boxes (synesthesia, colour groups, the palette, part colours) with the one in use ringed; and, under More settings, everything else: the wall line (changing with the music’s pace, or segments, wave, chase, fill, halves, stack, comet, snake or roll), the keyboard’s picture (changing with the song, ripple, sparkle, sweep, gradient, chase, fill, halves, comet, snake, roll or solid; no bars), one-colour moments, colours that slow down when calm, rainbows at drops or new sections, colour scaling, the song colour converter (each song its own colours), how many colours the room shares each section, white strobes on drops and hard kicks, flash, base and hold, how many beats it finds and the shortest gap. The live view shows the song playing and its colours, the notes it hears, its BPM, sections, drops and accents, the mouse pad’s metronome, the five parts, the 15-section line and what the show is doing now (its pace, the strip’s and keyboard’s patterns, the room’s colours, the Squiggle and the APC64).</dd>
       <dt>How it works</dt><dd>Press Start the show and play something on Spotify on this PC. The device boxes at the top say which part of the song each device follows: the kick and bass, the bass line, vocals and melody, snares and claps, hi-hats and cymbals, every beat, the tempo or the song’s sections. Song structure gives each device its job (the wall line the hard hits, snares and kick; Squiggle, the mic and the headset the vocals; the keyboard the hats in ripples, the mouse pad an even metronome, the Mirror the sections) and each part its own colour family. Synesthesia colours each part by the notes it hears, in rainbow order through the scale (C red, D orange, E yellow, F green, G cyan, A blue, B violet, the sharps between) and paler as the melody sits higher, after the pitch-class synesthesia studies Paper Girl’s chromesthesia quiz cites (Itoh et al. 2017; Ward, Huckstep and Tsakanikos 2006). Patterns with the song lets the wall line and the keyboard change pattern with the music’s pace: calm stretches roll slowly, steady ones flash on the hits, loud ones and drops snake, comet and chase. The room shares a few colours each section, colours hold longer when it’s calm, now and then the whole room goes one colour, and a rainbow runs through every light at a drop. The APC64’s pads show the bars. Pick a preset or change any setting: it goes to the lights straight away and is saved on the PC. In Pulse every light sits dark (or at Base) and flashes on its own part’s hits; White patterns does it in white, to learn the patterns first. The live view shows what the server hears: the song’s tempo in the dot, its sections, drops and accents, the five parts (a part’s bar lights up on its hits), the line from the lowest to the highest notes, and what the show is doing now (the pace, the strip’s and the keyboard’s patterns, the room’s colours, the Squiggle and the APC64).</dd>
       <dt>Where it comes from</dt><dd>Light Hive’s server on this PC (findastra/rgbee <code>server/</code>, light-hive-server 1.5.0 and later; findastra/rgbee#17, not merged yet). It hears Windows’ loopback of the default speakers (Voicemeeter Input on this PC, where Spotify plays), splits the sound into bands and finds the beats. Nothing is recorded or saved. The APC64’s pads are lit through its DAW port (the protocol from github.com/esazhin/apc64-control, not Akai’s); the server hands the APC64 back to Ableton whenever the show stops. Only your PC’s copy of this page reaches it; the live site only previews.</dd>
       <dt>Your rules</dt><dd>2026-11-27: every beat changes the colour, parts of the line answer different parts of the sound, the line is the wave length, lots of settings to experiment with, solid blocks; dim lighting with bright flashes on the beats, one colour across larger sections, plain white to learn the patterns; more patterns and longer runs, sometimes only one colour; colours that slow down in some stretches and fit together; no bars on the keyboard (they’re on the APC64 now); snakes, rainbows and gradual rolls; the mouse pad just the tempo; more than one colour on the Squiggle. Fast strobing is on by your choice: you lifted Light Hive’s flash limit for your own room on 2026-11-27 (it was three a second, then six), so the lights can change every 40 ms. This page’s own preview changes about eight times a second at most, and a lit bar stays on at least 170 ms, and nothing on it moves when your computer asks for less motion.</dd>
@@ -993,49 +987,6 @@ function uses() {
   u.segments = !P ? pulseOnly : moving(ln) ? 'Not while the wall line is ' + nameOf('line', ln)[1] + ': it moves on its own.' : '';
   return u;
 }
-// What each device is doing now, in plain words (Astra: "this thing is still really hard to understand").
-const PART_WORDS = { bass: 'the kick and bass', 'low-mid': 'the bass line', mid: 'the vocals and melody', 'high-mid': 'the snares and claps',
-  treble: 'the hi-hats and cymbals', beat: 'every beat', tempo: 'the metronome', section: 'each new song section' };
-const partWords = (p) => PART_WORDS[p] || String(p).replace(/-/g, ' ');
-const listWords = (a) => (a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]);
-function plainLines() {
-  const nw = liveNow(), P = S.mode === 'pulse', out = [];
-  if (!online) return [['', 'Light Hive’s server isn’t answering, so nothing here reaches the lights.', true]];
-  if (!on) return [['', 'The show is off. Press Start the show, or a preset.', true]];
-  if (!P) return [['', nameOf('mode', S.mode)[1] + ': every light changes palette colour on each beat, at Brightness ' + S.brightness + '%. The device boxes, patterns and moments aren’t used; any preset in the first row brings back Pulse.', true]];
-  const ln = S.line === 'auto' ? nw.strip || '' : S.line, auto = S.line === 'auto' ? ' It changes pattern with the song.' : '';
-  const segs = [...new Set(S.segments)].map(partWords);
-  const strip = ln === 'snake' ? 'a snake of colours slides along it on its own' : ln === 'roll' ? 'a slow roll of colours travels along it on its own'
-    : ln === 'rainbow' ? 'a rainbow runs along it' : ln === 'segments' ? (S.segments.length === 1 ? 'one stretch, lighting on ' + partWords(S.segments[0]) : S.segments.length + ' stretches, left to right ' + S.segments.map(partWords).join(' · ') + ', each lighting when its part hits')
-    : ln ? nameOf('line', ln)[1].toLowerCase() + ' on the hits of ' + listWords(segs) : 'a pattern that changes with the song';
-  out.push(['Light Strip', strip + '.' + auto]);
-  for (const id of OPTS.light) {
-    if (id === 'strip') continue;
-    const name = lightName(id), part = S.assign[id];
-    if (id === 'mousepad') { const bpm = live ? Number(live.bpm) : 0; out.push([name, 'ticks with the metronome' + (bpm > 0 ? ', ' + Math.round(bpm) + ' BPM' : '') + '.']); continue; }
-    if (id === 'keyboard') {
-      const kb = S.keyboard === 'auto' ? nw.keyboard || '' : S.keyboard, kn = kb ? nameOf('keyboard', kb)[1].toLowerCase() : 'a picture that changes with the song';
-      out.push([name, ['snake', 'roll', 'rainbow'].includes(kb) ? kn + ', moving on its own.' : kb === 'solid' ? 'one colour, flashing on ' + partWords(part) + '.' : kn + ' on ' + partWords(part) + '.']); continue;
-    }
-    if (id === 'squiggle' && (nw.pace === 'calm' || nw.pace === 'loud')) { out.push([name, (nw.pace === 'calm' ? 'a slow roll' : 'a snake') + ' while the music is ' + nw.pace + '; on ' + partWords(part) + ' when it’s steady.']); continue; }
-    out.push([name, 'flashes on ' + partWords(part) + (id === 'mirror' ? ' (Govee’s cloud: about once a second)' : '') + '.']);
-  }
-  if (S.apc64 !== 'off') out.push(['APC64', nameOf('apc64', nw.apcLook || S.apc64)[1].toLowerCase() + '.']);
-  const way = { synesthesia: 'the colours of the notes it hears (synesthesia)', groups: 'its own colour group' + (S.song_colors ? ', made new for each song' : ''),
-    components: 'its own palette colour, all moving together', room: 'one room colour from the palette', parts: 'its part’s fixed colour' }[S.colors_by] || nameOf('colors_by', S.colors_by)[1];
-  const extra = [S.color_set > 0 && 'snapped to the section’s ' + S.color_set + ' room colours', S.mono !== 'off' && (S.mono === 'on' ? 'always one colour' : 'now and then all one colour'),
-    S.rainbow !== 'off' && 'a rainbow at ' + (S.rainbow === 'drops' ? 'drops' : 'new sections')].filter(Boolean);
-  out.push(['Colours', 'each device takes ' + way + (extra.length ? '; ' + listWords(extra) : '') + '.']);
-  out.push(['Brightness', 'flashes at ' + S.flash + '%' + (S.white !== 'off' ? ', with white strobes on ' + ({ both: 'drops and the hardest kicks', drops: 'drops', accents: 'the hardest kicks' }[S.white] || S.white) : '') + '.']);
-  return out;
-}
-let plainSig = '';
-function drawPlain() {
-  const lines = plainLines(), sig = JSON.stringify(lines);
-  if (sig === plainSig) return; plainSig = sig;
-  $('plain').replaceChildren(...lines.map(([who, what, warn]) => { const li = el('li', warn ? 'off' : null); if (who) li.append(el('b', null, who + ': ')); li.append(document.createTextNode(what)); return li; }));
-  tell();
-}
 let useSig = '';
 function markUse() {
   const u = uses(), sig = JSON.stringify(u);
@@ -1158,7 +1109,7 @@ function drawLive() {
   if (nw.squiggle) lb.push('Squiggle: ' + nw.squiggle);
   if (nw.apc64) lb.push('APC64: ' + nw.apc64 + (nw.apcLook ? ' · ' + nameOf('apc64', nw.apcLook)[1] : ''));
   ln.textContent = lb.join(' · '); ln.hidden = !lb.length;
-  renderGroups(); markUse(); drawPlain();
+  renderGroups(); markUse();
   // The mouse pad's metronome: an even tick on its own timer. The dot ticks on this page's own clock at the same gap
   // (re-timed only when the gap changes), because asking eight times a second can't show an even beat.
   const m = live && live.metronome && typeof live.metronome === 'object' ? live.metronome : null, metro = $('metro');
