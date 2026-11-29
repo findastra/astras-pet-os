@@ -21,6 +21,13 @@ is supposed to be a tool of [White Hat Lab]." The deck "One Connector Questions"
 - Tests: `test/astras-pet-os-mcp-relay-test-20261128.mjs` (new: switches, this-PC rule, name limit, and the whole
   gateway against stand-in pet servers in memory); `test/astras-pet-os-mcp-test-20261026.mjs` now keeps its stdio test
   away from real pet servers and lets only the relay reach other servers.
+- **Review fixes** (a separate read-only Claude checker, same day; maker-checker rule): one connection per pet, so a
+  reconnect never leaves a second REA running; a server that went away over HTTP is noticed when a call fails, closed
+  and connected again (a call is sent twice only when the first never reached a server); the server closes its pet
+  connections and exits when the chat closes the pipe; a broken address file or switch list is reported by
+  `list_pet_tools` instead of stopping the farm's tools; a relayed tool never takes a farm tool's name and prefixes
+  may not overlap; `list_pet_tools` pings every server first; the tool-list paging is capped. Each fix has a test that
+  failed on the earlier code. The register script and `npm test` in `mcp/` now run both test files.
 - On Astra's PC, after the merge: the address file, then the `rea`, `light-hive` and `UnityMCP` entries come out of
   Claude's settings. A link from the server to the Light Hive server's map node waits for that node's rename in the
   open Light Hive pull requests.

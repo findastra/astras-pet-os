@@ -57,17 +57,30 @@ Claude's settings. To an engineer this is an **MCP gateway** (aggregating proxy)
     "unity": { "url": "http://127.0.0.1:<port>/mcp" }
   }
   ```
-- **This PC only.** A URL must be `127.0.0.1`, `localhost` or `::1`; any other host is refused.
+- **This PC only.** A URL must be `127.0.0.1`, `localhost` or `::1`; any other host is refused. A `command` address
+  starts that program on this PC (REA); what the program itself reaches is its own business, so the address file is
+  written only by Astra or a chat with her OK.
 - **Names.** Each tool keeps its own name behind the prefix (in Claude: `mcp__astras-pet-os__light_hive_set_color`), and
   its description starts with the pet program and tool ("Light Hive · Light Hive server: ..."). Its own input schema
-  and annotations pass through. A name longer than Claude's 64 characters allow is left out and listed by
-  `list_pet_tools`.
+  and annotations pass through. A name longer than Claude's 64 characters allow, or one that would take a farm tool's
+  name, is left out and listed by `list_pet_tools`; no two prefixes may overlap.
 - **Starting.** The server waits up to 8 seconds for the pet servers (REA takes about 7 to start). One that answers
   later, or comes back after it stopped (Unity opened, the Light Hive server restarted), is tried again after 1 minute,
-  then 2, 4 and so on up to 10, and its tools arrive with `tools/list_changed`. A call to a pet whose server is down
-  answers at once with a plain error naming it.
-- **Instructions.** The connector's instructions name the switches and pass on each connected pet server's own
-  instructions (REA's rules about untrusted content, Light Hive's flash rule).
+  then 2, 4 and so on up to 10, and its tools arrive with `tools/list_changed`; `list_pet_tools` checks every server
+  first and tries a stopped one again at once. Each pet has one connection: a call that finds its connection gone
+  (over HTTP the relay only learns this when a call fails) closes it and connects again, and sends the call a second
+  time only when the first never reached a server that could have run it. A call to a pet whose server is down
+  answers with a plain error naming it (REA may take its start-up time first); a server that takes a call and never
+  answers is given up to 30 minutes, for REA's longest analyses.
+- **Leaving.** When the chat closes the pipe, the server closes every pet connection (REA stops with it) and exits.
+- **A broken address file** never stops the connector: the farm's tools still answer, and `list_pet_tools` says why
+  each pet has no address.
+- **Instructions.** The connector's instructions name the switches and pass on the own instructions of each pet server
+  that answered within the first 8 seconds (REA's rules about untrusted content, Light Hive's flash rule).
+  `list_pet_tools` has every pet server's own instructions, for one that arrived later.
+- **Codex too.** Codex lists the same connector, so it gets these tools as well (REA with any model, Astra's deck).
+  Its own `unityMCP` entry stays until she says otherwise, so Unity's tools show twice there; give its
+  `astras-pet-os` entry `startup_timeout_sec = 30` and `tool_timeout_sec = 600`.
 - **What it can do.** The farm's six tools still only read. The carried tools can change things (Astra's lights, REA's
   analysis and tests on what she owns): that is what Astra switched on, and each pet's own rules still apply (White
   Hat Weasel's: her OK before every test).

@@ -83,7 +83,7 @@ if (-not $SkipInstall) {
 if (-not $SkipTest) {
   $env:ASTRAS_PET_OS_MCP_REQUIRE_SDK = '1'
   try {
-    & $Node --test (Join-Path $Hub 'test\astras-pet-os-mcp-test-20261026.mjs')
+    & $Node --test (Join-Path $Hub 'test\astras-pet-os-mcp-test-20261026.mjs') (Join-Path $Hub 'test\astras-pet-os-mcp-relay-test-20261128.mjs')
     if ($LASTEXITCODE -ne 0) { throw 'The MCP server tests failed; nothing was registered.' }
   } finally { Remove-Item Env:\ASTRAS_PET_OS_MCP_REQUIRE_SDK -ErrorAction SilentlyContinue }
 }

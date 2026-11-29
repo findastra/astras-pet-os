@@ -26,7 +26,7 @@ Reviewer: a separate read-only Claude reviewer (maker-checker); next action: Ast
   `mcp/README.md`, `test/astras-pet-os-mcp-test-20261026.mjs`, `docs/astras-pet-os-mcp-20261026.md`,
   `docs/mcp-roadmap-20261109.md`, `system-map.json`, `pets.json` (The Farm's optional needs: rea, unity-mcp), and the
   generated files from `npm run build`.
-- `npm test` from Git Bash in an LF worktree with `ASTRAS_PET_OS_MCP_REQUIRE_SDK=1`: 563 tests, 558 pass, 1 skipped,
+- `npm test` from Git Bash in an LF worktree with `ASTRAS_PET_OS_MCP_REQUIRE_SDK=1`: 568 tests, 563 pass, 1 skipped,
   4 fail; the 4 are `test/mine-mole-mining-tools-test-20261121.mjs`, which fail the same way on untouched `main`.
 - On Astra's PC, read only: the relay with the real address file connected REA (255 tools) and the Light Hive server
   (4 tools) in 7.4 s; MCP for Unity "not answering" (Unity closed). Only tool lists were read; no tool was called. No

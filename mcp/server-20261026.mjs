@@ -137,12 +137,27 @@ export function createServer({ root = farmRoot() } = {}) {
 /**
  * Serve over stdio until the client closes the pipe: the farm's own tools plus the switched-on pets' tools (one
  * connector). Waits at most 8 s for the pet servers; one that answers later arrives with tools/list_changed.
+ * When the client closes the pipe, it closes every pet connection (a stdio pet's program stops too) and exits.
  */
 export async function main() {
+  let relay = null;
+  let gateway = null;
+  let leaving = false;
+  const leave = async () => {
+    if (leaving) return;
+    leaving = true;
+    const quit = setTimeout(() => process.exit(0), 5000);
+    await Promise.allSettled([gateway?.close(), relay?.close()]);
+    clearTimeout(quit);
+    process.exit(0);
+  };
+  process.stdin.on('end', leave);
+  process.stdin.on('close', leave);
   const root = farmRoot();
   const names = Object.fromEntries(listPets(root).pets.map((p) => [p.repo, p]));
-  const relay = await startRelay({ mcpDir: dirname(fileURLToPath(import.meta.url)), names, version: VERSION });
-  const gateway = await createGateway({
+  relay = await startRelay({ mcpDir: dirname(fileURLToPath(import.meta.url)), names, reserved: TOOL_NAMES, version: VERSION });
+  if (leaving) { await relay.close(); return; }
+  gateway = await createGateway({
     farm: createServer({ root }), relay, version: VERSION, instructions: gatewayInstructions(relay),
   });
   await gateway.connect(new StdioServerTransport());

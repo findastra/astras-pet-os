@@ -9,7 +9,7 @@
   "bin": { "astras-pet-os-mcp": "server-20261026.mjs" },
   "scripts": {
     "start": "node server-20261026.mjs",
-    "test": "node --test ../test/astras-pet-os-mcp-test-20261026.mjs"
+    "test": "node --test ../test/astras-pet-os-mcp-test-20261026.mjs ../test/astras-pet-os-mcp-relay-test-20261128.mjs"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "1.32.1",

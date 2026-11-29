@@ -10460,7 +10460,7 @@
         "w": "yes",
         "x": "yes",
         "status": "written",
-        "how": "The relay (mcp/pet-tools-relay-20261128.mjs) starts or reaches only the pets whose switch is on, only servers on this PC (127.0.0.1, localhost or ::1), and writes no file; test/astras-pet-os-mcp-relay-test-20261128.mjs checks it. A switch goes on only with Astra's OK (2026-11-28: \"All recommended\"); anyone may turn one off. Those checks are code, but nothing outside the relay enforces them: it runs as you, and the carried tools can change things (Astra's lights, REA's analysis and tests). The farm's own six tools still only read. Astra approves this record by merging.",
+        "how": "The relay (mcp/pet-tools-relay-20261128.mjs) starts or reaches only the pets whose switch is on, only servers on this PC by URL (127.0.0.1, localhost or ::1) or a program it starts on this PC (REA, whose own reach is its own), never lets a relayed tool take a farm tool's name, and writes no file; test/astras-pet-os-mcp-relay-test-20261128.mjs checks it. A switch goes on only with Astra's OK (2026-11-28: \"All recommended\"); anyone may turn one off. Those checks are code, but nothing outside the relay enforces them: it runs as you, and the carried tools can change things (Astra's lights, REA's analysis and tests). The farm's own six tools still only read. Astra approves this record by merging.",
         "next": "Iron Gates issues the grant and keeps the switches; The Police Station watches every call through the connector."
       },
       {
