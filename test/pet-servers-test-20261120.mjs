@@ -95,3 +95,19 @@ test("Workflow Whirlpool's server runs Workflow Whale's two watches; the star st
   assert.ok(star.includes('ServerIn("workflow-whirlpool",Path.Combine(parent,"workflow-whirlpool"),null)'), 'from the pet\'s own folder');
   assert.ok(star.includes('Folder=Path.Combine(DataRoot,"workflow-whirlpool")'), 'his menu file is read from his data folder');
 });
+
+test("Light Hive's server (2026-11-28): the star starts it at sign-in from its install folder, and never stops it to take it over", () => {
+  const pet = (repo) => [...pets.pets, ...pets.pipeline].find((p) => p.repo === repo);
+  const rgbee = pet('rgbee');
+  // A plain file name: rgbee's build script installs the server in Documents\Astra's PetOS Data\rgbee\server, never in
+  // the repo, so the name is a file there (like Wonderland Launchpad's).
+  assert.match(rgbee.server, /^light-hive-server-20[0-9]{6}\.exe$/);
+  assert.equal(rgbee.host, 'windows-pc');
+  assert.ok(star.includes('ServerIn("rgbee",Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),"Astra\'s PetOS Data","rgbee","server"),null)'),
+    'from its install folder, and not at all without the line');
+  assert.match(star, /AlsoAtSignIn=\{[^}]*"rgbee"/);
+  // Stopping it hands the Razer and Corsair lights back to Synapse's and iCUE's own full-brightness looks, and Astra
+  // sleeps with her lights at the lowest (rgbee card 002), so the star's take-over pass leaves it running.
+  assert.match(star, /HoldsTheLights=\{"rgbee"\}/);
+  assert.ok(star.includes('&&!HoldsLights(e.Repo);'), 'Adoptable() leaves a server that holds the lights alone');
+});
