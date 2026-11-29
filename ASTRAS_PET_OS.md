@@ -1,6 +1,11 @@
 # ASTRAS_PET_OS — FINAL MASTER HANDOFF v5.2
 
 > **Amendments by Astra since v5.2** (these override the text below):
+> - 2026-11-28: **One connector for the seat.** Astra: "Only [PetOS] should be a connector." The Farm's MCP server
+>   (`astras-pet-os`) is the one MCP connector the seat (Claude Code, Codex) lists, and it carries other pets' own MCP
+>   tools, one switch per pet in the core (`mcp/pet-tools-20261128.json`), on only with L4's OK (#461). This is how the
+>   seat reaches pets' tools, not how pets talk to each other: each pet keeps its own server and runs without The Farm,
+>   so "Farmer may monitor but is not a mandatory middleman" (section 9) still holds between pets.
 > - 2026-11-27: **One farm across all your devices; every pet exists once.** Astra: "We dont want duplicate pets ...
 >   This Pet OS is being designed so pets can live across devices in a unified group of devices." A farm is all of one
 >   user's devices (its **hosts**), never one farm per device. `pets.json` lists each pet once (the single source of

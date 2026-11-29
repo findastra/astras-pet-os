@@ -1,11 +1,16 @@
 #!/usr/bin/env node
-// The Astra's PetOS MCP server (the-farm-v1.0-astras-pet-os-mcp-v1.0), a native tool of The Farm.
+// The Astra's PetOS MCP server (the-farm-v1.0-astras-pet-os-mcp-v1.1), a native tool of The Farm.
 // Lets the agent in the seat (Claude Code, Claude Desktop, Codex) read the farm: its pets, their intelligence levels,
 // the open handoff cards and the rules, from this repo's own files, over stdio.
 //
-// READ ONLY. Every tool only reads; none writes, runs a program or reaches the network. There are no write tools:
-// agents control only animals, and changes to the core go through a branch and Astra's OK (AGENTS.md, PROTECTION-RINGS.md).
+// READ ONLY. Every tool of the farm's own (createServer) only reads; none writes, runs a program or reaches the network.
+// Agents control only animals, and changes to the core go through a branch and Astra's OK (AGENTS.md, PROTECTION-RINGS.md).
 // A write tool, if one is ever added, must be off by default behind its own opt-in switch and Astra's (L4) OK.
+//
+// One connector (1.1.0; Astra, 2026-11-28): when started (main), the server also carries other pets' MCP tools through
+// pet-tools-relay-20261128.mjs, one switch per pet in pet-tools-20261128.json (REA for White Hat Lab, the Light Hive
+// server for Light Hive, MCP for Unity for Unity Stable). Those are the switches the rule above asks for: on only with
+// Astra's OK. They can change things; the farm's own tools below still only read.
 //
 // Docs: docs/astras-pet-os-mcp-20261026.md. Claude Opus 5.5 (claude-opus-5-5), 2026-10-26, Astra's Cung List item 3.
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
@@ -13,15 +18,17 @@ import { ResourceTemplate } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { z } from 'zod';
 import { realpathSync } from 'node:fs';
+import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
   STAGES, RULE_FILES, farmRoot, listPets, getPet, searchPets, listOpenHandoffs, readHandoff, listRules, getRule,
   readRuleFile, handoffFiles,
 } from './farm-data-20261026.mjs';
+import { startRelay, createGateway, gatewayInstructions } from './pet-tools-relay-20261128.mjs';
 
 export const NAME = 'astras-pet-os';
-export const VERSION = '1.0.0';
-export const LABEL = 'the-farm-v1.0-astras-pet-os-mcp-v1.0';
+export const VERSION = '1.1.0';
+export const LABEL = 'the-farm-v1.0-astras-pet-os-mcp-v1.1';
 export const TOOL_NAMES = ['list_pets', 'get_pet', 'search_pets', 'list_open_handoffs', 'get_rule', 'list_rules'];
 
 const READ_ONLY = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false };
@@ -127,10 +134,33 @@ export function createServer({ root = farmRoot() } = {}) {
   return server;
 }
 
-/** Serve over stdio until the client closes the pipe. */
+/**
+ * Serve over stdio until the client closes the pipe: the farm's own tools plus the switched-on pets' tools (one
+ * connector). Waits at most 8 s for the pet servers; one that answers later arrives with tools/list_changed.
+ * When the client closes the pipe, it closes every pet connection (a stdio pet's program stops too) and exits.
+ */
 export async function main() {
-  const server = createServer();
-  await server.connect(new StdioServerTransport());
+  let relay = null;
+  let gateway = null;
+  let leaving = false;
+  const leave = async () => {
+    if (leaving) return;
+    leaving = true;
+    const quit = setTimeout(() => process.exit(0), 5000);
+    await Promise.allSettled([gateway?.close(), relay?.close()]);
+    clearTimeout(quit);
+    process.exit(0);
+  };
+  process.stdin.on('end', leave);
+  process.stdin.on('close', leave);
+  const root = farmRoot();
+  const names = Object.fromEntries(listPets(root).pets.map((p) => [p.repo, p]));
+  relay = await startRelay({ mcpDir: dirname(fileURLToPath(import.meta.url)), names, reserved: TOOL_NAMES, version: VERSION });
+  if (leaving) { await relay.close(); return; }
+  gateway = await createGateway({
+    farm: createServer({ root }), relay, version: VERSION, instructions: gatewayInstructions(relay),
+  });
+  await gateway.connect(new StdioServerTransport());
 }
 
 const self = fileURLToPath(import.meta.url);

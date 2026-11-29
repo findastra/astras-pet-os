@@ -474,9 +474,9 @@
       "state": "now",
       "layer": 2,
       "category": "Tool",
-      "version": "v1.0",
-      "label": "the-farm-v1.0-astras-pet-os-mcp-v1.0",
-      "job": "A tool of The Farm (Astra's Cung List, item 3, 2026-10-26): an MCP server that lets the agent in the seat (Claude Code, Claude Desktop or Codex) read the farm from this repo's own files: list_pets, get_pet, search_pets, list_open_handoffs, get_rule and list_rules, plus the name list, the rules files and the handoff cards as resources. Read only: no tool writes, runs a program or reaches the network, and a write tool would need its own opt-in switch, off by default, and Astra's OK. It runs on Node.js with the MCP SDK and zod, installed only in its own folder (mcp/, npm ci), so the hub stays dependency-free (mcp/server-20261026.mjs; docs/astras-pet-os-mcp-20261026.md)."
+      "version": "v1.1",
+      "label": "the-farm-v1.0-astras-pet-os-mcp-v1.1",
+      "job": "A tool of The Farm (Astra's Cung List, item 3, 2026-10-26): an MCP server that lets the agent in the seat (Claude Code, Claude Desktop or Codex) read the farm from this repo's own files: list_pets, get_pet, search_pets, list_open_handoffs, get_rule and list_rules, plus the name list, the rules files and the handoff cards as resources. Those six tools only read. Since 1.1 it is also the one connector (Astra, 2026-11-28: \"Only [PetOS] should be a connector\", then \"All recommended\"): it carries other pets' own MCP tools, one switch per pet in mcp/pet-tools-20261128.json, on only with Astra's OK: rea_ (White Hat Lab's REA), light_hive_ (the Light Hive server) and unity_ (Unity Stable's MCP for Unity), servers on this PC only, with list_pet_tools showing which answer. It runs on Node.js with the MCP SDK and zod, installed only in its own folder (mcp/, npm ci), so the hub stays dependency-free (mcp/server-20261026.mjs, mcp/pet-tools-relay-20261128.mjs; docs/astras-pet-os-mcp-20261026.md)."
     },
     {
       "id": "farm-pets",
@@ -1026,7 +1026,7 @@
       "state": "now",
       "layer": 6,
       "category": "MCP server",
-      "job": "Third-party program (morluto/rea, MIT): REA (Reverse Engineer Anything), an MCP server for reverse engineering programs, packages and web pages, registered with Claude Code on Astra's PC (2026-11-20). White Hat Lab keeps the master of its reverse-engineer-anything skill (white-hat-lab#12). Used only on things Astra owns or is allowed to test.",
+      "job": "Third-party program (morluto/rea, MIT): REA (Reverse Engineer Anything), an MCP server for reverse engineering programs, packages and web pages, registered with Claude Code on Astra's PC (2026-11-20). White Hat Lab keeps the master of its reverse-engineer-anything skill (white-hat-lab#12). Used only on things Astra owns or is allowed to test. Since 2026-11-28 the seat reaches it through The Farm's MCP server as its rea_ tools (one connector, Astra's answer), not as a connector of its own.",
       "does": "Takes apart programs, packages and web pages to see what they really do."
     },
     {
@@ -2562,7 +2562,7 @@
       "state": "planned",
       "layer": 6,
       "category": "Unity package",
-      "job": "Coplay's free MCP for Unity (MIT): a Unity package plus a small Python helper (run by uv) that lets Claude Code and Codex read and change the open Unity editor, through a connection on this PC only. Unity's own MCP needs Unity 6, which VRChat does not support, so this is the one for Astra's 2022.3 projects (Astra, 2026-11-08: all recommended). Set up 2026-11-08: in Liminal Doors (from OpenUPM, because Unity's git route fails on D:), uv on the PC, UnityMCP in Claude Code and Codex. Planned until the first check with Unity open.",
+      "job": "Coplay's free MCP for Unity (MIT): a Unity package plus a small Python helper (run by uv) that lets Claude Code and Codex read and change the open Unity editor, through a connection on this PC only. Unity's own MCP needs Unity 6, which VRChat does not support, so this is the one for Astra's 2022.3 projects (Astra, 2026-11-08: all recommended). Set up 2026-11-08: in Liminal Doors (from OpenUPM, because Unity's git route fails on D:), uv on the PC, UnityMCP in Claude Code and Codex. Planned until the first check with Unity open. Since 2026-11-28 Claude reaches it through The Farm's MCP server as its unity_ tools (one connector).",
       "does": "Lets Claude and Codex work inside the open Unity editor."
     },
     {
@@ -8516,7 +8516,7 @@
       "to": "unity-mcp",
       "carries": "directs",
       "state": "planned",
-      "why": "UnityMCP in Claude Code's user settings (2026-11-08); it answers only while Unity is open."
+      "why": "UnityMCP was in Claude Code's user settings (2026-11-08); since 2026-11-28 Claude reaches it through The Farm's MCP server (unity_, one connector). It answers only while Unity is open."
     },
     {
       "from": "codex",
@@ -8601,6 +8601,20 @@
       "carries": "opens",
       "state": "now",
       "why": "White Hat Weasel uses REA through its reverse-engineer-anything skill when a check needs a program taken apart (white-hat-lab#12, 2026-11-20); only on what Astra owns or may test. Listed in Flash Audit round 67 (A54)."
+    },
+    {
+      "from": "astras-pet-os-mcp",
+      "to": "rea",
+      "carries": "opens",
+      "state": "planned",
+      "why": "The Farm's MCP server starts REA and carries its tools as rea_ for White Hat Lab (one connector, Astra, 2026-11-28); planned until a new chat calls one through it."
+    },
+    {
+      "from": "astras-pet-os-mcp",
+      "to": "unity-mcp",
+      "carries": "opens",
+      "state": "planned",
+      "why": "The Farm's MCP server carries MCP for Unity's tools as unity_ for Unity Stable while Unity is open (one connector, Astra, 2026-11-28); planned until a new chat calls one through it."
     },
     {
       "from": "white-hat-lab",
@@ -10424,6 +10438,30 @@
         "x": "yes",
         "status": "written",
         "how": "Run them and read what they show; never rewrite a program made by others."
+      },
+      {
+        "id": "seat-one-connector",
+        "who": "The agent in the seat, through The Farm's MCP server (the one connector)",
+        "level": [
+          "L3"
+        ],
+        "subjects": [
+          "id:claude-code",
+          "id:codex"
+        ],
+        "on": "the pets' own MCP tools switched on in mcp/pet-tools-20261128.json: White Hat Lab's REA, the Light Hive server's lights and Unity Stable's MCP for Unity, on this PC only",
+        "resources": [
+          "id:astras-pet-os-mcp",
+          "id:rea",
+          "id:unity-mcp",
+          "id:rgbee"
+        ],
+        "r": "yes",
+        "w": "yes",
+        "x": "yes",
+        "status": "written",
+        "how": "The relay (mcp/pet-tools-relay-20261128.mjs) starts or reaches only the pets whose switch is on, only servers on this PC by URL (127.0.0.1, localhost or ::1) or a program it starts on this PC (REA, whose own reach is its own), never lets a relayed tool take a farm tool's name, and writes no file; test/astras-pet-os-mcp-relay-test-20261128.mjs checks it. A switch goes on only with Astra's OK (2026-11-28: \"All recommended\"); anyone may turn one off. Those checks are code, but nothing outside the relay enforces them: it runs as you, and the carried tools can change things (Astra's lights, REA's analysis and tests). The farm's own six tools still only read. Astra approves this record by merging.",
+        "next": "Iron Gates issues the grant and keeps the switches; The Police Station watches every call through the connector."
       },
       {
         "id": "seat-devices",

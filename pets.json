@@ -622,6 +622,16 @@
             "node": "github",
             "how": "required",
             "why": "The daily round runs on GitHub Actions and reads every repo."
+          },
+          {
+            "node": "rea",
+            "how": "optional",
+            "why": "The one connector (astras-pet-os-mcp, 2026-11-28) carries REA's tools for White Hat Lab when REA is set up on this PC and its switch is on."
+          },
+          {
+            "node": "unity-mcp",
+            "how": "optional",
+            "why": "The one connector (astras-pet-os-mcp, 2026-11-28) carries MCP for Unity's tools for Unity Stable while Unity is open and its switch is on."
           }
         ]
       }
