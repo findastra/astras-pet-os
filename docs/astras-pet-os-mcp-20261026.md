@@ -1,18 +1,20 @@
 # The Astra's PetOS MCP server
 
-`the-farm-v1.0-astras-pet-os-mcp-v1.0`, a native tool of The Farm (the Friendly Farmer's pet program). It lets the agent
+`the-farm-v1.0-astras-pet-os-mcp-v1.1`, a native tool of The Farm (the Friendly Farmer's pet program). It lets the agent
 in the seat (Claude Code, Claude Desktop or Codex) read the farm from this repo's own files over MCP (Model Context
 Protocol, stdio), instead of opening and searching them by hand. Built from Astra's Cung List, item 3 (the
 `mcp-server-starter` pattern: `@modelcontextprotocol/sdk`, zod input schemas, stdio), by Claude Opus 5.5
-(`claude-opus-5-5`), 2026-10-26.
+(`claude-opus-5-5`), 2026-10-26. Since 1.1 (2026-11-28) it is also the one connector that carries other pets' MCP
+tools ([One connector](#one-connector-astra-2026-11-28), below).
 
 ## Read only
 
 Agents control only animals, and the core changes only through a branch and Astra's OK
-([PROTECTION-RINGS.md](../PROTECTION-RINGS.md)). So the server has **no write tools**: every tool reads files, and none
-writes, runs a program or reaches the network. Every tool is marked `readOnlyHint: true`, and
+([PROTECTION-RINGS.md](../PROTECTION-RINGS.md)). So the farm's own six tools are **read only**: every one reads files,
+and none writes, runs a program or reaches the network. Every one is marked `readOnlyHint: true`, and
 `test/astras-pet-os-mcp-test-20261026.mjs` fails if the server's code gains a file write, a child process or a network
-call. A write tool, if one is ever wanted, needs its own opt-in switch that is off by default, and Astra's (L4) OK.
+call of its own. A write tool needs its own opt-in switch that is off by default, and Astra's (L4) OK: the pet tools
+it carries since 1.1 are exactly that, one switch per pet, turned on by Astra on 2026-11-28 (below).
 
 - `get_rule` reads only the rule files in its list (AGENTS.md, CLAUDE.md, PROTECTION-RINGS.md, TOOLS-AND-TRICKS.md,
   PET-PROGRAM-FRAMEWORK.md, INTELLIGENCE-LEVELS.md, PET-WORDS.md, PET-FILES.md, SECURITY.md, INSTALL.md). It never
@@ -23,7 +25,51 @@ call. A write tool, if one is ever wanted, needs its own opt-in switch that is o
 
 | | R | W | X | Status |
 |---|---|---|---|---|
-| The server, on the hub's files | yes | – | – | Rule only (it runs as Astra; the test above guards the code) |
+| The server's own six tools, on the hub's files | yes | – | – | Rule only (it runs as Astra; the test above guards the code) |
+| The seat, through this connector, on the switched-on pets' tools | yes | yes | yes | Rule only (the switches and the this-PC check are code, tested below, but the relay runs as Astra) |
+
+## One connector (Astra, 2026-11-28)
+
+Astra, 2026-11-28, looking at Claude's list of connectors: "These shouldn't be connectors. Only [PetOS] should be a
+connector. REA is supposed to be a tool of [White Hat Lab]." Then "All recommended" on the deck "One Connector
+Questions". Claude lists every MCP server it is given as its own connector and has no switch that hides one, so this
+server now carries the other pets' MCP tools itself (`mcp/pet-tools-relay-20261128.mjs`), and their own entries leave
+Claude's settings. To an engineer this is an **MCP gateway** (aggregating proxy): one server in front of several.
+
+| Prefix | Pet program (pet) | Its tool | Kind | How the relay reaches it |
+|---|---|---|---|---|
+| `rea_` | White Hat Lab (White Hat Weasel) | REA (morluto/rea) | third-party program | starts it, as Claude did: `node <REA folder>\scripts\rea.mjs mcp` |
+| `light_hive_` | Light Hive (RGBee) | the Light Hive server's own `/mcp` | native program | over HTTP on this PC, while the server runs |
+| `unity_` | Unity Stable (Unity Unicorn) | MCP for Unity | third-party program | over HTTP on this PC, while Unity is open with its server started |
+
+- **One switch per pet**, in `mcp/pet-tools-20261128.json` (the core): a switch goes `on` only with Astra's OK; anyone
+  may turn one off. A pet whose switch is off is never started or reached. Pet and program names come from
+  `pet-programs.json` by repo, never from this list.
+- **Addresses stay on the PC.** Ports and paths live in
+  `%USERPROFILE%\Documents\Astra's PetOS Data\astras-pet-os\mcp-pet-servers-20261128.json` (or the file
+  `ASTRAS_PET_OS_MCP_PET_SERVERS` names; `none` means no addresses), never in this public repo. Its shape, with the
+  ports left out here; `"node"` means the Node that runs this server, and `%VARIABLES%` are filled in:
+
+  ```json
+  {
+    "rea": { "command": "node", "args": ["%USERPROFILE%\\Documents\\rea\\scripts\\rea.mjs", "mcp"] },
+    "light-hive": { "url": "http://127.0.0.1:<port>/mcp" },
+    "unity": { "url": "http://127.0.0.1:<port>/mcp" }
+  }
+  ```
+- **This PC only.** A URL must be `127.0.0.1`, `localhost` or `::1`; any other host is refused.
+- **Names.** Each tool keeps its own name behind the prefix (in Claude: `mcp__astras-pet-os__light_hive_set_color`), and
+  its description starts with the pet program and tool ("Light Hive · Light Hive server: ..."). Its own input schema
+  and annotations pass through. A name longer than Claude's 64 characters allow is left out and listed by
+  `list_pet_tools`.
+- **Starting.** The server waits up to 8 seconds for the pet servers (REA takes about 7 to start). One that answers
+  later, or comes back after it stopped (Unity opened, the Light Hive server restarted), is tried again after 1 minute,
+  then 2, 4 and so on up to 10, and its tools arrive with `tools/list_changed`. A call to a pet whose server is down
+  answers at once with a plain error naming it.
+- **Instructions.** The connector's instructions name the switches and pass on each connected pet server's own
+  instructions (REA's rules about untrusted content, Light Hive's flash rule).
+- **What it can do.** The farm's six tools still only read. The carried tools can change things (Astra's lights, REA's
+  analysis and tests on what she owns): that is what Astra switched on, and each pet's own rules still apply.
 
 ## Tools
 
@@ -35,6 +81,8 @@ call. A write tool, if one is ever wanted, needs its own opt-in switch that is o
 | `list_open_handoffs` | `for` (optional): `claude`, `codex`, `any`, `farmer`, ... | Cards in `handoffs/` whose status is not done (`done when ... merges` still counts as open), newest first |
 | `get_rule` | `name`, `file` (optional, default `AGENTS.md`) | One section by its heading (exact, then its start, then any part; dates in brackets are ignored), up to the next heading of its level |
 | `list_rules` | `file` (optional) | The headings `get_rule` can return |
+| `list_pet_tools` | none | The pets' tools this connector carries: each pet program, its prefix, its switch, its server's state (connected, not answering, no address, refused, off), its tool count, any names left out, and its own instructions |
+| `rea_*`, `light_hive_*`, `unity_*` | that tool's own | That pet's own tool, carried (One connector, above) |
 
 Resources: `astras-pet-os://pet-programs.json`, `astras-pet-os://rules/<file>` for each rule file, and
 `astras-pet-os://handoffs/<card>.md` for each card.
@@ -113,8 +161,20 @@ server with the SDK's own client, in-process and over stdio, and calls every too
 `mcp\` and is skipped with that reason when the install is missing. `ASTRAS_PET_OS_MCP_REQUIRE_SDK=1` makes a missing
 install fail instead (the register script sets it). `npm test` in `mcp\` runs the same file.
 
+`test/astras-pet-os-mcp-relay-test-20261128.mjs` checks the one connector: the switches (names from the one list, no
+address, port or path in the repo), the this-PC rule, that a switched-off pet is never started, the name limit, and,
+with the SDK, the whole gateway against stand-in pet servers in memory: listing, a call reaching its pet's server
+under its own name, a server that is not answering arriving later with `tools/list_changed`, and one that went away
+answering with a plain error. It never starts REA, never reaches a light and never opens Unity; the stdio tests set
+`ASTRAS_PET_OS_MCP_PET_SERVERS=none`.
+
 ## Not done yet
 
+- One connector (1.1, 2026-11-28): checked here with stand-in pet servers, and against the real REA and Light Hive
+  server's tool lists (255 and 4 tools, read only; no tool called). Writing the address file on Astra's PC, taking the
+  separate `rea`, `light-hive` and `UnityMCP` entries out of Claude's settings, and the first call through the
+  connector in a new chat come after the merge; until then those three stay as they are. Codex keeps its own
+  `unityMCP` entry until Astra says otherwise.
 - Registered on Astra's PC on 2026-11-11 (hub card 319). The script was started through Explorer, so it ran outside the
   Claude app; its log ended with exit 0. Claude Code got it at user scope through the Claude app's own `claude.exe`, and
   Codex through `config.toml`. Claude Desktop was skipped: `%APPDATA%\Claude` does not exist outside the app's package.
