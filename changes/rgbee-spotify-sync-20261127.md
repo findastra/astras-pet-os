@@ -292,6 +292,11 @@ the first section, also make those devices look like tools like the other sectio
   `POST /dbd/moment {"moment": …}` and says the server's answer; Chase is a toggle (`chase`, then `chase-end`, shown as
   "End the chase" while `live.dbd.chasing`). The playing one is lit (`live.dbd.moment`). The row is dimmed, with the
   reason, while DBD isn't on. Nothing in the game sets the shows off yet: that waits on her yes to screen reading.
+- **Watching the game** (light-hive-server 1.27.0, after Astra's yes to Light Hive reading her DBD window): the DBD
+  box has a switch, "Watch the game for its moments" (`dbd_eyes` on or off; Reset leaves it as she set it), and a line
+  saying what it sees (`live.dbd.eyes`): watching now or not (only while Dead by Daylight is in front and DBD is on),
+  the generators left, and the last moment it saw ("last seen: Generator at 04:05:12"), with any problem in amber.
+  `great` gets its label, Great skill check.
 
 ## light-hive-server 1.21.0 (later 2026-11-27)
 

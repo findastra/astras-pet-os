@@ -100,6 +100,8 @@ p>.why{display:block;margin-top:2px}
 .trybox.unused>:not(.why){opacity:.4}
 .trys{display:flex;flex-wrap:wrap;gap:6px}
 .chip.try{padding:5px 12px}
+.eyesbox{display:grid;gap:2px;padding:0 8px}
+.eyesbox .why{display:block}
 .chip.try[aria-pressed=true]{border-color:#ff2a2a;background:rgba(255,20,20,.16);box-shadow:0 0 0 2px #ff2a2a,0 0 14px rgba(255,20,20,.4)}
 .go{font-weight:700;border:0;border-radius:999px;padding:9px 20px;background:var(--c);color:#050507;
   box-shadow:0 0 18px color-mix(in srgb,var(--c) 55%,transparent)}
@@ -321,6 +323,12 @@ select{font:inherit;font-size:15px;color:var(--ink);background:#101016;border:1p
       <span class="hint">Try a game moment’s show: each plays once over DBD’s red, then DBD comes back. Chase strobes until you click it again (90 s at most).</span>
       <div class="trys" id="dbdTry" role="group" aria-label="Try a game moment’s show"></div>
     </div>
+    <!-- 1.27.0 (Astra said yes to Light Hive reading her DBD window): it watches the game's picture for the moments. -->
+    <div class="eyesbox" id="dbdEyesBox" hidden>
+      <label class="choice switch"><span><input type="checkbox" id="dbdEyes"> Watch the game for its moments</span>
+        <span class="hint">While Dead by Daylight is the window in front and DBD is on, it looks at the generator counter, the score pop-ups, the action bar and the Endgame bar, and plays each moment’s show. Nothing is kept, and the game’s memory is never read.</span></label>
+      <p class="hint" id="dbdEyesSaid" role="status"></p>
+    </div>
     <div class="sliders" id="dbdFeel"></div>
   </section>
 
@@ -340,7 +348,7 @@ select{font:inherit;font-size:15px;color:var(--ink);background:#101016;border:1p
   <details class="about">
     <summary>More details</summary>
     <dl>
-      <dt>What it is</dt><dd>The storm and Light Hive’s other themes react to whatever Voicemeeter plays (its A-bus meters), so Spotify on the PC drives the lightning. This page holds the spotify-sync show’s settings: start and stop, reset to default and a random mix; a cyan ring on every setting the show uses right now (the others dimmed, with the reason); a box for each device saying which part of the song it follows (kick and bass, bass line, vocals and melody, snares and claps, hi-hats and cymbals, every beat, the tempo or the song’s sections), how bright it flashes and, in Ping-pong, its side (the Light Strip’s box holds its stretches and what it does without Bluetooth: its own Govee music mode, the show through Govee’s cloud, or dark; the mouse pad is only the metronome, and its box shows it ticking; a Govee light’s box says when it runs one of Govee’s own effects), and the APC64’s look (changing with the song, bars, drums, steps, session or a snake); the DBD button (every light dim red and the keyboard breathing red; by itself while Dead by Daylight runs) and, in its box under More settings, a Try button for each game moment’s show (the round start, a generator, a reward, an achievement, Sable’s perk, the exit gates powered, a gate opened, a totem cleansed, an escape, a chase); presets (Black spots first, then Synesthesia, Patterns with the song and Song structure); four colour boxes (synesthesia, colour groups, the palette, part colours) with the one in use ringed; and, under More settings, everything else: Govee’s own effects (which Govee lights run effects from the Govee app at drops, rainbow moments and new phrases, for how long, how bright, and which effects), the wall line (changing with the music’s pace, or segments, wave, chase, fill, halves, stack, comet, snake or roll), the keyboard’s picture (changing with the song, ripple, sparkle, sweep, gradient, chase, fill, halves, comet, snake, roll or solid; no bars), one-colour moments, colours that slow down when calm, rainbows at drops or new sections, colour scaling, the song colour converter (each song its own colours), how many colours the room shares each section, white strobes on drops and hard kicks, flash, base and hold, how many beats it finds and the shortest gap. The live view shows the song playing and its colours, the notes it hears, its BPM, sections, drops and accents, the mouse pad’s metronome, the five parts (each with the hits it has counted since the server started), the 15-section line and what the show is doing now (its pace, the strip’s and keyboard’s patterns, the room’s colours, the Squiggle and the APC64).</dd>
+      <dt>What it is</dt><dd>The storm and Light Hive’s other themes react to whatever Voicemeeter plays (its A-bus meters), so Spotify on the PC drives the lightning. This page holds the spotify-sync show’s settings: start and stop, reset to default and a random mix; a cyan ring on every setting the show uses right now (the others dimmed, with the reason); a box for each device saying which part of the song it follows (kick and bass, bass line, vocals and melody, snares and claps, hi-hats and cymbals, every beat, the tempo or the song’s sections), how bright it flashes and, in Ping-pong, its side (the Light Strip’s box holds its stretches and what it does without Bluetooth: its own Govee music mode, the show through Govee’s cloud, or dark; the mouse pad is only the metronome, and its box shows it ticking; a Govee light’s box says when it runs one of Govee’s own effects), and the APC64’s look (changing with the song, bars, drums, steps, session or a snake); the DBD button (every light dim red and the keyboard breathing red; by itself while Dead by Daylight runs) and, in its box under More settings, a switch to let it watch the game for those moments (with a line saying what it sees) and a Try button for each game moment’s show (the round start, a generator, a great skill check, a reward, an achievement, Sable’s perk, the exit gates powered, a gate opened, a totem cleansed, an escape, a chase); presets (Black spots first, then Synesthesia, Patterns with the song and Song structure); four colour boxes (synesthesia, colour groups, the palette, part colours) with the one in use ringed; and, under More settings, everything else: Govee’s own effects (which Govee lights run effects from the Govee app at drops, rainbow moments and new phrases, for how long, how bright, and which effects), the wall line (changing with the music’s pace, or segments, wave, chase, fill, halves, stack, comet, snake or roll), the keyboard’s picture (changing with the song, ripple, sparkle, sweep, gradient, chase, fill, halves, comet, snake, roll or solid; no bars), one-colour moments, colours that slow down when calm, rainbows at drops or new sections, colour scaling, the song colour converter (each song its own colours), how many colours the room shares each section, white strobes on drops and hard kicks, flash, base and hold, how many beats it finds and the shortest gap. The live view shows the song playing and its colours, the notes it hears, its BPM, sections, drops and accents, the mouse pad’s metronome, the five parts (each with the hits it has counted since the server started), the 15-section line and what the show is doing now (its pace, the strip’s and keyboard’s patterns, the room’s colours, the Squiggle and the APC64).</dd>
       <dt>How it works</dt><dd>Press Start the show and play something on Spotify on this PC. The device boxes at the top say which part of the song each device follows: the kick and bass, the bass line, vocals and melody, snares and claps, hi-hats and cymbals, every beat, the tempo or the song’s sections. Song structure gives each device its job (the wall line the hard hits, snares and kick; Squiggle, the mic and the headset the vocals; the keyboard the hats in ripples, the mouse pad an even metronome, the Mirror the sections) and each part its own colour family. Synesthesia colours each part by the notes it hears, in rainbow order through the scale (C red, D orange, E yellow, F green, G cyan, A blue, B violet, the sharps between) and paler as the melody sits higher, after the pitch-class synesthesia studies Paper Girl’s chromesthesia quiz cites (Itoh et al. 2017; Ward, Huckstep and Tsakanikos 2006). Patterns with the song lets the wall line and the keyboard change pattern with the music’s pace: calm stretches roll slowly, steady ones flash on the hits, loud ones and drops snake, comet and chase. The room shares a few colours each section, colours hold longer when it’s calm, now and then the whole room goes one colour, and a rainbow runs through every light at a drop. The APC64’s pads show the bars. Pick a preset or change any setting: it goes to the lights straight away and is saved on the PC. In Pulse every light sits dark (or at Base) and flashes on its own part’s hits; White patterns does it in white, to learn the patterns first. The live view shows what the server hears: the song’s tempo in the dot, its sections, drops and accents, the five parts (a part’s bar lights up on its hits), the line from the lowest to the highest notes, and what the show is doing now (the pace, the strip’s and the keyboard’s patterns, the room’s colours, the Squiggle and the APC64).</dd>
       <dt>Where it comes from</dt><dd>Light Hive’s server on this PC (findastra/rgbee <code>server/</code>, light-hive-server 1.5.0 and later; findastra/rgbee#17, not merged yet). It hears Windows’ loopback of the default speakers (Voicemeeter Input on this PC, where Spotify plays), splits the sound into bands and finds the beats. Nothing is recorded or saved. The APC64’s pads are lit through its DAW port (the protocol from github.com/esazhin/apc64-control, not Akai’s); the server hands the APC64 back to Ableton whenever the show stops. Only your PC’s copy of this page reaches it; the live site only previews.</dd>
       <dt>Your rules</dt><dd>2026-11-27: every beat changes the colour, parts of the line answer different parts of the sound, the line is the wave length, lots of settings to experiment with, solid blocks; dim lighting with bright flashes on the beats, one colour across larger sections, plain white to learn the patterns; more patterns and longer runs, sometimes only one colour; colours that slow down in some stretches and fit together; no bars on the keyboard (they’re on the APC64 now); snakes, rainbows and gradual rolls; the mouse pad just the tempo; more than one colour on the Squiggle. Fast strobing is on by your choice: you lifted Light Hive’s flash limit for your own room on 2026-11-27 (it was three a second, then six), so the lights can change every 40 ms. This page’s own preview changes about eight times a second at most, and a lit bar stays on at least 170 ms, and nothing on it moves when your computer asks for less motion.</dd>
@@ -473,11 +481,11 @@ const GOVEE = { music: ['Energic', 'Rhythm', 'Spectrum', 'Rolling', 'Separation'
 // server's and still changing (Astra, 2026-11-29: white and red for the everyday ones, colour only for the big ones),
 // so the page doesn't describe it. A moment the server adds later gets a button under its own name. Chase is a toggle
 // (chase, then chase-end).
-const MOMENTS = [['start', 'Round start'], ['gen', 'Generator'], ['reward', 'Reward'], ['achievement', 'Achievement'], ['perk', 'Sable’s perk'],
+const MOMENTS = [['start', 'Round start'], ['gen', 'Generator'], ['great', 'Great skill check'], ['reward', 'Reward'], ['achievement', 'Achievement'], ['perk', 'Sable’s perk'],
   ['endgame', 'Exit gates powered'], ['gate', 'Gate opened'], ['totem', 'Totem cleansed'], ['escape', 'Escape'],
   ['chase', 'Chase', 'Strobes until you click it again (90 s at most).']];
 let momentSig = '';
-const DBD_KEYS = ['dbd', 'dbd_brightness', 'dbd_peak', 'dbd_breath_s'];
+const DBD_KEYS = ['dbd', 'dbd_brightness', 'dbd_peak', 'dbd_breath_s', 'dbd_eyes'];
 const GOVEE_KEYS = ['strip_cloud', 'strip_music', 'govee_fx', 'govee_fx_lights', 'govee_fx_beats', 'govee_fx_every', 'govee_fx_brightness', 'govee_fx_loud', 'govee_fx_calm', 'govee_fx_rainbow'];
 const spaced = (v) => String(v).replace(/^music:\s*/i, '').replace(/([a-z])([A-Z])/g, '$1 $2');   // "music:DayAndNight" → "Day And Night"
 // Which kind of hit each part counts (1.22.0, options.part_kinds), for live.hit_stages.
@@ -556,7 +564,7 @@ const DEFAULTS = { mode: 'pulse', line: 'auto', scale: 'blocks', colors_by: 'gro
   strip_cloud: 'music', strip_music: 'Rhythm', govee_fx: 'moments', govee_fx_lights: ['squiggle', 'mirror'], govee_fx_beats: 16, govee_fx_every: 2, govee_fx_brightness: 0,
   govee_fx_loud: ['Electro Dance', 'Poppin', 'Disco', 'Dance Party', 'Fireworks', 'Party', 'Crazy', 'Rush', 'Energetic', 'Flash'],
   govee_fx_calm: ['Aurora', 'Flow', 'Meteor', 'Wave', 'Deep sea', 'Starry Sky'], govee_fx_rainbow: ['Rainbow-B', 'Rainbow'],
-  dbd_brightness: 3, dbd_peak: 35, dbd_breath_s: 4,
+  dbd_brightness: 3, dbd_peak: 35, dbd_breath_s: 4, dbd_eyes: 'on',
   assign: { strip: 'bass', mirror: 'section', squiggle: 'mid', keyboard: 'treble', razer: 'mid', mousepad: 'tempo' },
   side: { strip: 'A', keyboard: 'A', mirror: 'B', squiggle: 'B', razer: 'B', mousepad: 'A' } };
 // A preset's assign or side names only the lights it changes; the others keep theirs.
@@ -654,6 +662,7 @@ function clean(s) {
   out.govee_fx_lights = GOVEE.lights.filter((l) => (Array.isArray(s.govee_fx_lights) ? s.govee_fx_lights : DEFAULTS.govee_fx_lights).includes(l));
   out.govee_fx_brightness = int(s.govee_fx_brightness, 0, 100, DEFAULTS.govee_fx_brightness);
   for (const [k] of FX_LISTS) out[k] = fxNames(s[k], DEFAULTS[k]);
+  out.dbd_eyes = one(s.dbd_eyes, ['on', 'off'], DEFAULTS.dbd_eyes);   // 1.27.0: watching the game's picture
   return out;
 }
 const pick = (s, keys) => Object.fromEntries(keys.map((k) => [k, s[k]]));
@@ -709,6 +718,7 @@ function gate() {
   $('pick-strip_music').closest('label').hidden = !has('strip_music');
   $('goveeCard').hidden = !has('govee_fx');
   $('dbdCard').hidden = !has('dbd'); $('dbd').hidden = !serverKeys.has('dbd');   // the button needs the running server
+  $('dbdEyesBox').hidden = !serverKeys.has('dbd_eyes');
   tell();
 }
 // The server's own note colours (1.21.0, options.note_colors: 12 colours, C to B), so the key can't drift from the lights.
@@ -929,6 +939,7 @@ function build() {
   goveeOptions();
   lightRows(); noteKey(); brightRows();
   $('songColors').addEventListener('change', () => change({ song_colors: $('songColors').checked }));
+  $('dbdEyes').addEventListener('change', () => change({ dbd_eyes: $('dbdEyes').checked ? 'on' : 'off' }));
   // Each colour box's Use button: colours come from it (in Pulse, where colours come from one of these).
   for (const box of document.querySelectorAll('.usebtns')) {
     const ways = box.dataset.ways.split(' ');
@@ -1097,6 +1108,7 @@ function fill() {
   const bc = $('bandColors'); bc.replaceChildren();
   S.band_colors.forEach((c, i) => { const sw = swatch(c, BANDS[i] + ' colour', (v) => change({ band_colors: S.band_colors.map((x, j) => (j === i ? v : x)) }), null); sw.append(el('span', null, BANDS[i])); bc.append(sw); });
   $('songColors').checked = S.song_colors;
+  $('dbdEyes').checked = S.dbd_eyes === 'on';
   renderGroups();
   for (const b of document.querySelectorAll('[data-way]')) b.setAttribute('aria-pressed', String(S.mode === 'pulse' && S.colors_by === b.dataset.way));
   for (const b of document.querySelectorAll('[data-preset]')) {
@@ -1413,6 +1425,21 @@ function drawLive() {
     box.classList.toggle('unused', !lit);
     let w = box.querySelector(':scope > .why'); if (!w) { w = el('span', 'why'); box.append(w); }
     w.textContent = lit ? '' : 'Not now: the shows play only while DBD is on (the DBD button at the top).'; }
+  // What DBD's eyes see (1.27.0, live.dbd.eyes): whether it is watching, the generators left, the last moment it saw.
+  { const e = dbd && dbd.eyes && typeof dbd.eyes === 'object' ? dbd.eyes : null, es = $('dbdEyesSaid');
+    const txt = (v, n) => (typeof v === 'string' ? v.slice(0, n) : '');
+    const gens = txt(e && e.gens_left, 12), last = txt(e && e.last, 60), problem = txt(e && e.problem, 160);
+    const lm = /^([a-z][a-z-]{0,23}) at (\d{1,2}:\d{2}(?::\d{2})?)$/.exec(last);
+    const lastSaid = lm ? ((MOMENTS.find((x) => x[0] === lm[1]) || [, lm[1]])[1] + ' at ' + lm[2]) : last;
+    const bits = [];
+    if (e && S.dbd_eyes !== 'off') {
+      bits.push(e.looking === true ? 'Watching the game now' : 'Not watching right now: it watches only while Dead by Daylight is in front and DBD is on');
+      if (gens) bits.push(/^\d$/.test(gens) ? gens + (gens === '1' ? ' generator left' : ' generators left') : 'counter: ' + gens);
+      if (lastSaid) bits.push('last seen: ' + lastSaid);
+    } else if (e) bits.push('Not watching: switched off.');
+    es.textContent = bits.join(' · ') + (bits.length && !/\.$/.test(bits[bits.length - 1]) ? '.' : '');
+    let w = es.querySelector('.why'); if (!w) { w = el('span', 'why'); es.append(w); }
+    w.textContent = problem && S.dbd_eyes !== 'off' ? 'Problem: ' + problem : ''; }
   // The Light Strip's own line says how it is reached now: on Govee's cloud it is a second behind and slow to stop.
   const sn = $('note-strip');
   if (sn) sn.textContent = !stripCloud() ? 'H619E · 15 sections over Bluetooth' : 'H619E · Bluetooth isn’t connected, so ' + stripAway();
@@ -1477,7 +1504,7 @@ $('dbd').addEventListener('click', () => {
 $('defaults').addEventListener('click', () => {
   // Every brightness stays hers (Astra after 1.21.0: "make dimmer"): Brightness, Flash, Base, each light's, Between hits
   // Govee's effects' and DBD's.
-  const { brightness, flash, base, light_brightness, bed, govee_fx_brightness, dbd_brightness, dbd_peak, ...rest } = DEFAULTS;
+  const { brightness, flash, base, light_brightness, bed, govee_fx_brightness, dbd_brightness, dbd_peak, dbd_eyes, ...rest } = DEFAULTS;
   for (const k of [...GOVEE_KEYS, ...DBD_KEYS]) if (serverKeys.size && !serverKeys.has(k)) delete rest[k];
   S = clean({ ...S, ...rest }); Object.assign(pending, pick(S, Object.keys(rest))); fill(); drawLive();
   post(null, 'Back to the starting settings (every brightness stays as you set it).');
