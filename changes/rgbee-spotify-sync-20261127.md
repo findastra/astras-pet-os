@@ -233,6 +233,11 @@ the first section, also make those devices look like tools like the other sectio
   System Map's `job` for `spotify-sync-tool` is the one-line summary, and the long words (brought up to date: Black
   spots first, the APC64's looks, what folds under More settings) are the first entry, **What it is**, in the page's
   own **More details** fold at the bottom.
+- **The mouse pad is the metronome and nothing else** (Astra, 2026-11-28: "the mouse pad i just want metronome, nothing
+  else"): its box says Follows **Metronome**, with no part list and no Ping-pong side, only its brightness; Random mix
+  already kept it on the metronome, and if the server has it on anything else the page puts it back, once per load.
+  (light-hive-server already plays it in Pulse as the metronome only: one colour a song, never a strobe, a one-colour
+  moment, a rainbow or a section's colours. In the older shows it still takes the palette colours.)
 
 ## light-hive-server 1.21.0 (later 2026-11-27)
 
