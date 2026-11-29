@@ -1,0 +1,32 @@
+{
+  "about": "The other pets' MCP tools that The Farm's MCP server carries, one switch per pet, so Claude and Codex list one connector (astras-pet-os) instead of one per pet program. Astra (L4), 2026-11-28, on the deck \"One Connector Questions\": \"All recommended\". A switch goes on only with Astra's OK; anyone may turn one off. Pet and program names come from pet-programs.json by repo. Addresses stay on the PC, never here (see docs/astras-pet-os-mcp-20261026.md, \"One connector\").",
+  "pets": [
+    {
+      "id": "rea",
+      "repo": "white-hat-lab",
+      "tool": "REA",
+      "kind": "third-party program",
+      "prefix": "rea_",
+      "on": true,
+      "ok": "Astra, 2026-11-28"
+    },
+    {
+      "id": "light-hive",
+      "repo": "rgbee",
+      "tool": "Light Hive server",
+      "kind": "native program",
+      "prefix": "light_hive_",
+      "on": true,
+      "ok": "Astra, 2026-11-28"
+    },
+    {
+      "id": "unity",
+      "repo": "unity-unicorn",
+      "tool": "MCP for Unity",
+      "kind": "third-party program",
+      "prefix": "unity_",
+      "on": true,
+      "ok": "Astra, 2026-11-28"
+    }
+  ]
+}

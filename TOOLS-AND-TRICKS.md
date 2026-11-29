@@ -127,14 +127,14 @@ runs, by pet program number. Generated from `system-map.json` and `pet-programs.
 data, never this table. Private pets (Health Hummy, Finance Finch) and private repos are left out.
 
 <!-- registry:start (generated from system-map.json by scripts/system-map-20261012.mjs; do not edit by hand) -->
-477 rows: 23 native programs, 201 native tools, 34 native tricks, 219 third-party programs. A pet program itself is listed in [PET-PROGRAMS.md](PET-PROGRAMS.md); a third-party program is listed once for each pet program that runs it.
+479 rows: 23 native programs, 201 native tools, 34 native tricks, 221 third-party programs. A pet program itself is listed in [PET-PROGRAMS.md](PET-PROGRAMS.md); a third-party program is listed once for each pet program that runs it.
 
 | # | Pet | Pet program | Kind | Name | Label | State |
 |---|---|---|---|---|---|---|
 | 1 | Friendly Farmer | The Farm | native program | Astra’s PetOS System Map | `the-farm-v1.0-astras-pet-os-system-map-v1.0` | Works today |
 | 1 | Friendly Farmer | The Farm | native program | How to Take Care of Your Farm! | `the-farm-v1.0-beginner-guide-v1.0` | Works today |
 | 1 | Friendly Farmer | The Farm | native program | Startup Star | `the-farm-v1.0-startup-star-v1.0` | Works today |
-| 1 | Friendly Farmer | The Farm | native tool | astras-pet-os-mcp | `the-farm-v1.0-astras-pet-os-mcp-v1.0` | Works today |
+| 1 | Friendly Farmer | The Farm | native tool | astras-pet-os-mcp | `the-farm-v1.0-astras-pet-os-mcp-v1.1` | Works today |
 | 1 | Friendly Farmer | The Farm | native tool | click-check | `the-farm-v1.0-click-check-v1.0` | Works today |
 | 1 | Friendly Farmer | The Farm | native tool | daily-rounds | `the-farm-v1.0-daily-rounds-v1.0` | Works today |
 | 1 | Friendly Farmer | The Farm | native tool | farm-pets | `the-farm-v1.0-farm-pets-v1.0` | Works today |
@@ -166,8 +166,10 @@ data, never this table. Private pets (Health Hummy, Finance Finch) and private r
 | 1 | Friendly Farmer | The Farm | third-party program | Web browser (WebGL) |  | Works today |
 | 1 | Friendly Farmer | The Farm | third-party program | Canva |  | Missing: needs planning |
 | 1 | Friendly Farmer | The Farm | third-party program | Epic Games Launcher |  | Missing: needs planning |
+| 1 | Friendly Farmer | The Farm | third-party program | MCP for Unity 10.3.0 |  | Planned |
 | 1 | Friendly Farmer | The Farm | third-party program | OBS Studio |  | Missing: needs planning |
 | 1 | Friendly Farmer | The Farm | third-party program | Overwolf |  | Missing: needs planning |
+| 1 | Friendly Farmer | The Farm | third-party program | REA |  | Planned |
 | 1 | Friendly Farmer | The Farm | third-party program | Steam |  | Missing: needs planning |
 | 1 | Friendly Farmer | The Farm | third-party program | TikFinity |  | Missing: needs planning |
 | 1 | Friendly Farmer | The Farm | third-party program | TikTok LIVE Studio |  | Missing: needs planning |
