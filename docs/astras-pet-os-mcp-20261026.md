@@ -72,6 +72,11 @@ Claude's settings. To an engineer this is an **MCP gateway** (aggregating proxy)
   time only when the first never reached a server that could have run it. A call to a pet whose server is down
   answers with a plain error naming it (REA may take its start-up time first); a server that takes a call and never
   answers is given up to 30 minutes, for REA's longest analyses.
+- **Answers pass on as given.** A pet's answer reaches the chat exactly as its server sent it, and each tool's own
+  input and output schemas are listed unchanged; the relay never checks an answer against the output schema, so the
+  seat sees what it would see talking to that server directly. REA 6.9.0 declares an output schema with `result` on
+  all 255 tools and answers without it; Claude takes those answers, and the first relay (1.1.0 as merged in #461)
+  turned every one into an error. Found on Astra's PC the same day and fixed in 1.1.1, with a test (2026-11-28).
 - **Leaving.** When the chat closes the pipe, the server closes every pet connection (REA stops with it) and exits.
 - **A broken address file** never stops the connector: the farm's tools still answer, and `list_pet_tools` says why
   each pet has no address.

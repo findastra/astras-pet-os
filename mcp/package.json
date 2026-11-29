@@ -1,6 +1,6 @@
 {
   "name": "astras-pet-os-mcp",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "private": true,
   "description": "The Farm's MCP server and Astra's one connector: it reads Astra's PetOS's pet list, intelligence levels, open handoff cards and rules from this repo's own files, and carries the switched-on pets' own MCP tools (REA, the Light Hive server, MCP for Unity).",
   "license": "MIT",
