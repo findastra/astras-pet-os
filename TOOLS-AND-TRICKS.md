@@ -162,6 +162,7 @@ data, never this table. Private pets (Health Hummy, Finance Finch) and private r
 | 1 | Friendly Farmer | The Farm | third-party program | GitHub |  | Works today |
 | 1 | Friendly Farmer | The Farm | third-party program | Google Fonts |  | Works today |
 | 1 | Friendly Farmer | The Farm | third-party program | Node.js |  | Works today |
+| 1 | Friendly Farmer | The Farm | third-party program | REA |  | Works today |
 | 1 | Friendly Farmer | The Farm | third-party program | three.js r128 |  | Works today |
 | 1 | Friendly Farmer | The Farm | third-party program | Web browser (WebGL) |  | Works today |
 | 1 | Friendly Farmer | The Farm | third-party program | Canva |  | Missing: needs planning |
@@ -169,7 +170,6 @@ data, never this table. Private pets (Health Hummy, Finance Finch) and private r
 | 1 | Friendly Farmer | The Farm | third-party program | MCP for Unity 10.3.0 |  | Planned |
 | 1 | Friendly Farmer | The Farm | third-party program | OBS Studio |  | Missing: needs planning |
 | 1 | Friendly Farmer | The Farm | third-party program | Overwolf |  | Missing: needs planning |
-| 1 | Friendly Farmer | The Farm | third-party program | REA |  | Planned |
 | 1 | Friendly Farmer | The Farm | third-party program | Steam |  | Missing: needs planning |
 | 1 | Friendly Farmer | The Farm | third-party program | TikFinity |  | Missing: needs planning |
 | 1 | Friendly Farmer | The Farm | third-party program | TikTok LIVE Studio |  | Missing: needs planning |

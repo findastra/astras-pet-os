@@ -8606,15 +8606,15 @@
       "from": "astras-pet-os-mcp",
       "to": "rea",
       "carries": "opens",
-      "state": "planned",
-      "why": "The Farm's MCP server starts REA and carries its tools as rea_ for White Hat Lab (one connector, Astra, 2026-11-28); planned until a new chat calls one through it."
+      "state": "now",
+      "why": "The Farm's MCP server starts REA and carries its tools as rea_ for White Hat Lab (one connector, Astra, 2026-11-28). Claude's settings list only this connector since 2026-11-28, and a Claude chat called REA's read-only search_guidance through it (card 461)."
     },
     {
       "from": "astras-pet-os-mcp",
       "to": "unity-mcp",
       "carries": "opens",
       "state": "planned",
-      "why": "The Farm's MCP server carries MCP for Unity's tools as unity_ for Unity Stable while Unity is open (one connector, Astra, 2026-11-28); planned until a new chat calls one through it."
+      "why": "The Farm's MCP server carries MCP for Unity's tools as unity_ for Unity Stable while Unity is open (one connector, Astra, 2026-11-28); planned until a unity_ tool answers through it (Unity open)."
     },
     {
       "from": "white-hat-lab",

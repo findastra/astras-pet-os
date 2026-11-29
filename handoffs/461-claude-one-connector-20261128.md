@@ -1,4 +1,4 @@
-status: open (#461 and #462 merged, PC switch done; next: the first call in a new chat, then the REA map link)
+status: open (#461 and #462 merged, PC switch done, REA called through it; left: Unity's link, Light Hive's link)
 for: claude
 from: Claude Opus 5.5 (claude-opus-5-5), 2026-11-28
 needs: docs/astras-pet-os-mcp-20261026.md ("One connector"), docs/mcp-roadmap-20261109.md, pull request #461
@@ -13,10 +13,11 @@ Astra, 2026-11-28: "These shouldn't be connectors. Only [PetOS] should be a conn
 
 ## Ownership and state
 
-State: IN_PROGRESS (#461 and #462 merged; the PC switch done 2026-11-28; step 3 needs a chat started after it)
-Implementer: the Claude chat that opened #461 held it through the PC switch, then released it; step 3 goes to the next
-Claude chat that takes this card (writable files: this card, `system-map.json` and the generated files from `npm run build`)
-Reviewer: a separate read-only Claude reviewer (maker-checker); next action: step 3 below, in a new chat
+State: IN_PROGRESS (#461 and #462 merged; the PC switch and step 3 for REA done 2026-11-28; Unity's part waits)
+Implementer: the Claude chat that opened #461, through step 3 for REA (#463); then released. What is left (Unity's
+link once Unity answers, Light Hive's link after #403/#457) goes to the next Claude chat that takes this card (writable
+files: this card, `system-map.json` and the generated files from `npm run build`)
+Reviewer: a separate read-only Claude reviewer (maker-checker); next action: Astra's merge of #463
 
 ## What I did
 
@@ -57,6 +58,12 @@ Reviewer: a separate read-only Claude reviewer (maker-checker); next action: ste
   `.claude.json.before-one-connector-switch-20261128-215043`. Read again 6 s later: only `astras-pet-os` left. Claude
   Code 2.1.330's `claude mcp list` shows `astras-pet-os` as the only server from her settings, connected. No
   permission rule or hook in her Claude settings named the three old servers, so nothing lost a guard.
+- 2026-11-28, step 3: a new headless Claude chat (Claude Code 2.1.330) started after the switch listed exactly one
+  server from her settings, `astras-pet-os` (it made no call: that program is not signed in on its own). Then Astra
+  reconnected `astras-pet-os` in this chat, which loaded 1.1.1: `list_pet_tools` answered (REA connected, 255 tools;
+  Light Hive connected, 4; Unity not answering, closed) and `mcp__astras-pet-os__rea_search_guidance` ("electron app")
+  answered with matches and no error. No light was called. The link `astras-pet-os-mcp` → `rea` went `now` (#463);
+  the link to `unity-mcp` stays planned until a `unity_` tool answers.
 
 ## Done when
 
@@ -67,7 +74,8 @@ Reviewer: a separate read-only Claude reviewer (maker-checker); next action: ste
    `startup_timeout_sec = 30` and `tool_timeout_sec = 600`. (Done 2026-11-28.)
 3. A new chat lists one connector for these three, `list_pet_tools` answers, and one read-only pet tool answers through
    it (REA's `rea_search_guidance`, never a light): then the link from `astras-pet-os-mcp` to `rea` goes `now`. The
-   link to `unity-mcp` goes `now` only once a `unity_` tool has answered through it (Unity open).
+   link to `unity-mcp` goes `now` only once a `unity_` tool has answered through it (Unity open). (Done for REA
+   2026-11-28, #463; Unity's part waits.)
 4. The Desktop Commander plugin is off in the Claude app (Astra's switch in the app's plugin settings).
 5. Once #403/#457 rename Light Hive's map node to `light-hive-server`, a link from `astras-pet-os-mcp` to it.
 
