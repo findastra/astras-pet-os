@@ -571,7 +571,7 @@
     }
   },
   "hosts": {
-    "about": "The devices that have joined this farm (Astra, 2026-11-27: one farm across all your devices, every pet once). Each key is a System Map node in category Device, named by its kind only, never a model, computer name or address (PROTECTION-RINGS.md, known gap 12). A pet's `server` runs on exactly one host, the one named in its `host`. Astra (L4) approves every device that joins. A record, not a lock: Startup Star and the Linux package do not read `host` yet (card 451), so a farm still runs on one computer. Not the Friendly Farmer's `role: \"host\"`.",
+    "about": "The devices that have joined this farm (Astra, 2026-11-27: one farm across all your devices, every pet once). Each key is a System Map node in category Device, named by its kind only, never a model, computer name or address (PROTECTION-RINGS.md, known gap 12). A pet's `server` runs on exactly one host, the one named in its `host`. Astra (L4) approves every device that joins. Startup Star starts only the servers placed on its own device: the one named in its farm-host-20261128.json (in the farm's folder, never committed), or, without that file, the farm's only device (card 451, step 2). The Linux package does not read `host` yet and there is no lease (steps 3 and 4), so a farm runs on one computer until a device joins here. Not the Friendly Farmer's `role: \"host\"`.",
     "windows-pc": {
       "os": "windows",
       "agent": "startup-star",

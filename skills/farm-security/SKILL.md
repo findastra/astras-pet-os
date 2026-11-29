@@ -63,10 +63,14 @@ The whole `astras-pet-os` repo is the core: every change to it merges only with 
   pet exists once in it (ASTRAS_PET_OS.md, amendment of 2026-11-27). A device joins only with L4's approval. Hosts
   talk only through the farm's typed, allowlisted actions (ASTRAS_PET_OS.md, section 5.2), never through a remote shell
   a pet opens. SSH between the owner's own devices is the setup cable for L4 and the seated chat, not a pet channel.
-  Status: **written only**. The placement is recorded (`pets.json` `hosts`, and a `host` on each `server`, checked by
-  `test/pet-hosts-test-20261127.mjs`), but that is a record, not a lock: the host agents following it is **planned**
-  (card 451). Until then a farm runs on one computer: a second install on another of the owner's devices would be a
-  second farm with a copy of every pet. Hosts are named by their System Map node, by kind only (known gap 12).
+  Status: the placement is recorded (`pets.json` `hosts`, and a `host` on each `server`, checked by
+  `test/pet-hosts-test-20261127.mjs`). On Windows it is **enforced** for the servers: Startup Star starts only the ones
+  placed on its own device, named in that computer's own `farm-host-20261128.json` (never committed), or the farm's
+  only device when it has no file (card 451, step 2; proof: the star's `--self-test`). Still **planned**: the Linux
+  package following it (step 3) and a lease (step 4). Until then two computers that name the same device both start
+  its servers, and the helpers with no `server` line yet start on every computer. A device joins `hosts` (L4's
+  approval) and gets its own farm-host file before Startup Star is installed there. Never install the Linux package
+  on another of the owner's devices yet. Hosts are named by their System Map node, by kind only (known gap 12).
 - Teams and person-to-person features wait until a professional security engineer maintains the design.
 - Sharing a farm online ("flexing") is one-way publishing to GitHub Pages: never private pets, never personal data.
 - A pet from someone else (the sick cow) never runs on a farm until it is signed, checked, quarantined (read-only)
