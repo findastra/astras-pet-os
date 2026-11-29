@@ -154,7 +154,10 @@ if ($Clients -contains 'Codex') {
     $end = '# astras-pet-os-mcp:end'
     # TOML basic strings: escape backslashes and double quotes. The apostrophe in "Astra's PetOS" needs no escape here.
     $q = { param($s) '"' + ($s -replace '\\', '\\' -replace '"', '\"') + '"' }
-    $block = @($start, "[mcp_servers.$Name]", "command = $(& $q $Node)", "args = [$(& $q $Server)]", $end) -join "`r`n"
+    # 2026-11-28 (one connector): REA starts in about 7 s and some of its analyses run long; Codex's defaults
+    # (10 s to start, 60 s per call) would cut them off.
+    $block = @($start, "[mcp_servers.$Name]", "command = $(& $q $Node)", "args = [$(& $q $Server)]",
+      'startup_timeout_sec = 30', 'tool_timeout_sec = 600', $end) -join "`r`n"
     $pattern = '(?s)# astras-pet-os-mcp:start.*?# astras-pet-os-mcp:end'
     if ($text -match $pattern) {
       $text = [regex]::Replace($text, $pattern, [System.Text.RegularExpressions.MatchEvaluator] { param($m) $block })

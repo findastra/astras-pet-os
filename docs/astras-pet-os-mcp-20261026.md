@@ -84,8 +84,9 @@ Claude's settings. To an engineer this is an **MCP gateway** (aggregating proxy)
   that answered within the first 8 seconds (REA's rules about untrusted content, Light Hive's flash rule).
   `list_pet_tools` has every pet server's own instructions, for one that arrived later.
 - **Codex too.** Codex lists the same connector, so it gets these tools as well (REA with any model, Astra's deck).
-  Its own `unityMCP` entry stays until she says otherwise, so Unity's tools show twice there; give its
-  `astras-pet-os` entry `startup_timeout_sec = 30` and `tool_timeout_sec = 600`.
+  Its own `unityMCP` entry stays until she says otherwise, so Unity's tools show twice there. Its `astras-pet-os`
+  entry has `startup_timeout_sec = 30` and `tool_timeout_sec = 600` (Codex's own defaults are 10 and 60): the
+  register script writes them since 1.1.1, and they were added on Astra's PC on 2026-11-28.
 - **What it can do.** The farm's six tools still only read. The carried tools can change things (Astra's lights, REA's
   analysis and tests on what she owns): that is what Astra switched on, and each pet's own rules still apply (White
   Hat Weasel's: her OK before every test).

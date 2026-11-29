@@ -71,3 +71,6 @@ Record the merge commit, the PC switch (which entries were removed, the backup's
   tool-list paging had no cap. Docs fixed for the 30-minute call limit, command addresses and Codex. Codex getting the
   tools was already in Astra's deck answer (question 1).
 - Astra's merge OK for #461: given 2026-11-28 ("Yes, merge #461"). For the 1.1.1 fix: pending.
+- 2026-11-28: Codex's `astras-pet-os` entry got `startup_timeout_sec = 30` and `tool_timeout_sec = 600` on Astra's PC
+  (backup `config.toml.before-one-connector-20261128`; the register script writes them since 1.1.1). Claude's settings
+  backed up as `.claude.json.before-one-connector-20261128`; nothing removed yet.
