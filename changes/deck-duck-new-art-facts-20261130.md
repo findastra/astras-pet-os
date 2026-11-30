@@ -12,14 +12,16 @@ real new art.
 
 - **`pets.json`:** Deck Duck's first `checks`, so three of Deck Pond's second lights turn blue (checked, works). Each
   was really checked on 2026-11-30:
-  - the Stream Deck app: 0.13.0 connected to it;
+  - the Stream Deck app: 0.13.1 connected to it (0.13.0 before the install);
   - the Stream Deck +: its keys and knobs showed Deck Duck's pets and bar;
   - `art-link-tool`: the catch above.
 
   The rest stay "not checked yet". That includes use-my-stream-deck-tool, which needs Astra's deck in Edge to check.
-- **`INTELLIGENCE-LEVELS.md`:** Deck Duck's row. 0.13.0 has been installed since 2026-11-27 (the row said 0.12.0), and
-  the link check caught the new art. deck-duck#15 (0.13.1) is not merged yet: it puts that art in the plugin, adds
-  RGBee's and Mine Mole's new tools, and points Voicemeeter Bug's three presses at his new program.
-- **`system-map.json`:** the `stream-deck` and `art-link-tool` jobs say 0.13.0 and record the first real catch.
+- **`INTELLIGENCE-LEVELS.md`:** Deck Duck's row (it said 0.12.0). The link check caught the new art, and 0.13.1 has
+  been installed since 2026-11-30: deck-duck#15, merged on Astra's "Yes, all of it", puts that art in the plugin, adds
+  RGBee's and Mine Mole's new tools, and points Voicemeeter Bug's three presses at his new program
+  (`audio-rescue-server-20261127.exe --repair`). Stream Deck asked "Are you sure you want to install", Install was
+  clicked on her yes, and 1 second later the plugin's log said "connected to Stream Deck (plugin 0.13.1.0, 85 pets)".
+- **`system-map.json`:** the `stream-deck` and `art-link-tool` jobs say 0.13.1 and record the first real catch.
 
 deck-duck#15; hub `28da0625`.

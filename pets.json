@@ -3067,7 +3067,7 @@
       "checks": {
         "third-party:stream-deck": {
           "result": "works",
-          "note": "Stream Deck 7.6 runs on the Desktop PC, and Deck Duck’s plugin 0.13.0 connected to it on 2026-11-30 (its log: “connected to Stream Deck (plugin 0.13.0.0, 85 pets)”).",
+          "note": "Stream Deck 7.6 runs on the Desktop PC, and Deck Duck’s plugin 0.13.1 connected to it on 2026-11-30 (its log: “connected to Stream Deck (plugin 0.13.1.0, 85 pets)”).",
           "on": "2026-11-30"
         },
         "device:elgato-stream-deck-plus": {
