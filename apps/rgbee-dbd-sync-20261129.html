@@ -59,6 +59,12 @@ button:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible{o
 .hear.red{color:#ff9d9d}
 .hear.no{color:var(--amber)}
 
+.guest{padding:10px 14px;border-radius:16px;border:1px solid rgba(255,43,214,.45);background:linear-gradient(90deg,rgba(158,0,255,.14),rgba(255,43,214,.08));box-shadow:0 0 14px rgba(255,43,214,.15)}
+.guest.asleep{border-color:rgba(0,229,255,.25);background:#07070c;box-shadow:none}
+.guestrow{display:flex;gap:10px;align-items:flex-start;cursor:pointer}
+.guestrow input{width:22px;height:22px;flex:none;margin-top:1px;accent-color:#ff2bd6}
+.guestrow b{display:block;letter-spacing:.08em;color:#ff2bd6}.guest.asleep .guestrow b{color:var(--cyan)}
+.guestrow small{display:block;color:var(--soft);font-size:13px;line-height:1.35}
 .card{padding:12px 14px;border-radius:16px;background:var(--card);border:1px solid var(--card-line);display:grid;gap:8px}
 .hint{color:var(--dim);font-size:12.5px;line-height:1.3}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
@@ -122,6 +128,14 @@ table.chart{width:100%;border-collapse:collapse;font-size:14px}
   <section class="card" id="whenCard" aria-label="dbd-sync: Automatic, On or Off">
     <div class="chips" id="dbdModes" role="group" aria-label="dbd-sync: Automatic, On or Off"></div>
     <p class="hint" id="dbdModeSaid" hidden></p>
+  </section>
+
+  <!-- Astra, 2026-11-30: "setting needs to work across tools too, so dbd setting". The same guest_sleeper as
+       spotify-sync's box (light-hive-server 1.42.0): one setting, so ticking it in either tool ticks it in both. -->
+  <section class="guest" id="guestCard" aria-labelledby="guestTitle" hidden>
+    <label class="guestrow"><input type="checkbox" id="guest">
+      <span><b id="guestTitle">😴 GUEST SLEEPER</b>
+        <small id="guestSaid">A man is sleeping in the guest room. Tick this and the Squiggle + Mirror go full blackout: zero photons, zero mood lighting, zero evidence. Opsec-approved.</small></span></label>
   </section>
 
   <!-- light-hive-server 1.27.0 (Astra said yes to Light Hive reading her DBD window): it watches the game's picture. -->
@@ -364,6 +378,7 @@ $('allOff').addEventListener('click', () => change({ dbd_off: [...document.query
 function take(r, withSettings) {
   r0 = r;
   if (r.settings && typeof r.settings === 'object') serverKeys = new Set(Object.keys(r.settings));
+  drawGuest(r.settings && r.settings.guest_sleeper);
   const op = r.options && typeof r.options === 'object' ? r.options : {};
   const ms = Array.isArray(op.dbd) ? op.dbd.filter(okName).slice(0, 8) : [];
   if (ms.length && ms.join() !== modes.join()) { modes = ms; modeChips(); }
@@ -440,6 +455,20 @@ calm.addEventListener('change', loop);
 document.addEventListener('visibilitychange', loop);
 $('refresh').addEventListener('click', look);
 $('power').addEventListener('click', power);
+// Guest sleeper (light-hive-server 1.42.0): the Squiggle and the Mirror stay dark while it is ticked, in every tool.
+const GUEST_AWAKE = $('guestSaid').textContent;
+let guestAt = 0;
+function drawGuest(v) {
+  $('guestCard').hidden = typeof v !== 'boolean';
+  if (typeof v !== 'boolean' || Date.now() - guestAt < 1500) return;   // a click still on its way wins
+  $('guest').checked = v; $('guestCard').classList.toggle('asleep', v);
+  $('guestSaid').textContent = v ? '🤫 Quiet hours, boys. Squiggle + Mirror are dark and staying dark until you untick this. Sleep tight, king. 👑' : GUEST_AWAKE;
+}
+$('guest').addEventListener('change', () => {
+  const v = $('guest').checked; guestAt = 0; drawGuest(v); guestAt = Date.now();
+  pending.guest_sleeper = v;
+  send(v ? 'Lights out, handsome. 😴 The Squiggle and the Mirror are off, and no flash turns them back on.' : 'Rise and shine, king. 👑 The Squiggle and the Mirror are back in the game.');
+});
 // Reset to default: By itself; the room's red, Watch the game and her ticked effects stay hers.
 $('defaults').addEventListener('click', () => {
   const rest = { dbd: DEFAULTS.dbd };
