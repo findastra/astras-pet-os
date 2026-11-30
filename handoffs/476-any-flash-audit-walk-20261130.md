@@ -68,9 +68,9 @@ his page shows it like Ghost Protocol's checklist.
       `flash-audit-walk-page-data-20261130.js` appears in the Flash Audit data folder.
    3. Reinstall the weekly task with Luna's Log's skill-install-tool (`farm-flash-audit-weekly`).
 2. **Tell Flash Audit A** the walk is on main, so it can start The Farm's join.
-3. **If #473 merges second:** it rebuilds the generated The Farm page and writes the helper's job as "Walks the Flash
-   Audit over every pet program, one every 3 minutes, and runs it again when you press Run". **If #473 merges first:**
-   this branch merges main, rebuilds, and makes that edit in `pets.json` `helpers`.
+3. **Done here:** #473 merged first (d02d68cc). This branch merged main, took main's generated The Farm page,
+   rebuilt it, and wrote the helper's job in `pets.json` `helpers["flash-audit"]` as "Walks the Flash Audit over every
+   pet program, one every 3 minutes, and runs it again when you press Run." The walk reads `host` (windows-pc) there.
 4. **Later:**
    - the walk's pause item in Startup Star's menu;
    - the daily AI round (the by-hand checks for the next few pets, one PR of fixes);

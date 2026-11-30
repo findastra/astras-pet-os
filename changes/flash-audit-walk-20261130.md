@@ -33,8 +33,9 @@ flash-audit checks still showed the run of 2026-11-16. The audit itself is code,
   - **First run:** he starts from the last full run, so the page is never empty.
   - **Where he walks:**
     - Only on Astra's own farm: pets.json `github_owner` is findastra, the account the auditor checks.
-    - Only on the device he is placed on. That is `helpers["flash-audit"].host` in pets.json, once the Geekom chat's
-      where-it-runs change lands (agreed between the two chats on 2026-11-30), and windows-pc until then.
+    - Only on the device he is placed on: `helpers["flash-audit"].host` in pets.json (windows-pc), from the Geekom
+      chat's where-it-runs change (#473, merged first as the two chats agreed on 2026-11-30). With no `host` there,
+      windows-pc. That helper's `job` line now names the walk.
     - The device is decided exactly as Startup Star does: the farm-host file, or with no file the farm's only device;
       a file that is there but unreadable means no device.
     - Another farm or a second computer gets no walk.
