@@ -104,7 +104,7 @@ table.chart{width:100%;border-collapse:collapse;font-size:14px}
 <main>
   <header class="alone"><h1>dbd-sync</h1></header>
 
-  <section class="stage off" id="stage" aria-label="dbd-sync and what it is doing">
+  <section class="stage off" id="stage" aria-label="dbd-sync and what it is doing" hidden>
     <div class="dot" id="dot" aria-hidden="true"><span id="dotSaid">off</span></div>
     <div class="side">
       <div class="row">
@@ -119,11 +119,9 @@ table.chart{width:100%;border-collapse:collapse;font-size:14px}
   </section>
   <p class="said" id="said" role="status"></p>
 
-  <section class="card" id="whenCard" aria-labelledby="whenTitle">
-    <h2 id="whenTitle">When the game runs</h2>
-    <p class="hint">dbd-sync: every light dim red, the keyboard too, all the same. By itself, it turns on when Dead by Daylight starts (from the click on its Steam icon) and off when the game closes.</p>
-    <div class="chips" id="dbdModes" role="group" aria-label="When dbd-sync turns on"></div>
-    <p class="hint" id="dbdModeSaid"></p>
+  <section class="card" id="whenCard" aria-label="dbd-sync: Automatic, On or Off">
+    <div class="chips" id="dbdModes" role="group" aria-label="dbd-sync: Automatic, On or Off"></div>
+    <p class="hint" id="dbdModeSaid" hidden></p>
   </section>
 
   <!-- light-hive-server 1.27.0 (Astra said yes to Light Hive reading her DBD window): it watches the game's picture. -->
@@ -204,9 +202,9 @@ async function ask(path, body) {
 
 // The names this page shows for what the server offers (options.dbd, options.dbd_moments). Which ones exist comes from
 // the server, so a moment it learns later gets a button under its own name.
-const MODES = [['auto', 'By itself with the game', 'It turns on when Dead by Daylight starts and off when the game closes.'],
-  ['on', 'Always on', 'On until you turn it off, game or no game.'],
-  ['off', 'Off for this game', 'Off while this game runs; when the game closes it goes back to By itself, so the next game turns it on again.']];
+// Only Automatic, On, Off at the top (Astra, 2026-11-29: "I really just wanted to be like ... it's either on automatic,
+// it's on, off ... Get rid of all the extra junk up there").
+const MODES = [['auto', 'Automatic', ''], ['on', 'On', ''], ['off', 'Off', '']];
 const MOMENTS = { start: 'Round start', 'start-end': 'Round begins', gen: 'Generator', great: 'Great skill check', reward: 'Reward', chest: 'Chest opened',
   achievement: 'Achievement', perk: 'Sable’s perk', endgame: 'Exit gates powered', gate: 'Gate opened', totem: 'Totem cleansed', escape: 'Escape',
   hit: 'Hit', miss: 'Missed skill check', stun: 'Killer stunned', free: 'Got free', 'self-unhook': 'Self-unhook', 'mate-hook': 'Teammate hooked',
@@ -370,7 +368,7 @@ function take(r, withSettings) {
   const ms = Array.isArray(op.dbd) ? op.dbd.filter(okName).slice(0, 8) : [];
   if (ms.length && ms.join() !== modes.join()) { modes = ms; modeChips(); }
   learnChart(op);
-  $('eyesCard').hidden = !serverKeys.has('dbd_eyes');
+  $('eyesCard').hidden = true;   // watching the game stays on in the server; no switch here (2026-11-29)
   for (const [k] of FEEL) $('feel-' + k).closest('label').hidden = serverKeys.size > 0 && !serverKeys.has(k);
   if (withSettings && r.settings) { S = clean(r.settings); fill(); }
   $('chartWhy').textContent = !serverKeys.size || serverKeys.has('dbd_off') ? '' : 'The tick boxes need light-hive-server 1.35.0 or later: this server plays every effect.';
