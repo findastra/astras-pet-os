@@ -32,4 +32,4 @@ ar[e]". She chose The Farm's page (question in chat: The Farm's page, the System
   device) and MAKE-IT-YOURS.md.
 - **Card 451:** the helpers item under step 2 is done, and the step 2 rollout of 2026-11-30 is recorded.
 
-Claude Opus 5.5 (`claude-opus-5-5`), 2026-11-30. Card 451, pull request #PRNUMBER.
+Claude Opus 5.5 (`claude-opus-5-5`), 2026-11-30. Card 451, pull request #473.
