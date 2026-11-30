@@ -140,6 +140,8 @@ table.chart{width:100%;border-collapse:collapse;font-size:14px}
   <section class="card" id="momentsCard" aria-labelledby="momentsTitle">
     <h2 id="momentsTitle">The effects</h2>
     <p class="hint">Every game moment’s show, played over dbd-sync’s red. Untick one and it never plays, from the game or from here. Test plays it once now; a held one (a chase, being downed, on the hook…) holds until End, or until it runs out.</p>
+    <!-- Astra, 2026-11-29: "Just make a select all tool on there". -->
+    <div class="tests" id="allBoxes"><button type="button" class="chip" id="allOn">Select all</button><button type="button" class="chip" id="allOff">Select none</button></div>
     <div class="chartwrap"><table class="chart" id="chart" hidden>
       <thead><tr><th scope="col">#</th><th scope="col">Effect</th><th scope="col">Colors</th><th scope="col">Length</th><th scope="col">On</th><th scope="col">Test</th></tr></thead>
       <tbody id="chartRows"></tbody>
@@ -359,6 +361,9 @@ function fill() {
   for (const b of document.querySelectorAll('#dbdModes [data-mode]')) b.setAttribute('aria-pressed', String(S.dbd === b.dataset.mode));
   const m = MODES.find((x) => x[0] === S.dbd); $('dbdModeSaid').textContent = m ? m[2] : '';
 }
+// Select all / Select none: every effect's tick box at once.
+$('allOn').addEventListener('click', () => change({ dbd_off: [] }));
+$('allOff').addEventListener('click', () => change({ dbd_off: [...document.querySelectorAll('#chartRows [data-effect]')].map((b) => b.dataset.effect) }));
 function take(r, withSettings) {
   r0 = r;
   if (r.settings && typeof r.settings === 'object') serverKeys = new Set(Object.keys(r.settings));
