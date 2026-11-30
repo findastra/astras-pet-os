@@ -92,7 +92,8 @@ test("Startup Star starts only the servers placed on its own device (card 451, s
 
 test("every helper the star starts is placed in `helpers` (2026-11-30), and The Farm's page shows where everything runs", () => {
   const star = read('scripts/desktop-pets-20261011.cs');
-  const list = (name) => JSON.parse(`[${star.match(new RegExp(`${name}=\{([^}]*)\}`))[1]}]`);
+  const starLists = { Watched: /Watched=\{([^}]*)\}/, AlsoAtSignIn: /AlsoAtSignIn=\{([^}]*)\}/ };
+  const list = (name) => JSON.parse(`[${star.match(starLists[name])[1]}]`);
   const servers = new Set(entries.filter(({ p }) => p.server !== undefined).map(({ p }) => p.repo));
   const startedHelpers = [...list('Watched'), ...list('AlsoAtSignIn')].filter((r) => !servers.has(r));
   const helpers = Object.entries(pets.helpers || {}).filter(([id]) => id !== 'about');
