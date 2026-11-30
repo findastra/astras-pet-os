@@ -126,6 +126,12 @@ select{font:inherit;font-size:15px;color:var(--ink);background:#101016;border:1p
 .ends{grid-column:1/-1;display:flex;justify-content:space-between;color:var(--dim);font-size:13px;margin-top:-6px}
 
 /* Settings cards. */
+.guest{padding:10px 14px;border-radius:16px;border:1px solid rgba(255,43,214,.45);background:linear-gradient(90deg,rgba(158,0,255,.14),rgba(255,43,214,.08));box-shadow:0 0 14px rgba(255,43,214,.15)}
+.guest.asleep{border-color:rgba(0,229,255,.25);background:#07070c;box-shadow:none}
+.guestrow{display:flex;gap:10px;align-items:flex-start;cursor:pointer}
+.guestrow input{width:22px;height:22px;flex:none;margin-top:1px;accent-color:var(--pink)}
+.guestrow b{display:block;letter-spacing:.08em;color:var(--pink)}.guest.asleep .guestrow b{color:var(--cyan)}
+.guestrow small{display:block;color:var(--soft);font-size:13px;line-height:1.35}
 .card{padding:12px 14px;border-radius:16px;background:var(--card);border:1px solid var(--card-line);display:grid;gap:8px}
 .choices{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:4px 10px}
 .choice{display:grid;gap:2px;color:var(--soft);font-size:14px}
@@ -213,6 +219,15 @@ select{font:inherit;font-size:15px;color:var(--ink);background:#101016;border:1p
     <p class="wallcap" id="wallCap" hidden>the wall line · each stretch lights on its part’s hits, black otherwise</p>
   </section>
   <p class="said" id="said" role="status"></p>
+
+  <!-- Astra, 2026-11-30: "there is a guest sleeping that can be affected by the squiggle and mirror. can we make a
+       check box on there for GUEST SLEEPER and make it funny". light-hive-server 1.42.0's guest_sleeper: the Squiggle
+       and the Mirror off, and nothing lights them (any theme, DBD too) until it is unticked. -->
+  <section class="guest" id="guestCard" aria-labelledby="guestTitle" hidden>
+    <label class="guestrow"><input type="checkbox" id="guest">
+      <span><b id="guestTitle">😴 GUEST SLEEPER</b>
+        <small id="guestSaid">A man is sleeping in the guest room. Tick this and the Squiggle + Mirror go full blackout: zero photons, zero mood lighting, zero evidence. Opsec-approved.</small></span></label>
+  </section>
 
   <!-- Astra, 2026-11-27: "this thing is still really hard to understand": the presets, the devices and the colours
        first; the finer settings fold away under More settings. The plain-words card above them went on 2026-11-29
@@ -668,7 +683,7 @@ async function post(turn, note) {
 }
 // Settings the server has and this page has no words for (it keeps learning new ones): a list when the server offers
 // its choices, a number box for a number. They go to the server as they are; it checks and limits every value.
-const KNOWN = new Set([...CHOICE_KEYS, 'segments', 'groups', 'song_colors', 'palette', 'band_colors', 'assign', 'side', 'light_brightness', ...FEEL.map((f) => f[0]), ...GOVEE_KEYS, ...DBD_KEYS]);
+const KNOWN = new Set([...CHOICE_KEYS, 'segments', 'groups', 'song_colors', 'palette', 'band_colors', 'assign', 'side', 'light_brightness', 'guest_sleeper', ...FEEL.map((f) => f[0]), ...GOVEE_KEYS, ...DBD_KEYS]);
 // The settings the running server has: a control for a newer setting stays hidden until the server has it.
 let serverKeys = new Set(), gateSig = '';
 function gate() {
@@ -714,6 +729,7 @@ let dbdTheme = false;   // dbd-sync picked as the theme (light-hive-server 1.34.
 function take(r, withSettings) {
   on = !!r.on; dbdTheme = r.theme === 'dbd-sync'; live = r.live && typeof r.live === 'object' ? r.live : null;
   if (r.settings && typeof r.settings === 'object') serverKeys = new Set(Object.keys(r.settings));
+  drawGuest(r.settings && r.settings.guest_sleeper);
   const pk = r.options && r.options.part_kinds && typeof r.options.part_kinds === 'object' ? r.options.part_kinds : {};
   for (const p of Object.keys(KINDS)) if (typeof pk[p] === 'string' && pk[p].length <= 24) KINDS[p] = pk[p];
   if (learnGovee(r.options)) { goveeOptions(); S = clean(S); if (!withSettings) fill(); }
@@ -1408,6 +1424,20 @@ calm.addEventListener('change', loop);
 document.addEventListener('visibilitychange', loop);
 $('refresh').addEventListener('click', look);
 $('power').addEventListener('click', () => post(!on));
+// Guest sleeper (light-hive-server 1.42.0): the Squiggle and the Mirror stay dark while it is ticked.
+const GUEST_AWAKE = $('guestSaid').textContent;
+let guestAt = 0;
+function drawGuest(v) {
+  $('guestCard').hidden = typeof v !== 'boolean';
+  if (typeof v !== 'boolean' || Date.now() - guestAt < 1500) return;   // a click still on its way wins
+  $('guest').checked = v; $('guestCard').classList.toggle('asleep', v);
+  $('guestSaid').textContent = v ? '🤫 Quiet hours, boys. Squiggle + Mirror are dark and staying dark until you untick this. Sleep tight, king. 👑' : GUEST_AWAKE;
+}
+$('guest').addEventListener('change', () => {
+  const v = $('guest').checked; guestAt = 0; drawGuest(v); guestAt = Date.now();
+  pending.guest_sleeper = v;
+  post(null, v ? 'Lights out, handsome. 😴 The Squiggle and the Mirror are off, and nothing turns them back on.' : 'Rise and shine, king. 👑 The Squiggle and the Mirror are back in the show.');
+});
 // Reset to default: light-hive-server's own starting settings, keeping her brightness (she has turned the flash down
 // twice: "too bright").
 $('defaults').addEventListener('click', () => {
