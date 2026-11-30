@@ -6,8 +6,8 @@ with patterns you get from govee, or corsair for keyboard, etc."
 
 ## What changed
 
-- New tool page `apps/rgbee-rgb-experimenter-20261130.html`, in Light Hive's tool list after dbd-sync. Each light
-  Light Hive reaches has its own card:
+- New tool page `apps/rgbee-rgb-experimenter-20261130.html`, in Light Hive's tool box after dbd-sync, made to look like dbd-sync: one chart row per light. Each light
+  Light Hive reaches has its own row, and Edit opens under it:
   - an editor: the kind of pattern, its colours, its speed and its brightness;
   - a moving preview of the pattern;
   - Play, Stop and Save as mine;
