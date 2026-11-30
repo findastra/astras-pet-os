@@ -1416,7 +1416,7 @@ export function modelProgramData(src) {
   const map = systemMapData(src.registry, src.extra, src.programs);
   const frames = Object.fromEntries(MOODS.map((m) => [m, `${MODEL_PROGRAM.art}/${m}-${MODEL_PROGRAM.date}.svg`]));
   // Its 3rd party programs are placeholders, so program-watch knows neither (`watch`) and neither is a website (`site`).
-  const item = (id, name, desc, more = {}) => ({ id: `model-${id}`, name, watch: null, site: null, state: 'now', why: '', desc, url: null, picture: null, embed: null, frame: null,
+  const item = (id, name, desc, more = {}) => ({ id: `model-${id}`, name, watch: null, site: null, state: 'now', opensWithPage: false, why: '', desc, url: null, picture: null, embed: null, frame: null,
     inL1: false, inPill: false, pillOpen: false, startClosed: false, panel: null, sharedWith: null, cadence: null, serial: null, group: null, groupName: null, ...more });
   const guide = `https://github.com/${OWNER}/${HUB}/blob/main/PET-PROGRAM-FRAMEWORK.md`;
   const tool = (n, desc, more) => ({ ...item(`tool-${n}`, `tool-${n}`, desc, more), label: `pet-program-name-v1.0-tool-${n}-v1.0`, side: null });
