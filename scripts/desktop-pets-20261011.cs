@@ -735,12 +735,14 @@ namespace AstraDesktopPets {
     // starts and adopts that program. A path with a drive, "..", a quote or another name is never used.
     internal static readonly System.Text.RegularExpressions.Regex SafeServer=new System.Text.RegularExpressions.Regex("^([a-z0-9][a-z0-9-]*/)*[a-z0-9][a-z0-9-]*-server-[0-9]{8}\\.(exe|mjs|js|ps1)$");
     // What the star reads from pets.json, kept as one piece so the take-over pass (another thread) never sees half of it.
-    sealed class PetsJson { internal Dictionary<string,string> Servers,Placements;internal List<string> Hosts;internal string File;internal DateTime Stamp; }
+    sealed class PetsJson { internal Dictionary<string,string> Servers,Placements;internal List<string> Hosts,Everywhere;internal string File;internal DateTime Stamp; }
     static PetsJson loaded;
+    // A helper every device runs for itself, about itself only (Live Sync keeps each computer's own copy current).
+    internal const string EveryDevice="every-device";
     static PetsJson Load() {
       string file=PetFiles.SafePath("pets.json");DateTime stamp=File.Exists(file)?File.GetLastWriteTimeUtc(file):DateTime.MinValue;
       var known=loaded;if(known!=null&&file==known.File&&stamp==known.Stamp)return known;
-      var found=new Dictionary<string,string>(StringComparer.OrdinalIgnoreCase);var placed=new Dictionary<string,string>(StringComparer.OrdinalIgnoreCase);var devices=new List<string>();
+      var found=new Dictionary<string,string>(StringComparer.OrdinalIgnoreCase);var placed=new Dictionary<string,string>(StringComparer.OrdinalIgnoreCase);var devices=new List<string>();var everywhere=new List<string>();
       try {
         var registry=PetFiles.Read("pets.json");
         foreach(string key in new[]{"pets","pipeline"}) {
@@ -748,9 +750,17 @@ namespace AstraDesktopPets {
           foreach(object item in (ArrayList)raw) { var pet=item as Dictionary<string,object>;if(pet==null)continue;string repo=PetFiles.Text(pet,"repo"),server=PetFiles.Text(pet,"server"),host=PetFiles.Text(pet,"host");if(repo!=""&&SafeServer.IsMatch(server)){found[repo]=server;if(host!="")placed[repo]=host;} }
         }
         object list;if(registry.TryGetValue("hosts",out list)&&list is Dictionary<string,object>)foreach(var device in (Dictionary<string,object>)list)if(device.Value is Dictionary<string,object>)devices.Add(device.Key);
+        // The other programs the star starts (Astra, 2026-11-30: "I need visibility somehow of where helpers are"):
+        // `helpers` in pets.json places each on one device, or on every device. A pet's own server line wins.
+        object helpers;if(registry.TryGetValue("helpers",out helpers)&&helpers is Dictionary<string,object>)
+          foreach(var helper in (Dictionary<string,object>)helpers) {
+            var h=helper.Value as Dictionary<string,object>;if(h==null||found.ContainsKey(helper.Key))continue;string host=PetFiles.Text(h,"host");
+            if(host==EveryDevice)everywhere.Add(helper.Key);else if(host!="")placed[helper.Key]=host;
+          }
       } catch(Exception error) { if(!(error is IOException||error is UnauthorizedAccessException||error is InvalidDataException||error is ArgumentException||error is InvalidOperationException))throw; }
-      known=new PetsJson{Servers=found,Placements=placed,Hosts=devices,File=file,Stamp=stamp};loaded=known;return known;
+      known=new PetsJson{Servers=found,Placements=placed,Hosts=devices,Everywhere=everywhere,File=file,Stamp=stamp};loaded=known;return known;
     }
+    internal static List<string> Everywhere() { return Load().Everywhere; }
     internal static Dictionary<string,string> Servers() { return Load().Servers; }
     // One farm across all of Astra's devices, every pet once (Astra, 2026-11-27; card 451, step 2, "Yes, start step 2",
     // 2026-11-28): each server's `host` in pets.json is the one device it runs on, one of the devices in `hosts`. A
@@ -883,7 +893,7 @@ namespace AstraDesktopPets {
     static readonly string[] AlsoAtSignIn={"rift-rabbit","pet-chat","benchmark-rock","live-sync","openai-discord-presence","anthropic-discord-presence","ableton-live-discord-presence","desktop-commander","flash-audit","pet-moods","white-hat-lab","chat-rat","pc-master-race","the-pilot-plant","workflow-whirlpool","rgbee"};
     // Since 2026-11-08 Log Den's program runs Packet Piranha's and Forensic Ferret's watches too (log-den 0.3.0), so the
     // star starts one crash watch, not three. Since 2026-11-28 (card 451, step 2) only the servers placed on this
-    // computer's device, and every helper that has no `server` in pets.json yet, as before.
+    // computer's device, and the helpers placed here or on every device (`helpers` in pets.json, 2026-11-30).
     internal static List<Entry> AtSignIn() { return AtSignIn(ThisHost()); }
     internal static List<Entry> AtSignIn(string me) { var placed=Placements();return All().FindAll(e=>e.Host==null&&(Watches(e.Repo)||Array.IndexOf(AlsoAtSignIn,e.Repo)>=0)&&PlacedOn(e.Repo,placed,me)); }
     // A hosted watch has no process of its own: it runs while its single-copy name is held (log-den's Hosted, and each
@@ -1753,7 +1763,8 @@ namespace AstraDesktopPets {
       }
       // One farm across all of Astra's devices, every pet once (card 451, step 2, 2026-11-28): the star starts only the
       // servers placed on its own device. Its device comes from its own farm-host file, and only a one-device farm goes
-      // without one; a server with no `host` (an older farm's pets.json) starts as before, and so does every helper.
+      // without one; a server with no `host` (an older farm's pets.json) starts as before. Since 2026-11-30 every helper
+      // is placed too, in pets.json's `helpers`: on one device, or on every device (Live Sync).
       {
         var one=new List<string>{"windows-pc"};var two=new List<string>{"windows-pc","home-server"};
         string joined="{\"schema\":\""+BackgroundPets.HostSchema+"\",\"host\":\"home-server\"}";
@@ -1768,7 +1779,9 @@ namespace AstraDesktopPets {
         if(BackgroundPets.Hosts().Count<1||BackgroundPets.AtSignIn(BackgroundPets.Hosts()[0]).Find(x=>x.Repo=="log-den")==null)throw new Exception("The servers placed on a device start there.");
         var elsewhere=BackgroundPets.AtSignIn("another-device");var nowhere=BackgroundPets.AtSignIn(null);
         if(elsewhere.Exists(x=>BackgroundPets.Placements().ContainsKey(x.Repo))||nowhere.Exists(x=>BackgroundPets.Placements().ContainsKey(x.Repo)))throw new Exception("A computer that is not a server's device never starts it.");
-        if(elsewhere.Find(x=>x.Repo=="live-sync")==null||elsewhere.Find(x=>x.Repo=="pet-chat")==null)throw new Exception("Helpers with no server in pets.json still start on every computer.");
+        foreach(var x in BackgroundPets.AtSignIn(BackgroundPets.Hosts()[0]))if(!BackgroundPets.Placements().ContainsKey(x.Repo)&&!BackgroundPets.Everywhere().Contains(x.Repo))throw new Exception(x.Pet+" must be placed in pets.json: its server's host, or its device in helpers.");
+        if(elsewhere.Find(x=>x.Repo=="live-sync")==null||!BackgroundPets.Everywhere().Contains("live-sync")||elsewhere.Exists(x=>!BackgroundPets.Everywhere().Contains(x.Repo))||elsewhere.Exists(x=>x.Repo=="pet-chat"||x.Repo=="chat-rat"))
+          throw new Exception("On a computer that is not their device only the helpers placed on every device start (Live Sync), never Chat Rat's server or the pet chat helper.");
         if(BackgroundPets.HostFile!="farm-host-20261128.json"||BackgroundPets.HostLine()==null)throw new Exception("The farm-host file has one name, and the star's menu says which device this is.");
       }
       var rabbit=BackgroundPets.Find("rift-rabbit");string rabbitServer;

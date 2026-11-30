@@ -118,7 +118,8 @@ node scripts/farm-pets-20261021.mjs check
   starts only the servers placed on its own computer: the device named in `farm-host-20261128.json` in your farm's
   folder (it stays on that computer), or your farm's only device when there is no such file. For now, install Astra's
   PetOS on one computer only: a second computer has to join `hosts` first, and the Linux package does not follow
-  `host` yet, so a second install would start a second copy of your pets.
+  `host` yet, so a second install would start a second copy of your pets. The other programs the star starts are
+  placed in `helpers`. The Farm's page shows which device runs each one, in its where-it-runs box.
 - If Startup Star is running, it restarts so your desktop pets show the change.
 - In your fork (a hub copy in git) the Farmer only checks and records: its `pets.json` changes in a commit, as in the
   table above.
