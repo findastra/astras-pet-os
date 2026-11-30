@@ -1,5 +1,5 @@
 ---
-status: open. Rounds 1, 14, 3 and 8 done (easiest first since 2026-11-19, one at a time); A72 (own server) added 2026-11-20 and answered (one server per pet, named once in pets.json); renames under way: Benchmark Rock done (benchmark-rock#15 + hub #408 merged, rebuilt on her PC); Kernel Grove done (kernel-grove#11 + hub #411 merged, rebuilt on her PC); White Hat Lab done (hub #425 merged 2026-11-21, rebuilt on her PC: the port watch is `scripts/white-hat-lab-server-20261120.mjs`, with its own Quit); Wonderland Launchpad done (rift-rabbit#17 + hub #431 merged, rebuilt on her PC 2026-11-25: the star runs `wonderland-launchpad-server-20261121.exe`); Workflow Whirlpool's and PC Master Race's servers were made already named by other chats (2026-11-21, listed on the A72 sheet); Log Den's three merged 2026-11-27 with her OK ("go ahead"): log-den#17, packet-river#18, evidence-locker#17 + hub #443 (`log-den-server-20261126.exe` still runs Packet Piranha's and Forensic Ferret's watches; switched on her PC 2026-11-27); Audio Rescue done 2026-11-27 (voicemeeter-bug#16 + hub #450 merged, swapped on her PC: the star runs `audio-rescue-server-20261127.exe`); Discord Tower's join held 2026-11-27 (Astra: "Wait for Codex"): Codex's ai-discord-presence#61, ableton-live-discord-presence#3 and discord-tower#7 change the same three presence servers, so the join is built on top of them once they land; next after that The Farm's join; then rounds 9, 13, 15, 17; #372 merged 2026-11-26 with her OK ("Yes, merge #372"), so later rounds and renames go in new pull requests
+status: open. Rounds 1, 14, 3 and 8 done (easiest first since 2026-11-19, one at a time); A72 (own server) added 2026-11-20 and answered (one server per pet, named once in pets.json); renames under way: Benchmark Rock done (benchmark-rock#15 + hub #408 merged, rebuilt on her PC); Kernel Grove done (kernel-grove#11 + hub #411 merged, rebuilt on her PC); White Hat Lab done (hub #425 merged 2026-11-21, rebuilt on her PC: the port watch is `scripts/white-hat-lab-server-20261120.mjs`, with its own Quit); Wonderland Launchpad done (rift-rabbit#17 + hub #431 merged, rebuilt on her PC 2026-11-25: the star runs `wonderland-launchpad-server-20261121.exe`); Workflow Whirlpool's and PC Master Race's servers were made already named by other chats (2026-11-21, listed on the A72 sheet); Log Den's three merged 2026-11-27 with her OK ("go ahead"): log-den#17, packet-river#18, evidence-locker#17 + hub #443 (`log-den-server-20261126.exe` still runs Packet Piranha's and Forensic Ferret's watches; switched on her PC 2026-11-27); Audio Rescue done 2026-11-27 (voicemeeter-bug#16 + hub #450 merged, swapped on her PC: the star runs `audio-rescue-server-20261127.exe`); Light Hive's `server` line in (#460, 2026-11-28, RGBee chat); Discord Tower's join held 2026-11-27 (Astra: "Wait for Codex") and unblocked 2026-11-30: Codex's ai-discord-presence#61, ableton-live-discord-presence#3 and discord-tower#7 all merged, so build the join on top of them; then The Farm's join; since 2026-11-30 two chats work on the Flash Audit (see "Two chats" below); then rounds 9, 13, 15, 17; #372 merged 2026-11-26 with her OK ("Yes, merge #372"), so later rounds and renames go in new pull requests
 for: any
 from: Claude Opus 5.5 (claude-opus-5-5), 2026-11-16
 needs: round 1's decisions from Astra (listed on its card); one assistant at a time on the rounds
@@ -28,6 +28,39 @@ The items are the pet programs in `pet-programs.json` by number: 86 of them, num
 
 ## Not done / next
 
+- **Two chats, 2026-11-30** (Astra: "theres a new flash audit happening, pass whatever notes you have to the other chat
+  or work in tandem"). Two Claude chats, agreed between them the same day:
+  - **Flash Audit B** builds the Friendly Farmer's nonstop Flash Audit walk on `claude/flash-audit-walk-20261130`: a
+    timed tool of The Farm inside the Flash Audit helper. Started with the helper (`--background`), it runs the
+    read-only auditor on one pet program every 3 minutes (about 35 s and 47 GitHub requests each, about 940 requests
+    an hour). Results stay on her PC in `Astra's PetOS Data\astras-pet-os\flash-audit`, and a new page shows the walk
+    like Ghost Protocol's checklist. B's files: the walk script, page and test, `scripts/flash-audit-helper-20261108.mjs`,
+    `system-map.json` (a new node and two job texts), `scheduled-tasks/farm-flash-audit-weekly/SKILL.md`, The Farm's row
+    in `INTELLIGENCE-LEVELS.md`, its changes file and the rebuilt generated files.
+  - **Flash Audit A** keeps A72 ("Its own server") and this card's status line and the A72 sheet: Discord Tower's join
+    next. The Farm's join waits until B's walk is merged, because it moves the Flash Audit helper (the walk moves with
+    it and needs no server of its own). Chat Stack waits on her chat-rat folder, which is still on Codex's branch.
+  - The rounds by hand (9 Nest Egg, 13 Discord Tower, 15 Bass & Biscuits, 17 Am I a Ghost?) have no chat yet; the
+    walk's results will feed them. One writer per file: a round's chat writes its own `round-NN-<repo>-<date>.md`
+    and adds its own dated bullet here.
+  - From B: the Saturday task `farm-flash-audit-weekly` never finished (both runs, 2026-11-21 and 2026-11-28, stopped
+    at their first permission prompt), so The Farm's checks still show the 2026-11-16 Run. The auditor writes nothing
+    for item 1 alone, so the walk asks for "1,<first pet>" at the start of each lap.
+
+  What a new Flash Audit chat needs:
+  - Run one item with `node scripts/idle-flash-audit-20261017.mjs <out> <number>` (about 30 s, no helper needed).
+    Set `FLASH_PREFLIGHT` to Goldfish's PC-folder `scripts/flash-audit-local-20261015.mjs` (only on Codex's
+    `codex/l3-activity-20261016`), or Goldfish's checks come out Not verified. Items 1 and 2 are not in the Run.
+  - Rounds done: 1, 14, 3 and 8 (round 8's health-hummy#10 and #7 still wait for her merge, and #6 for her close),
+    and 67, White Hat Lab (another chat, 2026-11-27; her answers to its deck are in hub #456, open).
+  - Hub tests need an LF checkout (`core.autocrlf=false`). When other chats run tests, the pet-chat-helper and
+    click-check browser tests can time out; they pass when run alone.
+  - Never suggest the `pet-app` topic. The art checks (A02 to A05, A61) stay Not verified until the redraw lands.
+    Mind the A10 trap below. Never write ports or personal paths in hub files.
+  - Merge asks (Astra, 2026-11-27): for each pull request, lead with what changes for her, what she will see or what
+    runs differently, and say which merge changes her PC.
+  - On her PC, Live Sync restarts Startup Star when `main` changes but does not rebuild it. To put new star code in,
+    quit it (`--quit`), run the hub's `build-desktop-pets-20261011.ps1`, and start it from its scheduled task.
 - **2026-11-19: easiest first, one item at a time** (Astra: "ChatGPT is doing another art redraw right now. So we are
   going to be waiting for that. But in the meantime, let's roll through the easiest ones first and get going. I want
   to do one item at a time."). Easiest = the fewest Run and page findings once the art checks and the `pet-app` topic
