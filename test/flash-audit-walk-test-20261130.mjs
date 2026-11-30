@@ -193,10 +193,11 @@ test('stopped mid-pet, he starts that same pet again in the same lap; a file he 
     mkdirSync(join(data, `${WALK_PAGE_DATA}.tmp`));
     const walk = createWalk({ root: join(dir, 'farm'), data, auditor: 'scripts/fake-auditor.mjs', every: 40, rate: plenty, log: () => {} });
     walk.start();
-    await until(() => calls(dir).length >= 2);
+    // At this pace he may already be on the next lap's first pet, so read the lap 7 was checked in.
+    await until(() => walk.state.pets['7']);
     walk.stop();
     assert.deepEqual(calls(dir).slice(0, 2), ['5', '7'], 'the pet he was on, then the next');
-    assert.equal(walk.state.lap, 4, 'no lap skipped');
+    assert.equal(walk.state.pets['7'].lap, 4, 'no lap skipped');
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 
