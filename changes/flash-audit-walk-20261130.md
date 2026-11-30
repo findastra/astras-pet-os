@@ -22,11 +22,22 @@ flash-audit checks still showed the run of 2026-11-16. The audit itself is code,
   - **Saving:** each pet's result is saved as soon as it is done, with the branch and commit it read, on Astra's PC only
     (`Astra's PetOS Data\astras-pet-os\flash-audit`, files `flash-audit-walk-20261130.json` and
     `flash-audit-walk-page-data-20261130.js`). Nothing goes to GitHub.
-  - **Problems:** a pet the auditor cannot finish is noted and passed over.
-  - **Restarts and the switch:** after a restart he goes on from the last pet he finished, and the pause switch is kept.
+  - **Problems:** a pet the auditor cannot finish is noted and passed over. So is one that takes longer than 10
+    minutes (a GitHub call that never answers). If GitHub stops answering partway through a pet (no commit read), that
+    result is not kept, because its empty checks would look like passes. An older result whose new try failed stays,
+    marked "last try failed".
+  - **Never stopped by a file:** a file another program holds open costs one save, never the helper, so Run keeps
+    working.
+  - **Restarts and the switch:** after a restart he does the pet he was on again, in the same lap. The pause switch is
+    kept. A Run that starts while he is asking GitHub makes him wait.
   - **First run:** he starts from the last full run, so the page is never empty.
-  - **Where he walks:** only on Astra's own farm (pets.json `github_owner` is findastra, the account the auditor checks)
-    and only on the device he is placed on (`WALK_HOST`, windows-pc). Another farm or a second computer gets no walk.
+  - **Where he walks:**
+    - Only on Astra's own farm: pets.json `github_owner` is findastra, the account the auditor checks.
+    - Only on the device he is placed on. That is `helpers["flash-audit"].host` in pets.json, once the Geekom chat's
+      where-it-runs change lands (agreed between the two chats on 2026-11-30), and windows-pc until then.
+    - The device is decided exactly as Startup Star does: the farm-host file, or with no file the farm's only device;
+      a file that is there but unreadable means no device.
+    - Another farm or a second computer gets no walk.
 - **The Flash Audit helper** (`scripts/flash-audit-helper-20261108.mjs`):
   - It carries the walk when Startup Star starts it (`--background`), or with `--walk`. The walk starts only once the
     helper has its port, so two copies never walk.
@@ -49,9 +60,15 @@ flash-audit checks still showed the run of 2026-11-16. The audit itself is code,
   Read tool and keeps a weekly copy (`flash-audit-week-YYYYMMDD.json`) to compare against. It starts no run and needs no
   shell command.
 - **INTELLIGENCE-LEVELS.md:** The Farm's runtime and updates name the walk.
-- **Tests:** `test/flash-audit-walk-test-20261130.mjs` (new) covers the pace sums, order and laps, saving, a broken pet,
-  resting, the switch, the first start, placement, the helper's switch from this PC only, the page's rules, and the
-  map node.
+- **Tests:** `test/flash-audit-walk-test-20261130.mjs` (new, 16 tests) covers:
+  - the pace sums, the order and laps, and saving;
+  - a broken pet, a pet that never answers, a half-read pet, and a marked older result;
+  - resting, the switch (also during a GitHub call), waiting for a Run, and a Run joining the walk;
+  - the first start, a restart mid-pet, and a file that cannot be written;
+  - placement (owner, device, a broken farm-host file, `helpers`), and the helper's switch from this PC only;
+  - the page's rules and the map node.
+  It is listed as a loopback fixture in `test/public-safety-test-20261014.mjs` (made-up 400xx addresses only).
+- **Review:** a separate read-only agent reviewed the change. All nine of its findings are fixed here.
 
 ## Not done here
 
