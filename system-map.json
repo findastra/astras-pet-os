@@ -4971,7 +4971,25 @@
       "category": "Tool",
       "version": "v1.0",
       "label": "the-farm-v1.0-flash-audit-v1.0",
-      "job": "A tool of The Farm (GitHub Goldfish's from 2026-10-14; The Farm's since 2026-11-08, Astra: \"All recommended\"): the Flash Audit, the checklist every pet is onboarded and reviewed with. On The Farm's page it is a tool box with its 71 checks as tools. The page checks follow the Model Pet Program, one per part of the template, and every build compares every pet program page with it (scripts/flash-template-20261112.mjs, Astra 2026-11-12); the others show the last run over every pet program, and Run asks the Flash Audit helper on this PC to run it again. The read-only auditor checks 18 of them by itself and writes an evidence ledger; GitHub Goldfish keeps the checks about words on GitHub (A15, A31, A57) (docs/flash-audit-20261014.md, scripts/idle-flash-audit-20261017.mjs, scripts/flash-audit-helper-20261108.mjs)."
+      "job": "A tool of The Farm (GitHub Goldfish's from 2026-10-14; The Farm's since 2026-11-08, Astra: \"All recommended\"): the Flash Audit, the checklist every pet is onboarded and reviewed with. On The Farm's page it is a tool box with its 71 checks as tools. The page checks follow the Model Pet Program, one per part of the template, and every build compares every pet program page with it (scripts/flash-template-20261112.mjs, Astra 2026-11-12); the others show the newest result for every pet program: the Friendly Farmer's walk (flash-audit-walk-tool, since 2026-11-30) checks one every 3 minutes, and Run asks the Flash Audit helper on this PC to run them all again. The read-only auditor checks 18 of them by itself and writes an evidence ledger; GitHub Goldfish keeps the checks about words on GitHub (A15, A31, A57) (docs/flash-audit-20261014.md, scripts/idle-flash-audit-20261017.mjs, scripts/flash-audit-helper-20261108.mjs)."
+    },
+    {
+      "id": "flash-audit-walk-tool",
+      "name": "flash-audit-walk-tool",
+      "type": "tool",
+      "of": "farm",
+      "state": "now",
+      "layer": 6,
+      "category": "Tool",
+      "version": "v1.0",
+      "label": "the-farm-v1.0-flash-audit-walk-tool-v1.0",
+      "cadence": "nonstop: one pet program every 3 minutes (a lap takes about 4 hours)",
+      "url": "https://findastra.github.io/astras-pet-os/apps/astras-pet-os-flash-audit-walk-20261130.html",
+      "job": "A tool of The Farm (Astra, 2026-11-30: \"I want the farmer to always be moving through the flash audit, I think he will never take a break really\"; her pick \"Flash Audit walk\"): the Friendly Farmer walks the Flash Audit over every pet program, one at a time in pet-programs.json order, then starts the next lap. It runs inside the Flash Audit helper that Startup Star starts at sign-in, with the read-only auditor: one pet every 3 minutes. A pet takes about 35 seconds and 47 GitHub requests, so he uses about 940 of the 5,000 GitHub allows an hour, and rests while fewer than 1,000 are left. Each result is saved the moment it is done, with the branch and commit it read, on Astra's PC only (Astra's PetOS Data), where this page and the flash-audit checks read it; nothing goes to GitHub. He walks only on Astra's own farm and on one device (windows-pc; the home server once it joins the farm and The Farm has its own server, card 451). Its page lays the results out like Ghost Protocol's checklist: tiers, each pet's checks as steps, progress bars and the pet he is on now, and its switch pauses him (scripts/flash-audit-walk-20261130.mjs, scripts/flash-audit-helper-20261108.mjs).",
+      "does": "The Farmer checks one pet program against the Flash Audit every 3 minutes, all day: see where he is and what each pet needs.",
+      "embed": "https://findastra.github.io/astras-pet-os/apps/astras-pet-os-flash-audit-walk-20261130.html",
+      "frame": "wide",
+      "in_pill": true
     },
     {
       "id": "pet-moods",
@@ -5432,8 +5450,8 @@
       "version": "v1.0",
       "label": "the-farm-v1.0-flash-audit-round-trick-v1.0",
       "cadence": "weekly (Saturdays, 13:00)",
-      "job": "A trick of The Farm (Astra, 2026-11-20: \"they need to be, this was the whole point of the tricks part of Astra's PetOS\"; Astra, 2026-11-16: \"I want every item to be done through a flash audit\"): once a week, run the Flash Audit's Run over every pet program, compare it with the last run, and list each new finding by the pet's number for Astra; it changes nothing. A Claude scheduled task on Astra's PC (master: astras-pet-os scheduled-tasks/farm-flash-audit-weekly/SKILL.md, installed by Luna's Log's skill-install-tool).",
-      "does": "Once a week: checks every pet program against the whole Flash Audit and lists what is new."
+      "job": "A trick of The Farm (Astra, 2026-11-20: \"they need to be, this was the whole point of the tricks part of Astra's PetOS\"; Astra, 2026-11-16: \"I want every item to be done through a flash audit\"): once a week, read the Friendly Farmer's walk (flash-audit-walk-tool, since 2026-11-30: every pet program checked every few hours, saved on this PC), compare it with the week before, and list each new finding by the pet's number for Astra; it changes nothing and starts no run of its own. A Claude scheduled task on Astra's PC (master: astras-pet-os scheduled-tasks/farm-flash-audit-weekly/SKILL.md, installed by Luna's Log's skill-install-tool).",
+      "does": "Once a week: lists what the Farmer's walk found new in every pet program."
     },
     {
       "id": "make-a-prop-look-real",

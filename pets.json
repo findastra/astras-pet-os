@@ -599,7 +599,7 @@
       "name": "Flash Audit helper",
       "kind": "tool",
       "host": "windows-pc",
-      "job": "Runs a Flash Audit check again when you press Run on The Farm's page."
+      "job": "Walks the Flash Audit over every pet program, one every 3 minutes, and runs it again when you press Run."
     },
     "pet-moods": {
       "owner": "astras-pet-os",
