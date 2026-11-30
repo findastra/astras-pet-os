@@ -22,10 +22,16 @@ with patterns you get from govee, or corsair for keyboard, etc."
     pad.
 - Registered in `system-map.json`; the generated pages were rebuilt.
 
+## Checked live (2026-11-30)
+
+- light-hive-server 1.49.1 installed. It turns rgb-experimenter back on after a restart, and it re-sends a steady
+  picture every 3 s (every 30 s through Govee's cloud), so iCUE or Synapse get it back after they restart.
+- Every light set to "Same on every light", dim purple #1a0033. The keyboard, the Strip and the Mirror reported it
+  back; Astra confirmed by eye the Razer mic, headset, mousepad and the APC64 pads.
+
 ## Not done yet
 
-- Not checked live: server 1.49.0 is built but not installed. Astra was playing Dead by Daylight, and a restart would
-  have cut the DBD lights.
 - Stacked on findastra/astras-pet-os#470 (dbd-sync), which merges first.
+- MAKIMA's MSI lights: Mystic Light SDK lists no LEDs for its board; the OpenRGB test (rgbee card 002) is next.
 
 Claude Opus 5.5 (claude-opus-5-5).
