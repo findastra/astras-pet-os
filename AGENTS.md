@@ -79,7 +79,8 @@ Every pet name (icon) and pet program (home) name is decided in **`pet-programs.
   with no such file, the farm's only device. Before Startup Star goes on another device, that device joins `hosts`
   with Astra's OK and gets its own farm-host file. Never install the Linux package on another device of the same
   owner until it does the same (step 3). There is no lease yet (step 4): two computers that name the same device
-  both start its servers.
+  both start its servers. Every other program the star starts at sign-in is placed in `pets.json` `helpers` (one
+  device, or `every-device`), or the same test fails; The Farm's page shows where everything runs.
 - Warn Astra plainly when a word or structure she uses is a blatant programming error, with the standard term.
 - **L1 to L4:** L1 Programs (the third-party programs it runs, plus the programs and tools it creates), L2 Pet program (dashboard and runtime),
   L3 Agentic harness, **L4 the verified human who owns the entire secure ecosystem** (on this farm, Astra). L4

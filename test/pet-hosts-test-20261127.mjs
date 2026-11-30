@@ -89,3 +89,30 @@ test("Startup Star starts only the servers placed on its own device (card 451, s
   const installer = read('installer/install-astras-pet-os-20261014.ps1');
   assert.ok(installer.includes("$farmHost = 'farm-host-20261128.json'") && installer.includes('/XF $farmLock $farmHost .git'), 'the installer leaves it out of a new farm');
 });
+
+test("every helper the star starts is placed in `helpers` (2026-11-30), and The Farm's page shows where everything runs", () => {
+  const star = read('scripts/desktop-pets-20261011.cs');
+  const list = (name) => JSON.parse(`[${star.match(new RegExp(`${name}=\{([^}]*)\}`))[1]}]`);
+  const servers = new Set(entries.filter(({ p }) => p.server !== undefined).map(({ p }) => p.repo));
+  const startedHelpers = [...list('Watched'), ...list('AlsoAtSignIn')].filter((r) => !servers.has(r));
+  const helpers = Object.entries(pets.helpers || {}).filter(([id]) => id !== 'about');
+  assert.ok(typeof (pets.helpers || {}).about === 'string', 'helpers explains itself');
+  assert.deepEqual(helpers.map(([id]) => id).sort(), [...new Set(startedHelpers)].sort(), 'helpers lists exactly the programs the star starts at sign-in that are not a pet\'s server');
+  const repos = new Set([...entries.map(({ p }) => p.repo), ...JSON.parse(read('pet-programs.json')).programs.map((p) => p.repo)]);
+  for (const [id, h] of helpers) {
+    assert.ok(!servers.has(id), `${id}: a pet's server is placed by its own host, not here`);
+    assert.ok(h.host === 'every-device' || hostIds.has(h.host), `${id}: host ${h.host} is a device in hosts, or every-device`);
+    assert.ok(repos.has(h.owner), `${id}: owner ${h.owner} is a pet program's repo`);
+    for (const k of ['name', 'kind', 'job']) assert.equal(typeof h[k], 'string', `${id}: ${k}`);
+  }
+  assert.ok(star.includes('registry.TryGetValue("helpers",out helpers)') && star.includes('internal const string EveryDevice="every-device";'), 'the star reads helpers');
+  // The Farm's page: one square per device with every server and helper placed there, then every device.
+  const page = read('apps/pet-programs/astras-pet-os-20261018.html');
+  assert.ok(page.includes('friendly-farmer-where-it-runs'), 'The Farm\'s page has its where-it-runs box');
+  for (const [id] of hosts) assert.ok(page.includes(`data-host="${id}"`), `a square for ${id}`);
+  for (const { list, p } of entries.filter(({ p }) => p.server !== undefined)) {
+    if (!['pets', 'pipeline'].includes(list)) continue; // only these have pet program pages and servers the star starts
+    assert.ok(page.includes(String(p.server).split('/').pop()), `${p.repo}'s server is listed`);
+  }
+  for (const [, h] of helpers) assert.ok(page.includes(`<b>${h.name}</b>`), `${h.name} is listed`);
+});

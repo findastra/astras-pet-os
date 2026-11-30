@@ -868,9 +868,46 @@ export function flashAuditBody(d) {
   return `<p class="small">The Flash Audit’s ${fa.matrix.length} checks, most important first: ⚪ grey ones are fixed without you, 🔵 blue ones wait for your answer. The page checks follow ${template}, one check per part, top to bottom, and compare every pet program page with it each time the pages are built. ${run ? `The others show the last run over every pet program (<span data-flash-run-shown>${esc(run)}</span>); ` : ''}Run asks the Flash Audit helper on this PC to check every pet program again, which takes about ${RUN_MINUTES} minutes. <a href="${FLASH_DOC}">The checklist</a>.</p>
 <ul class="items flash-checks" data-flash-run-date="${esc(run || '')}" data-flash-run-minutes="${RUN_MINUTES}">${fa.matrix.map(pill).join('')}</ul>`;
 }
+// Where each pet server and helper runs (Astra, 2026-11-30: "I need visibility somehow of where helpers are"; card
+// 451): one square per device in pets.json's `hosts`, its pet servers (`host` next to `server`) and its helpers
+// (`helpers`), then the helpers every device runs for itself. Built from pets.json, the same record Startup Star
+// follows; whether each one is running right now is in the star's menu.
+export const EVERY_DEVICE = 'every-device';
+export function whereItRunsData(registry, nodes, programs) {
+  const regs = [...(registry.pets || []), ...(registry.pipeline || [])];
+  const programOf = (repo) => programs.find((p) => p.repo === repo)?.program || repo;
+  const servers = regs.filter((r) => r.server).map((r) => ({ host: r.host || null, pet: r.pet, program: programOf(r.repo), file: String(r.server).split('/').pop() }));
+  const helpers = Object.entries(registry.helpers || {}).filter(([, h]) => h && typeof h === 'object')
+    .map(([id, h]) => ({ id, host: h.host, name: h.name || id, owner: programOf(h.owner), kind: h.kind || 'helper', job: h.job || '' }));
+  const hosts = Object.entries(registry.hosts || {}).filter(([, h]) => h && typeof h === 'object').map(([id, h]) => ({
+    id, name: nodes.find((n) => n.id === id)?.name || id, os: h.os || '', agent: h.agent || '', job: h.job || '',
+    servers: servers.filter((s) => s.host === id), helpers: helpers.filter((x) => x.host === id),
+  }));
+  return { hosts, every: helpers.filter((x) => x.host === EVERY_DEVICE), unplaced: [...servers.filter((s) => !s.host), ...helpers.filter((x) => !x.host)] };
+}
+function whereItRunsBody(d) {
+  const w = d.whereItRuns;
+  if (!w || !w.hosts.length) return '';
+  const helperItem = (x) => `<li><b>${esc(x.name)}</b> <span class="where-what">${esc(x.owner)}’s ${esc(x.kind)}</span><span class="where-job">${esc(x.job)}</span></li>`;
+  const square = (h) => `<fieldset class="where-host" data-host="${esc(h.id)}"><legend>${esc(h.name)} · ${esc(h.id)}</legend>
+<p class="small">${esc(h.job)}</p>
+<p class="where-head">Pet servers (${h.servers.length})</p>
+<ul class="where-list">${h.servers.map((s) => `<li><b>${esc(s.pet)}</b> <span class="where-what">${esc(s.program)} · ${esc(s.file)}</span></li>`).join('') || '<li class="where-none">None placed here.</li>'}</ul>
+<p class="where-head">Helpers (${h.helpers.length})</p>
+<ul class="where-list">${h.helpers.map(helperItem).join('') || '<li class="where-none">None placed here.</li>'}</ul></fieldset>`;
+  const every = w.every.length ? `<fieldset class="where-host every" data-host="${EVERY_DEVICE}"><legend>Every device</legend>
+<p class="small">Each device runs its own copy, about itself only.</p>
+<ul class="where-list">${w.every.map(helperItem).join('')}</ul></fieldset>` : '';
+  const unplaced = w.unplaced.length ? `<p class="small where-unplaced">Not placed yet, so started on every computer: ${w.unplaced.map((x) => esc(x.pet || x.name)).join(', ')}.</p>` : '';
+  return `<p class="small">Which device runs each pet server and helper, from pets.json: <code>hosts</code>, the <code>host</code> next to each <code>server</code>, and <code>helpers</code>. Startup Star starts only what is placed on its own computer (card 451); whether each one is running right now is in Startup Star’s menu.</p>
+<div class="where-hosts">${w.hosts.map(square).join('\n')}${every}</div>${unplaced}
+<p class="small">A device joins the farm only with your OK: it goes into <code>hosts</code>, by its kind only, and gets its own farm-host file on that computer.</p>`;
+}
+
 export const PET_BOXES = {
-  // Folded to its name until clicked: the checks are long (deck "The Farm: art and lights", answer 3: A).
-  'astras-pet-os': [{ tool: 'flash-audit', body: flashAuditBody, open: false }],
+  // Folded to its name until clicked: the checks are long (deck "The Farm: art and lights", answer 3: A). Where it runs
+  // stays open: it is short, and it is what Astra asked to see.
+  'astras-pet-os': [{ tool: 'flash-audit', body: flashAuditBody, open: false }, { name: 'where-it-runs', body: whereItRunsBody }],
   'api-fairy': [{ tool: 'key-requests', body: keyRequestsBody }],
   'portfolio-puffer': [{ name: 'social-row', body: () => socialRowBody() }],
   'discord-tower': [{ name: 'presence-control', body: presenceBody }, { name: 'dm-archive', body: dmArchiveBody }],
@@ -1429,7 +1466,7 @@ export function modelProgramData(src) {
     job: 'What Pet Name does, in one sentence.', status: 'hatching', added: 'YYYY-MM-DD', version: { core: '0.0.0', full: '0.0.0', assigned: false },
     visibility: 'private', isPrivate: false, publicRepo: false, host: false, owner: OWNER, repoUrl: `https://github.com/${OWNER}/${reg.repo}`,
     appHref: null, appPrivate: null, vetClinicPrivate: true, mapNode: 'astras-pet-os', ring: '3',
-    art: { frames, plain: frames, source: 'model-pet-program' }, petFit: modelFit(MOODS), flashAudit: null, lines: moodKey(src.registry, reg), audit: reg.audit,
+    art: { frames, plain: frames, source: 'model-pet-program' }, petFit: modelFit(MOODS), flashAudit: null, whereItRuns: null, lines: moodKey(src.registry, reg), audit: reg.audit,
     round: { checked: '2026-11-02T08:00:00.000Z', says: 'Example: what the Farmer\'s round found.' },
     needs: ['Example: a decision only you can make.'], needsFrom: [], needsFromRound: true,
     asks: ['Approve the update of tool-three to v1.1? Example: the update audit found a newer version; nothing is installed until you say yes.'],
@@ -1559,6 +1596,8 @@ export function spawnerPages(src) {
     const d = pageData({ reg, prog, registry: src.registry, map, ...src });
     // Only The Farm's page has the Flash Audit's checks (its flash-audit tool box); every other page has none.
     d.flashAudit = d.repo === HUB ? src.flashAudit : null;
+    // And only The Farm's page shows where each pet server and helper runs (2026-11-30).
+    d.whereItRuns = d.repo === HUB ? whereItRunsData(src.registry, src.extra.nodes || [], src.programs) : null;
     out.push(d);
   }
   for (const r of regs) if (!animals.some((p) => p.repo === r.repo)) throw new Error(`${r.repo} is in pets.json but has no registered or pipeline pet program in pet-programs.json.`);
