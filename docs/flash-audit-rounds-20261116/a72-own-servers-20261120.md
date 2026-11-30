@@ -60,7 +60,7 @@ files are built pages that `npm run build` rewrites. Q1 and Q2 are the two quest
 | 15 | Discord Tower | `anthropic-discord-presence/src/server.js` | yes | the star, then it lets go | joins `discord-tower-server-20261120.js` | hub 14, ai-discord-presence 9 | as 14 (held 2026-11-27) |
 | 16 | Discord Tower | `ableton-live-discord-presence/src/server-20261102.js` | yes | the star, then it lets go | joins `discord-tower-server-20261120.js` | ableton-live-discord-presence 3 | held with 14 (2026-11-27) |
 | 17 | Chat Stack | `chat-rat-20261016.mjs serve` | yes | the star | `chat-stack-server-20261120.mjs`: only the `serve` part moves; Chat Rat's other commands stay | hub 13, chat-rat 12 | her folder is on Codex's `codex/chat-rat-save-20261016` with 3 uncommitted files |
-| 18 | Light Hive | `rgbee/helper` (light-hive-helper) | yes | not the star yet: a test copy started by another chat | `light-hive-server-20261120.exe` | hub 13, rgbee 6 | another chat's Light Hive work, uncommitted on two branches. Wait for it to land |
+| 18 | Light Hive | `rgbee/helper` (light-hive-helper) | yes | by hand until 2026-11-28 (through explorer.exe) | `light-hive-server-20261127.exe`, built by the other chat with the right name (findastra/rgbee#16 and #17), installed in Astra's PetOS Data\rgbee\server | hub 13, rgbee 6 | **`server` line and star entry 2026-11-28** (this sheet's pull request): started at sign-in, and never stopped to be taken over, because stopping it puts Synapse's and iCUE's full-brightness looks on her lights while she sleeps. The server itself stays the other chat's (rgbee) |
 
 One server per pet (Astra's answer to Q1): The Farm's four background jobs (9, 10, 11, 13) join one
 `the-farm-server-20261120.mjs`, and Discord Tower's three presences (14 to 16) join one `discord-tower-server-20261120.js`.
@@ -83,7 +83,8 @@ and Startup Star runs them:
   open (findastra/pc-master-race#3, then #417 and #426, merged 2026-11-21). A restart gives it a new port, so its page
   data is stale until its first look ends, a few minutes later.
 
-Still open in another chat: Light Hive's server (row 18), `light-hive-server-20261120`, in findastra/rgbee#16 and #403.
+Light Hive's server (row 18) is named `light-hive-server-<date>.exe` by the other chat, in findastra/rgbee#16 and #17
+(both open); since 2026-11-28 its `server` line is in `pets.json`, so Startup Star starts it and the Weasel names it.
 #403 still edits the port watch by its old name, `scripts/port-watch-20261119.mjs`, which #425 renamed; since #431 the
 Weasel knows any server named in `pets.json`. Rows 5 to 8 are merged and switched on her PC (2026-11-27). Rows 14 to 16
 wait on Codex's presence pull requests. The rest of the table is still to do: rows 9 to 11, 13 and 17.

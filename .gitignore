@@ -30,3 +30,7 @@ pet-packs/
 # farm-catalog/.
 farm-lock-20261021.json
 farm-catalog/
+
+# This computer's device in the farm (card 451, step 2, 2026-11-28): Startup Star starts only the servers placed on the
+# device named here. It is this computer's own, like the farm lock: never committed, and never copied into a new install.
+farm-host-20261128.json

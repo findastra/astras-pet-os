@@ -99,6 +99,94 @@
       "start_closed": true
     },
     {
+      "id": "learn-mining-tool",
+      "name": "learn-mining-tool",
+      "type": "tool",
+      "of": "mine-mole",
+      "state": "now",
+      "layer": 6,
+      "category": "Tool",
+      "version": "v1.0",
+      "label": "crypto-burrow-v1.0-learn-mining-tool-v1.0",
+      "url": "https://findastra.github.io/astras-pet-os/apps/mine-mole-learn-mining-20261121.html",
+      "job": "Twelve lessons on crypto mining for someone brand new, one idea at a time: what a coin is, hashes, the proof-of-work puzzle, hash rate, difficulty, rewards and halvings, pools, processor and RAM, electricity, cooling, whether it is worth the power, and staying safe. Every equation has its variables first, then the equation, then a real scenario solved. Ticks stay in this browser.",
+      "does": "Lessons on mining from zero, with every equation worked out.",
+      "embed": "https://findastra.github.io/astras-pet-os/apps/mine-mole-learn-mining-20261121.html",
+      "frame": "wide",
+      "in_pill": true
+    },
+    {
+      "id": "hash-lab-tool",
+      "name": "hash-lab-tool",
+      "type": "tool",
+      "of": "mine-mole",
+      "state": "now",
+      "layer": 6,
+      "category": "Tool",
+      "version": "v1.0",
+      "label": "crypto-burrow-v1.0-hash-lab-tool-v1.0",
+      "url": "https://findastra.github.io/astras-pet-os/apps/mine-mole-hash-lab-20261121.html",
+      "job": "Hands-on SHA-256: type anything and see its fingerprint, change one letter and count what changes, then hunt for a nonce by hand until the fingerprint starts with enough zeros. Nothing is saved or sent.",
+      "does": "Play with hashes and hunt for a nonce by hand.",
+      "embed": "https://findastra.github.io/astras-pet-os/apps/mine-mole-hash-lab-20261121.html",
+      "frame": "wide",
+      "in_pill": true,
+      "start_closed": true
+    },
+    {
+      "id": "mining-operation-tool",
+      "name": "mining-operation-tool",
+      "type": "tool",
+      "of": "mine-mole",
+      "state": "now",
+      "layer": 6,
+      "category": "Tool",
+      "version": "v1.0",
+      "label": "crypto-burrow-v1.0-mining-operation-tool-v1.0",
+      "url": "https://findastra.github.io/astras-pet-os/apps/mine-mole-mining-operation-20261121.html",
+      "job": "A practice mining operation to manage: really mines a pretend coin, ConceptCoin, on a private chain in this browser, with rigs you add, switch off and give speeds and watts, pool shares and payouts by share, difficulty retargets, halvings and a pretend power bill. Every block goes into the ledger. No real coin, wallet, network or pool.",
+      "does": "Run and manage a pretend mining farm: rigs, power, difficulty, payouts.",
+      "embed": "https://findastra.github.io/astras-pet-os/apps/mine-mole-mining-operation-20261121.html",
+      "frame": "wide",
+      "in_pill": true
+    },
+    {
+      "id": "mining-ledger-tool",
+      "name": "mining-ledger-tool",
+      "type": "tool",
+      "of": "mine-mole",
+      "state": "now",
+      "layer": 6,
+      "category": "Tool",
+      "version": "v1.0",
+      "label": "crypto-burrow-v1.0-mining-ledger-tool-v1.0",
+      "url": "https://findastra.github.io/astras-pet-os/apps/mine-mole-mining-ledger-20261121.html",
+      "job": "Tracks every block and session the mining operation records: totals, coins against power cost over time, luck, payouts by rig and each session's hash rate. Kept in this browser (crypto-burrow-ledger-v1) and moved with Export and Import.",
+      "does": "Every block, session, payout and power cost the operation recorded.",
+      "embed": "https://findastra.github.io/astras-pet-os/apps/mine-mole-mining-ledger-20261121.html",
+      "frame": "wide",
+      "in_pill": true,
+      "start_closed": true
+    },
+    {
+      "id": "worth-the-power-tool",
+      "name": "worth-the-power-tool",
+      "type": "tool",
+      "of": "mine-mole",
+      "state": "now",
+      "layer": 6,
+      "category": "Tool",
+      "version": "v1.0",
+      "label": "crypto-burrow-v1.0-worth-the-power-tool-v1.0",
+      "url": "https://findastra.github.io/astras-pet-os/apps/mine-mole-worth-the-power-20261121.html",
+      "job": "Checks whether real mining would make or lose money: your hash rate, watts and power price against the coin's network, reward and price, with every variable, equation and step shown, the break-even power price and the days to win a block alone. Keeps a list of your checks in this browser. Example presets, not live data.",
+      "does": "Would a real miner pay for its power? Worked out step by step.",
+      "embed": "https://findastra.github.io/astras-pet-os/apps/mine-mole-worth-the-power-20261121.html",
+      "frame": "wide",
+      "in_pill": true,
+      "start_closed": true
+    },
+    {
       "id": "learn-apc64-tool",
       "name": "learn-apc64-tool",
       "type": "tool",
@@ -134,6 +222,23 @@
       "in_pill": true
     },
     {
+      "id": "spotify-sync-tool",
+      "name": "spotify-sync",
+      "type": "tool",
+      "of": "rgbee",
+      "state": "now",
+      "layer": 6,
+      "category": "Tool",
+      "version": "v1.0",
+      "label": "light-hive-v1.0-spotify-sync-tool-v1.0",
+      "url": "https://findastra.github.io/astras-pet-os/apps/rgbee-spotify-sync-20261127.html",
+      "job": "Light Hive’s themes and the spotify-sync show follow the music; its page holds every setting.",
+      "does": "Light Hive’s themes and the spotify-sync show follow the music; its page holds every setting.",
+      "embed": "https://findastra.github.io/astras-pet-os/apps/rgbee-spotify-sync-20261127.html",
+      "frame": "wide",
+      "in_pill": true
+    },
+    {
       "id": "sync-my-lights-tool",
       "name": "sync-my-lights-tool",
       "type": "tool",
@@ -144,9 +249,26 @@
       "version": "v1.0",
       "label": "light-hive-v1.0-sync-my-lights-tool-v1.0",
       "url": "https://findastra.github.io/astras-pet-os/apps/rgbee-sync-my-lights-20261108.html",
-      "job": "Your scenes, effects and a desk preview for every light Light Hive knows, sent through light-hive-helper.",
-      "does": "Scenes for every light Light Hive reaches.",
+      "job": "Your scenes, effects, every theme light-hive-server plays (spotify-sync, the storms, D&B, rainforest, party, chill and fire, following the music) and a desk preview for every light Light Hive knows and how each is reached, sent through light-hive-server.",
+      "does": "Scenes and every Light Hive theme for every light it reaches.",
       "embed": "https://findastra.github.io/astras-pet-os/apps/rgbee-sync-my-lights-20261108.html",
+      "frame": "wide",
+      "in_pill": true
+    },
+    {
+      "id": "rgbee-color-corrector",
+      "name": "rgbee-color-corrector",
+      "type": "tool",
+      "of": "rgbee",
+      "state": "now",
+      "layer": 6,
+      "category": "Tool",
+      "version": "v1.0",
+      "label": "light-hive-v1.0-rgbee-color-corrector-v1.0",
+      "url": "https://findastra.github.io/astras-pet-os/apps/rgbee-color-corrector-20261120.html",
+      "job": "Finds the Light Strip sections whose LEDs lost a colour and has light-hive-server send them only the colours they can still show, so each section matches its spot.",
+      "does": "Works around the Light Strip's two broken colour spots.",
+      "embed": "https://findastra.github.io/astras-pet-os/apps/rgbee-color-corrector-20261120.html",
       "frame": "wide",
       "in_pill": true
     },
@@ -161,25 +283,25 @@
       "version": "v1.0",
       "label": "light-hive-v1.0-rainforest-storm-tool-v1.0",
       "url": "https://findastra.github.io/astras-pet-os/apps/rgbee-rainforest-storm-20261108.html",
-      "job": "Rain, wind and thunder, with lightning on the screen and every light Light Hive reaches. Never more than three flashes a second.",
+      "job": "Rain, wind and thunder, with lightning on the screen and every light Light Hive reaches.",
       "does": "A rainforest storm across every light and screen.",
       "embed": "https://findastra.github.io/astras-pet-os/apps/rgbee-rainforest-storm-20261108.html",
       "frame": "wide",
       "in_pill": true
     },
     {
-      "id": "light-hive-helper",
-      "name": "light-hive-helper",
+      "id": "light-hive-server",
+      "name": "light-hive-server",
       "type": "own-program",
       "of": "rgbee",
       "state": "now",
       "layer": 6,
       "category": "Made by Astra",
       "version": "v1.0",
-      "label": "light-hive-v1.0-light-hive-helper-v1.0",
-      "url": "https://github.com/findastra/rgbee/tree/main/helper",
-      "job": "The small Windows program that sends Light Hive’s colours to the real lights, listening on this PC only: Razer through the Razer Chroma App, Govee over the Wi-Fi (LAN Control). Never more than three flashes a second, in code. Answers only pages on this PC and the farm owner’s GitHub Pages site. Not started at sign-in yet.",
-      "does": "Sends Light Hive’s colours and lightning to the real lights, from this PC only."
+      "label": "light-hive-v1.0-light-hive-server-v1.0",
+      "url": "https://github.com/findastra/rgbee/tree/main/server",
+      "job": "Light Hive’s server (light-hive-server-YYYYMMDD.exe, named light-hive-helper until 2026-11-20): the small Windows program that sends Light Hive’s colours, themes and the spotify-sync show to the real lights, listening on this PC only: Razer through Razer’s Chroma SDK while Razer Synapse runs, the Corsair K65 through iCUE’s SDK, Govee by Bluetooth, the home network or Govee’s cloud. It hears the music for its themes and the spotify-sync show, keeps the Light Strip’s colour corrections, and is the light-hive MCP, so Claude can set the lights. MSI’s lights aren’t reached yet. Its flash limit is off by Astra’s choice for her own room since 2026-11-27 (it was three a second, then six); 40 ms per light is the show’s own step. The Startup Star starts it at sign-in and never stops it (hub #460, 2026-11-28).",
+      "does": "Sends Light Hive’s colours, themes, lightning and the spotify-sync show to the real lights, from this PC only."
     },
     {
       "id": "ableton-usb-audio-driver",
@@ -386,9 +508,9 @@
       "state": "now",
       "layer": 2,
       "category": "Tool",
-      "version": "v1.0",
-      "label": "the-farm-v1.0-astras-pet-os-mcp-v1.0",
-      "job": "A tool of The Farm (Astra's Cung List, item 3, 2026-10-26): an MCP server that lets the agent in the seat (Claude Code, Claude Desktop or Codex) read the farm from this repo's own files: list_pets, get_pet, search_pets, list_open_handoffs, get_rule and list_rules, plus the name list, the rules files and the handoff cards as resources. Read only: no tool writes, runs a program or reaches the network, and a write tool would need its own opt-in switch, off by default, and Astra's OK. It runs on Node.js with the MCP SDK and zod, installed only in its own folder (mcp/, npm ci), so the hub stays dependency-free (mcp/server-20261026.mjs; docs/astras-pet-os-mcp-20261026.md)."
+      "version": "v1.1",
+      "label": "the-farm-v1.0-astras-pet-os-mcp-v1.1",
+      "job": "A tool of The Farm (Astra's Cung List, item 3, 2026-10-26): an MCP server that lets the agent in the seat (Claude Code, Claude Desktop or Codex) read the farm from this repo's own files: list_pets, get_pet, search_pets, list_open_handoffs, get_rule and list_rules, plus the name list, the rules files and the handoff cards as resources. Those six tools only read. Since 1.1 it is also the one connector (Astra, 2026-11-28: \"Only [PetOS] should be a connector\", then \"All recommended\"): it carries other pets' own MCP tools, one switch per pet in mcp/pet-tools-20261128.json, on only with Astra's OK: rea_ (White Hat Lab's REA), light_hive_ (the Light Hive server) and unity_ (Unity Stable's MCP for Unity), servers on this PC only, with list_pet_tools showing which answer. It runs on Node.js with the MCP SDK and zod, installed only in its own folder (mcp/, npm ci), so the hub stays dependency-free (mcp/server-20261026.mjs, mcp/pet-tools-relay-20261128.mjs; docs/astras-pet-os-mcp-20261026.md)."
     },
     {
       "id": "farm-pets",
@@ -938,7 +1060,7 @@
       "state": "now",
       "layer": 6,
       "category": "MCP server",
-      "job": "Third-party program (morluto/rea, MIT): REA (Reverse Engineer Anything), an MCP server for reverse engineering programs, packages and web pages, registered with Claude Code on Astra's PC (2026-11-20). White Hat Lab keeps the master of its reverse-engineer-anything skill (white-hat-lab#12). Used only on things Astra owns or is allowed to test.",
+      "job": "Third-party program (morluto/rea, MIT): REA (Reverse Engineer Anything), an MCP server for reverse engineering programs, packages and web pages, registered with Claude Code on Astra's PC (2026-11-20). White Hat Lab keeps the master of its reverse-engineer-anything skill (white-hat-lab#12). Used only on things Astra owns or is allowed to test. Since 2026-11-28 the seat reaches it through The Farm's MCP server as its rea_ tools (one connector, Astra's answer), not as a connector of its own.",
       "does": "Takes apart programs, packages and web pages to see what they really do."
     },
     {
@@ -2474,7 +2596,7 @@
       "state": "planned",
       "layer": 6,
       "category": "Unity package",
-      "job": "Coplay's free MCP for Unity (MIT): a Unity package plus a small Python helper (run by uv) that lets Claude Code and Codex read and change the open Unity editor, through a connection on this PC only. Unity's own MCP needs Unity 6, which VRChat does not support, so this is the one for Astra's 2022.3 projects (Astra, 2026-11-08: all recommended). Set up 2026-11-08: in Liminal Doors (from OpenUPM, because Unity's git route fails on D:), uv on the PC, UnityMCP in Claude Code and Codex. Planned until the first check with Unity open.",
+      "job": "Coplay's free MCP for Unity (MIT): a Unity package plus a small Python helper (run by uv) that lets Claude Code and Codex read and change the open Unity editor, through a connection on this PC only. Unity's own MCP needs Unity 6, which VRChat does not support, so this is the one for Astra's 2022.3 projects (Astra, 2026-11-08: all recommended). Set up 2026-11-08: in Liminal Doors (from OpenUPM, because Unity's git route fails on D:), uv on the PC, UnityMCP in Claude Code and Codex. Planned until the first check with Unity open. Since 2026-11-28 Claude reaches it through The Farm's MCP server as its unity_ tools (one connector).",
       "does": "Lets Claude and Codex work inside the open Unity editor."
     },
     {
@@ -3777,7 +3899,7 @@
       "state": "now",
       "layer": 6,
       "category": "Lights",
-      "job": "A Govee light Astra named Mirror, set up in the Govee Home app on her phone (card 061). Model not checked. Light Hive reaches it once LAN Control is on for it in the Govee Home app."
+      "job": "A Govee light Astra named Mirror (H6159), set up in the Govee Home app on her phone (card 061). Light Hive reaches it through Govee’s cloud only, so about once a second at most; it has no light control by Bluetooth."
     },
     {
       "id": "govee-squiggle",
@@ -3786,7 +3908,7 @@
       "state": "now",
       "layer": 6,
       "category": "Lights",
-      "job": "A Govee light Astra named Squiggle, set up in the Govee Home app on her phone (card 061). Model not checked. Light Hive reaches it once LAN Control is on for it in the Govee Home app."
+      "job": "A Govee light Astra named Squiggle (H61A0, a 3 m neon rope with 15 sections), set up in the Govee Home app on her phone (card 061). Light Hive reaches it on the home network (LAN Control); the spotify-sync show also reaches its 15 sections by Bluetooth (light-hive-server 1.20.0), and until Bluetooth connects the home network sets the whole light."
     },
     {
       "id": "govee-lightstrip",
@@ -3795,7 +3917,7 @@
       "state": "now",
       "layer": 6,
       "category": "Lights",
-      "job": "A Govee light strip Astra named Lightstrip, set up in the Govee Home app on her phone (card 061). Model not checked. Light Hive reaches it once LAN Control is on for it in the Govee Home app."
+      "job": "A Govee light strip Astra named Light Strip (H619E), set up in the Govee Home app on her phone (card 061). Light Hive reaches it by Bluetooth, each of its 15 sections in its own colour; rgbee-color-corrector works around the two sections that lost a colour line."
     },
     {
       "id": "corsair-k65-plus",
@@ -3804,7 +3926,7 @@
       "state": "now",
       "layer": 6,
       "category": "Keyboard",
-      "job": "Astra’s RGB keyboard on the Desktop PC (seen 2026-11-08, by cable and by its wireless receiver). Corsair iCUE sets its lights; OpenRGB can’t reach it (tried 2026-11-11), so Light Hive can’t yet (card 002 in findastra/rgbee)."
+      "job": "Astra’s RGB keyboard on the Desktop PC (seen 2026-11-08, by cable and by its wireless receiver). Light Hive sets its lights through iCUE’s SDK since 2026-11-26 (light-hive-server 1.2.0), so iCUE must be running; OpenRGB can’t reach it (tried 2026-11-11)."
     },
     {
       "id": "dell-monitor",
@@ -7686,21 +7808,21 @@
       "to": "msi-center",
       "carries": "manages",
       "state": "planned",
-      "why": "RGBee plans lighting scenes for every RGB light in the room; these are the apps that control those lights."
+      "why": "Planned: MSI’s lights (MAKIMA’s board) aren’t reached yet. MSI’s Mystic Light SDK lists no LEDs for this board, and OpenRGB finds the chip but the board ignores what it sends (card 002 in findastra/rgbee)."
     },
     {
       "from": "rgbee",
       "to": "corsair-icue",
       "carries": "manages",
-      "state": "planned",
-      "why": "RGBee plans lighting scenes for every RGB light in the room; these are the apps that control those lights."
+      "state": "now",
+      "why": "Light Hive reaches the Corsair K65 through iCUE’s SDK, so iCUE must be running (light-hive-server, 2026-11-26)."
     },
     {
       "from": "rgbee",
       "to": "razer-synapse",
       "carries": "manages",
-      "state": "planned",
-      "why": "RGBee plans lighting scenes for every RGB light in the room; these are the apps that control those lights."
+      "state": "now",
+      "why": "Razer’s lighting runs inside Synapse: Light Hive reaches the Razer lights only while it runs, and light-hive-server starts it."
     },
     {
       "from": "rgbee",
@@ -8428,7 +8550,7 @@
       "to": "unity-mcp",
       "carries": "directs",
       "state": "planned",
-      "why": "UnityMCP in Claude Code's user settings (2026-11-08); it answers only while Unity is open."
+      "why": "UnityMCP was in Claude Code's user settings (2026-11-08); since 2026-11-28 Claude reaches it through The Farm's MCP server (unity_, one connector). It answers only while Unity is open."
     },
     {
       "from": "codex",
@@ -8513,6 +8635,20 @@
       "carries": "opens",
       "state": "now",
       "why": "White Hat Weasel uses REA through its reverse-engineer-anything skill when a check needs a program taken apart (white-hat-lab#12, 2026-11-20); only on what Astra owns or may test. Listed in Flash Audit round 67 (A54)."
+    },
+    {
+      "from": "astras-pet-os-mcp",
+      "to": "rea",
+      "carries": "opens",
+      "state": "now",
+      "why": "The Farm's MCP server starts REA and carries its tools as rea_ for White Hat Lab (one connector, Astra, 2026-11-28). Claude's settings list only this connector since 2026-11-28, and a Claude chat called REA's read-only search_guidance through it (card 461)."
+    },
+    {
+      "from": "astras-pet-os-mcp",
+      "to": "unity-mcp",
+      "carries": "opens",
+      "state": "planned",
+      "why": "The Farm's MCP server carries MCP for Unity's tools as unity_ for Unity Stable while Unity is open (one connector, Astra, 2026-11-28); planned until a unity_ tool answers through it (Unity open)."
     },
     {
       "from": "white-hat-lab",
@@ -8848,49 +8984,49 @@
       "to": "razer-chroma",
       "carries": "manages",
       "state": "now",
-      "why": "Light Hive’s colours and lightning reach the Razer lights through the Chroma App’s local API (light-hive-helper, 2026-11-08)."
+      "why": "Light Hive’s colours, themes and lightning reach the Razer mic and headset through Razer’s Chroma SDK (light-hive-server)."
     },
     {
       "from": "rgbee",
-      "to": "light-hive-helper",
+      "to": "light-hive-server",
       "carries": "opens",
       "state": "now",
-      "why": "Light Hive’s two tools send colours and lightning through it; it answers only pages on this PC."
+      "why": "Light Hive’s tools send colours, themes and the spotify-sync show through it; it answers only pages on this PC."
     },
     {
-      "from": "light-hive-helper",
+      "from": "light-hive-server",
       "to": "razer-chroma",
       "carries": "manages",
       "state": "now",
-      "why": "Sets the Razer lights through the Chroma App’s local API, and gives them back to its own effect after a minute unused."
+      "why": "Sets the Razer lights through Razer’s Chroma SDK while Razer Synapse runs, and gives them back to Razer’s own effect when Light Hive lets go."
     },
     {
       "from": "rgbee",
       "to": "govee-mirror",
       "carries": "manages",
-      "state": "planned",
-      "why": "Light Hive sends it colours and lightning over the Wi-Fi once LAN Control is on in the Govee Home app."
+      "state": "now",
+      "why": "Light Hive sends it colours, themes and the spotify-sync show through Govee’s cloud, about once a second at most."
     },
     {
       "from": "rgbee",
       "to": "govee-squiggle",
       "carries": "manages",
-      "state": "planned",
-      "why": "Light Hive sends it colours and lightning over the Wi-Fi once LAN Control is on in the Govee Home app."
+      "state": "now",
+      "why": "Light Hive sends it colours, themes and the spotify-sync show on the home network (LAN Control); the show also reaches its 15 sections by Bluetooth once that connects (light-hive-server 1.20.0)."
     },
     {
       "from": "rgbee",
       "to": "govee-lightstrip",
       "carries": "manages",
-      "state": "planned",
-      "why": "Light Hive sends it colours and lightning over the Wi-Fi once LAN Control is on in the Govee Home app."
+      "state": "now",
+      "why": "Light Hive sends it colours, themes and the spotify-sync show by Bluetooth, each of its 15 sections in its own colour."
     },
     {
       "from": "rgbee",
       "to": "corsair-k65-plus",
       "carries": "manages",
-      "state": "planned",
-      "why": "The keyboard can join Light Hive’s colours only through Corsair iCUE; OpenRGB can’t reach it (tried 2026-11-11, card 002 in findastra/rgbee)."
+      "state": "now",
+      "why": "Light Hive’s colours, themes and the spotify-sync show reach the keyboard through iCUE’s SDK (light-hive-server 1.2.0, 2026-11-26)."
     },
     {
       "from": "corsair-icue",
@@ -8903,15 +9039,29 @@
       "from": "rgbee",
       "to": "razer-seiren-v3-chroma",
       "carries": "manages",
-      "state": "planned",
-      "why": "The mic’s Chroma ring is one of the room’s RGB lights."
+      "state": "now",
+      "why": "The mic’s Chroma ring takes Light Hive’s colours, themes and shows through Razer’s Chroma SDK."
     },
     {
       "from": "rgbee",
       "to": "razer-kraken",
       "carries": "manages",
-      "state": "planned",
-      "why": "The headset’s Chroma ear cups are one of the room’s RGB lights."
+      "state": "now",
+      "why": "The headset’s Chroma ear cups take Light Hive’s colours, themes and shows through Razer’s Chroma SDK."
+    },
+    {
+      "from": "rgbee",
+      "to": "akai-apc64",
+      "carries": "manages",
+      "state": "now",
+      "why": "The spotify-sync show lights its pads as bars or a snake through its DAW port (light-hive-server 1.20.0, 2026-11-27), and hands it back to Ableton whenever the show stops."
+    },
+    {
+      "from": "spotify-sync-tool",
+      "to": "voicemeeter",
+      "carries": "status",
+      "state": "now",
+      "why": "Light Hive’s themes read how loud Voicemeeter’s A1 to A5 outputs are through its Remote API (VoicemeeterRemote64.dll), and the spotify-sync show hears Windows’ loopback of the default speakers, Voicemeeter Input on this PC; records no sound."
     },
     {
       "from": "drum-dog",
@@ -10336,6 +10486,30 @@
         "x": "yes",
         "status": "written",
         "how": "Run them and read what they show; never rewrite a program made by others."
+      },
+      {
+        "id": "seat-one-connector",
+        "who": "The agent in the seat, through The Farm's MCP server (the one connector)",
+        "level": [
+          "L3"
+        ],
+        "subjects": [
+          "id:claude-code",
+          "id:codex"
+        ],
+        "on": "the pets' own MCP tools switched on in mcp/pet-tools-20261128.json: White Hat Lab's REA, the Light Hive server's lights and Unity Stable's MCP for Unity, on this PC only",
+        "resources": [
+          "id:astras-pet-os-mcp",
+          "id:rea",
+          "id:unity-mcp",
+          "id:rgbee"
+        ],
+        "r": "yes",
+        "w": "yes",
+        "x": "yes",
+        "status": "written",
+        "how": "The relay (mcp/pet-tools-relay-20261128.mjs) starts or reaches only the pets whose switch is on, only servers on this PC by URL (127.0.0.1, localhost or ::1) or a program it starts on this PC (REA, whose own reach is its own), never lets a relayed tool take a farm tool's name, and writes no file; test/astras-pet-os-mcp-relay-test-20261128.mjs checks it. A switch goes on only with Astra's OK (2026-11-28: \"All recommended\"); anyone may turn one off. Those checks are code, but nothing outside the relay enforces them: it runs as you, and the carried tools can change things (Astra's lights, REA's analysis and tests). The farm's own six tools still only read. Astra approves this record by merging.",
+        "next": "Iron Gates issues the grant and keeps the switches; The Police Station watches every call through the connector."
       },
       {
         "id": "seat-devices",

@@ -83,7 +83,7 @@ if (-not $SkipInstall) {
 if (-not $SkipTest) {
   $env:ASTRAS_PET_OS_MCP_REQUIRE_SDK = '1'
   try {
-    & $Node --test (Join-Path $Hub 'test\astras-pet-os-mcp-test-20261026.mjs')
+    & $Node --test (Join-Path $Hub 'test\astras-pet-os-mcp-test-20261026.mjs') (Join-Path $Hub 'test\astras-pet-os-mcp-relay-test-20261128.mjs')
     if ($LASTEXITCODE -ne 0) { throw 'The MCP server tests failed; nothing was registered.' }
   } finally { Remove-Item Env:\ASTRAS_PET_OS_MCP_REQUIRE_SDK -ErrorAction SilentlyContinue }
 }
@@ -154,7 +154,10 @@ if ($Clients -contains 'Codex') {
     $end = '# astras-pet-os-mcp:end'
     # TOML basic strings: escape backslashes and double quotes. The apostrophe in "Astra's PetOS" needs no escape here.
     $q = { param($s) '"' + ($s -replace '\\', '\\' -replace '"', '\"') + '"' }
-    $block = @($start, "[mcp_servers.$Name]", "command = $(& $q $Node)", "args = [$(& $q $Server)]", $end) -join "`r`n"
+    # 2026-11-28 (one connector): REA starts in about 7 s and some of its analyses run long; Codex's defaults
+    # (10 s to start, 60 s per call) would cut them off.
+    $block = @($start, "[mcp_servers.$Name]", "command = $(& $q $Node)", "args = [$(& $q $Server)]",
+      'startup_timeout_sec = 30', 'tool_timeout_sec = 600', $end) -join "`r`n"
     $pattern = '(?s)# astras-pet-os-mcp:start.*?# astras-pet-os-mcp:end'
     if ($text -match $pattern) {
       $text = [regex]::Replace($text, $pattern, [System.Text.RegularExpressions.MatchEvaluator] { param($m) $block })

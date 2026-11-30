@@ -570,6 +570,14 @@
       }
     }
   },
+  "hosts": {
+    "about": "The devices that have joined this farm (Astra, 2026-11-27: one farm across all your devices, every pet once). Each key is a System Map node in category Device, named by its kind only, never a model, computer name or address (PROTECTION-RINGS.md, known gap 12). A pet's `server` runs on exactly one host, the one named in its `host`. Astra (L4) approves every device that joins. Startup Star starts only the servers placed on its own device: the one named in its farm-host-20261128.json (in the farm's folder, never committed), or, without that file, the farm's only device (card 451, step 2). The Linux package does not read `host` yet and there is no lease (steps 3 and 4), so a farm runs on one computer until a device joins here. Not the Friendly Farmer's `role: \"host\"`.",
+    "windows-pc": {
+      "os": "windows",
+      "agent": "startup-star",
+      "job": "The desktop PC, the farm's first computer: Startup Star runs the desktop pets and every pet server here."
+    }
+  },
   "pets": [
     {
       "repo": "astras-pet-os",
@@ -614,6 +622,16 @@
             "node": "github",
             "how": "required",
             "why": "The daily round runs on GitHub Actions and reads every repo."
+          },
+          {
+            "node": "rea",
+            "how": "optional",
+            "why": "The one connector (astras-pet-os-mcp, 2026-11-28) carries REA's tools for White Hat Lab when REA is set up on this PC and its switch is on."
+          },
+          {
+            "node": "unity-mcp",
+            "how": "optional",
+            "why": "The one connector (astras-pet-os-mcp, 2026-11-28) carries MCP for Unity's tools for Unity Stable while Unity is open and its switch is on."
           }
         ]
       }
@@ -1717,6 +1735,7 @@
       "version": "0.1.0",
       "version_assigned": true,
       "server": "audio-rescue-server-20261127.exe",
+      "host": "windows-pc",
       "note": "DRAFT. A compact neckless grey bug with red and black details, shown at the standard pet height. Made with OpenAI Codex (GPT-6) on 2026-10-08. Audio repair runs in the separate local Windows app; browser moods do not measure audio health. Source in the private repo findastra/voicemeeter-bug since 2026-10-11.",
       "interface_local_url": "apps/pet-programs/voicemeeter-bug-20261018.html",
       "interface_url": "apps/pet-programs/voicemeeter-bug-20261018.html",
@@ -1846,6 +1865,7 @@
       "published": true,
       "job": "Observability: correlates logs, traces, health and failures.",
       "server": "bin/log-den-server-20261126.exe",
+      "host": "windows-pc",
       "added": "2026-10-18",
       "version": "0.1.2-20261019",
       "note": "DRAFT art, generated 2026-10-19 with Astra's OK: an electric-teal lynx with navy spots, tangerine ear tufts and a lime logbook. A Windows tray program (built on the PC, started at sign-in from a Startup-folder shortcut); its page shows live records only on Astra's PC.",
@@ -1920,6 +1940,7 @@
       "published": true,
       "job": "Network: packet loss, DNS, latency, routing.",
       "server": "bin/packet-river-server-20261126.exe",
+      "host": "windows-pc",
       "added": "2026-10-18",
       "version": "0.1.2-20261019",
       "note": "DRAFT art, generated 2026-10-19 with Astra's OK: an aqua-cyan piranha with a crimson belly, lemon fins and a toothy underbite. A Windows tray program (built on the PC, started at sign-in from a Startup-folder shortcut); its page shows live records only on Astra's PC.",
@@ -2001,6 +2022,7 @@
       "published": true,
       "job": "Incident timelines and log analysis.",
       "server": "bin/evidence-locker-server-20261126.exe",
+      "host": "windows-pc",
       "added": "2026-10-18",
       "version": "0.1.2-20261019",
       "note": "DRAFT art, generated 2026-10-19 with Astra's OK: a golden-yellow ferret with a violet bandit mask and a hot pink magnifying glass. A Windows tray program (built on the PC, started at sign-in from a Startup-folder shortcut); its page shows live records only on Astra's PC.",
@@ -2197,6 +2219,8 @@
       "added": "2026-10-09",
       "version": "0.1.0",
       "version_assigned": true,
+      "server": "light-hive-server-20261127.exe",
+      "host": "windows-pc",
       "interface_local_url": "apps/pet-programs/rgbee-20261018.html",
       "interface_url": "apps/pet-programs/rgbee-20261018.html",
       "audit": {
@@ -2205,6 +2229,13 @@
         "needs": "the brand and model of each light"
       },
       "note": "Card 004. Art waits on Astra.",
+      "checks": {
+        "tool:spotify-sync-tool": {
+          "result": "works",
+          "note": "Checked live on Astra’s PC: with Spotify playing on the PC through Voicemeeter, light-hive-server 1.3.0 struck 12 lightning bolts in about 90 seconds and Astra saw the lights follow the music. Still listening to Voicemeeter A1 to A5 with no problem later that day. Its settings page, the same day: it read the running show from the server (on, hearing, five bands, the 15-section line, the beat count) and built every setting the server offers, with nothing sent to the lights.",
+          "on": "2026-11-27"
+        }
+      },
       "needs": {
         "os": [],
         "pets": [
@@ -2225,27 +2256,32 @@
           {
             "node": "msi-center",
             "how": "optional",
-            "why": "Planned: RGBee plans lighting scenes for every RGB light in the room; these are the apps that control those lights."
+            "why": "Planned: MSI’s lights (MAKIMA’s board) aren’t reached yet; OpenRGB finds the chip, but the board ignores what it sends."
           },
           {
             "node": "corsair-icue",
             "how": "optional",
-            "why": "Planned: RGBee plans lighting scenes for every RGB light in the room; these are the apps that control those lights."
+            "why": "Light Hive reaches the Corsair K65 through iCUE’s SDK, so iCUE must be running."
           },
           {
             "node": "razer-synapse",
             "how": "optional",
-            "why": "Planned: RGBee plans lighting scenes for every RGB light in the room; these are the apps that control those lights."
+            "why": "Razer’s lighting runs inside Synapse: Light Hive reaches the Razer lights only while it runs."
           },
           {
             "node": "razer-chroma",
             "how": "optional",
-            "why": "Planned: the Razer lights (mic and headset) sync through the Chroma App, so RGBee's scenes would go to it."
+            "why": "Light Hive’s colours, themes and lightning reach the Razer mic and headset through Razer’s Chroma SDK."
           },
           {
             "node": "logitech-g-hub",
             "how": "optional",
             "why": "Planned: RGBee plans lighting scenes for every RGB light in the room; these are the apps that control those lights."
+          },
+          {
+            "node": "voicemeeter",
+            "how": "optional",
+            "why": "spotify-sync hears the music through Voicemeeter: its A1 to A5 levels for Light Hive’s themes, and Voicemeeter Input as the default speakers for the show. Without it, Windows’ default speakers."
           }
         ]
       }
@@ -2681,6 +2717,7 @@
       "version": "0.1.0",
       "version_assigned": true,
       "server": "wonderland-launchpad-server-20261121.exe",
+      "host": "windows-pc",
       "interface_local_url": "apps/pet-programs/rift-rabbit-20261018.html",
       "interface_url": "apps/pet-programs/rift-rabbit-20261018.html",
       "audit": {
@@ -3103,6 +3140,7 @@
       "added": "2026-10-18",
       "version": "0.3.0",
       "server": "workflow-whirlpool-server-20261120.mjs",
+      "host": "windows-pc",
       "interface_local_url": "apps/pet-programs/workflow-whirlpool-20261018.html",
       "interface_url": "apps/pet-programs/workflow-whirlpool-20261018.html",
       "app_url": "https://findastra.github.io/astras-pet-os/apps/workflow-whirlpool-20261018.html",
@@ -3217,6 +3255,7 @@
       "added": "2026-10-21",
       "version": "0.1.0-20261021",
       "server": "bin/kernel-grove-server-20261120.exe",
+      "host": "windows-pc",
       "audit": {
         "cadence": "weekly",
         "subject": "what runs on the PC: leftovers, memory and what starts at sign-in",
@@ -3286,6 +3325,7 @@
       "added": "2026-10-23",
       "version": "0.1.0-20261023",
       "server": "bin/benchmark-rock-server-20261120.exe",
+      "host": "windows-pc",
       "audit": {
         "cadence": "weekly",
         "subject": "the graphics cards: their memory, how busy they are and what is using them",
@@ -3963,6 +4003,7 @@
       "added": "2026-11-02",
       "version": "v0.1.0",
       "server": "scripts/white-hat-lab-server-20261120.mjs",
+      "host": "windows-pc",
       "checks": {
         "tool:port-check-tool": {
           "result": "works",
@@ -4172,6 +4213,7 @@
       "added": "2026-11-03",
       "version": "0.1.0-20261103",
       "server": "pc-master-race-server-20261120.mjs",
+      "host": "windows-pc",
       "audit": {
         "cadence": "weekly",
         "subject": "your PC’s core tools: which are on the PC, signed and up to date",
