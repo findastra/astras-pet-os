@@ -113,18 +113,19 @@ export function systemMapData(registry, extra, programs = []) {
   const expand = (id) => id === '@pets' || id === 'pets' ? [...group('pet'), ...group('pipeline')]
     : id === '@seeds' ? group('seed') : id === '@roadmap' ? group('roadmap') : isGroup(id) ? members(id) : [id];
   const links = [];
-  const push = (from, to, carries, state, why, everyApp = false, medium) => {
+  const push = (from, to, carries, state, why, everyApp = false, medium, opensWithPage = false) => {
     const pair = isGroup(from) && isGroup(to);
     for (const a of pair ? [from] : expand(from)) for (const b of pair ? [to] : expand(to)) {
       if (!nodes.has(a)) throw new Error(`unknown "from": ${a}`);
       if (!nodes.has(b)) throw new Error(`unknown "to": ${b}`);
       if (a === b) continue;
-      links.push({ from: a, to: b, carries, state, why, everyApp, ...(medium ? { medium } : {}) });
+      links.push({ from: a, to: b, carries, state, why, everyApp, ...(medium ? { medium } : {}), ...(opensWithPage ? { opens_with_page: true } : {}) });
     }
   };
   for (const l of registry.relations.links) push(l.from, l.to, l.carries, l.state, l.why);
   for (const s of registry.seeds?.pets || []) for (const w of s.works_with || []) push(slug(s.pet), w.pet, 'findings', 'planned', w.why);
-  for (const l of extra.links) push(l.from, l.to, l.carries, l.state, l.why, [l.from, l.to].includes('@pets'), l.medium); // medium: how a network link physically travels (2026-10-14)
+  // medium: how a network link physically travels (2026-10-14); opens_with_page: the pet's page opens this program (2026-11-30)
+  for (const l of extra.links) push(l.from, l.to, l.carries, l.state, l.why, [l.from, l.to].includes('@pets'), l.medium, l.opens_with_page === true);
   for (const l of generatedLinks) push(l.from, l.to, l.carries, l.state, l.why);
 
   // Which architecture layer a link belongs to, so its colour matches Astra's chart:
