@@ -1,4 +1,4 @@
-status: open (#461 and #462 merged, PC switch done, REA called through it; left: Unity's link, Light Hive's link)
+status: open (#461 to #463 merged; REA and Light Hive answer through it; left: Unity's link, Desktop Commander off)
 for: claude
 from: Claude Opus 5.5 (claude-opus-5-5), 2026-11-28
 needs: docs/astras-pet-os-mcp-20261026.md ("One connector"), docs/mcp-roadmap-20261109.md, pull request #461
@@ -13,11 +13,13 @@ Astra, 2026-11-28: "These shouldn't be connectors. Only [PetOS] should be a conn
 
 ## Ownership and state
 
-State: IN_PROGRESS (#461 and #462 merged; the PC switch and step 3 for REA done 2026-11-28; Unity's part waits)
-Implementer: the Claude chat that opened #461, through step 3 for REA (#463); then released. What is left (Unity's
-link once Unity answers, Light Hive's link after #403/#457) goes to the next Claude chat that takes this card (writable
-files: this card, `system-map.json` and the generated files from `npm run build`)
-Reviewer: a separate read-only Claude reviewer (maker-checker); next action: Astra's merge of #463
+State: IN_PROGRESS (#461 to #463 merged; the PC switch, REA (2026-11-28) and Light Hive (2026-11-30) done; Unity's
+part and the Desktop Commander switch wait)
+Implementer: the Claude chat that opened #461, through step 5 (Light Hive's link); then released. What is left (Unity's
+link once a `unity_` tool answers) goes to the next Claude chat that takes this card (writable files: this card,
+`system-map.json` and the generated files from `npm run build`)
+Reviewer: a separate read-only Claude reviewer (maker-checker); next action: Astra's merge of the Light Hive link, then
+Unity's link with Unity open, and her Desktop Commander switch
 
 ## What I did
 
@@ -64,6 +66,13 @@ Reviewer: a separate read-only Claude reviewer (maker-checker); next action: Ast
   Light Hive connected, 4; Unity not answering, closed) and `mcp__astras-pet-os__rea_search_guidance` ("electron app")
   answered with matches and no error. No light was called. The link `astras-pet-os-mcp` → `rea` went `now` (#463);
   the link to `unity-mcp` stays planned until a `unity_` tool answers.
+- #463 merged with Astra's OK in chat ("Yes, merge #463"), merge commit `70b68db4`, after `main` (#457, #460) was
+  merged into it and the generated files rebuilt; the live System Map showed the REA link `now`.
+- 2026-11-30, step 5 (#457 had renamed Light Hive's node to `light-hive-server`): this chat restarted and loaded Light
+  Hive and REA only through `astras-pet-os` (the old direct entries did not come back). In daylight, the read-only
+  `mcp__astras-pet-os__light_hive_list_lights` answered through it (which lights the server reaches, no theme playing);
+  nothing was set. The link `astras-pet-os-mcp` → `light-hive-server` was added as `now`. Not added to The Farm's needs
+  in `pets.json`: `needs.programs` lists third-party programs only, and `light-hive-server` is Astra's own.
 
 ## Done when
 
@@ -77,7 +86,8 @@ Reviewer: a separate read-only Claude reviewer (maker-checker); next action: Ast
    link to `unity-mcp` goes `now` only once a `unity_` tool has answered through it (Unity open). (Done for REA
    2026-11-28, #463; Unity's part waits.)
 4. The Desktop Commander plugin is off in the Claude app (Astra's switch in the app's plugin settings).
-5. Once #403/#457 rename Light Hive's map node to `light-hive-server`, a link from `astras-pet-os-mcp` to it.
+5. Once #403/#457 rename Light Hive's map node to `light-hive-server`, a link from `astras-pet-os-mcp` to it. (Done
+   2026-11-30, after a read-only Light Hive call through the connector.)
 
 ## Return
 
@@ -92,7 +102,8 @@ Record the merge commit, the PC switch (which entries were removed, the backup's
   tool-list paging had no cap. Docs fixed for the 30-minute call limit, command addresses and Codex. Codex getting the
   tools was already in Astra's deck answer (question 1).
 - Astra's merge OK for #461: given 2026-11-28 ("Yes, merge #461"). For the 1.1.1 fix: given 2026-11-28 ("Yes, merge
-  #462").
+  #462"). For #463: given ("Yes, merge #463"). Light Hive's link: asked for on 2026-11-30 ("Yes, add it"); its merge
+  OK: pending.
 - 2026-11-28: Codex's `astras-pet-os` entry got `startup_timeout_sec = 30` and `tool_timeout_sec = 600` on Astra's PC
   (backup `config.toml.before-one-connector-20261128`; the register script writes them since 1.1.1). Claude's settings
   backed up as `.claude.json.before-one-connector-20261128`; the three entries came out after #462 (see What I did).
