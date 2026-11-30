@@ -300,7 +300,8 @@ test('the helper walks only when asked, and only a page this PC serves can switc
 test('his page reads only the file the helper writes on this PC, with textContent, and names no address', () => {
   const html = readFileSync(`${root}/${WALK_PAGE}`, 'utf8');
   const js = readFileSync(`${root}/${WALK_PAGE.replace(/\.html$/, '.js')}`, 'utf8');
-  assert.match(html, new RegExp(`<script src="${WALK_PAGE.split('/').pop().replace(/\.html$/, '.js').replace(/\./g, '\\.')}"></script>`));
+  const script = WALK_PAGE.split('/').pop().replace(/\.html$/, '.js');
+  assert.ok(html.includes(`<script src="${script}"></script>`), 'the page loads its own script');
   assert.ok(js.includes(WALK_PAGE_DATA), 'his page data');
   assert.ok(js.includes('flash-audit-helper-page-data.js'), 'the helper\'s address comes from the file it writes');
   assert.doesNotMatch(js + html, /innerHTML|outerHTML|insertAdjacentHTML|document\.write/, 'words go in with textContent only');
