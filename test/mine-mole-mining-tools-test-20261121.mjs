@@ -12,7 +12,7 @@ import { fileURLToPath } from 'node:url';
 const root = new URL('../', import.meta.url);
 const read = (p) => readFileSync(new URL(p, root), 'utf8');
 const require = createRequire(import.meta.url);
-// The mining core as a file path: a URL's .pathname is "/C:/Users/..." on Windows (with %20 for spaces), which
+// The mining core as a file path: on Windows a URL's .pathname starts "/C:/" (a slash before the drive, %20 for spaces), which
 // require() cannot open there; fileURLToPath gives a real path on Windows and Linux alike (2026-11-30).
 const corePath = () => fileURLToPath(new URL(CORE, root));
 

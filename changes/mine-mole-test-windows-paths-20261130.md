@@ -13,7 +13,7 @@ testing #472.
 - the ledger keeps its schema.
 
 They load the mining core with `require(new URL(CORE, root).pathname)`. On Windows a URL's path is
-`/C:/Users/.../Astra's%20PetOS/...`, which Node cannot open. On Linux (GitHub's checks) it is a real path, so the tests
+`/C:/...`, with a slash before the drive letter and `%20` for every space, which Node cannot open. On Linux (GitHub's checks) it is a real path, so the tests
 passed there.
 
 **The fix.** The test now loads the core through `fileURLToPath(new URL(CORE, root))`, which gives a real path on
