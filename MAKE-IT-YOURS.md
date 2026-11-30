@@ -114,9 +114,11 @@ node scripts/farm-pets-20261021.mjs check
   each came from, a SHA-256 of each one's entry and which pets need which. It stays on your computer and is never
   committed. `check` tells you whether your farm is still what the farm lock says. Developers call it a lockfile.
 - **One farm, even with several computers.** Your farm is all of your devices together, and each pet exists once in
-  it. `pets.json` lists your devices in `hosts` and says which one runs each pet's server (`host`). Until Startup Star
-  starts only what is placed on its own computer (planned), install Astra's PetOS on one computer only: a second
-  install on another of your computers makes a second farm, with a second copy of every pet.
+  it. `pets.json` lists your devices in `hosts` and says which one runs each pet's server (`host`). Startup Star
+  starts only the servers placed on its own computer: the device named in `farm-host-20261128.json` in your farm's
+  folder (it stays on that computer), or your farm's only device when there is no such file. For now, install Astra's
+  PetOS on one computer only: a second computer has to join `hosts` first, and the Linux package does not follow
+  `host` yet, so a second install would start a second copy of your pets.
 - If Startup Star is running, it restarts so your desktop pets show the change.
 - In your fork (a hub copy in git) the Farmer only checks and records: its `pets.json` changes in a commit, as in the
   table above.
