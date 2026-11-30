@@ -37,7 +37,9 @@ export function createHelper({ root = ROOT, data = DATA, node = process.execPath
     writeFileSync(join(data, PAGE_DATA), `window.flashAuditLedger = ${JSON.stringify({ date, pets }).replace(/</g, '\\u003c')};\n`);
   }
   const matrixFile = join(root, 'docs', 'flash-audit-20261014.md');
-  const walk = walking ? createWalk({ root, data, node, auditor, log, busy: () => state.running, walked: AUTOMATED,
+  // The checks he walks: the auditor's own, plus A59 (one pet program and link for each pet), which it checks for every
+  // pet through scripts/pet-program-link-20261018.mjs.
+  const walk = walking ? createWalk({ root, data, node, auditor, log, busy: () => state.running, walked: [...AUTOMATED, 'A59'],
     matrix: existsSync(matrixFile) ? readMatrix(matrixFile).rows : [], onLedger: writeLedger, ...walkOptions }) : null;
   function run(check) {
     if (state.running) return false;

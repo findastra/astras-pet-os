@@ -101,7 +101,8 @@
     if (here) name.appendChild(el('span', 'here-mark', '◆ CHECKING NOW'));
     var score = scoreOf(data, pet), tag;
     if (!pet) tag = el('span', 'tag none', 'not checked yet');
-    else if (!score) tag = el('span', 'tag none', pet.rows && pet.rows.length ? pet.rows.length + ' to note' : 'no repo yet');
+    else if (!score) tag = el('span', 'tag none', pet.rows && pet.rows.length ? pet.rows.length + ' to note' : n === 1 ? 'nothing to note' : 'no repo yet');
+    else if (pet.failed) tag = el('span', 'tag wait', 'last try failed');
     else if (score.fix) tag = el('span', 'tag fix', score.fix + ' to fix');
     else if (score.pass < score.of) tag = el('span', 'tag wait', 'not all verified');
     else tag = el('span', 'tag', 'all ' + score.of + ' pass');
@@ -112,6 +113,8 @@
     if (!pet) body.appendChild(el('p', 'empty', 'He has not reached this pet program yet.'));
     else {
       body.appendChild(el('p', 'when', (pet.lap ? 'Checked ' + ago(pet.checked) + ', lap ' + pet.lap : 'From the last full run, ' + ago(pet.checked)) + (pet.audited && pet.audited.ref ? ' · read from its ' + pet.audited.ref + ' branch' + (pet.audited.commit ? ' at ' + String(pet.audited.commit).slice(0, 7) : '') : '')));
+      // The last try failed: these are older results, and it says so.
+      if (pet.failed) body.appendChild(el('p', 'when', 'Last try ' + ago(pet.failed.at) + ' failed: ' + pet.failed.error + '. The steps below are from before.'));
       var steps = stepsOf(data, pet);
       if (!steps.length) body.appendChild(el('p', 'empty', 'Nothing to note.'));
       var ol = el('ol', 'steps');
@@ -127,7 +130,7 @@
       if (pet.audited) {
         var others = Math.max(0, (data.checks || []).length - steps.length);
         if (others) body.appendChild(el('p', 'note', 'The other ' + others + ' checks are done by hand in this pet program’s own Flash Audit round; the walk never counts them as passing.'));
-      } else body.appendChild(el('p', 'note', 'No repo to read yet, so the walk checks only that it is listed right.'));
+      } else body.appendChild(el('p', 'note', n === 1 ? 'The whole list: every pet has one number and one pet program. He checks it with the first pet of each lap.' : 'No repo to read yet, so the walk checks only that it is listed right.'));
     }
     li.appendChild(body);
     head.addEventListener('click', function () {
@@ -187,11 +190,13 @@
   }
   function drawNow(data) {
     var line, cls = '';
-    var late = data.walking && Date.now() - Date.parse(data.written) > LATE_MS;
+    // He is late only once the time he said he would be back has passed (a rest can last up to an hour).
+    var due = Math.max(Date.parse(data.written) || 0, Date.parse(data.next) || 0, (data.resting && Date.parse(data.resting.until)) || 0);
+    var late = data.walking && Date.now() - due > LATE_MS;
     if (!data.on) { line = 'Paused. Press Start walking to send him out again.'; cls = 'off'; }
     else if (late) { line = 'He has not written anything for ' + ago(data.written).replace(' ago', '') + ': is the Flash Audit helper running? Startup Star starts it at sign-in.'; cls = 'off'; }
-    else if (!data.walking) { line = 'Not walking right now: the Flash Audit helper is starting or stopped.'; cls = 'quiet'; }
     else if (data.resting) { line = 'Resting until ' + clock(data.resting.until) + ': ' + data.resting.why + '.'; cls = 'rest'; }
+    else if (!data.walking) { line = 'Not walking right now: the Flash Audit helper is starting or stopped.'; cls = 'quiet'; }
     else if (data.at) line = 'Checking ' + nameOf(data, data.at.number) + ' now · lap ' + data.lap + '.';
     else if (data.next) line = 'Next pet at ' + clock(data.next) + (data.last ? ' · last: ' + nameOf(data, data.last.number) + (data.last.error ? ', not checked (' + data.last.error + ')' : '') : '') + '.';
     else line = 'Waiting for the next pet.';
@@ -273,7 +278,8 @@
     });
   });
 
-  load();
-  setInterval(load, REFRESH_MS);
+  // The results exist only on Astra's PC: a page opened from a file or served by this PC reads them; the live site
+  // says where they are and asks for nothing.
+  if (location.protocol === 'file:' || served()) { load(); setInterval(load, REFRESH_MS); } else draw(null);
   window.addEventListener('load', tell);
 })();

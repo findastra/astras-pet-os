@@ -25,7 +25,8 @@ html,body{margin:0;height:100%;background:var(--page)}
 body{display:flex;flex-direction:column;height:100dvh;overflow:hidden}
 html.in-tool,html.in-tool body{background:transparent;height:auto;overflow:visible}
 html.in-tool body{display:block}
-html.in-tool header{display:none}
+html.in-tool header{padding:0 0 2px;border:0}
+html.in-tool header h1,html.in-tool header .sub{display:none}
 header{flex:none;padding:14px clamp(12px,3vw,28px) 8px;border-bottom:1px solid var(--line)}
 h1{margin:0;font:700 clamp(1.15rem,3.2vw,1.6rem)/1.2 var(--mono);letter-spacing:.06em;color:var(--cyan);text-shadow:0 0 10px rgba(63,243,255,.35)}
 .sub{margin:2px 0 0;color:var(--dim);font-size:.85rem}

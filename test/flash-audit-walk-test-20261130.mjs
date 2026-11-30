@@ -6,31 +6,36 @@ import { mkdtempSync, readFileSync, writeFileSync, mkdirSync, rmSync, existsSync
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { WALK_EVERY_SECONDS, WALK_RATE_FLOOR, WALK_FILE, WALK_PAGE_DATA, WALK_SCHEMA, WALK_PAGE, WALK_LABEL, WALK_HOST, WALK_OWNER, walkOrder, nextAfter, createWalk, walkPlace, keepPet, oldestDay } from '../scripts/flash-audit-walk-20261130.mjs';
+import { WALK_EVERY_SECONDS, WALK_RATE_FLOOR, WALK_FILE, WALK_PAGE_DATA, WALK_SCHEMA, WALK_PAGE, WALK_LABEL, WALK_HOST, WALK_OWNER, walkOrder, nextAfter, createWalk, walkPlace, thisDevice, keepPet, oldestDay } from '../scripts/flash-audit-walk-20261130.mjs';
 import { createHelper } from '../scripts/flash-audit-helper-20261108.mjs';
 import { AUTOMATED } from '../scripts/flash-audit-checks-20261108.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url)).replace(/[\\/]$/, '');
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-async function until(ok, ms = 8000) { for (let t = 0; t < ms && !ok(); t += 25) await wait(25); assert.ok(ok(), 'waited too long'); }
+// Generous: under load (other chats' tests), starting a node child alone can take a few seconds on Windows.
+async function until(ok, ms = 45000) { for (let t = 0; t < ms && !ok(); t += 25) await wait(25); assert.ok(ok(), 'waited too long'); }
 
 // A small farm: pet-programs.json, and a stand-in auditor that writes the asked pets' ledger and notes what it was asked.
-// Number 5 is broken: the auditor stops with an error for it. Like the real one, it writes nothing for 1 asked alone.
-function farm() {
+// Number 5 is broken: the auditor stops with an error for it. Number 9 never answers. Number 11's GitHub stopped
+// answering partway (no commit read). Like the real one, it writes nothing for 1 asked alone, and a full Run (no
+// numbers) checks every pet.
+function farm(numbers = [1, 2, 3, 5, 7]) {
   const dir = mkdtempSync(join(tmpdir(), 'flash-walk-'));
   mkdirSync(join(dir, 'farm', 'scripts'), { recursive: true });
-  writeFileSync(join(dir, 'farm', 'pet-programs.json'), JSON.stringify({ programs: [
-    { number: 1, icon: 'Friendly Farmer', program: 'The Farm' }, { number: 2, icon: 'GitHub Goldfish', program: 'GitHub Aquarium' },
-    { number: 3, icon: 'Data Chip', program: 'Data Dealer' }, { number: 5, icon: 'Broken', program: 'Broken Pet' }, { number: 7, icon: 'Seven', program: 'Seventh' }] }));
+  const names = { 1: ['Friendly Farmer', 'The Farm'], 2: ['GitHub Goldfish', 'GitHub Aquarium'], 3: ['Data Chip', 'Data Dealer'], 5: ['Broken', 'Broken Pet'], 7: ['Seven', 'Seventh'] };
+  writeFileSync(join(dir, 'farm', 'pet-programs.json'), JSON.stringify({ programs: numbers.map((n) => ({ number: n, icon: (names[n] || ['Pet ' + n])[0], program: (names[n] || [, 'Program ' + n])[1] })) }));
   writeFileSync(join(dir, 'farm', 'scripts', 'fake-auditor.mjs'), [
     "import { appendFileSync, mkdirSync, writeFileSync } from 'node:fs';",
-    'const [out, asked] = [process.argv[2], process.argv[3]];',
-    'const numbers = asked.split(\',\').map(Number);',
+    'const [out, asked] = [process.argv[2], process.argv[3] || \'all\'];',
+    `const numbers = asked === 'all' ? ${JSON.stringify(numbers.filter((n) => n >= 3))} : asked.split(',').map(Number);`,
     `appendFileSync(${JSON.stringify(join(dir, 'calls.txt'))}, asked + '|');`,
     "if (numbers.includes(5)) { console.error('GitHub did not answer'); process.exit(1); }",
+    'if (numbers.includes(9)) setTimeout(() => {}, 3600000);',
+    'else {',
     'if (numbers.length === 1 && numbers[0] === 1) process.exit(0);',
     'mkdirSync(out, { recursive: true });',
-    "writeFileSync(out + '/ledger.json', JSON.stringify(numbers.map((n) => n === 1 ? { number: 1, icon: 'Friendly Farmer', program: 'The Farm', audited: null, rows: [] } : { number: n, icon: 'Pet ' + n, program: 'Program ' + n, stage: 'pipeline', repo: 'pet-' + n, audited: { ref: 'main' }, rows: n === 3 ? [{ check: 'A55', status: 'Missing', detail: '<b>no idle picture</b>' }] : [] })));",
+    "writeFileSync(out + '/ledger.json', JSON.stringify(numbers.map((n) => n === 1 ? { number: 1, icon: 'Friendly Farmer', program: 'The Farm', audited: null, rows: [] } : { number: n, icon: 'Pet ' + n, program: 'Program ' + n, stage: 'pipeline', repo: 'pet-' + n, audited: n === 11 ? { ref: 'main' } : { ref: 'main', commit: 'c0ffee' + n }, rows: n === 3 ? [{ check: 'A55', status: 'Missing', detail: '<b>no idle picture</b>' }] : [] })));",
+    '}',
   ].join('\n'));
   return dir;
 }
@@ -113,15 +118,101 @@ test('switched off he stops after the pet in hand, and stays off after a restart
     walk.start();
     await until(() => calls(dir).length >= 1);
     walk.setOn(false);
-    await wait(400);
+    // The pet in hand finishes, and any child already started has written its call.
+    await until(() => walk.state.at === null);
+    await wait(1500);
     const done = calls(dir).length;
-    await wait(300);
+    await wait(1500);
     assert.equal(calls(dir).length, done, 'no new pet once he is switched off');
+    assert.equal(walk.state.at, null);
+    assert.equal(walk.state.next, null, 'nothing waiting to start');
     assert.equal(walk.status().walking, false);
     walk.stop();
     const again = createWalk({ root: join(dir, 'farm'), data, auditor: 'scripts/fake-auditor.mjs', every: 40, rate: plenty });
     assert.equal(again.state.on, false, 'the choice is kept');
   } finally { walk.stop(); rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('he never starts a pet while switched off, while a full Run goes, or when one starts while he asks GitHub', async () => {
+  const dir = farm();
+  const slow = async () => { await wait(150); return plenty(); };
+  const off = createWalk({ root: join(dir, 'farm'), data: join(dir, 'a'), auditor: 'scripts/fake-auditor.mjs', every: 40, rate: slow });
+  let running = false;
+  const during = createWalk({ root: join(dir, 'farm'), data: join(dir, 'b'), auditor: 'scripts/fake-auditor.mjs', every: 40, rate: slow, busy: () => running });
+  const runGoing = createWalk({ root: join(dir, 'farm'), data: join(dir, 'c'), auditor: 'scripts/fake-auditor.mjs', every: 40, rate: plenty, busy: () => true });
+  try {
+    off.start(); during.start(); runGoing.start();
+    await wait(20);
+    off.setOn(false);   // switched off while he waits for GitHub's answer
+    running = true;     // a Run starts while he waits for GitHub's answer
+    await wait(400);
+    assert.deepEqual(calls(dir), [], 'no pet started');
+    assert.equal(runGoing.state.at, null);
+    assert.ok(Date.parse(runGoing.state.next) > Date.now() + 20000, 'he waits for the Run, about half a minute at a time');
+  } finally { off.stop(); during.stop(); runGoing.stop(); rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('a pet that never answers is noted and passed after the time limit; a half-read pet is not kept', async () => {
+  const dir = farm([3, 9, 11, 13]);
+  // The limit is long enough for a child to start under load, and far shorter than 9's hour.
+  const walk = createWalk({ root: join(dir, 'farm'), data: join(dir, 'data'), auditor: 'scripts/fake-auditor.mjs', every: 40, limit: 8000, rate: plenty });
+  try {
+    walk.start();
+    await until(() => walk.state.last && walk.state.last.number === 13, 90000);
+    walk.stop();
+    assert.deepEqual(calls(dir).slice(0, 4), ['3', '9', '11', '13'], 'he went on after 9');
+    assert.equal(walk.state.pets['9'], undefined);
+    assert.equal(walk.state.pets['11'], undefined, 'checks that found nothing on empty input never pass for real ones');
+    assert.ok(walk.state.pets['13'].audited.commit, 'the next pet is kept, with its commit');
+  } finally { walk.stop(); rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('an older result whose new try failed is kept but marked, so it never passes for a new one', async () => {
+  const dir = farm([3, 5]);
+  const data = join(dir, 'data');
+  try {
+    mkdirSync(data, { recursive: true });
+    writeFileSync(join(data, 'ledger-latest.json'), JSON.stringify({ date: '20261116', pets: [{ number: 5, icon: 'Broken', audited: { ref: 'main', commit: 'old' }, rows: [] }] }));
+    const walk = createWalk({ root: join(dir, 'farm'), data, auditor: 'scripts/fake-auditor.mjs', every: 40, rate: plenty });
+    walk.start();
+    await until(() => walk.state.last && walk.state.last.number === 5);
+    walk.stop();
+    assert.equal(walk.state.pets['5'].audited.commit, 'old');
+    assert.match(walk.state.pets['5'].failed.error, /GitHub did not answer/);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('stopped mid-pet, he starts that same pet again in the same lap; a file he cannot write never stops him', async () => {
+  const dir = farm();
+  const data = join(dir, 'data');
+  try {
+    mkdirSync(data, { recursive: true });
+    writeFileSync(join(data, WALK_FILE), JSON.stringify({ schema: WALK_SCHEMA, on: true, lap: 4, lapStarted: null, at: { number: 5, started: 'x', card: false },
+      last: { number: 3 }, next: null, resting: null, pets: {} }));
+    // Something holds his page file: the new copy cannot be written.
+    mkdirSync(join(data, `${WALK_PAGE_DATA}.tmp`));
+    const walk = createWalk({ root: join(dir, 'farm'), data, auditor: 'scripts/fake-auditor.mjs', every: 40, rate: plenty, log: () => {} });
+    walk.start();
+    await until(() => calls(dir).length >= 2);
+    walk.stop();
+    assert.deepEqual(calls(dir).slice(0, 2), ['5', '7'], 'the pet he was on, then the next');
+    assert.equal(walk.state.lap, 4, 'no lap skipped');
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('a full Run joins the walk', async () => {
+  const dir = farm([1, 2, 3, 7]);
+  try {
+    const { server, state, run, walk } = createHelper({ root: join(dir, 'farm'), data: join(dir, 'data'), auditor: 'scripts/fake-auditor.mjs', walk: true,
+      walkOptions: { every: 600000, rate: async () => ({ remaining: 1, reset: Date.now() + 3600000 }) } });
+    assert.ok(run('A10'));
+    await until(() => !state.running);
+    assert.equal(state.exit, 0, state.error || 'the run finished');
+    assert.deepEqual(Object.keys(walk.state.pets).sort(), ['3', '7'], 'every pet the Run checked');
+    const pills = JSON.parse(readFileSync(join(dir, 'data', 'ledger-latest.json'), 'utf8'));
+    assert.deepEqual(pills.pets.map((p) => p.number), [3, 7], 'and The Farm\'s checks read them');
+    server.close();
+  } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 
 test('the first time, he starts from the last full run, so the page is never empty', () => {
@@ -151,6 +242,20 @@ test('he walks only on Astra\'s farm, on the one device he is placed on', () => 
     assert.match(farmWith('someone-else', [WALK_HOST], null).why, /not findastra's/, 'never on a beta tester\'s farm');
     assert.match(farmWith('findastra', [WALK_HOST, 'home-server'], 'home-server').why, /this computer is home-server/, 'never on a second device');
     assert.equal(farmWith('findastra', [WALK_HOST, 'home-server'], null).ok, false, 'two devices and no farm-host file: nobody walks');
+    // A farm-host file that is there but unreadable joins nothing, as Startup Star decides.
+    farmWith('findastra', [WALK_HOST], null);
+    writeFileSync(join(dir, 'farm-host-20261128.json'), '');
+    assert.equal(walkPlace(dir).ok, false, 'a broken farm-host file is no device');
+    assert.equal(thisDevice(dir, { hosts: { about: 'x', [WALK_HOST]: {} } }), null);
+    // Where the Flash Audit helper is placed (pets.json `helpers`) is where he walks.
+    const placedOn = (host, mine) => {
+      writeFileSync(join(dir, 'pets.json'), JSON.stringify({ github_owner: 'findastra', hosts: { about: 'x', [WALK_HOST]: {}, 'home-server': {} }, helpers: { 'flash-audit': { host } } }));
+      writeFileSync(join(dir, 'farm-host-20261128.json'), JSON.stringify({ schema: 'astras-pet-os-farm-host-v1', host: mine }));
+      return walkPlace(dir).ok;
+    };
+    assert.equal(placedOn('home-server', 'home-server'), true, 'placed on the home server, he walks there');
+    assert.equal(placedOn('home-server', WALK_HOST), false, 'and not here');
+    assert.equal(placedOn('every-device', 'home-server'), false, 'never on every device at once: then he stays on ' + WALK_HOST);
     const hub = JSON.parse(readFileSync(`${root}/pets.json`, 'utf8'));
     assert.ok(Object.keys(hub.hosts).includes(WALK_HOST), 'he is placed on one of the farm\'s devices');
     assert.equal(WALK_OWNER, 'findastra');
