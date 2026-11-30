@@ -1,6 +1,11 @@
 # ASTRAS_PET_OS — FINAL MASTER HANDOFF v5.2
 
 > **Amendments by Astra since v5.2** (these override the text below):
+> - 2026-11-28: **One connector for the seat.** Astra: "Only [PetOS] should be a connector." The Farm's MCP server
+>   (`astras-pet-os`) is the one MCP connector the seat (Claude Code, Codex) lists, and it carries other pets' own MCP
+>   tools, one switch per pet in the core (`mcp/pet-tools-20261128.json`), on only with L4's OK (#461). This is how the
+>   seat reaches pets' tools, not how pets talk to each other: each pet keeps its own server and runs without The Farm,
+>   so "Farmer may monitor but is not a mandatory middleman" (section 9) still holds between pets.
 > - 2026-11-27: **One farm across all your devices; every pet exists once.** Astra: "We dont want duplicate pets ...
 >   This Pet OS is being designed so pets can live across devices in a unified group of devices." A farm is all of one
 >   user's devices (its **hosts**), never one farm per device. `pets.json` lists each pet once (the single source of
@@ -8,8 +13,11 @@
 >   the one its job needs (its **placement**, held by a lease, section 5.3); a pet that has to see another device gets
 >   a **probe** there, a tool with no face, mood or memory of its own. Every host runs only a **host agent** (on Windows
 >   today, Startup Star) that starts what is placed on it and reports back. The desktop pets still roam on whichever
->   screen you use. Until hosts are recorded in `pets.json` (card 451), never install a second farm (Startup Star or
->   the Linux package) on another device of the same owner: it would start a second copy of every pet.
+>   screen you use. `pets.json` lists the hosts in `hosts`, and each pet's `server` names its `host`. Since 2026-11-28
+>   Startup Star starts only what is placed on its own host, the one its farm-host file names (card 451, step 2). Until
+>   a device has joined `hosts` with its own farm-host file, and until the Linux package does the same, never install a
+>   second farm (Startup Star or the Linux package) on another device of the same owner: it would start a second copy
+>   of every pet.
 > - 2026-10-24: **Who does the work decides the kind.** A person opens it: native program. Code runs it with no AI
 >   deciding: native tool. An AI reads written steps and makes choices: native trick. L1 holds what runs, L2 the pet
 >   program and its tricks, L3 only L3 talking with L4 about the pet program, L4 you and your records (the Pet ID). A

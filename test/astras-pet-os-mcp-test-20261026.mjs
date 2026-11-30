@@ -175,11 +175,17 @@ test('the real farm: every pet program resolves, and the files the server reads 
   for (const f of farm.RULE_FILES) assert.ok(existsSync(join(root, f)), `${f} exists`);
 });
 
-test('read only: the server code never writes, runs programs or reaches the network; the hub stays dependency-free', () => {
+test('read only: the server code never writes; only the relay reaches other pets\' servers; the hub stays dependency-free', () => {
   for (const f of readdirSync(mcpDir).filter((n) => n.endsWith('.mjs'))) {
     const src = readFileSync(join(mcpDir, f), 'utf8');
     assert.doesNotMatch(src, /\b(writeFile|appendFile|mkdir|rmSync|unlink|rename|copyFile|createWriteStream)\w*\(/, `${f} writes nothing`);
-    assert.doesNotMatch(src, /child_process|node:net|node:http|fetch\(/, `${f} runs nothing and reaches no network`);
+    assert.doesNotMatch(src, /child_process|node:net|node:http|fetch\(/, `${f} opens no process or network itself`);
+    // One connector (2026-11-28): the relay starts or reaches the switched-on pets' own MCP servers through the SDK's
+    // client transports, on this PC only (test/astras-pet-os-mcp-relay-test-20261128.mjs). Nothing else may.
+    // sdk-client-20261026.mjs is the tests' own client and is never loaded by the server.
+    if (!['pet-tools-relay-20261128.mjs', 'sdk-client-20261026.mjs'].includes(f)) {
+      assert.doesNotMatch(src, /client\/(stdio|streamableHttp|sse|websocket)\.js/, `${f} reaches no other server`);
+    }
   }
   const hubPkg = JSON.parse(readFileSync(join(hub, 'package.json'), 'utf8'));
   assert.equal(hubPkg.dependencies, undefined, "the hub's package.json has no dependencies (AGENTS.md: Node's built-in modules only)");
@@ -288,6 +294,8 @@ test('MCP: it also works over stdio, as Claude Code, Claude Desktop and Codex st
   const transport = new sdk.StdioClientTransport({
     command: process.execPath,
     args: [join(mcpDir, 'server-20261026.mjs')],
+    // No pet server addresses: a test never starts REA or reaches Astra's lights (2026-11-28, one connector).
+    env: { ...sdk.getDefaultEnvironment(), ASTRAS_PET_OS_MCP_PET_SERVERS: 'none' },
     stderr: 'pipe',
   });
   const client = new sdk.Client({ name: 'petos-mcp-stdio-test', version: '1.0.0' });

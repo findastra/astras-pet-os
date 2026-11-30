@@ -1,4 +1,4 @@
-// The data side of the Astra's PetOS MCP server (the-farm-v1.0-astras-pet-os-mcp-v1.0), a native tool of The Farm.
+// The data side of the Astra's PetOS MCP server (the-farm-v1.0-astras-pet-os-mcp-v1.1), a native tool of The Farm.
 // Node's built-in modules only, so the hub's own `npm test` can check every answer without installing anything.
 // It only reads: pet-programs.json (the one list of names), pets.json, INTELLIGENCE-LEVELS.md, the registry table in
 // TOOLS-AND-TRICKS.md, handoffs/ and a fixed list of rule files. It never writes, and it never opens a path it was
