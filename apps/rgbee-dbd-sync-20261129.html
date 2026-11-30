@@ -85,6 +85,7 @@ table.chart{width:100%;border-collapse:collapse;font-size:14px}
 .kind i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:2px;vertical-align:-1px;border:1px solid #ffffff33}
 .kind .red{background:#ff2a2a}.kind .white{background:#fff}.kind .green{background:#00ff4c}.kind .blue{background:#2b5bff}
 .kind .aqua{background:radial-gradient(circle at 30% 30%,#fff 0 18%,transparent 24%),radial-gradient(circle at 72% 68%,#fff 0 12%,transparent 18%),#00e5ff}
+.kind .blocks{background:linear-gradient(90deg,#ff2a2a 0 25%,#000 25% 33%,#ff2a2a 33% 58%,#000 58% 66%,#000 66%)}
 .kind .rainbow{background:conic-gradient(#ff2a2a,#ff8a00,#ffe600,#00e04c,#2b6bff,#b23cff,#ff4fc8,#ff2a2a)}
 .sliders{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:2px 10px}
 .slider{display:grid;grid-template-columns:7.5em 1fr 4.2em;align-items:center;gap:0 8px;color:var(--soft);font-size:14px;padding:5px 8px}
@@ -223,7 +224,7 @@ const MODES = [['auto', 'Automatic', ''], ['on', 'On', ''], ['off', 'Off', '']];
 const MOMENTS = { start: 'Round start', 'start-end': 'Round begins', gen: 'Generator', great: 'Great skill check', reward: 'Reward', chest: 'Chest opened',
   achievement: 'Achievement', perk: 'Sable’s perk', endgame: 'Exit gates powered', gate: 'Gate opened', totem: 'Totem cleansed', escape: 'Escape',
   hit: 'Hit', miss: 'Missed skill check', stun: 'Killer stunned', free: 'Got free', 'self-unhook': 'Self-unhook', 'mate-hook': 'Teammate hooked',
-  hatch: 'Hatch escape', 'picked-up': 'Picked up', unhooked: 'Unhooked',
+  hatch: 'Hatch escape', 'picked-up': 'Picked up', unhooked: 'Unhooked', carried: 'Carried (wiggle)',
   chase: 'Chase', 'chase-end': 'Chase over', downed: 'Downed', 'downed-end': 'Back up', hook: 'On the hook', 'hook-end': 'Off the hook',
   'mate-dead': 'Teammate dead', 'mate-dead-end': 'Teammate gone (fade back to red)', dead: 'Dead', 'dead-end': 'Gone (fade to black)',
   heal: 'Healing', 'heal-end': 'Healing done', locker: 'In a locker', 'locker-end': 'Out of the locker', near: 'Killer near', 'near-end': 'Killer gone',
@@ -231,7 +232,8 @@ const MOMENTS = { start: 'Round start', 'start-end': 'Round begins', gen: 'Gener
 const nameOf = (m) => MOMENTS[m] || m.charAt(0).toUpperCase() + m.slice(1).replace(/-/g, ' ');
 // The chart's colors (options.dbd_chart kind, light-hive-server 1.35.0): red, white, white + red or RGB strobes.
 const KINDS = { red: ['Red', ['red']], white: ['White', ['white']], 'white-red': ['White + red', ['white', 'red']], rgb: ['RGB', ['rainbow']],
-  aqua: ['Aqua sparkle', ['aqua']],   // Sable's only (light-hive-server 1.43.0): an aqua build-up, then a white flash
+  aqua: ['Aqua sparkle', ['aqua']],
+  blocks: ['Red blocks', ['blocks']],   // carried (light-hive-server 1.44.0): black filling with red, block by block   // Sable's only (light-hive-server 1.43.0): an aqua build-up, then a white flash
   'red, then dim': ['Red, then dim', ['red']] };
 const LOOKS = { healthy: 'healthy', injured: 'injured', down: 'downed', hooked: 'on the hook', dead: 'dead' };
 const FEEL = [['dbd_brightness', 'Room red', 1, 50, 1, '%', 'How bright the dim red is on every light.']];   // no keyboard breath since light-hive-server 1.36.0
@@ -340,8 +342,9 @@ function learnChart(op) {
     const b = el('button', 'chip' + (/-end$/.test(m) ? ' end' : ''), label); b.type = 'button'; b.dataset.moment = m; b.setAttribute('aria-pressed', 'false');
     b.setAttribute('aria-label', label + ': ' + nameOf(m));
     b.addEventListener('click', async () => {
-      const aqua = (chartInfo.get(m) || {}).kind === 'aqua';   // Aqua: an 8-second build-up, then the white flash
-      const r = await ask('/dbd/moment', aqua ? { moment: m, build: 8 } : { moment: m });
+      // Aqua: an 8-second build-up, then the white flash; Red blocks: 8 seconds of filling, a second full, then dim red
+      const builds = ['aqua', 'blocks'].includes((chartInfo.get(m) || {}).kind);
+      const r = await ask('/dbd/moment', builds ? { moment: m, build: 8 } : { moment: m });
       said(r && typeof r.said === 'string' ? r.said.slice(0, 160) : offline());
       look();
     });
@@ -357,7 +360,7 @@ function learnChart(op) {
     box.addEventListener('change', () => change({ dbd_off: box.checked ? S.dbd_off.filter((x) => x !== m) : S.dbd_off.concat(m) }));
     on.append(box);
     const tests = el('td'), tb = el('div', 'tests'); tb.append(test(m, 'Test')); tests.append(tb);
-    tr.append(el('td', 'n', String(n)), el('td', 'name', nameOf(m)), kind, el('td', 'len', c && c.kind === 'aqua' ? 'builds while it charges, then 0.5 s' : lengthSaid(c)), on, tests);
+    tr.append(el('td', 'n', String(n)), el('td', 'name', nameOf(m)), kind, el('td', 'len', c && c.kind === 'aqua' ? 'builds while it charges, then 0.5 s' : c && c.kind === 'blocks' ? 'fills over the wiggle (~16 s)' : lengthSaid(c)), on, tests);
     rows.append(tr);
   }
   $('chart').hidden = !n;
