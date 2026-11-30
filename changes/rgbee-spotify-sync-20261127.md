@@ -214,12 +214,9 @@ the first section, also make those devices look like tools like the other sectio
   smaller swatches with the remove mark on the corner, a shorter note key, shorter words; hints are smaller page-wide.
 - **The live view asks eight times a second** (was four). Astra: "i feel like this thing needs to respond faster". The
   lights' own delay (hearing, beat finding, each light's path) is light-hive-server's; her words went to its session.
-- **Easier to understand** (Astra: "this thing is still really hard to understand"):
-  - right under the live view, **What your lights are doing now**: one plain line per device (the wall line's stretches
-    and what each lights on, what each device flashes on, the mouse pad's metronome, the APC64's look), then the colours
-    and the brightness; it says so when the show is off or out of Pulse;
-  - then the presets, the devices and the colours; How the lights move, Patterns and moments and Feel fold away under
-    **More settings** (it stays open or shut in this browser).
+- **Easier to understand** (Astra: "this thing is still really hard to understand"): under the live view come the
+  presets, the devices and the colours; How the lights move, Patterns and moments and Feel fold away under **More
+  settings** (it stays open or shut in this browser).
 - **Black spots**, a new first preset (Astra, 22:08: "i need more black spots and less overall light"): Base 0 and
   Between hits 0 (black between hits), Flash 40% (25% was "NOW NOT BRIGHT ENOUGH HAHA"), Hold 100 ms, 10 sparkle keys, no rainbows, white strobes on drops only
   (2). Applied to her show at her ask; her settings before (Flash 51, Base 8, Between hits 66, Hold 200, 32 sparkle keys,
@@ -238,6 +235,63 @@ the first section, also make those devices look like tools like the other sectio
   already kept it on the metronome, and if the server has it on anything else the page puts it back, once per load.
   (light-hive-server already plays it in Pulse as the metronome only: one colour a song, never a strobe, a one-colour
   moment, a rainbow or a section's colours. In the older shows it still takes the palette colours.)
+- **The plain-words card is gone** (Astra, 2026-11-29: "get rid of the entire section 'what your lights are doing
+  now'"): under the live view come the presets straight away; the live view's own Now line still says what the show is
+  doing.
+- **Clearer devices** (Astra, 2026-11-29: "audit the page for clarity of funciton", with "the line/light strip is still
+  going when i click stop show" and "also think the metronome only still isnt working"):
+  - each box shows only what the show uses: Ping-pong sides only in Ping-pong, and the Light Strip's box holds its
+    stretches (they were under all the boxes) instead of a part it never follows in Pulse;
+  - the mouse pad's box shows its tick as the server sends it ("ticking now · 155 BPM", and the song's BPM if they
+    differ), or why it isn't ticking (show off, not Pulse, nothing playing, no beat yet); the live view keeps one BPM,
+    the song's (it showed two that disagreed). The tick's line had the Start button's pink pill by mistake (both used
+    the class `go`);
+  - the Light Strip's line says what it does when Bluetooth isn't connected. From light-hive-server 1.24.0 that is its
+    `strip_cloud` setting: its own Govee music mode by default (`strip_music`, e.g. Rhythm; Stop turns it off), the
+    show's colours through the cloud, or dark. Before 1.24.0 every frame went through Govee's cloud, about once a
+    second, behind the music, and it kept changing for a few seconds after Stop, so with an older server the line
+    and Stop ("every light goes dark") say so;
+  - a shorter intro for the devices; Colour groups say plainly when only the mouse pad's colour comes from them.
+- **Controls for light-hive-server 1.22.0 to 1.24.0** (2026-11-29, once they were pushed to findastra/rgbee#17; these
+  settings were plain boxes under More from the server until now):
+  - **The Light Strip without Bluetooth**, in its box: No Bluetooth (`strip_cloud`: its own music mode, the show
+    through the cloud, or dark) and its Music mode (`strip_music`, Govee's eleven, e.g. Rhythm; dimmed unless it runs
+    its own).
+  - **Govee's own effects**, a box under More settings after Patterns and moments (Astra: "there were many cool affects
+    on the govee app that I want to see here too, like on the squiggle, there was RBG rainbow 2"): when (`govee_fx`: at
+    song moments, always, never), on which lights (`govee_fx_lights`: Squiggle, Mirror, Light Strip), Each for
+    (`govee_fx_beats`, in bars), One every (`govee_fx_every` phrases), how bright (`govee_fx_brightness`; Like each
+    light = 0), and the three lists of Govee's effect names (`govee_fx_loud`, `govee_fx_calm`, `govee_fx_rainbow`):
+    take one off with ✕, or type a name (the ticked lights' own effects, from `options.govee_scenes`, come up as you
+    type). A name none of the ticked lights has is faded. Only in Pulse; dimmed with the reason when off, when no light
+    is ticked, or (the rainbow list) when Rainbows are off. Reset keeps its brightness, like every other brightness.
+  - **Live:** a Govee light's box says when it runs an effect itself (`live.now.govee_fx`, e.g. "Now: Govee's
+    "Party" effect", or the strip's own music mode without Bluetooth), and each part's bar says how many hits it has
+    counted since the server started (`live.hit_stages` through `options.part_kinds`; the tooltip says how many rises
+    were too quiet, the wrong shape or too soon). The bass line showed 0 on 2026-11-29.
+- **DBD, and the show only while the page is open** (light-hive-server 1.25.0; Astra, 2026-11-29: "there needs to be a
+  setting for when I am playing DBD, just a button on there that makes everything dim red, and my key boaed a
+  breathing bright red", "put the setting for DBD on auto detect, if I click it off then it goes back to the show
+  lighting if its on", and "it should only be working if I have the program open and the show is set to on.
+  otherwise I think everything needs to go back to its hosts settings"):
+  - a **DBD** button by Random mix, lit while DBD shows (`live.dbd.lights`). A click turns it off (`{"dbd":"off"}`,
+    until the game closes) or on (`{"dbd":"on"}`); the line under it says why it is lit and what a click does;
+  - a **DBD** box under More settings ("bro wwayyy too red"): Room red (`dbd_brightness`, 1 to 50%), Breath peak
+    (`dbd_peak`, 10 to 100%) and Breath (`dbd_breath_s`, 2 to 12 s). Reset keeps both brightnesses;
+  - the page holds `GET /sync/watch` open while it is open, on screen or not, so the show keeps running behind other
+    windows. Without it, 1.25.0 pauses the show about 90 s after the page stops asking;
+  - Stop now says each light goes back to its own app (Synapse, iCUE, Govee's own), and the strip's music mode says
+    "Stop ends it". The mouse pad's box says "Not ticking: DBD is on." All of this shows only with a server that has
+    `dbd`.
+- **Try DBD's game moments** (light-hive-server 1.26.0; Astra, 2026-11-29: "every time I repair a generator, my keyboard
+  lights up all rewardingly", "WANT FULL ROOM AFFECTS FOR WHEN I GET THE SABLE BASEMEN PERK, LITERALLY WHITE RED
+  FLASHING STROBE CRAZY FOR WHEN IM GETTING CHASED"): the DBD box has a Try button for each show the server offers
+  (`options.dbd_moments`): Round start, Generator, Reward, Achievement, Sable's perk, Exit gates powered, Gate opened,
+  Totem cleansed, Escape and Chase (the server's names, from its build after Astra's "I don't want to see any colors
+  but like white and red really, unless it's super awesome up moves"; Hatch went, a hatch escape is an escape). Each sends
+  `POST /dbd/moment {"moment": …}` and says the server's answer; Chase is a toggle (`chase`, then `chase-end`, shown as
+  "End the chase" while `live.dbd.chasing`). The playing one is lit (`live.dbd.moment`). The row is dimmed, with the
+  reason, while DBD isn't on. Nothing in the game sets the shows off yet: that waits on her yes to screen reading.
 
 ## light-hive-server 1.21.0 (later 2026-11-27)
 
