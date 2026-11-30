@@ -7,10 +7,14 @@ import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
 
 const root = new URL('../', import.meta.url);
 const read = (p) => readFileSync(new URL(p, root), 'utf8');
 const require = createRequire(import.meta.url);
+// The mining core as a file path: a URL's .pathname is "/C:/Users/..." on Windows (with %20 for spaces), which
+// require() cannot open there; fileURLToPath gives a real path on Windows and Linux alike (2026-11-30).
+const corePath = () => fileURLToPath(new URL(CORE, root));
 
 const TOOLS = {
   'learn-mining-tool': 'apps/mine-mole-learn-mining-20261121.html',
@@ -53,7 +57,7 @@ test('the tool pages load nothing from the internet and never write data as HTML
 });
 
 test('the core hashes like SHA-256', () => {
-  const core = require(new URL(CORE, root).pathname);
+  const core = require(corePath());
   for (const s of ['', 'abc', 'hello, concept', 'x'.repeat(200), 'ünïcødé ⛏']) {
     assert.equal(core.sha256Hex(s), createHash('sha256').update(s, 'utf8').digest('hex'), `sha256(${JSON.stringify(s)})`);
   }
@@ -62,7 +66,7 @@ test('the core hashes like SHA-256', () => {
 });
 
 test('the core counts leading zero bits and finds a nonce that meets the target', () => {
-  const core = require(new URL(CORE, root).pathname);
+  const core = require(corePath());
   assert.equal(core.leadingZeroBits(Uint8Array.from([0, 0, 0x0f, 0xff])), 20);
   assert.equal(core.leadingZeroBits(Uint8Array.from([0x80])), 0);
   const found = core.findNonce('ConceptCoin block 1', 8, 0, 1e6);
@@ -71,7 +75,7 @@ test('the core counts leading zero bits and finds a nonce that meets the target'
 });
 
 test('the money equations match the worked examples on the pages', () => {
-  const core = require(new URL(CORE, root).pathname);
+  const core = require(corePath());
   // A 3,500 W miner at $0.15 per kWh: 3,500 × 24 ÷ 1,000 × 0.15 = $12.60 a day.
   assert.equal(Math.round(core.dailyPowerCost(3500, 0.15) * 100) / 100, 12.6);
   // A 4 kH/s laptop on a 5 GH/s Monero network, 720 blocks a day of 0.6 XMR: 0.0003456 XMR a day.
@@ -84,7 +88,7 @@ test('the money equations match the worked examples on the pages', () => {
 });
 
 test('the ledger keeps its schema and refuses a file that is not one', () => {
-  const core = require(new URL(CORE, root).pathname);
+  const core = require(corePath());
   const empty = core.emptyLedger();
   assert.equal(empty.schema, 'crypto-burrow-ledger-v1');
   assert.deepEqual(empty.blocks, []);
