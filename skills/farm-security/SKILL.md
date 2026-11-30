@@ -68,7 +68,9 @@ The whole `astras-pet-os` repo is the core: every change to it merges only with 
   placed on its own device, named in that computer's own `farm-host-20261128.json` (never committed), or the farm's
   only device when it has no file (card 451, step 2; proof: the star's `--self-test`). Still **planned**: the Linux
   package following it (step 3) and a lease (step 4). Until then two computers that name the same device both start
-  its servers, and the helpers with no `server` line yet start on every computer. A device joins `hosts` (L4's
+  its servers. The other programs the star starts are placed too, in `pets.json` `helpers` (2026-11-30): each on
+  one device, or on `every-device` for one that each device runs about itself only (Live Sync). The Farm's page
+  shows it all in its where-it-runs box. A device joins `hosts` (L4's
   approval) and gets its own farm-host file before Startup Star is installed there. Never install the Linux package
   on another of the owner's devices yet. Hosts are named by their System Map node, by kind only (known gap 12).
 - Teams and person-to-person features wait until a professional security engineer maintains the design.
