@@ -39,6 +39,9 @@ QUARTER_NOTES = {'bottom-left': 36, 'bottom-right': 52, 'top-left': 68, 'top-rig
 ORIGINS = re.compile(r'^(https?://(localhost|127\.0\.0\.1|\[::1\])(:\d+)?|https://findastra\.github\.io)$')
 MAX_BODY = 24 * 1024 * 1024
 SAMPLES = os.path.join(os.path.expanduser('~'), 'Documents', 'Ableton', 'User Library', 'Samples', 'Drum Dog')
+# The kit on each quarter, saved after each load, so a fresh Ableton puts them back by itself (the trial cannot save a
+# set). Astra, 2026-11-30: "make sure the ableton is starting when drum dog opens".
+LAST_KITS = os.path.join(SAMPLES, 'last-kits.json')
 # Soft taps louder, hard taps still loudest (Astra's Velocity settings, 2026-11-03).
 VELOCITY = {'Drive': 0.65, 'Out Low': 50}
 
@@ -173,6 +176,26 @@ class DrumDog(ControlSurface):
         self._work = None
         self._server = Server(self._jobs, self.log_message)
         self._server.start()
+        for entry in self._saved_kits().values():
+            self._jobs.put({'data': {'restore': entry}, 'done': threading.Event(), 'result': None})
+
+    def _saved_kits(self):
+        try:
+            with open(LAST_KITS) as f:
+                kits = json.load(f)
+            return dict((q, e) for q, e in kits.items() if q in QUARTER_NOTES and isinstance(e, dict))
+        except Exception:
+            return {}
+
+    def _save_kit(self, work):
+        kits = self._saved_kits()
+        kits[work['quarter']] = {'quarter': work['quarter'], 'kit': work['kit'], 'folder': work['folder'],
+                                 'pads': work['all']}
+        try:
+            with open(LAST_KITS, 'w') as f:
+                json.dump(kits, f, indent=1)
+        except Exception as e:
+            self.log_message('Drum Dog: could not save the kit list: %s' % e)
 
     def disconnect(self):
         self._server.stopping = True
@@ -216,6 +239,16 @@ class DrumDog(ControlSurface):
 
     # Write the kit's sounds to the User Library, then load them pad by pad as Live's browser sees them.
     def _start(self, data):
+        if data.get('restore'):
+            e = data['restore']
+            pending = [dict(x) for x in e.get('pads') or [] if os.path.exists(x.get('path', ''))]
+            if not pending:
+                return self._finish(False, 'The saved %s kit is gone.' % e.get('kit'))
+            # Live's browser may still be finding the User Library just after Ableton starts: allow a minute.
+            self._work.update({'folder': e['folder'], 'pending': pending, 'all': list(pending),
+                               'deadline': time.time() + 60, 'kit': e.get('kit') or 'Kit', 'quarter': e['quarter']})
+            self._drum_dog()
+            return
         quarter = data.get('quarter')
         if quarter not in QUARTER_NOTES:
             return self._finish(False, 'Which quarter?')
@@ -240,7 +273,7 @@ class DrumDog(ControlSurface):
                     f.write(wav)
             pending.append({'note': QUARTER_NOTES[quarter] + i, 'path': path, 'file': file_name,
                             'name': safe_name(pad.get('name'), 'Pad'), 'color': pad.get('color') or ''})
-        self._work.update({'folder': folder_name, 'pending': pending, 'deadline': time.time() + 20,
+        self._work.update({'folder': folder_name, 'pending': pending, 'all': list(pending), 'deadline': time.time() + 20,
                            'kit': safe_name(kit.get('name'), 'Kit'), 'quarter': quarter})
         self._drum_dog()
 
@@ -268,6 +301,7 @@ class DrumDog(ControlSurface):
             self._dress(pad, p)
         work['pending'] = left
         if not left:
+            self._save_kit(work)
             self._ready()
             return self._finish(True, '%s is on the %s pads.' % (work['kit'], work['quarter']))
         if time.time() > work['deadline']:
