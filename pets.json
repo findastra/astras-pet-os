@@ -615,27 +615,6 @@
       "host": "windows-pc",
       "job": "Desktop Commander Remote: how Claude on your iPad reaches this PC."
     },
-    "openai-discord-presence": {
-      "owner": "discord-tower",
-      "name": "OpenAI Discord Presence",
-      "kind": "program",
-      "host": "windows-pc",
-      "job": "Shows Codex activity on your Discord profile."
-    },
-    "anthropic-discord-presence": {
-      "owner": "discord-tower",
-      "name": "Anthropic Discord Presence",
-      "kind": "program",
-      "host": "windows-pc",
-      "job": "Shows Claude activity on your Discord profile."
-    },
-    "ableton-live-discord-presence": {
-      "owner": "discord-tower",
-      "name": "Ableton Live Discord Presence",
-      "kind": "program",
-      "host": "windows-pc",
-      "job": "Shows Ableton Live on your Discord profile."
-    },
     "chat-rat": {
       "owner": "chat-rat",
       "name": "chat-rat serve",
@@ -1405,6 +1384,8 @@
       "job": "Puts Astra's live AI work on her Discord profile: the OpenAI and Anthropic Discord Presence tools show the model in use and every active project, taking turns every 6 seconds.",
       "added": "2026-10-07",
       "version": "0.1.1-20261008-pets",
+      "server": "discord-tower-server-20261130.mjs",
+      "host": "windows-pc",
       "note": "DRAFT. Blurple hennin and veil; no Discord logo.",
       "interface_local_url": "apps/pet-programs/discord-tower-20261018.html",
       "interface_url": "apps/pet-programs/discord-tower-20261018.html",
