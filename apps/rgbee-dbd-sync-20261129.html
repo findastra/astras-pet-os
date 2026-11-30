@@ -108,7 +108,7 @@ table.chart{width:100%;border-collapse:collapse;font-size:14px}
     <div class="side">
       <div class="row">
         <button class="go" id="power" type="button" role="switch" aria-checked="false">Start dbd-sync</button>
-        <button class="quiet" id="defaults" type="button" title="When the game runs back to By itself and the breath back to 4 s; the room’s red, the breath’s peak, Watch the game and the effects you ticked stay as you set them">Reset to default</button>
+        <button class="quiet" id="defaults" type="button" title="When the game runs back to By itself; the room’s red, Watch the game and the effects you ticked stay as you set them">Reset to default</button>
         <button class="quiet" id="refresh" type="button" hidden>Show what it is doing now</button>
       </div>
       <p class="hear red" id="state" role="status"></p>
@@ -120,7 +120,7 @@ table.chart{width:100%;border-collapse:collapse;font-size:14px}
 
   <section class="card" id="whenCard" aria-labelledby="whenTitle">
     <h2 id="whenTitle">When the game runs</h2>
-    <p class="hint">dbd-sync: every light dim red and the keyboard breathing red. By itself, it turns on when Dead by Daylight starts (from the click on its Steam icon) and off when the game closes.</p>
+    <p class="hint">dbd-sync: every light dim red, the keyboard too, all the same. By itself, it turns on when Dead by Daylight starts (from the click on its Steam icon) and off when the game closes.</p>
     <div class="chips" id="dbdModes" role="group" aria-label="When dbd-sync turns on"></div>
     <p class="hint" id="dbdModeSaid"></p>
   </section>
@@ -139,7 +139,7 @@ table.chart{width:100%;border-collapse:collapse;font-size:14px}
        moment it adds later gets a row under its own name. -->
   <section class="card" id="momentsCard" aria-labelledby="momentsTitle">
     <h2 id="momentsTitle">The effects</h2>
-    <p class="hint">Every game moment’s show, played over dbd-sync’s red. Untick one and it never plays, from the game or from here. Test plays it once now; a held one (a chase, being downed, on the hook…) holds until End, or until it runs out.</p>
+    <p class="hint">Every effect is one even strobe of half a second (red, white or RGB) on every light at once, then straight back to the dim red. Untick one and it never plays, from the game or from here. Test plays it once now.</p>
     <!-- Astra, 2026-11-29: "Just make a select all tool on there". -->
     <div class="tests" id="allBoxes"><button type="button" class="chip" id="allOn">Select all</button><button type="button" class="chip" id="allOff">Select none</button></div>
     <div class="chartwrap"><table class="chart" id="chart" hidden>
@@ -219,9 +219,7 @@ const nameOf = (m) => MOMENTS[m] || m.charAt(0).toUpperCase() + m.slice(1).repla
 const KINDS = { red: ['Red', ['red']], white: ['White', ['white']], 'white-red': ['White + red', ['white', 'red']], rgb: ['RGB', ['red', 'green', 'blue']],
   'red, then dim': ['Red, then dim', ['red']] };
 const LOOKS = { healthy: 'healthy', injured: 'injured', down: 'downed', hooked: 'on the hook', dead: 'dead' };
-const FEEL = [['dbd_brightness', 'Room red', 1, 50, 1, '%', 'How bright the dim red is on every light but the keyboard.'],
-  ['dbd_peak', 'Breath peak', 10, 100, 1, '%', 'How bright the keyboard’s red gets at the top of each breath (it rests at 8%).'],
-  ['dbd_breath_s', 'Breath', 2, 12, 1, ' s', 'How long one breath of the keyboard takes.']];
+const FEEL = [['dbd_brightness', 'Room red', 1, 50, 1, '%', 'How bright the dim red is on every light.']];   // no keyboard breath since light-hive-server 1.36.0
 const DEFAULTS = { dbd: 'auto', dbd_brightness: 3, dbd_peak: 35, dbd_breath_s: 4, dbd_eyes: 'on', dbd_off: [] };
 const KEYS = Object.keys(DEFAULTS);
 const okName = (m) => typeof m === 'string' && /^[a-z][a-z-]{0,23}$/.test(m);
@@ -282,7 +280,7 @@ async function power() {
   if (!showOn()) r = await ask('/theme', { theme: 'dbd-sync' });
   if (!r || !r.ok) await ask('/sync', { dbd: 'on' });   // over the show, or a server before 1.34.0 (no dbd-sync theme)
   await look();
-  said(showOn() ? 'dbd-sync on: every light dim red, the keyboard breathing red. The spotify-sync show waits underneath.' : 'dbd-sync on: every light dim red, the keyboard breathing red.');
+  said(showOn() ? 'dbd-sync on: every light dim red. The spotify-sync show waits underneath.' : 'dbd-sync on: every light dim red.');
 }
 
 function build() {
@@ -335,14 +333,14 @@ function learnChart(op) {
   };
   let n = 0;
   for (const m of list) {
-    if (/-end$/.test(m) && list.includes(m.slice(0, -4))) continue;   // its state's End button
+    if (/-end$/.test(m)) continue;   // an ending is no effect of its own (nothing is held since light-hive-server 1.36.0)
     const c = chartInfo.get(m) || null, tr = el('tr'); tr.dataset.row = m; n++;
     const kind = el('td', 'kind'), k = c && KINDS[c.kind];
     if (k) { for (const col of k[1]) kind.append(el('i', col)); kind.append(document.createTextNode(' ' + k[0])); } else kind.textContent = c && typeof c.kind === 'string' ? c.kind.slice(0, 24) : '—';
     const on = el('td'), box = el('input'); box.type = 'checkbox'; box.dataset.effect = m; box.setAttribute('aria-label', nameOf(m) + ' on');
     box.addEventListener('change', () => change({ dbd_off: box.checked ? S.dbd_off.filter((x) => x !== m) : S.dbd_off.concat(m) }));
     on.append(box);
-    const tests = el('td'), tb = el('div', 'tests'); tb.append(test(m, 'Test')); if (list.includes(m + '-end')) tb.append(test(m + '-end', 'End')); tests.append(tb);
+    const tests = el('td'), tb = el('div', 'tests'); tb.append(test(m, 'Test')); tests.append(tb);
     tr.append(el('td', 'n', String(n)), el('td', 'name', nameOf(m)), kind, el('td', 'len', lengthSaid(c)), on, tests);
     rows.append(tr);
   }
@@ -384,7 +382,7 @@ function draw() {
   $('stage').classList.toggle('off', !lit);
   const txt = (v, n) => (typeof v === 'string' ? v.slice(0, n) : '');
   const holding = d && okName(d.holding) ? d.holding : '', playing = d && okName(d.moment) ? d.moment : '';
-  $('dotSaid').textContent = !online ? 'offline' : !lit ? 'off' : playing ? nameOf(playing) : holding ? nameOf(holding) : 'red';
+  $('dotSaid').textContent = !online ? 'offline' : !lit ? 'off' : playing ? nameOf(playing) : 'red';
   // What is on and why, and what Stop or Start does.
   const st = $('state');
   st.textContent = !online ? offline() : !d ? 'This server has no dbd-sync yet: light-hive-server 1.25.0 or later has it.'
@@ -395,13 +393,12 @@ function draw() {
   $('game').textContent = !d ? '' : d.game ? 'Dead by Daylight is running.' : 'Dead by Daylight isn’t running.';
   const mn = $('momentNow'), bits = [];
   if (d && playing) bits.push('Playing: ' + nameOf(playing));
-  if (d && holding) bits.push('Holding: ' + nameOf(holding) + (d.chasing === true && holding !== 'chase' ? ' (chasing)' : ''));
   const played = d ? Number(d.moments_played) : NaN;
   if (Number.isFinite(played) && played > 0) bits.push(Math.round(played) + (Math.round(played) === 1 ? ' moment played' : ' moments played') + ' since the server started');
   mn.textContent = bits.join(' · '); mn.hidden = !bits.length;
   // The chart: the playing effect and the held one lit; Test is dimmed, with the reason, while dbd-sync is off.
   for (const tr of document.querySelectorAll('#chartRows tr')) {
-    const m = tr.dataset.row, now = !!(d && (m === playing || m === holding));
+    const m = tr.dataset.row, now = !!(d && m === playing);
     if (now) tr.setAttribute('aria-current', 'true'); else tr.removeAttribute('aria-current');
     const t = tr.querySelector('.tests [data-moment]'); if (t) t.setAttribute('aria-pressed', String(now));
     tr.querySelector('.tests').classList.toggle('unused', !!online && !lit);
@@ -444,11 +441,11 @@ calm.addEventListener('change', loop);
 document.addEventListener('visibilitychange', loop);
 $('refresh').addEventListener('click', look);
 $('power').addEventListener('click', power);
-// Reset to default: By itself and a 4 s breath; the room's red, the breath's peak and Watch the game stay hers.
+// Reset to default: By itself; the room's red, Watch the game and her ticked effects stay hers.
 $('defaults').addEventListener('click', () => {
-  const rest = { dbd: DEFAULTS.dbd, dbd_breath_s: DEFAULTS.dbd_breath_s };
+  const rest = { dbd: DEFAULTS.dbd };
   S = clean({ ...S, ...rest }); Object.assign(pending, rest); fill(); draw();
-  send('Back to the starting settings (the room’s red, the breath’s peak, Watch the game and your ticked effects stay as you set them).');
+  send('Back to the starting settings (the room’s red, Watch the game and your ticked effects stay as you set them).');
 });
 build(); fill(); draw();
 (async () => {
