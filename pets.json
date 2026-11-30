@@ -2990,6 +2990,23 @@
             "why": "art-link-tool asks GitHub's API once an hour for the hub's art/latest list and downloads only a changed picture; the keys keep the build's pictures without it."
           }
         ]
+      },
+      "checks": {
+        "third-party:stream-deck": {
+          "result": "works",
+          "note": "Stream Deck 7.6 runs on the Desktop PC, and Deck Duck’s plugin 0.13.0 connected to it on 2026-11-30 (its log: “connected to Stream Deck (plugin 0.13.0.0, 85 pets)”).",
+          "on": "2026-11-30"
+        },
+        "device:elgato-stream-deck-plus": {
+          "result": "works",
+          "note": "Plugged in and in use: on 2026-11-30 its 8 keys showed Deck Duck’s pets and its 4 knobs the bar (the plugin’s key status file).",
+          "on": "2026-11-30"
+        },
+        "tool:art-link-tool": {
+          "result": "works",
+          "note": "Caught real new art by itself: OpenAI Codex’s new drawings for Friendly Farmer and Pole Puff (hub 28da0625, 2026-11-29) were found by the hourly check on 2026-11-30 at 00:53 UTC, and their keys, signs and tool strips were drawn again in 4 seconds, with no rebuild or reinstall. Farmer’s curious mood picture followed its link too.",
+          "on": "2026-11-30"
+        }
       }
     },
     {
