@@ -1,5 +1,5 @@
 ---
-status: open. Rounds 1, 14, 3 and 8 done (easiest first since 2026-11-19, one at a time); A72 (own server) added 2026-11-20 and answered (one server per pet, named once in pets.json); renames under way: Benchmark Rock done (benchmark-rock#15 + hub #408 merged, rebuilt on her PC); Kernel Grove done (kernel-grove#11 + hub #411 merged, rebuilt on her PC); White Hat Lab done (hub #425 merged 2026-11-21, rebuilt on her PC: the port watch is `scripts/white-hat-lab-server-20261120.mjs`, with its own Quit); Wonderland Launchpad done (rift-rabbit#17 + hub #431 merged, rebuilt on her PC 2026-11-25: the star runs `wonderland-launchpad-server-20261121.exe`); Workflow Whirlpool's and PC Master Race's servers were made already named by other chats (2026-11-21, listed on the A72 sheet); Log Den's three merged 2026-11-27 with her OK ("go ahead"): log-den#17, packet-river#18, evidence-locker#17 + hub #443 (`log-den-server-20261126.exe` still runs Packet Piranha's and Forensic Ferret's watches; switched on her PC 2026-11-27); Audio Rescue done 2026-11-27 (voicemeeter-bug#16 + hub #450 merged, swapped on her PC: the star runs `audio-rescue-server-20261127.exe`); Light Hive's `server` line in (#460, 2026-11-28, RGBee chat); Discord Tower's join held 2026-11-27 (Astra: "Wait for Codex") and unblocked 2026-11-30: Codex's ai-discord-presence#61, ableton-live-discord-presence#3 and discord-tower#7 all merged, so build the join on top of them; then The Farm's join; since 2026-11-30 two chats work on the Flash Audit (see "Two chats" below); then rounds 9, 13, 15, 17; #372 merged 2026-11-26 with her OK ("Yes, merge #372"), so later rounds and renames go in new pull requests
+status: open. Rounds 1, 14, 3 and 8 done (easiest first since 2026-11-19, one at a time); A72 (own server) added 2026-11-20 and answered (one server per pet, named once in pets.json); renames under way: Benchmark Rock done (benchmark-rock#15 + hub #408 merged, rebuilt on her PC); Kernel Grove done (kernel-grove#11 + hub #411 merged, rebuilt on her PC); White Hat Lab done (hub #425 merged 2026-11-21, rebuilt on her PC: the port watch is `scripts/white-hat-lab-server-20261120.mjs`, with its own Quit); Wonderland Launchpad done (rift-rabbit#17 + hub #431 merged, rebuilt on her PC 2026-11-25: the star runs `wonderland-launchpad-server-20261121.exe`); Workflow Whirlpool's and PC Master Race's servers were made already named by other chats (2026-11-21, listed on the A72 sheet); Log Den's three merged 2026-11-27 with her OK ("go ahead"): log-den#17, packet-river#18, evidence-locker#17 + hub #443 (`log-den-server-20261126.exe` still runs Packet Piranha's and Forensic Ferret's watches; switched on her PC 2026-11-27); Audio Rescue done 2026-11-27 (voicemeeter-bug#16 + hub #450 merged, swapped on her PC: the star runs `audio-rescue-server-20261127.exe`); Light Hive's `server` line in (#460, 2026-11-28, RGBee chat); Discord Tower's join held 2026-11-27 (Astra: "Wait for Codex") and unblocked 2026-11-30: Codex's ai-discord-presence#61, ableton-live-discord-presence#3 and discord-tower#7 all merged, so build the join on top of them; then The Farm's join; since 2026-11-30 two chats work on the Flash Audit (see "Two chats" below); round 9 (Nest Egg) done 2026-11-30 (finance-finch#10 waits on her merge); then rounds 13, 15, 17; #372 merged 2026-11-26 with her OK ("Yes, merge #372"), so later rounds and renames go in new pull requests
 for: any
 from: Claude Opus 5.5 (claude-opus-5-5), 2026-11-16
 needs: round 1's decisions from Astra (listed on its card); one assistant at a time on the rounds
@@ -40,7 +40,9 @@ The items are the pet programs in `pet-programs.json` by number: 86 of them, num
   - **Flash Audit A** keeps A72 ("Its own server") and this card's status line and the A72 sheet: Discord Tower's join
     next. The Farm's join waits until B's walk is merged, because it moves the Flash Audit helper (the walk moves with
     it and needs no server of its own). Chat Stack waits on her chat-rat folder, which is still on Codex's branch.
-  - The rounds by hand (9 Nest Egg, 13 Discord Tower, 15 Bass & Biscuits, 17 Am I a Ghost?) have no chat yet; the
+  - 2026-11-30, Flash Audit A (Astra: "Yes, round 9"): round 9, Nest Egg, done while #473 and #476 waited:
+    `round-09-finance-finch-20261130.md` and finance-finch#10, the same case and fixes as round 8.
+  - The other rounds by hand (13 Discord Tower, 15 Bass & Biscuits, 17 Am I a Ghost?) have no chat yet; the
     walk's results will feed them. One writer per file: a round's chat writes its own `round-NN-<repo>-<date>.md`
     and adds its own dated bullet here.
   - From B: the Saturday task `farm-flash-audit-weekly` never finished (both runs, 2026-11-21 and 2026-11-28, stopped
@@ -51,8 +53,8 @@ The items are the pet programs in `pet-programs.json` by number: 86 of them, num
   - Run one item with `node scripts/idle-flash-audit-20261017.mjs <out> <number>` (about 30 s, no helper needed).
     Set `FLASH_PREFLIGHT` to Goldfish's PC-folder `scripts/flash-audit-local-20261015.mjs` (only on Codex's
     `codex/l3-activity-20261016`), or Goldfish's checks come out Not verified. Items 1 and 2 are not in the Run.
-  - Rounds done: 1, 14, 3 and 8 (round 8's health-hummy#10 and #7 still wait for her merge, and #6 for her close),
-    and 67, White Hat Lab (another chat, 2026-11-27; her answers to its deck are in hub #456, open).
+  - Rounds done: 1, 14, 3, 8 and 9 (round 8's health-hummy#10 and #7 and round 9's finance-finch#10 and #7 still
+    wait for her merge, and each repo's #6 for her close), and 67, White Hat Lab (another chat, 2026-11-27; her answers to its deck are in hub #456, open).
   - Hub tests need an LF checkout (`core.autocrlf=false`). When other chats run tests, the pet-chat-helper and
     click-check browser tests can time out; they pass when run alone.
   - Never suggest the `pet-app` topic. The art checks (A02 to A05, A61) stay Not verified until the redraw lands.
@@ -65,8 +67,8 @@ The items are the pet programs in `pet-programs.json` by number: 86 of them, num
   going to be waiting for that. But in the meantime, let's roll through the easiest ones first and get going. I want
   to do one item at a time."). Easiest = the fewest Run and page findings once the art checks and the `pet-app` topic
   are set aside. Round 14 (Portfolio Puffer), round 3 (Data Dealer, data-dealer#18) and round 8 (The Nectar Nest,
-  health-hummy#10) are done. The next ones are 9 Nest Egg, 13 Discord Tower, 15 Bass & Biscuits and 17 Am I a
-  Ghost?. A10 trap (round 8): a desk whose copy is on the hub's public site (`apps/<repo>-*.html`) still counts as
+  health-hummy#10) are done, and round 9 (Nest Egg, finance-finch#10) since 2026-11-30. The next ones are 13 Discord
+  Tower, 15 Bass & Biscuits and 17 Am I a Ghost?. A10 trap (round 8): a desk whose copy is on the hub's public site (`apps/<repo>-*.html`) still counts as
   Missing when `pets.json` has no `interface_live_url` (only 4 of 23 do). Check the copy before writing "no hosted
   address". Run the auditor again for
   the one item first (`node scripts/idle-flash-audit-20261017.mjs <out> <number>`, a few seconds). Set
