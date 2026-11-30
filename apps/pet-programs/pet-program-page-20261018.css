@@ -1033,6 +1033,19 @@ input[type="checkbox"] { accent-color: var(--line); }
 .example-tag { border-style: dashed; }
 .request-count { margin: 0 0 2px; }
 .request-problems { margin: 4px 0 0; }
+/* The Farm's where-it-runs box (Astra, 2026-11-30: "I need visibility somehow of where helpers are"; card 451): one
+   square per device, then the helpers every device runs for itself, dashed. */
+.where-hosts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 16px; margin: 6px 0; }
+.where-host { border: 1px solid var(--line); padding: 4px 12px 10px; margin: 0; min-width: 0; }
+.where-host legend { font: 13px var(--label); padding: 0 6px; }
+.where-host.every { border-style: dashed; }
+.where-head { font: 13px var(--label); margin: 10px 0 2px; color: var(--chalk-dim); }
+.where-list { list-style: none; margin: 0; padding: 0; }
+.where-list li { border-top: 1px solid var(--line-dim); padding: 5px 0; overflow-wrap: anywhere; }
+.where-list li:first-child { border-top: 0; }
+.where-what { color: var(--chalk-dim); font-size: 13px; }
+.where-job { display: block; font-size: 12.5px; color: var(--chalk-dim); }
+.where-none { color: var(--chalk-dim); }
 /* GitHub Aquarium's outstanding items (Astra, 2026-10-21), tools in its L1 control panel since 2026-10-29: broken on
    main and waiting on you, the two she acts on, keep their colours. */
 .outstanding-tools > .toolboxes { margin: 6px 0 12px; }

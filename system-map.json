@@ -8651,6 +8651,13 @@
       "why": "The Farm's MCP server carries MCP for Unity's tools as unity_ for Unity Stable while Unity is open (one connector, Astra, 2026-11-28); planned until a unity_ tool answers through it (Unity open)."
     },
     {
+      "from": "astras-pet-os-mcp",
+      "to": "light-hive-server",
+      "carries": "opens",
+      "state": "now",
+      "why": "The Farm's MCP server carries the Light Hive server's tools as light_hive_ for Light Hive (one connector, Astra, 2026-11-28). A Claude chat called its read-only list_lights through it on 2026-11-30 (card 461)."
+    },
+    {
       "from": "white-hat-lab",
       "to": "tplinkrouterc6u",
       "carries": "runs-on",

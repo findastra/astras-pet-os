@@ -571,11 +571,84 @@
     }
   },
   "hosts": {
-    "about": "The devices that have joined this farm (Astra, 2026-11-27: one farm across all your devices, every pet once). Each key is a System Map node in category Device, named by its kind only, never a model, computer name or address (PROTECTION-RINGS.md, known gap 12). A pet's `server` runs on exactly one host, the one named in its `host`. Astra (L4) approves every device that joins. Startup Star starts only the servers placed on its own device: the one named in its farm-host-20261128.json (in the farm's folder, never committed), or, without that file, the farm's only device (card 451, step 2). The Linux package does not read `host` yet and there is no lease (steps 3 and 4), so a farm runs on one computer until a device joins here. Not the Friendly Farmer's `role: \"host\"`.",
+    "about": "The devices that have joined this farm (Astra, 2026-11-27: one farm across all your devices, every pet once). Each key is a System Map node in category Device, named by its kind only, never a model, computer name or address (PROTECTION-RINGS.md, known gap 12). A pet's `server` runs on exactly one host, the one named in its `host`. Astra (L4) approves every device that joins. Startup Star starts only the servers placed on its own device: the one named in its farm-host-20261128.json (in the farm's folder, never committed), or, without that file, the farm's only device (card 451, step 2). The Linux package does not read `host` yet and there is no lease (steps 3 and 4), so a farm runs on one computer until a device joins here. The other programs the star starts are placed in `helpers`. Not the Friendly Farmer's `role: \"host\"`.",
     "windows-pc": {
       "os": "windows",
       "agent": "startup-star",
       "job": "The desktop PC, the farm's first computer: Startup Star runs the desktop pets and every pet server here."
+    }
+  },
+  "helpers": {
+    "about": "The programs Startup Star starts that are not a pet's `server` (Astra, 2026-11-30: \"I need visibility somehow of where helpers are\"; card 451). Each key is the star's name for it; `owner` is the repo of the pet program it belongs to; `host` is the one device it runs on (one of `hosts`), or `every-device` for one each device runs for itself, about itself only. The star starts each only where it is placed, and The Farm's page shows them all in its where-it-runs box. A helper that gets its own `server` moves there and leaves this list.",
+    "live-sync": {
+      "owner": "astras-pet-os",
+      "name": "Live Sync",
+      "kind": "tool",
+      "host": "every-device",
+      "job": "Keeps this computer's copy of the hub and the pet repos the same as GitHub's main."
+    },
+    "pet-chat": {
+      "owner": "astras-pet-os",
+      "name": "pet-chat-helper",
+      "kind": "tool",
+      "host": "windows-pc",
+      "job": "The seat behind every pet program page's chat window: Claude Code first, then Codex."
+    },
+    "flash-audit": {
+      "owner": "astras-pet-os",
+      "name": "Flash Audit helper",
+      "kind": "tool",
+      "host": "windows-pc",
+      "job": "Runs a Flash Audit check again when you press Run on The Farm's page."
+    },
+    "pet-moods": {
+      "owner": "astras-pet-os",
+      "name": "pet-moods",
+      "kind": "tool",
+      "host": "windows-pc",
+      "job": "Works out every pet's mood every five seconds, for the desktop pets, the pages and the Stream Deck."
+    },
+    "desktop-commander": {
+      "owner": "astras-pet-os",
+      "name": "Desktop Commander",
+      "kind": "third-party program",
+      "host": "windows-pc",
+      "job": "Desktop Commander Remote: how Claude on your iPad reaches this PC."
+    },
+    "openai-discord-presence": {
+      "owner": "discord-tower",
+      "name": "OpenAI Discord Presence",
+      "kind": "program",
+      "host": "windows-pc",
+      "job": "Shows Codex activity on your Discord profile."
+    },
+    "anthropic-discord-presence": {
+      "owner": "discord-tower",
+      "name": "Anthropic Discord Presence",
+      "kind": "program",
+      "host": "windows-pc",
+      "job": "Shows Claude activity on your Discord profile."
+    },
+    "ableton-live-discord-presence": {
+      "owner": "discord-tower",
+      "name": "Ableton Live Discord Presence",
+      "kind": "program",
+      "host": "windows-pc",
+      "job": "Shows Ableton Live on your Discord profile."
+    },
+    "chat-rat": {
+      "owner": "chat-rat",
+      "name": "chat-rat serve",
+      "kind": "server",
+      "host": "windows-pc",
+      "job": "Saves every Claude Code and Codex chat on this PC into the archive."
+    },
+    "the-pilot-plant": {
+      "owner": "the-pilot-plant",
+      "name": "the-pilot-plant look",
+      "kind": "look, once at sign-in",
+      "host": "windows-pc",
+      "job": "Looks over The Pilot Plant once at sign-in, then exits."
     }
   },
   "pets": [
