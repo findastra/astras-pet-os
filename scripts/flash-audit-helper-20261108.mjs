@@ -4,14 +4,21 @@
 // Documents\Astra's PetOS Data\astras-pet-os\flash-audit, where The Farm's page reads it
 // (apps/flash-audit-control-20261108.js). It answers only on this PC (127.0.0.1), takes a run only from a page this PC
 // serves, and changes nothing in any repo. Startup Star starts it at sign-in (--background).
-//   node scripts/flash-audit-helper-20261108.mjs [--background]
-// Node's built-in modules only (AGENTS.md). Claude Opus 5.5 (claude-opus-5-5), 2026-11-08.
+// Since 2026-11-30 it also carries the Friendly Farmer's Flash Audit walk (scripts/flash-audit-walk-20261130.mjs; Astra:
+// "I want the farmer to always be moving through the flash audit"): with --background (or --walk) he checks one pet
+// program every three minutes, all day, and a full Run joins his results. The walk starts only once this helper has
+// its port, so two copies never walk at once; GET /walk says where he is, and POST /walk {"on":false} from a page this
+// PC serves pauses him (the choice is kept).
+//   node scripts/flash-audit-helper-20261108.mjs [--background] [--walk]
+// Node's built-in modules only (AGENTS.md). Claude Opus 5.5 (claude-opus-5-5), 2026-11-08; the walk 2026-11-30.
 import http from 'node:http';
 import { spawn } from 'node:child_process';
-import { appendFileSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
+import { appendFileSync, existsSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { AUDITOR, DATA_FOLDER, HELPER_PORT, HELPER_PAGE_DATA, PAGE_DATA } from './flash-audit-checks-20261108.mjs';
+import { AUDITOR, AUTOMATED, DATA_FOLDER, HELPER_PORT, HELPER_PAGE_DATA, PAGE_DATA } from './flash-audit-checks-20261108.mjs';
+import { createWalk, walkPlace } from './flash-audit-walk-20261130.mjs';
+import { readMatrix } from './flash-matrix-20261018.mjs';
 
 export const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 // Two folders above the farm, as the other helpers keep their files.
@@ -21,8 +28,17 @@ export const LOCAL = /^http:\/\/(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/;
 const today = () => { const d = new Date(); return `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`; };
 
 /** The helper's server and state; the test starts it with a stand-in auditor and its own folders. */
-export function createHelper({ root = ROOT, data = DATA, node = process.execPath, auditor = AUDITOR, log = () => {} } = {}) {
+export function createHelper({ root = ROOT, data = DATA, node = process.execPath, auditor = AUDITOR, log = () => {}, walk: walking = false, walkOptions = {}, notWalking = null } = {}) {
   const state = { running: false, check: null, started: null, finished: null, exit: null, error: null, date: null };
+  // The ledger The Farm's flash-audit pills read: the newest result for each pet program.
+  function writeLedger(pets, date) {
+    mkdirSync(data, { recursive: true });
+    writeFileSync(join(data, 'ledger-latest.json'), JSON.stringify({ date, pets }));
+    writeFileSync(join(data, PAGE_DATA), `window.flashAuditLedger = ${JSON.stringify({ date, pets }).replace(/</g, '\\u003c')};\n`);
+  }
+  const matrixFile = join(root, 'docs', 'flash-audit-20261014.md');
+  const walk = walking ? createWalk({ root, data, node, auditor, log, busy: () => state.running, walked: AUTOMATED,
+    matrix: existsSync(matrixFile) ? readMatrix(matrixFile).rows : [], onLedger: writeLedger, ...walkOptions }) : null;
   function run(check) {
     if (state.running) return false;
     mkdirSync(data, { recursive: true });
@@ -39,8 +55,7 @@ export function createHelper({ root = ROOT, data = DATA, node = process.execPath
         if (code !== 0) throw new Error(err.trim().split(/\r?\n/).pop() || `the auditor stopped (${code})`);
         const pets = JSON.parse(readFileSync(join(out, 'ledger.json'), 'utf8'));
         const date = today();
-        writeFileSync(join(data, 'ledger-latest.json'), JSON.stringify({ date, pets }));
-        writeFileSync(join(data, PAGE_DATA), `window.flashAuditLedger = ${JSON.stringify({ date, pets }).replace(/</g, '\\u003c')};\n`);
+        if (walk) walk.absorb(pets); else writeLedger(pets, date);
         state.date = date;
       } catch (e) { state.error = e.message; if (!state.exit) state.exit = 1; }
       Object.assign(state, { running: false, finished: new Date().toISOString() });
@@ -59,6 +74,21 @@ export function createHelper({ root = ROOT, data = DATA, node = process.execPath
       return res.end();
     }
     if (req.method === 'GET' && req.url === '/status') return send(200, { ok: true, ...state });
+    if (req.method === 'GET' && req.url === '/walk') return send(200, walk ? { ok: true, ...walk.status() } : { ok: true, walking: false, on: false, why: notWalking || 'started without the walk' });
+    if (req.method === 'POST' && req.url === '/walk') {
+      if (!allowed) return send(403, { ok: false, error: 'Only a page this PC serves may switch the walk.' });
+      if (!walk) return send(409, { ok: false, error: 'This helper was started without the walk.' });
+      let body = '';
+      req.on('data', (c) => { body += c; if (body.length > 200) req.destroy(); });
+      req.on('end', () => {
+        let on;
+        try { on = JSON.parse(body || '{}').on; } catch { return send(400, { ok: false, error: 'Not JSON.' }); }
+        if (typeof on !== 'boolean') return send(400, { ok: false, error: 'Say {"on": true} or {"on": false}.' });
+        walk.setOn(on);
+        send(200, { ok: true, ...walk.status() });
+      });
+      return;
+    }
     if (req.method === 'POST' && req.url === '/run') {
       if (!allowed) return send(403, { ok: false, error: 'Only a page this PC serves may ask for a run.' });
       let body = '';
@@ -80,8 +110,11 @@ export function createHelper({ root = ROOT, data = DATA, node = process.execPath
       mkdirSync(data, { recursive: true });
       writeFileSync(join(data, HELPER_PAGE_DATA), `window.flashAuditHelper = ${JSON.stringify({ control: `http://127.0.0.1:${server.address().port}` })};\n`);
     } catch (e) { log(`could not write ${HELPER_PAGE_DATA}: ${e.message}`); }
+    // The port is the lock: only the copy that got it walks.
+    if (walk) walk.start();
   });
-  return { server, state, run };
+  server.on('close', () => { if (walk) walk.stop(); });
+  return { server, state, run, walk };
 }
 
 // Started by Startup Star (--background) or by hand. The PetOS folder can be a junction, so compare real paths.
@@ -95,7 +128,11 @@ if (isMain) {
     try { mkdirSync(DATA, { recursive: true }); appendFileSync(logFile, text); } catch { /* the page still works */ }
     if (!background) process.stdout.write(text);
   };
-  const { server } = createHelper({ log });
+  // He walks only on Astra's farm, on the device he is placed on (WALK_HOST); anywhere else the helper still answers Run.
+  const asked = background || process.argv.includes('--walk');
+  const place = asked ? walkPlace(ROOT) : { ok: false, why: 'started without --background or --walk' };
+  if (asked && !place.ok) log(`the walk stays home: ${place.why}`);
+  const { server } = createHelper({ log, walk: asked && place.ok, notWalking: place.ok ? null : place.why });
   server.on('error', (e) => { log(e.code === 'EADDRINUSE' ? `already running on 127.0.0.1:${HELPER_PORT}` : e.message); process.exit(e.code === 'EADDRINUSE' ? 0 : 1); });
   server.listen(HELPER_PORT, '127.0.0.1', () => log(`answering on http://127.0.0.1:${HELPER_PORT} (Run on The Farm's flash-audit checks)`));
 }
