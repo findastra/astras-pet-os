@@ -71,7 +71,11 @@ button:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible{o
 .switch{display:grid;gap:2px;color:var(--soft);font-size:14px}
 .switch input{width:18px;height:18px;vertical-align:-3px;accent-color:var(--red);margin-right:6px}
 .eyes{display:grid;gap:3px}
-.chartwrap{overflow-x:auto}
+/* No scroll bar (Astra, 2026-11-30: "Get rid of the scroll bar in the dbd lighting menu"): the table fits its box and
+   the box grows to the page's height, which the page tells its tool box. */
+.chartwrap{overflow:visible}
+html.in-tool,html.in-tool body{overflow:hidden}
+.chart th{white-space:normal}
 table.chart{width:100%;border-collapse:collapse;font-size:14px}
 .chart th{text-align:left;color:var(--dim);font-weight:600;font-size:12px;letter-spacing:.06em;text-transform:uppercase;padding:4px 6px;border-bottom:1px solid var(--card-line)}
 .chart td{padding:4px 6px;border-bottom:1px solid rgba(255,255,255,.05);color:var(--soft);vertical-align:middle}
@@ -159,7 +163,7 @@ table.chart{width:100%;border-collapse:collapse;font-size:14px}
     <!-- Astra, 2026-11-29: "Just make a select all tool on there". -->
     <div class="tests" id="allBoxes"><button type="button" class="chip" id="allOn">Select all</button><button type="button" class="chip" id="allOff">Select none</button></div>
     <div class="chartwrap"><table class="chart" id="chart" hidden>
-      <thead><tr><th scope="col">#</th><th scope="col">Effect</th><th scope="col">Colors</th><th scope="col">Length</th><th scope="col">Strobe frequency</th><th scope="col">On</th><th scope="col">Test</th></tr></thead>
+      <thead><tr><th scope="col">#</th><th scope="col">Effect</th><th scope="col">Colors</th><th scope="col">Strobe frequency</th><th scope="col">Length</th><th scope="col">On</th><th scope="col">Test</th></tr></thead>
       <tbody id="chartRows"></tbody>
     </table></div>
     <span class="why" id="chartWhy"></span>
@@ -392,7 +396,8 @@ function learnChart(op) {
       });
       hzCell.append(hz, document.createTextNode(' Hz'));
     } else hzCell.textContent = '—';
-    tr.append(el('td', 'n', String(n)), el('td', 'name', nameOf(m)), kind, len, hzCell, on, tests);
+    // Strobe frequency comes before Length (Astra, 2026-11-30: "add the additional column before the duration column").
+    tr.append(el('td', 'n', String(n)), el('td', 'name', nameOf(m)), kind, hzCell, len, on, tests);
     rows.append(tr);
   }
   $('chart').hidden = !n;
