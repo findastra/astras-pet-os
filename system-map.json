@@ -272,7 +272,7 @@
     },
     {
       "id": "dbd-sync-tool",
-      "name": "dbd-sync",
+      "name": "dbd-survivor-led-sync",
       "type": "tool",
       "of": "rgbee",
       "state": "now",
@@ -281,8 +281,8 @@
       "version": "v1.0",
       "label": "light-hive-v1.0-dbd-sync-tool-v1.0",
       "url": "https://findastra.github.io/astras-pet-os/apps/rgbee-dbd-sync-20261129.html",
-      "job": "Dead by Daylight’s lights: every light dim red and the keyboard breathing red, by itself while the game runs, with a show for each game moment; its tool box on Light Hive holds every setting, the watch-the-game switch and the chart of every effect, each with a tick box to turn it on or off and a Test button.",
-      "does": "Every light dim red for Dead by Daylight, with a show for each game moment.",
+      "job": "Dead by Daylight’s lights for playing Survivor (read from the Survivor's screen; a Killer side would be its own tool): every light dim red and the keyboard breathing red, by itself while the game runs, with a show for each game moment; its tool box on Light Hive holds every setting, the watch-the-game switch and the chart of every effect, each with a tick box to turn it on or off and a Test button.",
+      "does": "Every light dim red for Dead by Daylight as Survivor, with a show for each game moment.",
       "embed": "https://findastra.github.io/astras-pet-os/apps/rgbee-dbd-sync-20261129.html",
       "frame": "wide",
       "in_pill": true
