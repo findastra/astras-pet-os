@@ -571,7 +571,7 @@ function learnChart(op) {
     const fillPatterns = c && c.type === 'fill' && c.patterned === true;
     // Sable's aqua effects too (Astra, 2026-12-01: "Sable's Aqua Sparkle needs to have a frequency, be able to set it.
     // Make sure I can set it anywhere from 0 to 1 in the frequency too"): only the chant's own buildup has none; tenths.
-    if (c && c.kind !== 'blocks' && (c.type !== 'fill' || fillPatterns) && serverKeys.has('dbd_hz')) {
+    if (c && c.kind !== 'blocks' && m !== 'heartbeat' && (c.type !== 'fill' || fillPatterns) && serverKeys.has('dbd_hz')) {
       const top = Number(r0 && r0.settings && r0.settings.dbd_max_hz) || 30;
       const hz = el('input'); hz.type = 'number'; hz.min = '0'; hz.max = String(top); hz.step = '0.1'; hz.className = 'secs';
       hz.value = String(Number(c.hz) || 0); hz.setAttribute('aria-label', nameOf(m) + ' pattern frequency in hertz (strobe, pulse or sparkle)');
@@ -591,7 +591,7 @@ function learnChart(op) {
     // until it ends, the collapse, the intro, carried) is its own type, apart from a one-off Moment.
     const isDuration = c && (c.held === true || m === 'collapse' || m === 'start' || m === 'carried');
     const typeCell = el('td', 'type', isDuration ? 'Duration' : c && TYPES[c.type] ? TYPES[c.type] : '—');
-    let colourCell = kind, patternCell = el('td', 'pattern', '—');
+    let colourCell = kind, patternCell = el('td', 'pattern', m === 'heartbeat' ? 'The game’s heartbeat' : '—');   // always the game's pace (1.84.0)
     if (c && c.color !== undefined && c.kind !== 'blocks') {
       colourCell = el('td', 'kind');
       const sel = el('select'); sel.setAttribute('aria-label', nameOf(m) + ' color');
@@ -614,6 +614,7 @@ function learnChart(op) {
       colourCell.append(wheel, sel);
       // A server before 1.64.0 knows no buildup patterns: its buildups only build up.
       if (c.type === 'fill' && !fillPatterns) patternCell.textContent = 'Builds up';
+      else if (m === 'heartbeat') { }   // the game's own pace: no pattern to pick (1.84.0)
       else {
         const pat = el('select'); pat.setAttribute('aria-label', nameOf(m) + ' pattern');
         for (const [v, label] of PATTERNS) { const o = el('option', null, label); o.value = v; pat.append(o); }
