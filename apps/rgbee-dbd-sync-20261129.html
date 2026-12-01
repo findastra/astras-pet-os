@@ -375,8 +375,8 @@ const COLOURS = [['red', 'Red', '#ff0000'], ['orange', 'Orange', '#ff7800'], ['y
 // + Ramp up and Ramp down (light-hive-server 1.64.0; Astra, 2026-11-30: "if it's a build up, you don't give the option to
 // pick strobe, solid, sparkle, or pulse ... one of them should be ramp up, and then another one could be ramp down").
 // A buildup starts as Ramp up, which is how every buildup looked before.
-const PATTERNS = [['strobe', 'Strobe'], ['solid', 'Solid'], ['sparkle', 'Sparkle'], ['pulse', 'Pulse'], ['ramp-up', 'Ramp up'], ['ramp-down', 'Ramp down']];
-const NO_HZ = new Set(['solid', 'ramp-up', 'ramp-down']);   // these have no frequency
+const PATTERNS = [['strobe', 'Strobe'], ['solid', 'Solid'], ['sparkle', 'Sparkle'], ['sable-sparkle', 'Sable Sparkle'], ['pulse', 'Pulse'], ['ramp-up', 'Ramp up'], ['ramp-down', 'Ramp down']];
+const NO_HZ = new Set(['solid', 'ramp-up', 'ramp-down', 'sable-sparkle']);   // these have no frequency (Sable Sparkle speeds up by itself, 2026-12-01)
 // A bar's two parts (Astra, 2026-11-30: "There's the buildup, and then there's the effect after"): Buildup while it fills,
 // Completion when it's done.
 const TYPES = { fill: 'Buildup', completion: 'Completion', 'skill check': 'Skill check', moment: 'Moment' };
@@ -550,7 +550,7 @@ function learnChart(op) {
     // Length (light-hive-server 1.50.0; Astra, 2026-11-30: "let me set the length myself for every one"): a seconds box
     // per flash, saved on the PC as dbd_lengths. Carried has none: it lasts as long as the wiggle (red/white flips).
     const len = el('td', 'len');
-    if (c && c.kind === 'blocks') len.textContent = 'as long as the wiggle (Test: 3 s)';
+    if (c && c.kind === 'blocks') len.textContent = 'as long as the wiggle (Test: 5 s)';
     else if (c && !c.held && serverKeys.has('dbd_lengths')) {   // Sable's chant too: 140 s to start (Astra, 2026-11-30)
       const box = el('input'); box.type = 'number'; box.min = '0.1'; box.step = '0.1'; box.className = 'secs';   // no top (Astra, 2026-11-30: "get rid of the cap for times")
       box.value = String(Number(c.seconds) || 0.5); box.setAttribute('aria-label', nameOf(m) + (c.type === 'fill' ? ' fill time in seconds' : ' length in seconds'));
