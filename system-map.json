@@ -272,7 +272,7 @@
     },
     {
       "id": "dbd-sync-tool",
-      "name": "dbd-survivor-light-sync",
+      "name": "dbd-survivor-led-sync",
       "type": "tool",
       "of": "rgbee",
       "state": "now",

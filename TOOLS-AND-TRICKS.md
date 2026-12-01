@@ -364,7 +364,7 @@ data, never this table. Private pets (Health Hummy, Finance Finch) and private r
 | 20 | Spoonfed Sugarcube | Spoonfed | third-party program | Yelp |  | Planned |
 | 22 | RGBee | Light Hive | native program | light-hive-server | `light-hive-v1.0-light-hive-server-v1.0` | Works today |
 | 22 | RGBee | Light Hive | native tool | apc64-light-player-tool | `light-hive-v1.0-apc64-light-player-tool-v1.0` | Works today |
-| 22 | RGBee | Light Hive | native tool | dbd-survivor-light-sync | `light-hive-v1.0-dbd-sync-tool-v1.0` | Works today |
+| 22 | RGBee | Light Hive | native tool | dbd-survivor-led-sync | `light-hive-v1.0-dbd-sync-tool-v1.0` | Works today |
 | 22 | RGBee | Light Hive | native tool | guest-sleeper-tool | `light-hive-v1.0-guest-sleeper-tool-v1.0` | Works today |
 | 22 | RGBee | Light Hive | native tool | rainforest-storm-tool | `light-hive-v1.0-rainforest-storm-tool-v1.0` | Works today |
 | 22 | RGBee | Light Hive | native tool | rgb-experimenter | `light-hive-v1.0-rgb-experimenter-tool-v1.0` | Works today |

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>DBD Survivor Light Sync · Light Hive</title>
+<title>DBD Survivor LED Sync · Light Hive</title>
 <!-- Light Hive's dbd-sync tool, in its own tool box on Light Hive's page (Astra, 2026-11-29: "i realized this needs to be dbd-sync and its its own
      tool like spotify-sync so make those changes"; then "I want this tool to just be on the Light Hive, and I want the
      chart to be on there, and I can check or uncheck effects"). Pet program pages hold no inline code and no special
@@ -25,14 +25,17 @@ html.in-tool,html.in-tool body{background:transparent}
 main{padding:14px;display:grid;gap:12px;max-width:1100px}
 html.in-tool main{padding:4px 2px 8px}
 html.in-tool .alone{display:none}
-h1{font-size:22px;margin:0}
+h1{font-size:19px;margin:0;letter-spacing:.02em;white-space:nowrap}
+/* The title row (2026-12-01): title, then Automatic / On / Off to its right. */
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px}
+.said:empty{display:none}
 h2{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);margin:0;font-weight:600}
 h3{font-size:14px;font-weight:650;margin:0;color:var(--ink)}
 p{margin:0}
 a{color:var(--cyan)}
 button{font:inherit;cursor:pointer;color:var(--ink)}
 [hidden]{display:none!important}
-.chip{font-size:14px;display:inline-flex;align-items:center;gap:7px;border-radius:999px;padding:5px 12px;
+.chip{font-size:13px;display:inline-flex;align-items:center;gap:7px;border-radius:999px;padding:5px 12px;
   border:1px solid var(--card-line);background:rgba(255,255,255,.03)}
 .chip:hover{border-color:rgba(255,255,255,.28)}
 .chip[aria-pressed=true]{border-color:var(--red);background:rgba(255,20,20,.16);color:#ffd6d6;box-shadow:0 0 0 2px var(--red),0 0 14px rgba(255,20,20,.4)}
@@ -40,12 +43,12 @@ button{font:inherit;cursor:pointer;color:var(--ink)}
 .why{color:var(--amber);font-size:12px;line-height:1.25;display:block}
 .why:empty{display:none}
 .unused>:not(.why){opacity:.4}
-.quiet{font-size:14px;border-radius:999px;padding:6px 14px;border:1px solid var(--card-line);background:transparent;color:var(--soft)}
+.quiet{font-size:13px;border-radius:999px;padding:6px 14px;border:1px solid var(--card-line);background:transparent;color:var(--soft)}
 .quiet:hover{color:var(--ink);border-color:rgba(255,255,255,.28)}
 .go{font-weight:700;border:0;border-radius:999px;padding:9px 20px;background:var(--c);color:#050507;
   box-shadow:0 0 18px color-mix(in srgb,var(--c) 55%,transparent)}
 .go[aria-checked=true]{background:transparent;color:var(--ink);border:2px solid var(--c)}
-.said{min-height:1.5em;color:var(--cyan);font-size:15px}
+.said{color:var(--cyan);font-size:13px}
 .row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
 button:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
 
@@ -55,7 +58,7 @@ button:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible{o
   display:grid;place-items:center;text-align:center;color:#050507;font-weight:700;font-size:13px;line-height:1.15;padding:6px;overflow-wrap:anywhere}
 .stage.off .dot{background:#2c333a;box-shadow:0 0 0 4px rgba(255,255,255,.06);color:var(--dim)}
 .side{display:grid;gap:6px;min-width:0}
-.hear{color:var(--soft);font-size:15px}
+.hear{color:var(--soft);font-size:14px}
 .hear.red{color:#ff9d9d}
 .hear.no{color:var(--amber)}
 
@@ -70,15 +73,16 @@ button:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible{o
 ul.devices{display:flex;flex-wrap:nowrap;gap:5px;list-style:none;margin:8px 0 10px;padding:0;overflow-x:auto;scrollbar-width:none}
 ul.devices::-webkit-scrollbar{display:none}
 ul.devices li.add{padding:0;border-style:dashed}
-ul.devices li.add button{background:none;border:0;color:#00e5ff;font:600 13px/1.4 system-ui,sans-serif;padding:1px 10px;cursor:pointer}
-ul.devices li.mine{border-color:rgba(255,43,214,.45);background:rgba(255,43,214,.06)}
-ul.devices li.mine button{background:none;border:0;color:#b9bbc6;margin-left:4px;padding:0;cursor:pointer;font-size:12px}
-.add-panel{margin:-4px 0 10px;padding:10px 12px;border:1px solid rgba(0,229,255,.3);border-radius:12px;background:#101119;font-size:13px}
-.add-panel label{display:inline-flex;gap:6px;align-items:center;margin:0 12px 6px 0;color:#b9bbc6}
-.add-panel select,.add-panel input{background:#16171f;color:#f3f3f7;border:1px solid #3a3c48;border-radius:7px;padding:3px 6px;font:inherit}
-.add-panel ol{margin:4px 0 8px 18px;padding:0;color:#cfd3dc;line-height:1.45}
+ul.devices li.add button{background:none;border:0;color:var(--cyan);font:600 12.5px/1.4 inherit;padding:1px 10px;cursor:pointer}
+ul.devices li.mine{border-color:color-mix(in srgb,var(--cyan) 45%,transparent)}
+ul.devices li.mine button{background:none;border:0;color:var(--dim);margin-left:4px;padding:0;cursor:pointer;font-size:12.5px}
+.add-panel{margin:-4px 0 10px;padding:10px 12px;border:1px solid var(--card-line);border-radius:12px;background:var(--card);font-size:13px;color:var(--soft)}
+.add-panel label{display:inline-flex;gap:6px;align-items:center;margin:0 12px 6px 0;color:var(--soft)}
+.add-panel select,.add-panel input{background:#11131a;color:var(--ink);border:1px solid var(--card-line);border-radius:6px;padding:2px 6px;font:inherit}
+.add-panel ol{margin:4px 0 8px 18px;padding:0;line-height:1.45}
 .add-panel .add-row{display:flex;gap:6px}
-ul.devices li{flex:none;padding:2px 9px;border-radius:999px;border:1px solid rgba(0,229,255,.35);background:rgba(0,229,255,.06);color:#cfd3dc;font-size:12px;line-height:1.5;white-space:nowrap}.chips{display:flex;flex-wrap:wrap;gap:6px}
+/* The devices look like the page's own chips (2026-12-01: "Make sure that it's matching aesthetic"). */
+ul.devices li{flex:none;padding:2px 10px;border-radius:999px;border:1px solid var(--card-line);background:rgba(255,255,255,.03);color:var(--soft);font-size:12.5px;line-height:1.5;white-space:nowrap}.chips{display:flex;flex-wrap:wrap;gap:6px}
 .switch{display:grid;gap:2px;color:var(--soft);font-size:14px}
 .switch input{width:18px;height:18px;vertical-align:-3px;accent-color:var(--red);margin-right:6px}
 .eyes{display:grid;gap:3px}
@@ -129,7 +133,7 @@ table.chart{width:100%;border-collapse:collapse;font-size:14px}
 .slider .hint{grid-column:1/-1;margin-top:-3px}
 
 /* More details: the same lines as every panel on the pet program page. */
-.about{color:var(--soft);font-size:15px}
+.about{color:var(--soft);font-size:14px}
 .about summary{cursor:pointer;width:fit-content;list-style:none;display:flex;align-items:center;gap:8px;color:var(--ink)}
 .about summary::-webkit-details-marker{display:none}
 .about summary::before{content:"";width:0;height:0;border-left:9px solid var(--cyan);border-top:6px solid transparent;border-bottom:6px solid transparent}
@@ -148,7 +152,10 @@ table.chart{width:100%;border-collapse:collapse;font-size:14px}
   <!-- Renamed (Astra, 2026-12-01: "rename this DBD Survivor Sync ... I think like we need the survivor to be separate from
        the killer perspectives", then "Make it DBD Survivor Light Sync or DBD Survivor LED Sync"): everything here is read
        from the Survivor's screen. File and server keep "dbd-sync". -->
-  <header class="alone"><h1>DBD Survivor Light Sync</h1></header>
+  <!-- The title and Automatic / On / Off on one row (Astra, 2026-12-01: "move those buttons automatic on and off to the right
+       of the ... word. So you could squish that title down"); inside Light Hive's tool box only the buttons show. -->
+  <div class="top"><h1 class="alone">DBD Survivor LED Sync</h1><div class="chips" id="dbdModes" role="group" aria-label="DBD Survivor LED Sync: Automatic, On or Off"></div></div>
+  <p class="hint" id="dbdModeSaid" hidden></p>
 
   <section class="stage off" id="stage" aria-label="dbd-sync and what it is doing" hidden>
     <div class="dot" id="dot" aria-hidden="true"><span id="dotSaid">off</span></div>
@@ -165,10 +172,6 @@ table.chart{width:100%;border-collapse:collapse;font-size:14px}
   </section>
   <p class="said" id="said" role="status"></p>
 
-  <section class="card" id="whenCard" aria-label="dbd-sync: Automatic, On or Off">
-    <div class="chips" id="dbdModes" role="group" aria-label="dbd-sync: Automatic, On or Off"></div>
-    <p class="hint" id="dbdModeSaid" hidden></p>
-  </section>
 
 
   <!-- light-hive-server 1.27.0 (Astra said yes to Light Hive reading her DBD window): it watches the game's picture. -->
