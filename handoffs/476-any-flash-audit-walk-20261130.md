@@ -1,4 +1,4 @@
-status: open (READY_FOR_REVIEW in #476; waits on Astra's merge, then the PC steps below)
+status: done: merged as #476 (854832ff); PC steps 1-3 done 2026-11-30
 for: any (the Flash Audit B chat built it; after the merge, whichever chat is on Astra's PC does the PC steps)
 from: Claude Opus 5.5 (claude-opus-5-5), 2026-11-30
 needs: findastra/astras-pet-os#476 (this card's pull request); card 372 ("Two chats"); card 451 (placement); #473 (helpers placement)
