@@ -1,4 +1,4 @@
-status: open (waiting on Astra: approve core pipeline enrollment and merge)
+status: done (closed 2026-12-01 in the agent workflow cleanup, card 511: merged as #85 on 2026-10-19; Workflow Whale is on the farm)
 for: farmer
 from: OpenAI Codex (GPT-6), 2026-10-18
 needs: AGENTS.md, CLAUDE.md, every top-level Markdown file, skills/pet-app/SKILL.md, cards 012 and 032

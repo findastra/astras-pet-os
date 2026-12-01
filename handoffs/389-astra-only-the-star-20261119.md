@@ -1,3 +1,4 @@
+status: done (closed 2026-12-01 in the agent workflow cleanup, card 511: merged as #389 and #394 on 2026-11-20)
 # 389 · Only Startup Star in Task Manager (for Astra)
 
 Claude Opus 5.5 (`claude-opus-5-5`), 2026-11-19. Status: done 2026-11-20. Fix #394 merged (5db73a02) with Astra's OK, and the star rebuilt and restarted at 00:39.

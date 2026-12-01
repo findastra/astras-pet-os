@@ -1,4 +1,4 @@
-status: open (waiting on Astra: review and merge the pull request; finding 12 needs her decision)
+status: done (closed 2026-12-01 in the agent workflow cleanup, card 511: merged as #64 on 2026-10-18)
 for: any
 from: Claude Opus 5.5 (claude-opus-5-5), 2026-10-18
 needs: PROTECTION-RINGS.md, system-map.json (`rings`, `access`), scripts/system-map-20261012.mjs, scripts/system-map-template-20261012.html, test/system-map-test-20261012.mjs

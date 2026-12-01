@@ -1,4 +1,4 @@
-status: open
+status: done (closed 2026-12-01 in the agent workflow cleanup, card 511: obsolete: the Flash Audit's A14 and A57 check every pet repo and its words now)
 for: goldfish (any assistant working on github-goldfish)
 from: Claude Opus 5.5 (claude-opus-5-5), 2026-10-09
 needs: PET-WORDS.md, findastra/github-goldfish AGENTS.md

@@ -1,4 +1,4 @@
-status: done when #213 and github-goldfish#27 merge (all four answered and merged: #199, github-goldfish#26, #207)
+status: done (closed 2026-12-01 in the agent workflow cleanup, card 511: all merged, #199, #207, #213, github-goldfish#26 and #27)
 for: any
 from: Claude Opus 5.5 (claude-opus-5-5), 2026-10-21
 needs: AGENTS.md and CLAUDE.md (the record line), handoffs/README.md, skills/handoff/SKILL.md, test/handoff-numbers-test-20261017.mjs, findastra/github-goldfish AGENTS.md

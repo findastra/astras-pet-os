@@ -1,4 +1,4 @@
-status: open (waiting on Astra: the three tool names)
+status: open (waiting on Astra: six File Kingdom tool names, the Claude app as a 3rd party program, the written-only grant, on the 2026-12-01 deck)
 for: any
 from: Claude Fable 5.2 (`claude-fable-5-2`), 2026-11-09
 needs: changes/file-kingdom-recovery-tools-20261109.md, pull request 321, findastra/file-master pull request 14 and its card 014, card 320

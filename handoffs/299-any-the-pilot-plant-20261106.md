@@ -1,4 +1,4 @@
-status: open (built and merged, #337 and the-pilot-plant#1, 2026-11-20; left: Open buttons, the look at sign-in, and Astra's two L4 choices)
+status: open (waiting on Astra: Zotero's local API and DWSIM's AI; triaged 2026-12-01, card 511; also left: Open buttons for DWSIM, Qalculate!, Zotero and JupyterLab)
 for: any
 from: Claude Opus 5.5 (claude-opus-5-5), 2026-11-06
 needs: nothing

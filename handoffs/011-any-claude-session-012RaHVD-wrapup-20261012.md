@@ -1,4 +1,4 @@
-status: open
+status: open (waiting on Astra: drop the desktop and tray README shots and leave movement by kind to Phase 7?, on the 2026-12-01 deck)
 for: any
 from: Claude Opus 5.5 (claude-opus-5-5), 2026-10-12 (account closing; session https://claude.ai/code/session_012RaHVD6yUnzUbh36o6jk9S)
 needs: AGENTS.md, CLAUDE.md, skills/handoff/SKILL.md, ASTRAS_PET_OS.md, docs/migration/PLAN.md, PET-FILES.md, branch `claude/movement-by-kind-merge-wip-20261009`

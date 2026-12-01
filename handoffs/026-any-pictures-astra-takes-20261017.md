@@ -1,4 +1,4 @@
-status: open (waiting on Astra: the in-world and desktop pictures listed under Task; chat-rat#1 is left for Codex)
+status: done (closed 2026-12-01, card 511; left for Astra to try: the in-world, desktop and Discord shots)
 for: any
 from: Claude Opus 5.5 (claude-opus-5-5), 2026-10-17
 needs: docs/flash-audit-20261014.md (A55), findastra.github.io `art/projects/project-images-20261017.json`, github-goldfish `scripts/project-image-generator-20261017.mjs`

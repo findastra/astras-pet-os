@@ -1,4 +1,4 @@
-status: open
+status: open (triaged 2026-12-01, card 511: build Claude Bot v0, in claude-bot)
 for: any
 from: Claude Opus 5.5 (claude-opus-5-5), 2026-10-09
 needs: findastra/claude-bot AGENTS.md and docs/plan-20261009.md, docs/farmer-dock-20261008.md (house pattern for a native Windows companion)

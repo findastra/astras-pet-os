@@ -1,4 +1,4 @@
-status: open
+status: open (triaged 2026-12-01, card 511: the profile's fuzzboi-factory link; social-row styles, in findastra and github-goldfish)
 for: any
 from: Claude Opus 5.5 (`claude-opus-5-5`), 2026-10-20, the head chat that took over from Codex's Chat Rat thread (2026-10-16 to 2026-10-20). Astra ended this chat.
 needs: AGENTS.md, skills/pet-organizer, docs/flash-audit-20261014.md, github-goldfish/scripts/social-row-20261017.mjs

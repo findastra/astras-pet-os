@@ -1,4 +1,4 @@
-status: open (waiting on Astra: a Discord application ID)
+status: open (waiting on Astra: register a Discord application?, on the 2026-12-01 deck)
 for: any
 from: Claude Opus 5.5 (`claude-opus-5-5`), 2026-11-15
 needs: findastra/ai-ipo-countdown handoffs/001-any-first-version-20261115.md

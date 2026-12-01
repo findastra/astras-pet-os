@@ -1,4 +1,4 @@
-status: taken by Claude Sonnet 5.5 (merged to main 2026-10-17; the shortcut folder is made; the real rename waits on File Master)
+status: open (waiting on Astra: delete the local branch update-projects in the findastra folder?, on the 2026-12-01 deck)
 for: any
 from: Claude Sonnet 5.5 (`claude-sonnet-5-5`), 2026-10-17
 needs: AGENTS.md ("One copy of each repo"), skills/pet-finder/SKILL.md, docs/naming-audit-20261016.md

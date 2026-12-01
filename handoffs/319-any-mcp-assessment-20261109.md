@@ -1,4 +1,4 @@
-status: open (waiting on Astra: plug in the D: drive for the Unity check; say whether alphaXiv's 9 write tools go off)
+status: open (waiting on Astra: turn alphaXiv's write tools off?, on the 2026-12-01 deck)
 for: any
 from: Claude Opus 5.5 (claude-opus-5-5), 2026-11-09
 needs: docs/mcp-assessment-20261109.md, card 306, #254, #255

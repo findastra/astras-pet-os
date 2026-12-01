@@ -1,4 +1,4 @@
-status: open (waiting on Astra: the answer sheet; she OK'd the merges in chat; the other PC's jobs are its own)
+status: done (closed 2026-12-01 in the agent workflow cleanup, card 511: merged as #77 on 2026-10-18; the overnight run is over)
 for: any
 from: Claude Opus 5.5 (claude-opus-5-5), 2026-10-18
 needs: docs/idle-flash-audit-20261017.md, docs/flash-audit-20261014.md, skills/merge-order/SKILL.md, handoffs/035-codex-framework-pull-requests-20261018.md

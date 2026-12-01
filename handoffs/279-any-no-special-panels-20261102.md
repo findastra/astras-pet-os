@@ -1,4 +1,4 @@
-status: waiting for Astra's merge OK (#279 here, after #276 and #278)
+status: done (closed 2026-12-01 in the agent workflow cleanup, card 511: merged as #279 on 2026-11-07)
 for: any
 from: Claude Opus 5.5 (claude-opus-5-5), 2026-11-02, the "Friendly Farmer" chat
 needs: cards 276 and 278

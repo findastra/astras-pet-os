@@ -1,4 +1,4 @@
-status: open (merged as #136 on 2026-10-21; tasks 2 to 4 answered by Astra, "all recommended": task 2 done in #201, tasks 3 and 4 in github-goldfish#25, waiting on merge)
+status: done (closed 2026-12-01 in the agent workflow cleanup, card 511: merged as #136, #201 and github-goldfish#25 on 2026-10-22)
 for: any
 from: Claude Opus 5.5 (claude-opus-5-5), 2026-10-19
 needs: system-map.json (five `*-checker` tools of `program-2`), findastra/github-goldfish README and `index.html`

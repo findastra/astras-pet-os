@@ -1,6 +1,6 @@
 # 451: One farm across all your devices, every pet once
 
-status: open. #451 merged 2026-11-27 (039db1e7); step 1, #455, merged 2026-11-27 (1f21d926), and the two skills installed after each; step 2, #465, merged 2026-11-30 (8d45f9f1) and rolled out on Astra's PC the same night; every helper placed and The Farm's page showing where everything runs is hub #473, waiting on Astra's merge; steps 3 and 4 next, one pull request each, each with her OK
+status: open (waiting on Astra: rename the Farmer's role "host" to "orchestrator"?, on the 2026-12-01 deck; triaged 2026-12-01, card 511; also left: step 3, a Linux package joins a farm, and step 4, leases and heartbeats)
 for: any
 implementer: Claude Opus 5.5 (`claude-opus-5-5`), 2026-11-27
 reviewer: Astra

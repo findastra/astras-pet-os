@@ -1,4 +1,4 @@
-status: open (waiting on Astra: which part of this work looked "off the rails", 2026-10-20; read "Paused" first)
+status: done (closed 2026-12-01 in the agent workflow cleanup, card 511: merged as #148 and api-fairy#8 on 2026-10-20)
 for: any
 from: Claude Opus 5.5 (claude-opus-5-5), 2026-10-19
 needs: skills/key-request/SKILL.md, AGENTS.md (Rules), scripts/pet-program-pages-20261018.mjs (`PET_PANELS`), apps/pet-programs/pet-program-page-20261018.js, test/key-requests-test-20261019.mjs, findastra/api-fairy src/KeyRequests.cs and docs/key-requests-20261019.md

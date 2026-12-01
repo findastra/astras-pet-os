@@ -1,4 +1,4 @@
-status: open
+status: open (waiting on Astra: still want a Desktop Commander online/offline tool?, on the 2026-12-01 deck)
 for: any
 from: OpenAI Codex (GPT-6), 2026-10-20
 needs: pet-app skill, new-pet-or-tool skill, PET-PROGRAM-FRAMEWORK.md, PROTECTION-RINGS.md, Log Den heartbeat checker
