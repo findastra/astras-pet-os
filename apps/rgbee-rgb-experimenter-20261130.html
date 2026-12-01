@@ -226,7 +226,7 @@ const DEVICES = [
   { id: 'makima', name: 'MAKIMA (MSI)', how: 'not reached by Light Hive yet', dead: true } ];
 const TYPES = [['static', 'Static'], ['breathe', 'Breathe'], ['blink', 'Blink'], ['strobe', 'Strobe'], ['cycle', 'Cycle colours'], ['rainbow', 'Rainbow'],
   ['wave', 'Wave'], ['rainbow-wave', 'Rainbow wave'], ['scanner', 'Scanner'], ['sparkle', 'Rain / twinkle'], ['fire', 'Fire'], ['lightning', 'Lightning'],
-  ['split', 'Split'], ['ripple', 'Ripple'], ['govee-scene', 'Govee’s own effect']];
+  ['split', 'Split'], ['ripple', 'Ripple'], ['govee-scene', 'Govee’s own effect'], ['calibration-gradient', 'calibration-gradient']];
 const BASE = { type: 'wave', colors: ['#9e00ff', '#ff2bd6', '#00e5ff'], period: 3, bright: 100 };
 let state = { on: false, playing: {}, presets: {}, govee_scenes: {}, mine: [] }, online = false, loadedOnce = false;
 const drafts = {}; let lastEdited = 'keyboard';
@@ -258,11 +258,15 @@ function at(p, t, x, y) {
     case 'fire': { const n = noise(x * 3 + y, t * (3 / period)); return mix(dim(a, 0.25), cols.length > 1 ? b : [255, 160, 0], n * n); }
     case 'lightning': { const k = t % (period * 4), s = Math.floor(t / (period * 4)); const bolt = (Math.abs(Math.sin(s * 12.9898) * 43758.5) % 1) < 0.7 && (k < 0.07 || (k > 0.16 && k < 0.24)); return bolt ? a : dim(b, 0.06); }
     case 'govee-scene': return hue(t / 6 + x * 0.3);
+    // calibration-gradient (Astra, 2026-11-30: "love this rainbow btw, call this setting calibration-gradient put it in
+    // experimental tool"): the colours in order, one per section of 15, standing still. On the Light Strip, Govee's
+    // gradient is turned on so the sections blend into one rainbow.
+    case 'calibration-gradient': { const i = Math.min(14, Math.floor(x * 15)) % cols.length; return i < 0 ? a : cols[i]; }
     default: return a;
   }
 }
 const css = (c, br) => `rgb(${c.map((v) => Math.round(v * br / 100)).join(',')})`;
-const swatch = (p) => p.type === 'govee-scene' || p.type === 'rainbow' || p.type === 'rainbow-wave' ? 'conic-gradient(#ff2a2a,#ff8a00,#ffe600,#00e04c,#2b6bff,#b23cff,#ff4fc8,#ff2a2a)' : p.colors.length > 1 ? `linear-gradient(90deg,${p.colors.join(',')})` : p.colors[0];
+const swatch = (p) => p.type === 'govee-scene' || p.type === 'rainbow' || p.type === 'rainbow-wave' || p.type === 'calibration-gradient' ? 'conic-gradient(#ff2a2a,#ff8a00,#ffe600,#00e04c,#2b6bff,#b23cff,#ff4fc8,#ff2a2a)' : p.colors.length > 1 ? `linear-gradient(90deg,${p.colors.join(',')})` : p.colors[0];
 const typeName = (t) => (TYPES.find((x) => x[0] === t) || [t, t])[1];
 const patName = (p) => p.type === 'govee-scene' ? 'Govee: ' + (p.scene || '?') : typeName(p.type);
 // Speed slider: 0 = 20 s a round, 100 = 0.15 s a round, even steps to the eye.
