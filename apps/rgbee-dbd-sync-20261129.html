@@ -155,11 +155,11 @@ table.chart{width:100%;border-collapse:collapse;font-size:14px}
        moment it adds later gets a row under its own name. -->
   <section class="card" id="momentsCard" aria-labelledby="momentsTitle">
     <h2 id="momentsTitle">The effects</h2>
-    <p class="hint">Between effects every light is dim red. An effect is one of five, on every light at once: a red, white or rainbow strobe for its length, carried's red ⇄ white flip, or Sable's aqua. Untick one and the game never plays it. Test plays exactly what the game plays, game open or closed.</p>
+    <p class="hint">Between effects every light is dim red. An effect is one of five, on every light at once: a red, white or rainbow strobe for its length (its strobe frequency in Hz is flashes a second; 0 is one solid colour), carried's red ⇄ white flip, or Sable's aqua. Untick one and the game never plays it. Test plays exactly what the game plays, game open or closed.</p>
     <!-- Astra, 2026-11-29: "Just make a select all tool on there". -->
     <div class="tests" id="allBoxes"><button type="button" class="chip" id="allOn">Select all</button><button type="button" class="chip" id="allOff">Select none</button></div>
     <div class="chartwrap"><table class="chart" id="chart" hidden>
-      <thead><tr><th scope="col">#</th><th scope="col">Effect</th><th scope="col">Colors</th><th scope="col">Length</th><th scope="col">On</th><th scope="col">Test</th></tr></thead>
+      <thead><tr><th scope="col">#</th><th scope="col">Effect</th><th scope="col">Colors</th><th scope="col">Length</th><th scope="col">Strobe frequency</th><th scope="col">On</th><th scope="col">Test</th></tr></thead>
       <tbody id="chartRows"></tbody>
     </table></div>
     <span class="why" id="chartWhy"></span>
@@ -377,7 +377,22 @@ function learnChart(op) {
       });
       len.append(box, document.createTextNode(' s'));
     } else len.textContent = c && c.kind === 'aqua' ? 'the chant (Test: 8 s)' : lengthSaid(c);
-    tr.append(el('td', 'n', String(n)), el('td', 'name', nameOf(m)), kind, len, on, tests);
+    // Strobe frequency (light-hive-server 1.52.0; Astra, 2026-11-30: "I want another column, and I want it to be called
+    // strobe frequency ... where I can set the hertz"): flashes a second, the colour and the dim red taking turns; 0 is
+    // one solid colour. The lights switch at most every 16 ms, so the server's dbd_max_hz (30) is the top.
+    const hzCell = el('td', 'len');
+    if (c && c.kind !== 'blocks' && c.kind !== 'aqua' && serverKeys.has('dbd_hz')) {
+      const top = Number(r0 && r0.settings && r0.settings.dbd_max_hz) || 30;
+      const hz = el('input'); hz.type = 'number'; hz.min = '0'; hz.max = String(top); hz.step = '0.5'; hz.className = 'secs';
+      hz.value = String(Number(c.hz) || 0); hz.setAttribute('aria-label', nameOf(m) + ' strobe frequency in hertz');
+      hz.addEventListener('change', async () => {
+        const want = Math.max(0, Number(hz.value) || 0), v = Math.min(top, want); hz.value = String(v);
+        const r = await ask('/sync', { dbd_hz: { [m]: v } });
+        said(r && r.ok ? nameOf(m) + ': ' + (v ? v + ' Hz' : 'solid') + (want > top ? ' (' + top + ' Hz is the fastest your lights switch)' : '') + '.' : offline());
+      });
+      hzCell.append(hz, document.createTextNode(' Hz'));
+    } else hzCell.textContent = '—';
+    tr.append(el('td', 'n', String(n)), el('td', 'name', nameOf(m)), kind, len, hzCell, on, tests);
     rows.append(tr);
   }
   $('chart').hidden = !n;
