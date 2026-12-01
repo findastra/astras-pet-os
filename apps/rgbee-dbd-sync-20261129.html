@@ -152,13 +152,6 @@ table.chart{width:100%;border-collapse:collapse;font-size:14px}
     <p class="hint" id="dbdModeSaid" hidden></p>
   </section>
 
-  <!-- Astra, 2026-11-30: "setting needs to work across tools too, so dbd setting". The same guest_sleeper as
-       spotify-sync's box (light-hive-server 1.42.0): one setting, so ticking it in either tool ticks it in both. -->
-  <section class="guest" id="guestCard" aria-labelledby="guestTitle" hidden>
-    <label class="guestrow"><input type="checkbox" id="guest">
-      <span><b id="guestTitle">😴 GUEST SLEEPER</b>
-        <small id="guestSaid">A man is sleeping in the guest room. Tick this and the Squiggle + Mirror go full blackout: zero photons, zero mood lighting, zero evidence. Opsec-approved.</small></span></label>
-  </section>
 
   <!-- light-hive-server 1.27.0 (Astra said yes to Light Hive reading her DBD window): it watches the game's picture. -->
   <section class="card" id="eyesCard" aria-labelledby="eyesTitle" hidden>
@@ -255,17 +248,19 @@ const MOMENTS = { start: 'Trial start', 'start-end': 'Trial begins', 'gen-fill':
   locker: 'Hiding in a Locker', 'locker-end': 'Out of the Locker', near: 'In the Terror Radius', 'near-end': 'Out of the Terror Radius',
   exposed: 'Exposed', 'exposed-end': 'Not Exposed', collapse: 'Endgame Collapse', 'collapse-end': 'Collapse over', mori: 'Memento Mori',
   good: 'Good Skill Check', 'unhook-fill': 'Unhooking a teammate', rescue: 'Teammate rescued', protection: 'Protection hit',
-  'sabotage-fill': 'Sabotaging a hook', sabotage: 'Hook sabotaged' };
+  'sabotage-fill': 'Sabotaging a hook', sabotage: 'Hook sabotaged', 'mend-fill': 'Mending (Deep Wound)', mend: 'Mended',
+  'recover-fill': 'Recovering in the Dying State', struggle: 'Struggle phase (on the hook)', 'bless-fill': 'Blessing a Totem (Boon)', bless: 'Boon Totem blessed' };
 // The table in groups, in the order a Trial goes (Astra, 2026-11-30: "reorganize it so it makes sense"). A game action
 // the server adds later and no group names goes under Other.
-const PAIRS = { 'gen-fill': 'gen', 'heal-fill': 'heal', 'gate-fill': 'gate', 'totem-fill': 'totem', 'chest-fill': 'chest', 'unhook-fill': 'rescue', 'sabotage-fill': 'sabotage' };
+const PAIRS = { 'gen-fill': 'gen', 'heal-fill': 'heal', 'gate-fill': 'gate', 'totem-fill': 'totem', 'chest-fill': 'chest', 'unhook-fill': 'rescue', 'sabotage-fill': 'sabotage',
+  'mend-fill': 'mend', 'bless-fill': 'bless', 'recover-fill': 'picked-up' };
 const GROUPS = [
   ['The Trial', ['start', 'start-end', 'escape', 'hatch', 'dead']],
   ['Generators', ['gen-fill', 'gen', 'great', 'good', 'miss']],
   ['Exit Gates and the Endgame', ['endgame', 'gate-fill', 'gate', 'collapse']],
-  ['Totems and Chests', ['totem-fill', 'totem', 'chest-fill', 'chest']],
-  ['The Killer', ['near', 'chase', 'hit', 'downed', 'carried', 'free', 'hook', 'self-unhook', 'unhooked', 'stun', 'locker', 'exposed', 'mori']],
-  ['Healing and Teammates', ['heal-fill', 'heal', 'picked-up', 'unhook-fill', 'rescue', 'protection', 'sabotage-fill', 'sabotage', 'mate-hook', 'mate-dead']],
+  ['Totems and Chests', ['totem-fill', 'totem', 'bless-fill', 'bless', 'chest-fill', 'chest']],
+  ['The Killer', ['near', 'chase', 'hit', 'downed', 'recover-fill', 'picked-up', 'carried', 'free', 'hook', 'struggle', 'self-unhook', 'unhooked', 'stun', 'locker', 'exposed', 'mori']],
+  ['Healing and Teammates', ['heal-fill', 'heal', 'mend-fill', 'mend', 'unhook-fill', 'rescue', 'protection', 'sabotage-fill', 'sabotage', 'mate-hook', 'mate-dead']],
   ['Perks', ['perk']],
   ['Rewards', ['reward', 'achievement']]];
 // Her colours (light-hive-server 1.57.0; Astra, 2026-11-30: "red, orange, yellow, green, blue, white, purple, pink, and then
@@ -424,7 +419,7 @@ function learnChart(op) {
     // per flash, saved on the PC as dbd_lengths. Carried has none: it lasts as long as the wiggle (red/white flips).
     const len = el('td', 'len');
     if (c && c.kind === 'blocks') len.textContent = 'as long as the wiggle (Test: 3 s)';
-    else if (c && !c.held && c.kind !== 'aqua' && serverKeys.has('dbd_lengths')) {
+    else if (c && !c.held && serverKeys.has('dbd_lengths')) {   // Sable's chant too: 140 s to start (Astra, 2026-11-30)
       const box = el('input'); box.type = 'number'; box.min = '0.1'; box.step = '0.1'; box.className = 'secs';   // no top (Astra, 2026-11-30: "get rid of the cap for times")
       box.value = String(Number(c.seconds) || 0.5); box.setAttribute('aria-label', nameOf(m) + (c.type === 'fill' ? ' fill time in seconds' : ' length in seconds'));
       box.addEventListener('change', async () => {
@@ -433,8 +428,9 @@ function learnChart(op) {
         said(r && r.ok ? nameOf(m) + ': ' + v + ' s.' : offline());
       });
       len.append(box, document.createTextNode(' s'));
-    } else len.textContent = c && c.kind === 'aqua' ? 'the chant (Test: 8 s)' : lengthSaid(c);
+    } else len.textContent = lengthSaid(c);
     if (m === 'collapse') { len.replaceChildren(); len.textContent = 'until the match ends'; }
+    if (m === 'start') { len.replaceChildren(); len.textContent = 'the intro, until the Trial begins'; }
     // Strobe frequency (light-hive-server 1.52.0; Astra, 2026-11-30: "I want another column, and I want it to be called
     // strobe frequency ... where I can set the hertz"): flashes a second, the colour and the dim red taking turns; 0 is
     // one solid colour. The lights switch at most every 16 ms, so the server's dbd_max_hz (30) is the top.
@@ -477,9 +473,11 @@ function learnChart(op) {
         for (const [v, label] of PATTERNS) { const o = el('option', null, label); o.value = v; pat.append(o); }
         pat.value = c.pattern === 'state' ? 'solid' : PATTERNS.some((x) => x[0] === c.pattern) ? c.pattern : 'strobe';
         // Solid has no frequency (Astra, 2026-11-30: "if you choose solid, then you're not allowed to set a frequency").
-        const solidHz = () => { const box = hzCell.querySelector('input'); if (!box) return; box.disabled = pat.value === 'solid'; box.title = box.disabled ? 'Solid has no frequency' : ''; box.closest('td').classList.toggle('no-hz', box.disabled); };
-        solidHz();
-        pat.addEventListener('change', async () => { solidHz(); const r = await ask('/sync', { dbd_patterns: { [m]: pat.value } }); said(r && r.ok ? nameOf(m) + ': ' + pat.selectedOptions[0].textContent + '.' : offline()); });
+        // Solid goes down to 0 Hz (Astra, 2026-11-30: "If you change it to solid, it just needs to go down to 0 hertz").
+        const solidHz = (saving) => { const box = hzCell.querySelector('input'); if (!box) return; const solid = pat.value === 'solid'; box.disabled = solid; box.title = solid ? 'Solid has no frequency' : ''; box.closest('td').classList.toggle('no-hz', solid);
+          if (solid) { box.value = '0'; if (saving && Number(c.hz) !== 0) ask('/sync', { dbd_hz: { [m]: 0 } }); } };
+        solidHz(false);
+        pat.addEventListener('change', async () => { solidHz(true); const r = await ask('/sync', { dbd_patterns: { [m]: pat.value } }); said(r && r.ok ? nameOf(m) + ': ' + pat.selectedOptions[0].textContent + '.' : offline()); });
         patternCell.replaceChildren(pat);
       }
     }
@@ -585,20 +583,8 @@ calm.addEventListener('change', loop);
 document.addEventListener('visibilitychange', loop);
 $('refresh').addEventListener('click', look);
 $('power').addEventListener('click', power);
-// Guest sleeper (light-hive-server 1.42.0): the Squiggle and the Mirror stay dark while it is ticked, in every tool.
-const GUEST_AWAKE = $('guestSaid').textContent;
-let guestAt = 0;
-function drawGuest(v) {
-  $('guestCard').hidden = typeof v !== 'boolean';
-  if (typeof v !== 'boolean' || Date.now() - guestAt < 1500) return;   // a click still on its way wins
-  $('guest').checked = v; $('guestCard').classList.toggle('asleep', v);
-  $('guestSaid').textContent = v ? '🤫 Quiet hours, boys. Squiggle + Mirror are dark and staying dark until you untick this. Sleep tight, king. 👑' : GUEST_AWAKE;
-}
-$('guest').addEventListener('change', () => {
-  const v = $('guest').checked; guestAt = 0; drawGuest(v); guestAt = Date.now();
-  pending.guest_sleeper = v;
-  send(v ? 'Lights out, handsome. 😴 The Squiggle and the Mirror are off, and no flash turns them back on.' : 'Rise and shine, king. 👑 The Squiggle and the Mirror are back in the game.');
-});
+// Guest Sleeper is its own tool now, guest-sleeper-tool on Light Hive's page (Astra, 2026-11-30: "Guest sleeper is a separate tool").
+function drawGuest() {}
 // Reset to default: By itself; the room's red, Watch the game and her ticked effects stay hers.
 $('defaults').addEventListener('click', () => {
   const rest = { dbd: DEFAULTS.dbd };
