@@ -232,7 +232,7 @@
       "version": "v1.0",
       "label": "light-hive-v1.0-guest-sleeper-tool-v1.0",
       "url": "https://findastra.github.io/astras-pet-os/apps/rgbee-guest-sleeper-tool-20261130.html",
-      "job": "One switch that turns the Squiggle and the Mirror off while someone sleeps in the guest room; it wins over every other Light Hive effect until it is turned off.",
+      "job": "One switch that turns the Squiggle, the Mirror and the Light Strip sections you tick (the end in the guest room) off while someone sleeps there; it wins over every other Light Hive effect until it is turned off.",
       "does": "Turns the Squiggle, the Mirror and the Light Strip's guest-room end off, over every other effect.",
       "embed": "https://findastra.github.io/astras-pet-os/apps/rgbee-guest-sleeper-tool-20261130.html",
       "in_pill": true
@@ -364,9 +364,9 @@
       "category": "Made by Astra",
       "version": "v1.0",
       "label": "light-hive-v1.0-light-hive-server-v1.0",
-      "url": "https://github.com/findastra/rgbee/tree/main/server",
-      "job": "Light Hive’s server (light-hive-server-YYYYMMDD.exe, named light-hive-helper until 2026-11-20): the small Windows program that sends Light Hive’s colours, themes and the spotify-sync show to the real lights, listening on this PC only: Razer through Razer’s Chroma SDK while Razer Synapse runs, the Corsair K65 through iCUE’s SDK, Govee by Bluetooth, the home network or Govee’s cloud. It hears the music for its themes and the spotify-sync show, keeps the Light Strip’s colour corrections, and is the light-hive MCP, so Claude can set the lights. MSI’s lights aren’t reached yet. Its flash limit is off by Astra’s choice for her own room since 2026-11-27 (it was three a second, then six); 40 ms per light is the show’s own step. The Startup Star starts it at sign-in and never stops it (hub #460, 2026-11-28).",
-      "does": "Sends Light Hive’s colours, themes, lightning and the spotify-sync show to the real lights, from this PC only."
+      "url": "https://github.com/findastra/rgbee/tree/claude/light-hive-corsair-20261126/server",
+      "job": "Light Hive’s server (light-hive-server-YYYYMMDD.exe, named light-hive-helper until 2026-11-20): the small Windows program that sends Light Hive’s colours, themes, the spotify-sync show, Dead by Daylight’s effects, rgb-experimenter’s patterns, the APC64 light player and the guest sleeper to the real lights, listening on this PC only: Razer (mic, headset, mouse pad) through Razer’s Chroma SDK while Razer Synapse runs, the Corsair K65 through iCUE’s SDK, Govee by Bluetooth, the home network or Govee’s cloud, and the APC64’s pads through its DAW port. It hears the music for its themes and the spotify-sync show (and can make this PC a Bluetooth speaker for her phone, so phone music is heard too), keeps the Light Strip’s colour corrections, and is the light-hive MCP, so Claude can set the lights. MSI’s lights aren’t reached yet. Its flash limit is off by Astra’s choice for her own room since 2026-11-27 (it was three a second, then six); since 1.52.0 only the hardware floor is left, one change per light every 16 ms. The Startup Star starts it at sign-in and never stops it (hub #460, 2026-11-28). Its source is on rgbee’s working branch, not on main yet.",
+      "does": "Sends Light Hive’s colours, themes, shows and game effects to the real lights, from this PC only."
     },
     {
       "id": "ableton-usb-audio-driver",
@@ -3955,6 +3955,15 @@
       "layer": 6,
       "category": "Mouse",
       "job": "Mouse, connected to the Desktop PC. It has no RGB lights (Razer left them out to keep it light), so it can never match the other lights; Razer Synapse sets its buttons and DPI."
+    },
+    {
+      "id": "razer-goliathus-chroma",
+      "name": "Razer Goliathus Chroma",
+      "type": "host-machine",
+      "state": "now",
+      "layer": 6,
+      "category": "Lights",
+      "job": "Astra’s RGB mouse pad on the Desktop PC, on USB (seen by Windows 2026-11-27). Light Hive lights it through Razer’s Chroma SDK as its own light since light-hive-server 1.9.0."
     },
     {
       "id": "razer-seiren-v3-chroma",
@@ -7926,8 +7935,8 @@
       "from": "rgbee",
       "to": "logitech-g-hub",
       "carries": "manages",
-      "state": "planned",
-      "why": "RGBee plans lighting scenes for every RGB light in the room; these are the apps that control those lights."
+      "state": "idea",
+      "why": "No Logitech light is in the room (the BRIO webcam has none), so Light Hive doesn’t use G HUB; it would, if a Logitech light joined."
     },
     {
       "from": "file-master",
@@ -9089,7 +9098,7 @@
       "to": "razer-chroma",
       "carries": "manages",
       "state": "now",
-      "why": "Light Hive’s colours, themes and lightning reach the Razer mic and headset through Razer’s Chroma SDK (light-hive-server)."
+      "why": "Light Hive’s colours, themes and lightning reach the Razer mic, headset and mouse pad through Razer’s Chroma SDK (light-hive-server)."
     },
     {
       "from": "rgbee",
@@ -9156,10 +9165,17 @@
     },
     {
       "from": "rgbee",
+      "to": "razer-goliathus-chroma",
+      "carries": "manages",
+      "state": "now",
+      "why": "The mouse pad is its own light through Razer’s Chroma SDK (light-hive-server 1.9.0): the spotify-sync show’s metronome, its own row in rgb-experimenter, and one of dbd-sync’s devices."
+    },
+    {
+      "from": "rgbee",
       "to": "akai-apc64",
       "carries": "manages",
       "state": "now",
-      "why": "The spotify-sync show lights its pads as bars or a snake through its DAW port (light-hive-server 1.20.0, 2026-11-27), and hands it back to Ableton whenever the show stops."
+      "why": "Its pads light through its DAW port: bars or a snake in the spotify-sync show (light-hive-server 1.20.0, 2026-11-27), patterns in rgb-experimenter, and apc64-light-player-tool turns them into a light console. Ableton gets it back whenever Light Hive lets go."
     },
     {
       "from": "spotify-sync-tool",

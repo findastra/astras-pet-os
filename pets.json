@@ -322,8 +322,8 @@
         "from": "rgbee",
         "to": "api-fairy",
         "carries": "keys",
-        "state": "planned",
-        "why": "Cloud light APIs (Govee and others) need keys; API Fairy keeps the notes."
+        "state": "now",
+        "why": "Govee’s cloud key came through an API Fairy key request; Light Hive reads it by name and never writes it down."
       },
       {
         "from": "claude-bot",
@@ -379,7 +379,7 @@
         "to": "rgbee",
         "carries": "cue",
         "state": "idea",
-        "why": "Lights follow the track's beat (RGBee v3)."
+        "why": "Lights follow the track's beat."
       },
       {
         "from": "deck-duck",
@@ -2288,7 +2288,7 @@
       "pet": "RGBee",
       "visibility": "private",
       "status": "hatching",
-      "job": "Sends one scene to every RGB light in the room: the Razer mic and headset today, Govee next.",
+      "job": "Sends one scene, theme or music show to every RGB light in the room: the Govee lights, the Corsair keyboard, the Razer mic, headset and mouse pad, and the APC64’s pads. MSI’s board lights are not reached yet.",
       "added": "2026-10-09",
       "version": "0.1.0",
       "version_assigned": true,
@@ -2299,7 +2299,7 @@
       "audit": {
         "cadence": "weekly",
         "subject": "your RGB lights and scenes",
-        "needs": "the brand and model of each light"
+        "needs": "how to reach MSI’s board lights: OpenRGB with PawnIO, or MSI Center by hand (rgbee card 002)"
       },
       "note": "Card 004. Art waits on Astra.",
       "checks": {
@@ -2315,7 +2315,7 @@
           {
             "repo": "api-fairy",
             "how": "optional",
-            "why": "Planned: cloud light APIs need keys, and API Fairy keeps the notes about them."
+            "why": "Govee’s cloud key came through an API Fairy key request: the Mirror, and Govee’s own effects on every Govee light, use it."
           }
         ],
         "core": [
@@ -2349,7 +2349,7 @@
           {
             "node": "logitech-g-hub",
             "how": "optional",
-            "why": "Planned: RGBee plans lighting scenes for every RGB light in the room; these are the apps that control those lights."
+            "why": "No Logitech light is in the room (the BRIO webcam has none), so Light Hive doesn’t use G HUB; it would, if a Logitech light joined."
           },
           {
             "node": "voicemeeter",
