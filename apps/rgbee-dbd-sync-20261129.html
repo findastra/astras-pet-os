@@ -436,7 +436,8 @@ const nameOf = (m) => MOMENTS[m] || (typeof chartInfo !== 'undefined' && chartIn
 // does the same one at once; between them, every light is the base dim red.
 const KINDS = { red: ['Red strobe', ['red']], white: ['White strobe', ['white']], rgb: ['Rainbow strobe', ['rainbow']],
   blocks: ['Carried: red ⇄ white on each GREAT', ['red', 'white']],
-  aqua: ['Sable: aqua, dim to bright', ['aqua']] };
+  // Sable's chant sparkles (light-hive-server 1.80.0; Astra, 2026-12-01: "Sable's buildup needs to be a Sable Aqua Sparkle").
+  aqua: ['Sable Aqua Sparkle', ['aqua']] };
 const LOOKS = { healthy: 'healthy', injured: 'injured', down: 'downed', hooked: 'on the hook', dead: 'dead' };
 const FEEL = [];   // no settings for the base since light-hive-server 1.51.0: it is always the same dim red
 const DEFAULTS = { dbd: 'auto', dbd_eyes: 'on', dbd_off: [] };
@@ -635,7 +636,7 @@ function learnChart(op) {
     // until it ends, the collapse, the intro, carried) is its own type, apart from a one-off Moment.
     const isDuration = c && (c.held === true || m === 'collapse' || m === 'start' || m === 'carried');
     const typeCell = el('td', 'type', isDuration ? 'Duration' : c && TYPES[c.type] ? TYPES[c.type] : '—');
-    let colourCell = kind, patternCell = el('td', 'pattern', '—');
+    let colourCell = kind, patternCell = el('td', 'pattern', m === 'perk' ? 'Sparkle' : '—');   // Sable's chant sparkles (1.80.0)
     if (c && c.color !== undefined && c.kind !== 'blocks' && m !== 'perk') {
       colourCell = el('td', 'kind');
       const sel = el('select'); sel.setAttribute('aria-label', nameOf(m) + ' color');
