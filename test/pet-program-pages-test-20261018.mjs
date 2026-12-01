@@ -398,7 +398,10 @@ test('every program, tool and trick is a pill: its two lights on the oval, and a
   assert.ok(!puffer.includes('astras-star-window-tool-panel'), "no panel of its own");
   assert.match(puffer.slice(at), /^<div class="pill-tool" id="astras-star-window"><iframe class="tool-frame" src="https:\/\/findastra\.github\.io\/astras-star-window\/\?embed"/);
   assert.ok(puffer.slice(puffer.indexOf(">portfolio-puffer-L1-control-panel<"), levelsEnd).includes('<span class="item-name">Astra&#39;s Window Star</span>'), "the tool is still listed in L1");
-  assert.match(puffer, /<a class="button" href="https:\/\/findastra\.github\.io\/astras-star-window\/" target="_blank" rel="noopener">Open it full screen<\/a>/, 'its own page opens full screen');
+  // Astra, 2026-11-30: "get rid of the open it full screen option": a tool that works in its own tool box has no
+  // button to its own page, on any pet program page.
+  assert.ok(!puffer.includes('href="https://findastra.github.io/astras-star-window/"'), 'no button to the star\'s own page');
+  for (const d of pages) assert.ok(!files[pagePath(d.repo)].includes('Open it full screen'), `${d.repo}: no Open it full screen button`);
   const damsel = pages.find((d) => d.repo === 'discord-tower');
   const html = files[pagePath(damsel.repo)];
   for (const name of ['Sticker Manager', 'CLI Proxy API manager']) assert.match(html, new RegExp(`<span class="item-name">${name}</span>[\\s\\S]*?<a class="button" href="https://github\\.com/findastra/discord-tower/tree/main/tools/[a-z-]+">Open it</a>`), `${name}: its pill links its folder`);
