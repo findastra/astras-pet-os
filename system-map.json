@@ -384,6 +384,7 @@
     },
     {
       "id": "dm-archive-review",
+      "opens": "not-built",
       "name": "DM archive review",
       "type": "own-program",
       "of": "program-13",
@@ -661,6 +662,7 @@
     },
     {
       "id": "openai-discord-presence",
+      "opens": "presence:openai",
       "name": "OpenAI Discord Presence",
       "url": "https://github.com/findastra/ai-discord-presence/tree/main/openai-discord-presence",
       "type": "own-program",
@@ -672,6 +674,7 @@
     },
     {
       "id": "anthropic-discord-presence",
+      "opens": "presence:anthropic",
       "name": "Anthropic Discord Presence",
       "url": "https://github.com/findastra/ai-discord-presence/tree/main/anthropic-discord-presence",
       "type": "own-program",
@@ -683,6 +686,7 @@
     },
     {
       "id": "ableton-live-discord-presence",
+      "opens": "presence:ableton",
       "name": "Ableton Live Discord Presence",
       "url": "https://github.com/findastra/ableton-live-discord-presence",
       "type": "own-program",
@@ -694,6 +698,7 @@
     },
     {
       "id": "anthropic-ipo-countdown",
+      "opens": "presence:anthropic-ipo",
       "name": "Anthropic IPO Countdown",
       "url": "https://github.com/findastra/anthropic-ipo-countdown",
       "type": "own-program",
@@ -705,6 +710,7 @@
     },
     {
       "id": "openai-ipo-countdown",
+      "opens": "presence:openai-ipo",
       "name": "OpenAI IPO Countdown",
       "url": "https://github.com/findastra/openai-ipo-countdown",
       "type": "own-program",
@@ -716,6 +722,7 @@
     },
     {
       "id": "sticker-manager",
+      "opens": "program:discord",
       "name": "Sticker Manager",
       "type": "tool",
       "of": "program-13",
@@ -846,6 +853,7 @@
     },
     {
       "id": "cli-proxy-api-manager",
+      "opens": "local:cli-proxy-api-manager",
       "name": "CLI Proxy API manager",
       "type": "tool",
       "of": "program-13",
@@ -6551,6 +6559,13 @@
       "carries": "manages",
       "state": "planned",
       "why": "Open when any browser is (Brave, Edge, Chrome, Firefox or Opera); a red press opens Brave and a green one closes the browser like its X, never forced (Astra, 2026-11-12, on Bass & Biscuits' page: \"audit this page for the buttons that are working and not working and fix them\"). Drum Dog lists it in its own parts file, drum-dog's program-watch-parts-20261113.json, and program-watch runs it (Astra, 2026-11-13: Drum Dog's parts are Drum Dog's)."
+    },
+    {
+      "from": "program-watch",
+      "to": "discord-canary",
+      "carries": "manages",
+      "state": "planned",
+      "why": "Open or closed, and opened from its Start menu shortcut or closed like its X when Astra presses its light, never forced (Astra, 2026-11-30, of Discord Tower's page: \"Make sure every tool on this page is checked\"). Discord Tower lists it in its own parts file, discord-tower's program-watch-parts-20261130.json."
     },
     {
       "from": "program-watch",

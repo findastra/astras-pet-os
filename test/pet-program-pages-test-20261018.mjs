@@ -404,7 +404,12 @@ test('every program, tool and trick is a pill: its two lights on the oval, and a
   for (const d of pages) assert.ok(!files[pagePath(d.repo)].includes('Open it full screen'), `${d.repo}: no Open it full screen button`);
   const damsel = pages.find((d) => d.repo === 'discord-tower');
   const html = files[pagePath(damsel.repo)];
-  for (const name of ['Sticker Manager', 'CLI Proxy API manager']) assert.match(html, new RegExp(`<span class="item-name">${name}</span>[\\s\\S]*?<a class="button" href="https://github\\.com/findastra/discord-tower/tree/main/tools/[a-z-]+">Open it</a>`), `${name}: its pill links its folder`);
+  // Open it opens the real program, never its GitHub folder (Astra, 2026-11-30: "these Open It should open the actual
+  // app, not the GitHub repo").
+  assert.match(html, /<span class="item-name">Sticker Manager<\/span>[\s\S]*?<button type="button" class="button" data-open-program="discord"/, 'Sticker Manager: Open it opens Discord');
+  assert.match(html, /<span class="item-name">CLI Proxy API manager<\/span>[\s\S]*?<button type="button" class="button" data-open-local="cli-proxy-api-manager"/, 'CLI Proxy API manager: Open it opens its control page');
+  for (const key of ['openai', 'anthropic', 'ableton', 'anthropic-ipo', 'openai-ipo']) assert.match(html, new RegExp(`<a class="button" href="#discord-damsel-presence-control" data-presence-open="${key}">Open it</a>`), `${key}: Open it starts it through Damsel's presence controls`);
+  assert.ok(!/github\.com[^"]*">Open it</.test(html), 'no Open it on her page goes to GitHub');
 });
 
 test('every local picture, stylesheet and script a page uses is in the hub', () => {
