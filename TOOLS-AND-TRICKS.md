@@ -127,7 +127,7 @@ runs, by pet program number. Generated from `system-map.json` and `pet-programs.
 data, never this table. Private pets (Health Hummy, Finance Finch) and private repos are left out.
 
 <!-- registry:start (generated from system-map.json by scripts/system-map-20261012.mjs; do not edit by hand) -->
-481 rows: 23 native programs, 203 native tools, 34 native tricks, 221 third-party programs. A pet program itself is listed in [PET-PROGRAMS.md](PET-PROGRAMS.md); a third-party program is listed once for each pet program that runs it.
+482 rows: 23 native programs, 203 native tools, 34 native tricks, 222 third-party programs. A pet program itself is listed in [PET-PROGRAMS.md](PET-PROGRAMS.md); a third-party program is listed once for each pet program that runs it.
 
 | # | Pet | Pet program | Kind | Name | Label | State |
 |---|---|---|---|---|---|---|
@@ -502,6 +502,7 @@ data, never this table. Private pets (Health Hummy, Finance Finch) and private r
 | 72 | Inference Iguana | Benchmark Rock | third-party program | CPU-Z |  | Planned |
 | 72 | Inference Iguana | Benchmark Rock | third-party program | CrystalDiskInfo |  | Planned |
 | 72 | Inference Iguana | Benchmark Rock | third-party program | Discord |  | Planned |
+| 72 | Inference Iguana | Benchmark Rock | third-party program | Discord Canary |  | Planned |
 | 72 | Inference Iguana | Benchmark Rock | third-party program | DoubleHip DoubleChest Tracker |  | Planned |
 | 72 | Inference Iguana | Benchmark Rock | third-party program | Epic Games Launcher |  | Planned |
 | 72 | Inference Iguana | Benchmark Rock | third-party program | ES (Everything’s command line) |  | Planned |
