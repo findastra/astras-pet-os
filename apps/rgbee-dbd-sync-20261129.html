@@ -256,7 +256,7 @@ const MOMENTS = { start: 'Trial start', 'start-end': 'Trial begins', 'gen-fill':
   'recover-fill': 'Recovering in the Dying State', struggle: 'Struggle phase (on the hook)', 'bless-fill': 'Blessing a Totem (Boon)', bless: 'Boon Totem blessed',
   'perk-done': 'Invocation completed', 'pallet-drop': 'Pallet dropped (in a chase)', vault: 'Vaulted a window (in a chase)',
   'grasp-rescue': 'Freed a teammate from the Killer', distraction: 'Distraction (the Killer switched to you)', 'safe-rescue': 'Safe Hook Rescue',
-  'open-hatch': 'Hatch opened with a Key', basement: 'Basement Time', bold: 'Bold', play: 'PLAY clicked (main menu)', ready: 'READY clicked (lobby)' };
+  'open-hatch': 'Hatch opened with a Key', basement: 'Basement Time', bold: 'Bold', play: 'PLAY clicked (main menu)', ready: 'READY clicked (lobby)', heartbeat: 'Heartbeat (Terror Radius)' };
 // The table in groups, in the order a Trial goes (Astra, 2026-11-30: "reorganize it so it makes sense"). A game action
 // the server adds later and no group names goes under Other.
 const PAIRS = { 'gen-fill': 'gen', 'heal-fill': 'heal', 'gate-fill': 'gate', 'totem-fill': 'totem', 'chest-fill': 'chest', 'unhook-fill': 'rescue', 'sabotage-fill': 'sabotage',
@@ -275,13 +275,16 @@ const SECTIONS = [
     ['Healing and Teammates', ['heal-fill', 'heal', 'mend-fill', 'mend', 'unhook-fill', 'rescue', 'safe-rescue', 'grasp-rescue', 'protection', 'sabotage-fill', 'sabotage', 'mate-hook', 'mate-dead']],
     ['Perks', ['perk', 'perk-done']]]],
   ['Killers', [
-    ['Any killer', ['near', 'chase', 'hit', 'downed', 'recover-fill', 'picked-up', 'pallet-drop', 'vault', 'distraction', 'carried', 'free', 'hook', 'struggle', 'self-unhook', 'unhooked', 'stun', 'locker', 'exposed', 'mori']]]]];
+    ['Any killer', ['heartbeat', 'near','chase', 'hit', 'downed', 'recover-fill', 'picked-up', 'pallet-drop', 'vault', 'distraction', 'carried', 'free', 'hook', 'struggle', 'self-unhook', 'unhooked', 'stun', 'locker', 'exposed', 'mori']]]]];
 const GROUPS = SECTIONS.flatMap((s) => s[1]);
 // Her colours (light-hive-server 1.57.0; Astra, 2026-11-30: "red, orange, yellow, green, blue, white, purple, pink, and then
 // sable aqua"), the rainbow, and any colour picked from the colour wheel.
 const COLOURS = [['red', 'Red', '#ff0000'], ['orange', 'Orange', '#ff7800'], ['yellow', 'Yellow', '#ffe600'], ['green', 'Green', '#00ff00'],
   ['blue', 'Blue', '#003cff'], ['white', 'White', '#ffffff'], ['purple', 'Purple', '#9600ff'], ['pink', 'Pink', '#ff1eaa'], ['aqua', 'Sable aqua', '#00e5ff'],
-  ['rgb', 'Rainbow', '#ff0000']];
+  ['rgb', 'Rainbow', '#ff0000'],
+  // Black (light-hive-server 1.75.0; Astra, 2026-12-01: "add the nothing color back so we can have it black"): every
+  // light dark for the effect, a real colour, not "off" (the tick turns an effect off).
+  ['black', 'Black (lights off)', '#000000']];
 // + Ramp up and Ramp down (light-hive-server 1.64.0; Astra, 2026-11-30: "if it's a build up, you don't give the option to
 // pick strobe, solid, sparkle, or pulse ... one of them should be ramp up, and then another one could be ramp down").
 // A buildup starts as Ramp up, which is how every buildup looked before.
@@ -489,7 +492,11 @@ function learnChart(op) {
     // Type, colour and pattern (light-hive-server 1.57.0; Astra, 2026-11-30: "differentiate between which things are
     // happening during when you're filling a bar and which things are a skill check and which things are an action item";
     // "change the color too from a drop down ... choose if it's strobe or state or sparkle ... pick it from a color wheel").
-    const typeCell = el('td', 'type', c && TYPES[c.type] ? TYPES[c.type] : '—');
+    // Duration (Astra, 2026-12-01: "the terror radius is not a distinct interval time. It's another like duration time ...
+    // like for example ... when you're in a locker"): an effect that lasts as long as something in the game does (held
+    // until it ends, the collapse, the intro, carried) is its own type, apart from a one-off Moment.
+    const isDuration = c && (c.held === true || m === 'collapse' || m === 'start' || m === 'carried');
+    const typeCell = el('td', 'type', isDuration ? 'Duration' : c && TYPES[c.type] ? TYPES[c.type] : '—');
     let colourCell = kind, patternCell = el('td', 'pattern', '—');
     if (c && c.color !== undefined && c.kind !== 'blocks' && m !== 'perk') {
       colourCell = el('td', 'kind');

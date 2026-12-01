@@ -238,6 +238,22 @@
       "in_pill": true
     },
     {
+      "id": "apc64-light-player-tool",
+      "name": "apc64-light-player-tool",
+      "type": "tool",
+      "of": "rgbee",
+      "state": "now",
+      "layer": 6,
+      "category": "Tool",
+      "version": "v1.0",
+      "label": "light-hive-v1.0-apc64-light-player-tool-v1.0",
+      "url": "https://findastra.github.io/astras-pet-os/apps/rgbee-apc64-light-player-tool-20261201.html",
+      "job": "The APC64's 8 x 8 pads as a light console: each column one of her colours, each row an effect (solid, strobes at 8, 30 and 120 Hz, pulse, sparkle, ramp up, ramp down); holding a pad plays it on every light until it is let go, and the page's grid plays the same pads with a click.",
+      "does": "Plays a colour and an effect on every light from each APC64 pad.",
+      "embed": "https://findastra.github.io/astras-pet-os/apps/rgbee-apc64-light-player-tool-20261201.html",
+      "in_pill": true
+    },
+    {
       "id": "spotify-sync-tool",
       "name": "spotify-sync",
       "type": "tool",
