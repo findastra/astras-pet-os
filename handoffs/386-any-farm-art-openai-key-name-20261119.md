@@ -1,4 +1,4 @@
-status: open (waiting on Astra: merge #386 and findastra/ai-discord-presence#60, then copy the key to its new name)
+status: done (closed 2026-12-01, card 511: merged as #386 and ai-discord-presence#60; left for Astra: copy the key to FARM_ART_OPENAI_API_KEY with API Fairy)
 for: any
 from: Claude Opus 5.5 (claude-opus-5-5), 2026-11-19
 needs: skills/key-request/SKILL.md ("Never reuse ANTHROPIC_API_KEY or OPENAI_API_KEY")
