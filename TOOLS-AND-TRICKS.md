@@ -127,7 +127,7 @@ runs, by pet program number. Generated from `system-map.json` and `pet-programs.
 data, never this table. Private pets (Health Hummy, Finance Finch) and private repos are left out.
 
 <!-- registry:start (generated from system-map.json by scripts/system-map-20261012.mjs; do not edit by hand) -->
-480 rows: 23 native programs, 202 native tools, 34 native tricks, 221 third-party programs. A pet program itself is listed in [PET-PROGRAMS.md](PET-PROGRAMS.md); a third-party program is listed once for each pet program that runs it.
+481 rows: 23 native programs, 203 native tools, 34 native tricks, 221 third-party programs. A pet program itself is listed in [PET-PROGRAMS.md](PET-PROGRAMS.md); a third-party program is listed once for each pet program that runs it.
 
 | # | Pet | Pet program | Kind | Name | Label | State |
 |---|---|---|---|---|---|---|
@@ -363,6 +363,7 @@ data, never this table. Private pets (Health Hummy, Finance Finch) and private r
 | 19 | Voicemeeter Bug | Audio Rescue | third-party program | Voicemeeter |  | Works today |
 | 20 | Spoonfed Sugarcube | Spoonfed | third-party program | Yelp |  | Planned |
 | 22 | RGBee | Light Hive | native program | light-hive-server | `light-hive-v1.0-light-hive-server-v1.0` | Works today |
+| 22 | RGBee | Light Hive | native tool | dbd-sync | `light-hive-v1.0-dbd-sync-tool-v1.0` | Works today |
 | 22 | RGBee | Light Hive | native tool | rainforest-storm-tool | `light-hive-v1.0-rainforest-storm-tool-v1.0` | Works today |
 | 22 | RGBee | Light Hive | native tool | rgbee-color-corrector | `light-hive-v1.0-rgbee-color-corrector-v1.0` | Works today |
 | 22 | RGBee | Light Hive | native tool | spotify-sync | `light-hive-v1.0-spotify-sync-tool-v1.0` | Works today |
