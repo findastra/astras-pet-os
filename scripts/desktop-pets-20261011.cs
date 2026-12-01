@@ -822,10 +822,12 @@ namespace AstraDesktopPets {
       list.Add(new Entry{Repo="live-sync",Pet="Live Sync",Exe=Path.Combine(system,"WindowsPowerShell","v1.0","powershell.exe"),Marker="live-sync-20261017.ps1",
         Needs=Path.Combine(parent,"startup-star","scripts","live-sync-20261017.ps1")});
       list[list.Count-1].StartArgs=new[]{"-NoProfile","-WindowStyle","Hidden","-ExecutionPolicy","Bypass","-File",Quote(list[list.Count-1].Needs)};
-      foreach(var p in new[]{new[]{"openai-discord-presence","OpenAI Discord Presence",Path.Combine(parent,"ai-discord-presence","openai-discord-presence","src","launch.js")},
-                             new[]{"anthropic-discord-presence","Anthropic Discord Presence",Path.Combine(parent,"ai-discord-presence","anthropic-discord-presence","src","launch.js")},
-                             new[]{"ableton-live-discord-presence","Ableton Live Discord Presence",Path.Combine(parent,"ableton-live-discord-presence","src","launch-20261102.js")}})
-        list.Add(new Entry{Repo=p[0],Pet=p[1],Exe=node,Marker=p[0],Needs=p[2],StartArgs=new[]{Quote(p[2]),"--background"}});
+      // Discord Tower's server (A72; Astra, 2026-11-30: "Yes, Discord Tower"): one process runs Discord Damsel's presence
+      // controls and the OpenAI, Anthropic and Ableton Live presences, which the star started one by one until then. Run
+      // by node from the pet's own folder; its file is named once, as `server` in pets.json, and without that line it is
+      // not started. It leaves alone any part that already runs, so a copy started again changes nothing and exits.
+      string tower=ServerIn("discord-tower",Path.Combine(parent,"discord-tower"),null);
+      if(tower!=null)list.Add(new Entry{Repo="discord-tower",Pet="Discord Damsel",Exe=node,Marker=Path.GetFileName(tower),Needs=tower,StartArgs=new[]{Quote(tower)}});
       // Desktop Commander Remote (the iPad's way in): its own script finds it in npm's cache and skips a second copy.
       list.Add(new Entry{Repo="desktop-commander",Pet="Desktop Commander",Exe=Path.Combine(system,"wscript.exe"),Marker="desktop-commander",
         Needs=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),".desktop-commander-device","desktop-commander-remote-autostart-20261101.vbs")});
@@ -888,9 +890,10 @@ namespace AstraDesktopPets {
     // start too, with no alarmed face (card 061, answer 4: at sign-in, quietly). Since 2026-11-08 so do Inference Iguana's
     // watch (the 3rd party lights on the pet pages need it: benchmark-rock#10), Live Sync, the three Discord presences
     // and Desktop Commander, which had their own Startup entries (Astra: "Yes, simplify it"), and the Flash Audit helper
-    // behind the Run buttons on The Farm's flash-audit checks. Since 2026-11-28 Light Hive's server too, so her lights
+    // behind the Run buttons on The Farm's flash-audit checks. Since 2026-11-30 the presences run inside Discord Tower's
+    // server. Since 2026-11-28 Light Hive's server too, so her lights
     // answer after every sign-in and every star restart (it was started by hand until then).
-    static readonly string[] AlsoAtSignIn={"rift-rabbit","pet-chat","benchmark-rock","live-sync","openai-discord-presence","anthropic-discord-presence","ableton-live-discord-presence","desktop-commander","flash-audit","pet-moods","white-hat-lab","chat-rat","pc-master-race","the-pilot-plant","workflow-whirlpool","rgbee"};
+    static readonly string[] AlsoAtSignIn={"rift-rabbit","pet-chat","benchmark-rock","live-sync","discord-tower","desktop-commander","flash-audit","pet-moods","white-hat-lab","chat-rat","pc-master-race","the-pilot-plant","workflow-whirlpool","rgbee"};
     // Since 2026-11-08 Log Den's program runs Packet Piranha's and Forensic Ferret's watches too (log-den 0.3.0), so the
     // star starts one crash watch, not three. Since 2026-11-28 (card 451, step 2) only the servers placed on this
     // computer's device, and the helpers placed here or on every device (`helpers` in pets.json, 2026-11-30).
@@ -933,9 +936,11 @@ namespace AstraDesktopPets {
       var mine=all.FindAll(p=>IsCopy(e,p));
       return mine.FindAll(p=>p.Parent!=star&&!mine.Exists(q=>q.Id==p.Parent)&&!all.Exists(q=>q.Id==p.Parent));
     }
-    // Helpers that detach on purpose are never taken over: Desktop Commander's script hands it to npx, and each Discord
-    // presence's launch script starts its server and exits, so a copy started again would fall out of the star's row too.
-    static readonly string[] NeverAdopted={"desktop-commander","openai-discord-presence","anthropic-discord-presence","ableton-live-discord-presence"};
+    // Helpers that detach on purpose are never taken over: Desktop Commander's script hands it to npx, so a copy started
+    // again would fall out of the star's row too. Discord Tower's server is never stopped to be taken over either
+    // (2026-11-30): it holds Astra's Discord cards, and stopping it clears all three from her profile. One an older star
+    // started keeps running; a new copy finds every part running and exits.
+    static readonly string[] NeverAdopted={"desktop-commander","discord-tower"};
     // A job that runs once at sign-in and exits (Astra, 2026-11-20: The Pilot Plant looks once at sign-in, never on a
     // timer). It is never taken over either: one still looking when a new star starts finishes by itself.
     static readonly string[] RunOnce={"the-pilot-plant"};
@@ -1692,10 +1697,10 @@ namespace AstraDesktopPets {
       int signIn=testActions.Count;StartBackgroundPets();
       var started=new List<string>();bool quiet=true;
       foreach(var a in testActions.GetRange(signIn,testActions.Count-signIn)){started.Add(a.Split(':')[1]);if(started.Count<=4&&!a.EndsWith(":--startup"))quiet=false;}
-      if(String.Join(",",started.ToArray())!="log-den,benchmark-rock,rift-rabbit,pet-chat,live-sync,openai-discord-presence,anthropic-discord-presence,ableton-live-discord-presence,desktop-commander,flash-audit,pet-moods,white-hat-lab,chat-rat,pc-master-race,the-pilot-plant,workflow-whirlpool,rgbee"||!quiet)throw new Exception("The star must start the one crash watch (Log Den's program), Inference Iguana's watch, Rift Rabbit's launcher, the pet chat helper, Live Sync, the three Discord presences, Desktop Commander, the Flash Audit helper, pet-moods, the port watch, Chat Rat's server, PC Master's server, Flowsheet Flamingo's look, Workflow Whirlpool's server and Light Hive's server quietly, and only them.");
+      if(String.Join(",",started.ToArray())!="log-den,benchmark-rock,rift-rabbit,pet-chat,live-sync,discord-tower,desktop-commander,flash-audit,pet-moods,white-hat-lab,chat-rat,pc-master-race,the-pilot-plant,workflow-whirlpool,rgbee"||!quiet)throw new Exception("The star must start the one crash watch (Log Den's program), Inference Iguana's watch, Rift Rabbit's launcher, the pet chat helper, Live Sync, Discord Tower's server, Desktop Commander, the Flash Audit helper, pet-moods, the port watch, Chat Rat's server, PC Master's server, Flowsheet Flamingo's look, Workflow Whirlpool's server and Light Hive's server quietly, and only them.");
       int helpers=0;
       foreach(var x in BackgroundPets.AtSignIn()){if(x.Marker==null)continue;helpers++;if(x.Needs==null||Array.IndexOf(x.StartArgs,BackgroundPets.Quote(x.Needs))<0)throw new Exception("Each helper run by node, PowerShell or wscript starts its own script.");}
-      if(helpers!=12)throw new Exception("Twelve helpers are found by their command line.");
+      if(helpers!=10)throw new Exception("Ten helpers are found by their command line (the three Discord presences run inside Discord Tower's server since 2026-11-30).");
       // PC Master's server (2026-11-20) is the node script named in pets.json, in its pet's folder, and is taken over like
       // the other helpers; Flowsheet Flamingo's look runs once with --look and is never taken over.
       {
@@ -1737,7 +1742,7 @@ namespace AstraDesktopPets {
         if(dcLeft.Count!=1||dcLeft[0].Id!=20)throw new Exception("A helper an older star started must be found once, at its top copy; a chat's own Desktop Commander server never.");
         var dcTree=BackgroundPets.Tree(20,procs).FindAll(i=>i==20||procs.Exists(q=>q.Id==i&&BackgroundPets.IsCopy(dc,q)));
         if(String.Join(",",dcTree.ConvertAll(i=>i.ToString()).ToArray())!="21,20")throw new Exception("A helper's own sub-copies stop with it, children first.");
-        if(Adoptable().Exists(x=>x.Repo=="desktop-commander"||x.Repo.EndsWith("discord-presence")))throw new Exception("Desktop Commander and the Discord presences detach on purpose and are never taken over.");
+        if(Adoptable().Exists(x=>x.Repo=="desktop-commander"||x.Repo=="discord-tower"))throw new Exception("Desktop Commander detaches on purpose and Discord Tower's server holds her Discord cards: neither is ever taken over.");
         var bugLeft=BackgroundPets.Leftovers(bugEntry,procs,10);
         if(bugLeft.Count!=1||bugLeft[0].Id!=31)throw new Exception("Only the Bug this star did not start is a leftover.");
         var bugTree=BackgroundPets.Tree(31,procs).FindAll(i=>i==31||procs.Exists(q=>q.Id==i&&BackgroundPets.IsCopy(bugEntry,q)));
