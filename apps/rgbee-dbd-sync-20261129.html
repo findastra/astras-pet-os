@@ -581,7 +581,9 @@ function draw() {
   if (Number.isFinite(played) && played > 0) bits.push(Math.round(played) + (Math.round(played) === 1 ? ' moment played' : ' moments played') + ' since the server started');
   mn.textContent = bits.join(' · '); mn.hidden = !bits.length;
   // The chart: the playing effect and the held one lit; Test is dimmed, with the reason, while dbd-sync is off.
-  for (const tr of document.querySelectorAll('#chartRows tr')) {
+  // Only effect rows: the section and group headings have no Test button (2026-11-30: the killer headings made
+  // every refresh stop here, so the page stopped updating).
+  for (const tr of document.querySelectorAll('#chartRows tr[data-row]')) {
     const m = tr.dataset.row, now = !!(d && m === playing);
     if (now) tr.setAttribute('aria-current', 'true'); else tr.removeAttribute('aria-current');
     const t = tr.querySelector('.tests [data-moment]'); if (t) t.setAttribute('aria-pressed', String(now));
