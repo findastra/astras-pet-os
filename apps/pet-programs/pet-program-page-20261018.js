@@ -279,6 +279,16 @@
         if (x.status === 200 && x.a && x.a.ok === true) watchClosely();
       }, function () { watchLink = null; sayAt(b, name + ': ' + SAYS.noAnswer); });
   }
+  // A tool's Open it that opens a program (System Map `opens: "program:<id>"`, Astra 2026-11-30: "these Open It should
+  // open the actual app, not the GitHub repo"): asked of program-watch exactly like that program's red light.
+  document.addEventListener('click', function (e) {
+    var o = e.target.closest && e.target.closest('button[data-open-program]');
+    if (!o) return;
+    e.preventDefault();
+    if (!askHere) { sayAt(o, o.dataset.name + ': open this page on your PC to start it.'); return; }
+    if (!watchLink) { sayAt(o, o.dataset.name + ': ' + SAYS.noAnswer); return; }
+    ask(o, 'open', 'Opening ' + o.dataset.name + '…');
+  });
   document.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('button.light[data-item]');
     if (!b) return;
