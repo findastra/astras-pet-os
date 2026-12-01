@@ -93,14 +93,8 @@ p>.why{display:block;margin-top:2px}
 .usebtns .chip{font-size:12.5px;padding:3px 10px}
 .quiet{font-size:14px;border-radius:999px;padding:6px 14px;border:1px solid var(--card-line);background:transparent;color:var(--soft)}
 .quiet:hover{color:var(--ink);border-color:rgba(255,255,255,.28)}
-.dbd{color:#ff7a7a;border-color:rgba(255,42,42,.45)}
-.dbd[aria-pressed=true]{background:rgba(255,20,20,.16);color:#ffd6d6;border-color:#ff2a2a;box-shadow:0 0 0 2px #ff2a2a,0 0 14px rgba(255,20,20,.4)}
 .hear.dbdsaid{color:#ff9d9d}
-.trybox{display:grid;gap:4px;padding:5px 8px;border-radius:12px;border:1px solid transparent}
-.trybox.unused>:not(.why){opacity:.4}
-.trys{display:flex;flex-wrap:wrap;gap:6px}
-.chip.try{padding:5px 12px}
-.chip.try[aria-pressed=true]{border-color:#ff2a2a;background:rgba(255,20,20,.16);box-shadow:0 0 0 2px #ff2a2a,0 0 14px rgba(255,20,20,.4)}
+.hear.dbdsaid a{color:var(--cyan)}
 .go{font-weight:700;border:0;border-radius:999px;padding:9px 20px;background:var(--c);color:#050507;
   box-shadow:0 0 18px color-mix(in srgb,var(--c) 55%,transparent)}
 .go[aria-checked=true]{background:transparent;color:var(--ink);border:2px solid var(--c)}
@@ -132,6 +126,12 @@ select{font:inherit;font-size:15px;color:var(--ink);background:#101016;border:1p
 .ends{grid-column:1/-1;display:flex;justify-content:space-between;color:var(--dim);font-size:13px;margin-top:-6px}
 
 /* Settings cards. */
+.guest{padding:10px 14px;border-radius:16px;border:1px solid rgba(255,43,214,.45);background:linear-gradient(90deg,rgba(158,0,255,.14),rgba(255,43,214,.08));box-shadow:0 0 14px rgba(255,43,214,.15)}
+.guest.asleep{border-color:rgba(0,229,255,.25);background:#07070c;box-shadow:none}
+.guestrow{display:flex;gap:10px;align-items:flex-start;cursor:pointer}
+.guestrow input{width:22px;height:22px;flex:none;margin-top:1px;accent-color:var(--pink)}
+.guestrow b{display:block;letter-spacing:.08em;color:var(--pink)}.guest.asleep .guestrow b{color:var(--cyan)}
+.guestrow small{display:block;color:var(--soft);font-size:13px;line-height:1.35}
 .card{padding:12px 14px;border-radius:16px;background:var(--card);border:1px solid var(--card-line);display:grid;gap:8px}
 .choices{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:4px 10px}
 .choice{display:grid;gap:2px;color:var(--soft);font-size:14px}
@@ -203,7 +203,6 @@ select{font:inherit;font-size:15px;color:var(--ink);background:#101016;border:1p
         <button class="go" id="power" type="button" role="switch" aria-checked="false">Start the show</button>
         <button class="quiet" id="defaults" type="button" title="Every setting back to light-hive-server’s own starting settings; every brightness (Brightness, Flash, Base, each light’s, Between hits) stays as you set it">Reset to default</button>
         <button class="quiet" id="random" type="button" title="A random mix of patterns, colours, moments and which device follows what; your Brightness, Flash, Base, Hold and Beats stay as they are">Random mix</button>
-        <button class="quiet dbd" id="dbd" type="button" aria-pressed="false" hidden title="Dead by Daylight: every light dim red and the keyboard breathing red. It turns on by itself while the game runs; click it to turn it on or off">DBD</button>
         <button class="quiet" id="refresh" type="button" hidden>Show what it hears now</button>
       </div>
       <p class="hear dbdsaid" id="dbdSaid" role="status" hidden></p>
@@ -220,6 +219,15 @@ select{font:inherit;font-size:15px;color:var(--ink);background:#101016;border:1p
     <p class="wallcap" id="wallCap" hidden>the wall line · each stretch lights on its part’s hits, black otherwise</p>
   </section>
   <p class="said" id="said" role="status"></p>
+
+  <!-- Astra, 2026-11-30: "there is a guest sleeping that can be affected by the squiggle and mirror. can we make a
+       check box on there for GUEST SLEEPER and make it funny". light-hive-server 1.42.0's guest_sleeper: the Squiggle
+       and the Mirror off, and nothing lights them (any theme, DBD too) until it is unticked. -->
+  <section class="guest" id="guestCard" aria-labelledby="guestTitle" hidden>
+    <label class="guestrow"><input type="checkbox" id="guest">
+      <span><b id="guestTitle">😴 GUEST SLEEPER</b>
+        <small id="guestSaid">A man is sleeping in the guest room. Tick this and the Squiggle + Mirror go full blackout: zero photons, zero mood lighting, zero evidence. Opsec-approved.</small></span></label>
+  </section>
 
   <!-- Astra, 2026-11-27: "this thing is still really hard to understand": the presets, the devices and the colours
        first; the finer settings fold away under More settings. The plain-words card above them went on 2026-11-29
@@ -285,7 +293,7 @@ select{font:inherit;font-size:15px;color:var(--ink);background:#101016;border:1p
   </section>
 
   <details class="moreset" id="moreSettings">
-    <summary>More settings: how the lights move, patterns and moments, Govee’s effects, DBD, feel</summary>
+    <summary>More settings: how the lights move, patterns and moments, Govee’s effects, feel</summary>
     <div class="moresetbody">
   <section class="card" aria-labelledby="moveTitle">
     <h2 id="moveTitle">How the lights move</h2>
@@ -310,19 +318,9 @@ select{font:inherit;font-size:15px;color:var(--ink);background:#101016;border:1p
     <datalist id="fxNames"></datalist>
   </section>
 
-  <!-- light-hive-server 1.25.0 (Astra, 2026-11-29: "there needs to be a setting for when I am playing DBD, just a button
-       on there that makes everything dim red, and my key boaed a breathing bright red"; then "bro wwayyy too red"). -->
-  <section class="card" id="dbdCard" aria-labelledby="dbdTitle">
-    <h2 id="dbdTitle">DBD</h2>
-    <p class="hint">The DBD button at the top: every light dim red and the keyboard breathing red. It turns on by itself while Dead by Daylight runs. Turned off, it stays off until the game closes; the next game turns it on again.</p>
-    <!-- 1.26.0 (Astra: "every time I repair a generator, my keyboard lights up all rewardingly", "WANT FULL ROOM AFFECTS
-         FOR WHEN I GET THE SABLE BASEMEN PERK, LITERALLY WHITE RED FLASHING STROBE CRAZY FOR WHEN IM GETTING CHASED"). -->
-    <div class="trybox" id="dbdTryBox" hidden>
-      <span class="hint">Try a game moment’s show: each plays once over DBD’s red, then DBD comes back. Chase strobes until you click it again (90 s at most).</span>
-      <div class="trys" id="dbdTry" role="group" aria-label="Try a game moment’s show"></div>
-    </div>
-    <div class="sliders" id="dbdFeel"></div>
-  </section>
+  <!-- Dead by Daylight's lights (light-hive-server 1.25.0 to 1.33.0: the DBD button, its moments and its eyes) are their
+       own tool since 2026-11-29, dbd-sync (Astra: "this needs to be dbd-sync and its its own tool like spotify-sync"):
+       its tool box on Light Hive's page (apps/rgbee-dbd-sync-20261129.html). This page only says when it is on, since the show waits underneath. -->
 
   <section class="card" aria-labelledby="feelTitle">
     <h2 id="feelTitle">Feel</h2>
@@ -340,11 +338,11 @@ select{font:inherit;font-size:15px;color:var(--ink);background:#101016;border:1p
   <details class="about">
     <summary>More details</summary>
     <dl>
-      <dt>What it is</dt><dd>The storm and Light Hive’s other themes react to whatever Voicemeeter plays (its A-bus meters), so Spotify on the PC drives the lightning. This page holds the spotify-sync show’s settings: start and stop, reset to default and a random mix; a cyan ring on every setting the show uses right now (the others dimmed, with the reason); a box for each device saying which part of the song it follows (kick and bass, bass line, vocals and melody, snares and claps, hi-hats and cymbals, every beat, the tempo or the song’s sections), how bright it flashes and, in Ping-pong, its side (the Light Strip’s box holds its stretches and what it does without Bluetooth: its own Govee music mode, the show through Govee’s cloud, or dark; the mouse pad is only the metronome, and its box shows it ticking; a Govee light’s box says when it runs one of Govee’s own effects), and the APC64’s look (changing with the song, bars, drums, steps, session or a snake); the DBD button (every light dim red and the keyboard breathing red; by itself while Dead by Daylight runs) and, in its box under More settings, a Try button for each game moment’s show (the round start, a generator, a reward, an achievement, Sable’s perk, the exit gates powered, a gate opened, a totem cleansed, an escape, a chase); presets (Black spots first, then Synesthesia, Patterns with the song and Song structure); four colour boxes (synesthesia, colour groups, the palette, part colours) with the one in use ringed; and, under More settings, everything else: Govee’s own effects (which Govee lights run effects from the Govee app at drops, rainbow moments and new phrases, for how long, how bright, and which effects), the wall line (changing with the music’s pace, or segments, wave, chase, fill, halves, stack, comet, snake or roll), the keyboard’s picture (changing with the song, ripple, sparkle, sweep, gradient, chase, fill, halves, comet, snake, roll or solid; no bars), one-colour moments, colours that slow down when calm, rainbows at drops or new sections, colour scaling, the song colour converter (each song its own colours), how many colours the room shares each section, white strobes on drops and hard kicks, flash, base and hold, how many beats it finds and the shortest gap. The live view shows the song playing and its colours, the notes it hears, its BPM, sections, drops and accents, the mouse pad’s metronome, the five parts (each with the hits it has counted since the server started), the 15-section line and what the show is doing now (its pace, the strip’s and keyboard’s patterns, the room’s colours, the Squiggle and the APC64).</dd>
+      <dt>What it is</dt><dd>The storm and Light Hive’s other themes react to whatever Voicemeeter plays (its A-bus meters), so Spotify on the PC drives the lightning. This page holds the spotify-sync show’s settings: start and stop, reset to default and a random mix; a cyan ring on every setting the show uses right now (the others dimmed, with the reason); a box for each device saying which part of the song it follows (kick and bass, bass line, vocals and melody, snares and claps, hi-hats and cymbals, every beat, the tempo or the song’s sections), how bright it flashes and, in Ping-pong, its side (the Light Strip’s box holds its stretches and what it does without Bluetooth: its own Govee music mode, the show through Govee’s cloud, or dark; the mouse pad is only the metronome, and its box shows it ticking; a Govee light’s box says when it runs one of Govee’s own effects), and the APC64’s look (changing with the song, bars, drums, steps, session or a snake); presets (Black spots first, then Synesthesia, Patterns with the song and Song structure); four colour boxes (synesthesia, colour groups, the palette, part colours) with the one in use ringed; and, under More settings, everything else: Govee’s own effects (which Govee lights run effects from the Govee app at drops, rainbow moments and new phrases, for how long, how bright, and which effects), the wall line (changing with the music’s pace, or segments, wave, chase, fill, halves, stack, comet, snake or roll), the keyboard’s picture (changing with the song, ripple, sparkle, sweep, gradient, chase, fill, halves, comet, snake, roll or solid; no bars), one-colour moments, colours that slow down when calm, rainbows at drops or new sections, colour scaling, the song colour converter (each song its own colours), how many colours the room shares each section, white strobes on drops and hard kicks, flash, base and hold, how many beats it finds and the shortest gap. The live view shows the song playing and its colours, the notes it hears, its BPM, sections, drops and accents, the mouse pad’s metronome, the five parts (each with the hits it has counted since the server started), the 15-section line and what the show is doing now (its pace, the strip’s and keyboard’s patterns, the room’s colours, the Squiggle and the APC64).</dd>
       <dt>How it works</dt><dd>Press Start the show and play something on Spotify on this PC. The device boxes at the top say which part of the song each device follows: the kick and bass, the bass line, vocals and melody, snares and claps, hi-hats and cymbals, every beat, the tempo or the song’s sections. Song structure gives each device its job (the wall line the hard hits, snares and kick; Squiggle, the mic and the headset the vocals; the keyboard the hats in ripples, the mouse pad an even metronome, the Mirror the sections) and each part its own colour family. Synesthesia colours each part by the notes it hears, in rainbow order through the scale (C red, D orange, E yellow, F green, G cyan, A blue, B violet, the sharps between) and paler as the melody sits higher, after the pitch-class synesthesia studies Paper Girl’s chromesthesia quiz cites (Itoh et al. 2017; Ward, Huckstep and Tsakanikos 2006). Patterns with the song lets the wall line and the keyboard change pattern with the music’s pace: calm stretches roll slowly, steady ones flash on the hits, loud ones and drops snake, comet and chase. The room shares a few colours each section, colours hold longer when it’s calm, now and then the whole room goes one colour, and a rainbow runs through every light at a drop. The APC64’s pads show the bars. Pick a preset or change any setting: it goes to the lights straight away and is saved on the PC. In Pulse every light sits dark (or at Base) and flashes on its own part’s hits; White patterns does it in white, to learn the patterns first. The live view shows what the server hears: the song’s tempo in the dot, its sections, drops and accents, the five parts (a part’s bar lights up on its hits), the line from the lowest to the highest notes, and what the show is doing now (the pace, the strip’s and the keyboard’s patterns, the room’s colours, the Squiggle and the APC64).</dd>
       <dt>Where it comes from</dt><dd>Light Hive’s server on this PC (findastra/rgbee <code>server/</code>, light-hive-server 1.5.0 and later; findastra/rgbee#17, not merged yet). It hears Windows’ loopback of the default speakers (Voicemeeter Input on this PC, where Spotify plays), splits the sound into bands and finds the beats. Nothing is recorded or saved. The APC64’s pads are lit through its DAW port (the protocol from github.com/esazhin/apc64-control, not Akai’s); the server hands the APC64 back to Ableton whenever the show stops. Only your PC’s copy of this page reaches it; the live site only previews.</dd>
       <dt>Your rules</dt><dd>2026-11-27: every beat changes the colour, parts of the line answer different parts of the sound, the line is the wave length, lots of settings to experiment with, solid blocks; dim lighting with bright flashes on the beats, one colour across larger sections, plain white to learn the patterns; more patterns and longer runs, sometimes only one colour; colours that slow down in some stretches and fit together; no bars on the keyboard (they’re on the APC64 now); snakes, rainbows and gradual rolls; the mouse pad just the tempo; more than one colour on the Squiggle. Fast strobing is on by your choice: you lifted Light Hive’s flash limit for your own room on 2026-11-27 (it was three a second, then six), so the lights can change every 40 ms. This page’s own preview changes about eight times a second at most, and a lit bar stays on at least 170 ms, and nothing on it moves when your computer asks for less motion.</dd>
-      <dt>While it runs</dt><dd>From light-hive-server 1.25.0 the show runs only while this page is open (this page keeps a line open to the server, on screen or not). Close it, or press Stop, and each light goes back to its own app: Razer to Synapse, the keyboard to iCUE, the Govee lights to how they were. DBD comes first: while it’s on, the show waits underneath.</dd>
+      <dt>While it runs</dt><dd>From light-hive-server 1.25.0 the show runs only while this page is open (this page keeps a line open to the server, on screen or not). Close it, or press Stop, and each light goes back to its own app: Razer to Synapse, the keyboard to iCUE, the Govee lights to how they were. Dead by Daylight’s lights come first: while dbd-sync (their own tool since 2026-11-29, <a href="pet-programs/rgbee-20261018.html#dbd-sync-tool" target="_top">its tool box on Light Hive’s page</a>) is on, the show waits underneath.</dd>
       <dt>Not built yet</dt><dd>The Startup Star starts the server at sign-in (hub #460), but the show doesn’t come back on after a restart (your settings do). Music playing on another device can’t be heard: pick this PC in Spotify Connect. MSI’s lights aren’t reached yet.</dd>
     </dl>
   </details>
@@ -469,15 +467,8 @@ const FX_BRIGHTS = [[0, 'Like each light'], [10, 'Very dim'], [25, 'Dim'], [50, 
 // starting ones. A name may be the start of one ("Electro Dance" finds Electro Dance-A to -E).
 const GOVEE = { music: ['Energic', 'Rhythm', 'Spectrum', 'Rolling', 'Separation', 'Hopping', 'PianoKeys', 'Fountain', 'DayAndNight', 'Sprouting', 'Shiny'],
   lights: ['squiggle', 'mirror', 'strip'], scenes: {}, fxMusic: [] };
-// DBD's game moments (light-hive-server 1.26.0, options.dbd_moments): their names here. How each show looks is the
-// server's and still changing (Astra, 2026-11-29: white and red for the everyday ones, colour only for the big ones),
-// so the page doesn't describe it. A moment the server adds later gets a button under its own name. Chase is a toggle
-// (chase, then chase-end).
-const MOMENTS = [['start', 'Round start'], ['gen', 'Generator'], ['reward', 'Reward'], ['achievement', 'Achievement'], ['perk', 'Sable’s perk'],
-  ['endgame', 'Exit gates powered'], ['gate', 'Gate opened'], ['totem', 'Totem cleansed'], ['escape', 'Escape'],
-  ['chase', 'Chase', 'Strobes until you click it again (90 s at most).']];
-let momentSig = '';
-const DBD_KEYS = ['dbd', 'dbd_brightness', 'dbd_peak', 'dbd_breath_s'];
+// dbd-sync's settings (its own page since 2026-11-29): known here, so they never show under More from the server.
+const DBD_KEYS = ['dbd', 'dbd_brightness', 'dbd_peak', 'dbd_breath_s', 'dbd_eyes', 'dbd_off'];
 const GOVEE_KEYS = ['strip_cloud', 'strip_music', 'govee_fx', 'govee_fx_lights', 'govee_fx_beats', 'govee_fx_every', 'govee_fx_brightness', 'govee_fx_loud', 'govee_fx_calm', 'govee_fx_rainbow'];
 const spaced = (v) => String(v).replace(/^music:\s*/i, '').replace(/([a-z])([A-Z])/g, '$1 $2');   // "music:DayAndNight" → "Day And Night"
 // Which kind of hit each part counts (1.22.0, options.part_kinds), for live.hit_stages.
@@ -536,11 +527,7 @@ const FEEL = [['brightness', 'Brightness', 5, 100, 1, '%', ''],
   ['contrast', 'Contrast', 1, 10, 1, '', 'Higher makes quiet and loud look further apart.'],
   // Govee's own effects (1.23.0), in their own box.
   ['govee_fx_beats', 'Each for', 4, 64, 4, ' beats', 'How long an effect runs at a moment before the show takes the light back.', 'goveeFeel'],
-  ['govee_fx_every', 'One every', 1, 8, 1, ' phrases', 'How many new phrases between effects; a drop or a rainbow moment always gets one.', 'goveeFeel'],
-  // DBD (1.25.0), in its own box.
-  ['dbd_brightness', 'Room red', 1, 50, 1, '%', 'How bright the dim red is on every light but the keyboard.', 'dbdFeel'],
-  ['dbd_peak', 'Breath peak', 10, 100, 1, '%', 'How bright the keyboard’s red gets at the top of each breath (it rests at 8%).', 'dbdFeel'],
-  ['dbd_breath_s', 'Breath', 2, 12, 1, ' s', 'How long one breath of the keyboard takes.', 'dbdFeel']];
+  ['govee_fx_every', 'One every', 1, 8, 1, ' phrases', 'How many new phrases between effects; a drop or a rainbow moment always gets one.', 'goveeFeel']];
 // light-hive-server's own starting settings (1.14.0's device jobs and colour families, 1.20.0's patterns): each device a
 // job, each part a colour family, the patterns changing with the song.
 const GROUPS = { bass: ['#ff0040', '#ff2bd6'], 'low-mid': ['#ff2bd6', '#ff0040'], mid: ['#9e00ff', '#6a2bff'], 'high-mid': ['#00e5ff', '#2bffd5'],
@@ -556,7 +543,6 @@ const DEFAULTS = { mode: 'pulse', line: 'auto', scale: 'blocks', colors_by: 'gro
   strip_cloud: 'music', strip_music: 'Rhythm', govee_fx: 'moments', govee_fx_lights: ['squiggle', 'mirror'], govee_fx_beats: 16, govee_fx_every: 2, govee_fx_brightness: 0,
   govee_fx_loud: ['Electro Dance', 'Poppin', 'Disco', 'Dance Party', 'Fireworks', 'Party', 'Crazy', 'Rush', 'Energetic', 'Flash'],
   govee_fx_calm: ['Aurora', 'Flow', 'Meteor', 'Wave', 'Deep sea', 'Starry Sky'], govee_fx_rainbow: ['Rainbow-B', 'Rainbow'],
-  dbd_brightness: 3, dbd_peak: 35, dbd_breath_s: 4,
   assign: { strip: 'bass', mirror: 'section', squiggle: 'mid', keyboard: 'treble', razer: 'mid', mousepad: 'tempo' },
   side: { strip: 'A', keyboard: 'A', mirror: 'B', squiggle: 'B', razer: 'B', mousepad: 'A' } };
 // A preset's assign or side names only the lights it changes; the others keep theirs.
@@ -697,7 +683,7 @@ async function post(turn, note) {
 }
 // Settings the server has and this page has no words for (it keeps learning new ones): a list when the server offers
 // its choices, a number box for a number. They go to the server as they are; it checks and limits every value.
-const KNOWN = new Set([...CHOICE_KEYS, 'segments', 'groups', 'song_colors', 'palette', 'band_colors', 'assign', 'side', 'light_brightness', ...FEEL.map((f) => f[0]), ...GOVEE_KEYS, ...DBD_KEYS]);
+const KNOWN = new Set([...CHOICE_KEYS, 'segments', 'groups', 'song_colors', 'palette', 'band_colors', 'assign', 'side', 'light_brightness', 'guest_sleeper', ...FEEL.map((f) => f[0]), ...GOVEE_KEYS, ...DBD_KEYS]);
 // The settings the running server has: a control for a newer setting stays hidden until the server has it.
 let serverKeys = new Set(), gateSig = '';
 function gate() {
@@ -708,7 +694,6 @@ function gate() {
   for (const b of document.querySelectorAll('.brightctl')) b.hidden = !has('light_brightness') || !serverKeys.size;
   $('pick-strip_music').closest('label').hidden = !has('strip_music');
   $('goveeCard').hidden = !has('govee_fx');
-  $('dbdCard').hidden = !has('dbd'); $('dbd').hidden = !serverKeys.has('dbd');   // the button needs the running server
   tell();
 }
 // The server's own note colours (1.21.0, options.note_colors: 12 colours, C to B), so the key can't drift from the lights.
@@ -740,13 +725,15 @@ function more(r) {
   }
   for (const [k] of list) { const c = $('more-' + k); if (c && document.activeElement !== c && !(k in pending)) c.value = String(st[k]); }
 }
+let dbdTheme = false;   // dbd-sync picked as the theme (light-hive-server 1.34.0)
 function take(r, withSettings) {
-  on = !!r.on; live = r.live && typeof r.live === 'object' ? r.live : null;
+  on = !!r.on; dbdTheme = r.theme === 'dbd-sync'; live = r.live && typeof r.live === 'object' ? r.live : null;
   if (r.settings && typeof r.settings === 'object') serverKeys = new Set(Object.keys(r.settings));
+  drawGuest(r.settings && r.settings.guest_sleeper);
   const pk = r.options && r.options.part_kinds && typeof r.options.part_kinds === 'object' ? r.options.part_kinds : {};
   for (const p of Object.keys(KINDS)) if (typeof pk[p] === 'string' && pk[p].length <= 24) KINDS[p] = pk[p];
   if (learnGovee(r.options)) { goveeOptions(); S = clean(S); if (!withSettings) fill(); }
-  holdWatch(); learnMoments(r.options);
+  holdWatch();
   const nc = r.options && Array.isArray(r.options.note_colors) && r.options.note_colors.length === 12 && r.options.note_colors.every(isHex) ? r.options.note_colors.map((c) => c.toLowerCase()) : null;
   if (JSON.stringify(nc) !== JSON.stringify(serverNotes)) { serverNotes = nc; noteKey(); }
   more(r); gate();
@@ -770,25 +757,6 @@ function holdWatch() {
   if (watch && watchAt === HELPER && watch.readyState !== 2) return;
   if (watch) watch.close();
   watchAt = HELPER; watch = new EventSource(HELPER + '/sync/watch');
-}
-
-// The Try buttons, one per moment the server offers (chase-end is the Chase button's second click).
-function learnMoments(op) {
-  const list = op && Array.isArray(op.dbd_moments) ? op.dbd_moments.filter((m) => typeof m === 'string' && /^[a-z][a-z-]{0,23}$/.test(m) && m !== 'chase-end').slice(0, 16) : [];
-  const sig = list.join();
-  if (sig === momentSig) return; momentSig = sig;
-  const box = $('dbdTry'); box.replaceChildren(); $('dbdTryBox').hidden = !list.length;
-  for (const m of list) {
-    const [, name, what] = MOMENTS.find((x) => x[0] === m) || [m, m.charAt(0).toUpperCase() + m.slice(1).replace(/-/g, ' ')];
-    const b = el('button', 'chip try', name); b.type = 'button'; b.dataset.moment = m; b.setAttribute('aria-pressed', 'false'); if (what) b.title = what;
-    b.addEventListener('click', async () => {
-      const d = dbdNow(), send = m === 'chase' && d && d.chasing ? 'chase-end' : m;
-      const r = await ask('/dbd/moment', { moment: send });
-      said(r && typeof r.said === 'string' ? r.said.slice(0, 160) : offline());
-    });
-    box.append(b);
-  }
-  tell();
 }
 
 // The server's Govee lists: the strip's music modes, the lights that can run effects, each light's effects as Govee's
@@ -1394,25 +1362,16 @@ function drawLive() {
   } else { metro.classList.remove('go'); metro.dataset.gap = ''; }
   const pn = $('padNow');
   const dbd = dbdNow();
-  if (pn) pn.textContent = mOn ? '' : !online ? 'Not ticking: Light Hive’s server isn’t answering.' : dbd && dbd.lights ? 'Not ticking: DBD is on.' : !on ? 'Not ticking: the show is off.'
+  if (pn) pn.textContent = mOn ? '' : !online ? 'Not ticking: Light Hive’s server isn’t answering.' : (dbd && dbd.lights) || dbdTheme ? 'Not ticking: dbd-sync is on.' : !on ? 'Not ticking: the show is off.'
     : S.mode !== 'pulse' ? 'Not ticking: the metronome runs only in Pulse (the presets in the first row).'
     : live && !live.hearing ? 'Not ticking: nothing is playing on this PC.' : 'Not ticking yet: it starts once it has the song’s beat.';
-  // DBD (1.25.0): the button is lit while DBD shows, and the line under it says why and what a click does.
-  $('dbd').setAttribute('aria-pressed', String(!!(dbd && dbd.lights)));
-  const back = on ? 'the show' : 'each light’s own app';
-  const ds = !dbd ? '' : dbd.lights ? (dbd.setting === 'on' ? 'DBD is on (you turned it on). Click DBD to go back to ' + back + '.'
-      : 'DBD is on by itself: Dead by Daylight is running. Click DBD to go back to ' + back + ' until the game closes.') + (on ? ' The show waits underneath.' : '')
-    : dbd.setting === 'off' && dbd.game ? 'DBD is off for this game; the next game turns it on again.' : '';
-  $('dbdSaid').textContent = ds; $('dbdSaid').hidden = !ds;
-  { const box = $('dbdTryBox'), lit = !!(dbd && dbd.lights);
-    for (const b of document.querySelectorAll('#dbdTry [data-moment]')) {
-      const m = b.dataset.moment, chasing = !!(dbd && dbd.chasing === true);
-      b.setAttribute('aria-pressed', String(m === 'chase' ? chasing : !!(dbd && dbd.moment === m)));
-      if (m === 'chase') b.textContent = chasing ? 'End the chase' : 'Chase';
-    }
-    box.classList.toggle('unused', !lit);
-    let w = box.querySelector(':scope > .why'); if (!w) { w = el('span', 'why'); box.append(w); }
-    w.textContent = lit ? '' : 'Not now: the shows play only while DBD is on (the DBD button at the top).'; }
+  // dbd-sync (its own tool since 2026-11-29): while it is on, a line says so and where its controls are.
+  { const ds = $('dbdSaid'), lit = !!(dbd && dbd.lights) || !!(live && dbdTheme);
+    ds.hidden = !lit; ds.replaceChildren();
+    if (lit) {
+      const a = el('a', null, 'dbd-sync’s tool box'); a.href = 'pet-programs/rgbee-20261018.html#dbd-sync-tool'; a.target = '_top';
+      ds.append(document.createTextNode('Dead by Daylight’s lights are on' + (on ? ': the show waits underneath. ' : '. ') + 'Their controls are in '), a, document.createTextNode(' on Light Hive’s page.'));
+    } }
   // The Light Strip's own line says how it is reached now: on Govee's cloud it is a second behind and slow to stop.
   const sn = $('note-strip');
   if (sn) sn.textContent = !stripCloud() ? 'H619E · 15 sections over Bluetooth' : 'H619E · Bluetooth isn’t connected, so ' + stripAway();
@@ -1465,19 +1424,26 @@ calm.addEventListener('change', loop);
 document.addEventListener('visibilitychange', loop);
 $('refresh').addEventListener('click', look);
 $('power').addEventListener('click', () => post(!on));
-// DBD: lit, a click turns it off (until the game closes); dark, a click turns it on.
-$('dbd').addEventListener('click', () => {
-  const d = dbdNow(), lit = !!(d && d.lights);
-  pending.dbd = lit ? 'off' : 'on';
-  post(null, lit ? 'DBD off' + (d && d.game ? ' until the game closes' : '') + ': ' + (on ? 'back to the show.' : 'each light goes back to its own app (the show is off).')
-    : 'DBD on: every light dim red, the keyboard breathing red.');
+// Guest sleeper (light-hive-server 1.42.0): the Squiggle and the Mirror stay dark while it is ticked.
+const GUEST_AWAKE = $('guestSaid').textContent;
+let guestAt = 0;
+function drawGuest(v) {
+  $('guestCard').hidden = typeof v !== 'boolean';
+  if (typeof v !== 'boolean' || Date.now() - guestAt < 1500) return;   // a click still on its way wins
+  $('guest').checked = v; $('guestCard').classList.toggle('asleep', v);
+  $('guestSaid').textContent = v ? '🤫 Quiet hours, boys. Squiggle + Mirror are dark and staying dark until you untick this. Sleep tight, king. 👑' : GUEST_AWAKE;
+}
+$('guest').addEventListener('change', () => {
+  const v = $('guest').checked; guestAt = 0; drawGuest(v); guestAt = Date.now();
+  pending.guest_sleeper = v;
+  post(null, v ? 'Lights out, handsome. 😴 The Squiggle and the Mirror are off, and nothing turns them back on.' : 'Rise and shine, king. 👑 The Squiggle and the Mirror are back in the show.');
 });
 // Reset to default: light-hive-server's own starting settings, keeping her brightness (she has turned the flash down
 // twice: "too bright").
 $('defaults').addEventListener('click', () => {
   // Every brightness stays hers (Astra after 1.21.0: "make dimmer"): Brightness, Flash, Base, each light's, Between hits
-  // Govee's effects' and DBD's.
-  const { brightness, flash, base, light_brightness, bed, govee_fx_brightness, dbd_brightness, dbd_peak, ...rest } = DEFAULTS;
+  // Govee's effects'. dbd-sync's settings are on its own page.
+  const { brightness, flash, base, light_brightness, bed, govee_fx_brightness, ...rest } = DEFAULTS;
   for (const k of [...GOVEE_KEYS, ...DBD_KEYS]) if (serverKeys.size && !serverKeys.has(k)) delete rest[k];
   S = clean({ ...S, ...rest }); Object.assign(pending, pick(S, Object.keys(rest))); fill(); drawLive();
   post(null, 'Back to the starting settings (every brightness stays as you set it).');
