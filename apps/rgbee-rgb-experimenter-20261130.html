@@ -1,0 +1,465 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>rgb-experimenter · Light Hive</title>
+<!-- Light Hive's rgb-experimenter tool, in its own tool box on Light Hive's page next to dbd-sync, and made to look like
+     it (Astra, 2026-11-30: "make another tool called rgb-experimenter and its just like the list of lights we made for
+     the DBD tool, but its organized per device and lists stuff below, I want to try to make new patterns. Can you pre
+     load it with patterns you get from govee, or corsair for keyboard, etc."; then "this is supposed to be a tool that
+     looks almost identical to the dbd-sync ... it goes on Light Hive as a tool"). Like every tool that works on the pet
+     program page (PET-PROGRAM-FRAMEWORK.md: no inline code on pet program pages), this file is what the tool box holds.
+     The same stage as dbd-sync (dot, Start, Stop) and the same chart: one numbered row per light with its pattern, its
+     round, an On box and Test; Edit opens the row's editor (kind, colours, speed, brightness, a moving preview) and,
+     below it, that device's ready-made patterns (modelled on iCUE's, Synapse's and Govee's effects) and, on the Govee
+     lights, Govee's own effects by name. Patterns can be saved as hers. Talks to light-hive-server 1.49.0 and later
+     (GET and POST /experiment, the theme "rgb-experimenter"), found the house way like dbd-sync's page; the live site
+     only previews. Server text goes in with textContent. Claude Opus 5.5 (claude-opus-5-5), 2026-11-30. -->
+<style>
+:root{color-scheme:dark;--bg:#050507;--card:rgba(255,255,255,.045);--card-line:rgba(255,255,255,.10);--ink:#f2f5f8;--soft:#c3ccd5;--dim:#9aa6b2;
+  --cyan:#00e5ff;--amber:#ffc23d;--red:#ff2a2a;--pink:#ff2bd6;--c:#ff2bd6}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,'Segoe UI',sans-serif}
+html.in-tool,html.in-tool body{background:transparent}
+main{padding:14px;display:grid;gap:12px;max-width:1100px}
+html.in-tool main{padding:4px 2px 8px}
+html.in-tool .alone{display:none}
+h1{font-size:22px;margin:0}
+h2{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);margin:0;font-weight:600}
+h3{font-size:14px;font-weight:650;margin:0;color:var(--ink)}
+p{margin:0}
+a{color:var(--cyan)}
+button{font:inherit;cursor:pointer;color:var(--ink)}
+[hidden]{display:none!important}
+.chip{font-size:14px;display:inline-flex;align-items:center;gap:7px;border-radius:999px;padding:5px 12px;
+  border:1px solid var(--card-line);background:rgba(255,255,255,.03)}
+.chip:hover{border-color:rgba(255,255,255,.28)}
+.chip[aria-pressed=true]{border-color:var(--red);background:rgba(255,20,20,.16);color:#ffd6d6;box-shadow:0 0 0 2px var(--red),0 0 14px rgba(255,20,20,.4)}
+.chip.end{color:var(--soft);border-style:dashed}
+.why{color:var(--amber);font-size:12px;line-height:1.25;display:block}
+.why:empty{display:none}
+.unused>:not(.why){opacity:.4}
+.quiet{font-size:14px;border-radius:999px;padding:6px 14px;border:1px solid var(--card-line);background:transparent;color:var(--soft)}
+.quiet:hover{color:var(--ink);border-color:rgba(255,255,255,.28)}
+.go{font-weight:700;border:0;border-radius:999px;padding:9px 20px;background:var(--c);color:#050507;
+  box-shadow:0 0 18px color-mix(in srgb,var(--c) 55%,transparent)}
+.go[aria-checked=true]{background:transparent;color:var(--ink);border:2px solid var(--c)}
+.said{min-height:1.5em;color:var(--cyan);font-size:15px}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+button:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+
+/* The stage: a red dot that glows while dbd-sync is on, the switch, and what is happening now. */
+.stage{display:grid;grid-template-columns:auto 1fr;gap:10px 16px;align-items:center;padding:12px 14px;border-radius:18px;background:var(--card);border:1px solid var(--card-line)}
+.dot{width:96px;height:96px;border-radius:50%;background:var(--c);box-shadow:0 0 0 4px rgba(255,255,255,.06),0 0 36px color-mix(in srgb,var(--c) 70%,transparent);
+  display:grid;place-items:center;text-align:center;color:#050507;font-weight:700;font-size:13px;line-height:1.15;padding:6px;overflow-wrap:anywhere}
+.stage.off .dot{background:#2c333a;box-shadow:0 0 0 4px rgba(255,255,255,.06);color:var(--dim)}
+.side{display:grid;gap:6px;min-width:0}
+.hear{color:var(--soft);font-size:15px}
+.hear.red{color:#ff9d9d}
+.hear.no{color:var(--amber)}
+
+.guest{padding:10px 14px;border-radius:16px;border:1px solid rgba(255,43,214,.45);background:linear-gradient(90deg,rgba(158,0,255,.14),rgba(255,43,214,.08));box-shadow:0 0 14px rgba(255,43,214,.15)}
+.guest.asleep{border-color:rgba(0,229,255,.25);background:#07070c;box-shadow:none}
+.guestrow{display:flex;gap:10px;align-items:flex-start;cursor:pointer}
+.guestrow input{width:22px;height:22px;flex:none;margin-top:1px;accent-color:#ff2bd6}
+.guestrow b{display:block;letter-spacing:.08em;color:#ff2bd6}.guest.asleep .guestrow b{color:var(--cyan)}
+.guestrow small{display:block;color:var(--soft);font-size:13px;line-height:1.35}
+.card{padding:12px 14px;border-radius:16px;background:var(--card);border:1px solid var(--card-line);display:grid;gap:8px}
+.hint{color:var(--dim);font-size:12.5px;line-height:1.3}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.switch{display:grid;gap:2px;color:var(--soft);font-size:14px}
+.switch input{width:18px;height:18px;vertical-align:-3px;accent-color:var(--red);margin-right:6px}
+.eyes{display:grid;gap:3px}
+.chartwrap{overflow-x:auto}
+table.chart{width:100%;border-collapse:collapse;font-size:14px}
+.chart th{text-align:left;color:var(--dim);font-weight:600;font-size:12px;letter-spacing:.06em;text-transform:uppercase;padding:4px 6px;border-bottom:1px solid var(--card-line)}
+.chart td{padding:4px 6px;border-bottom:1px solid rgba(255,255,255,.05);color:var(--soft);vertical-align:middle}
+.chart td.n{color:var(--dim);font-variant-numeric:tabular-nums;width:2.5em}
+.chart td.name{color:var(--ink)}
+.chart tr[aria-current=true] td{background:rgba(255,20,20,.12)}
+.chart tr.off td.name,.chart tr.off td.kind,.chart tr.off td.len{opacity:.45}
+.chart input{width:18px;height:18px;accent-color:var(--red);margin:0}
+.chart .tests{display:flex;flex-wrap:wrap;gap:4px}
+.chart .chip{font-size:12.5px;padding:2px 10px}
+.kind i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:2px;vertical-align:-1px;border:1px solid #ffffff33}
+.kind .red{background:#ff2a2a}.kind .white{background:#fff}.kind .green{background:#00ff4c}.kind .blue{background:#2b5bff}
+.kind .aqua{background:radial-gradient(circle at 30% 30%,#fff 0 18%,transparent 24%),radial-gradient(circle at 72% 68%,#fff 0 12%,transparent 18%),#00e5ff}
+.kind .blocks{background:linear-gradient(90deg,#ff2a2a 0 25%,#000 25% 33%,#ff2a2a 33% 58%,#000 58% 66%,#000 66%)}
+.kind .rainbow{background:conic-gradient(#ff2a2a,#ff8a00,#ffe600,#00e04c,#2b6bff,#b23cff,#ff4fc8,#ff2a2a)}
+.sliders{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:2px 10px}
+.slider{display:grid;grid-template-columns:7.5em 1fr 4.2em;align-items:center;gap:0 8px;color:var(--soft);font-size:14px;padding:5px 8px}
+.slider input{width:100%;accent-color:var(--red)}
+.slider output{text-align:right;color:var(--ink);font-variant-numeric:tabular-nums}
+.slider .hint{grid-column:1/-1;margin-top:-3px}
+
+/* More details: the same lines as every panel on the pet program page. */
+.about{color:var(--soft);font-size:15px}
+.about summary{cursor:pointer;width:fit-content;list-style:none;display:flex;align-items:center;gap:8px;color:var(--ink)}
+.about summary::-webkit-details-marker{display:none}
+.about summary::before{content:"";width:0;height:0;border-left:9px solid var(--cyan);border-top:6px solid transparent;border-bottom:6px solid transparent}
+.about[open] summary::before{transform:rotate(90deg)}
+.about dl{margin:10px 0 0 18px;display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 14px}
+.about dt{color:var(--ink);font-weight:600}
+.about dd{margin:0}
+@media (max-width:560px){.stage{grid-template-columns:1fr;justify-items:center}.side{width:100%}.about dl{grid-template-columns:1fr}.about dd{margin-bottom:6px}
+  .slider{grid-template-columns:6.5em 1fr 3.8em}}
+/* Smooth, never sudden: only when the computer doesn't ask for less motion. */
+@media (prefers-reduced-motion:no-preference){.dot,.go{transition:background-color .3s,box-shadow .3s}.about summary::before{transition:transform .15s}}
+
+/* rgb-experimenter's own lines, on top of dbd-sync's look: a light's name with how it is reached under it, the Edit row
+   under each light (preview, editor, its ready-made patterns), and pink where dbd-sync is red. */
+.chip[aria-pressed=true]{border-color:var(--pink);background:rgba(255,43,214,.14);color:#ffe0f7;box-shadow:0 0 0 2px var(--pink),0 0 14px rgba(255,43,214,.35)}
+.chart input{accent-color:var(--pink)}
+.chart tr[aria-current=true] td{background:rgba(255,43,214,.10)}
+.chart td.name .sub{display:block;color:var(--dim);font-size:12px}
+.chart tr.more td{background:rgba(255,255,255,.02);padding:10px 10px 12px}
+.chart tr.more td.kind{opacity:1}
+.editwrap{display:grid;gap:8px;max-width:720px}
+canvas.preview{width:100%;height:30px;border-radius:8px;background:#000;display:block;border:1px solid var(--card-line)}
+.edit{display:grid;grid-template-columns:6.5em 1fr;gap:6px 10px;align-items:center;font-size:14px;color:var(--soft)}
+.edit select{background:#11131a;border:1px solid var(--card-line);border-radius:8px;padding:4px 6px;color:var(--ink);font:inherit;min-width:0}
+.rangebox{display:grid;grid-template-columns:1fr 4.2em;gap:8px;align-items:center}
+.rangebox input{width:100%;accent-color:var(--pink)}
+.rangebox output,.val{text-align:right;color:var(--ink);font-variant-numeric:tabular-nums}
+.val{text-align:left}
+.cols{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.cols input[type=color]{width:34px;height:26px;border:1px solid var(--card-line);border-radius:6px;background:none;padding:0}
+.cols button{font-size:13px;border:1px solid var(--card-line);background:transparent;border-radius:6px;padding:1px 8px;color:var(--soft)}
+h3.below{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--dim);font-weight:600;margin-top:4px}
+.chip .sw{display:inline-block;width:22px;height:11px;border-radius:3px;border:1px solid #ffffff33}
+.chips.scroll{max-height:200px;overflow:auto}
+input.find{width:100%;background:#11131a;border:1px solid var(--card-line);border-radius:8px;padding:4px 8px;color:var(--ink);font:inherit}
+</style>
+</head>
+<body>
+<main>
+  <header class="alone"><h1>rgb-experimenter</h1></header>
+
+  <section class="stage off" id="stage" aria-label="rgb-experimenter and what it is doing">
+    <div class="dot" id="dot" aria-hidden="true"><span id="dotSaid">off</span></div>
+    <div class="side">
+      <div class="row">
+        <button class="go" id="power" type="button" role="switch" aria-checked="false">Start rgb-experimenter</button>
+        <button class="quiet" id="toAll" type="button" title="The pattern you last edited goes on every light">Same on every light</button>
+        <button class="quiet" id="clearAll" type="button">Clear every light</button>
+      </div>
+      <p class="hear" id="state" role="status">Off: every light is on its own app.</p>
+    </div>
+  </section>
+  <p class="said" id="said" role="status"></p>
+
+  <!-- The chart (Astra, 2026-11-30: "just like the list of lights we made for the DBD tool, but its organized per device
+       and lists stuff below"): one numbered row per light, with its pattern, speed, an On box and Test; Edit opens the
+       row's own editor and, below it, that device's ready-made patterns (and Govee's own effects on the Govee lights). -->
+  <section class="card" id="lightsCard" aria-labelledby="lightsTitle">
+    <h2 id="lightsTitle">The lights</h2>
+    <p class="hint">Each row is one light with its own pattern. Tick On and it plays while rgb-experimenter is on; untick it and that light is left alone. Edit opens the pattern and the ready-made ones under it. Dead by Daylight still wins while the game runs.</p>
+    <div class="tests"><button type="button" class="chip" id="allOn">Select all</button><button type="button" class="chip" id="allOff">Select none</button></div>
+    <div class="chartwrap"><table class="chart" id="chart">
+      <thead><tr><th scope="col">#</th><th scope="col">Light</th><th scope="col">Pattern</th><th scope="col">Round</th><th scope="col">On</th><th scope="col">Test</th></tr></thead>
+      <tbody id="chartRows"></tbody>
+    </table></div>
+    <span class="why" id="why"></span>
+  </section>
+
+  <section class="card" aria-labelledby="mineTitle">
+    <h2 id="mineTitle">My patterns</h2>
+    <div class="chips" id="mine"></div>
+    <p class="hint" id="mineHint">Save one from any light’s Edit (Save as mine) and it shows here; tap it to put it on the light you last edited.</p>
+  </section>
+
+  <details class="about">
+    <summary>More details</summary>
+    <dl>
+      <dt>What it is</dt><dd>Light Hive’s place to try new light patterns, one light at a time: the Corsair keyboard, the Razer mic and headset, the Razer mousepad, the Squiggle, the Light Strip, the Mirror and the APC64’s pads. Each row has its own pattern, a moving preview, and the ready-made patterns for that device under it.</dd>
+      <dt>The kinds</dt><dd>Static, breathe, blink, strobe, cycle (through your colours), rainbow, wave (your colours moving across the light), rainbow wave, scanner (a bar going back and forth), rain (twinkles on a dark base), fire, lightning, split (two halves swapping) and ripple (rings from the middle). The keyboard, the APC64 and, over Bluetooth, the Light Strip and Squiggle draw the moving kinds across their LEDs; the others show one colour at a time.</dd>
+      <dt>Ready-made</dt><dd>Modelled on each brand’s own effects: iCUE’s Rainbow Wave, Color Wave, Color Shift, Color Pulse, Visor, Rain and Spiral Rainbow for the keyboard; Synapse’s Spectrum Cycling and Breathing for the Razer lights; Govee’s gradient and breathe for the Govee lights. They are Light Hive’s own drawings of those effects, so you can change them. The Govee lights also list Govee’s own effects by name, read from Govee: those play exactly as Govee made them, inside the light.</dd>
+      <dt>How fast</dt><dd>The keyboard, the Razer lights and the APC64 take about 30 frames a second; the Govee lights over Bluetooth about 10; through Govee’s cloud about one a second, so fast patterns there look slow.</dd>
+      <dt>Not here</dt><dd>MAKIMA (the PC’s own MSI lighting) is not reached by Light Hive yet; its row says so.</dd>
+      <dt>Where it comes from</dt><dd>Light Hive’s server on this PC (findastra/rgbee <code>server/</code>, light-hive-server 1.49.0 and later). Your patterns and what each light was playing are kept in Documents\Astra’s PetOS Data\rgbee\rgb-experimenter-20261130.json. Only your PC’s copy of this page reaches the lights; the live site only previews.</dd>
+      <dt>Your rules</dt><dd>Fast strobing is on by your choice for your own room (2026-11-27). The previews stand still when your computer asks for less motion.</dd>
+    </dl>
+  </details>
+</main>
+<script>
+'use strict';
+const $ = (id) => document.getElementById(id);
+let inTool = false; try { inTool = window.self !== window.top; } catch (e) { inTool = true; }
+if (inTool) document.documentElement.classList.add('in-tool');
+function tell() { if (inTool) try { parent.postMessage({ type: 'tool-panel-height', height: Math.ceil(document.querySelector('main').getBoundingClientRect().height) + 2 }, '*'); } catch (e) {} }
+if (window.ResizeObserver) new ResizeObserver(tell).observe(document.querySelector('main'));
+document.querySelector('.about').addEventListener('toggle', tell);
+
+// Light Hive's server, found the house way (like dbd-sync's page).
+const ON_THIS_PC = location.protocol === 'file:' || /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+const HELPER_DATA = "../../../Astra's PetOS Data/rgbee/light-hive-helper-data.js";
+let HELPER = null, lastFind = 0;
+function findHelper() {
+  lastFind = Date.now();
+  return new Promise((done) => {
+    if (location.pathname.startsWith('/light-hive/')) { HELPER = location.origin; done(); return; }
+    if (!ON_THIS_PC) { HELPER = null; done(); return; }
+    const s = document.createElement('script'); s.src = HELPER_DATA + '?t=' + Date.now();
+    s.onload = () => { s.remove(); const d = window.lightHiveHelper; HELPER = d && d.schema === 'light-hive-helper-v1' && Date.now() - new Date(d.time).getTime() < 60000 && /^http:\/\/(127\.0\.0\.1|localhost):\d+$/.test(d.control) ? d.control : null; done(); };
+    s.onerror = () => { s.remove(); HELPER = null; done(); };
+    document.head.appendChild(s);
+  });
+}
+async function ask(path, body) {
+  if (!HELPER && Date.now() - lastFind > 5000) await findHelper();
+  if (!HELPER) return null;
+  try {
+    const r = await fetch(HELPER + path, body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : {});
+    return await r.json();
+  } catch (e) { HELPER = null; return null; }
+}
+
+const DEVICES = [
+  { id: 'keyboard', name: 'Corsair keyboard', how: 'iCUE, every key', spatial: '2d' },
+  { id: 'razer', name: 'Razer Seiren + Kraken', how: 'Razer Chroma, one colour', spatial: '' },
+  { id: 'mousepad', name: 'Razer mousepad', how: 'Razer Chroma, one colour', spatial: '' },
+  { id: 'squiggle', name: 'Squiggle', how: 'Govee H61A0: 15 sections over Bluetooth', spatial: '1d', govee: true },
+  { id: 'strip', name: 'Light Strip', how: 'Govee H619E: 15 sections over Bluetooth, else Govee’s cloud', spatial: '1d', govee: true },
+  { id: 'mirror', name: 'Mirror', how: 'Govee H6159: one colour', spatial: '', govee: true },
+  { id: 'apc64', name: 'APC64 pads', how: '8 × 8 pads over MIDI', spatial: '2d' },
+  { id: 'makima', name: 'MAKIMA (MSI)', how: 'not reached by Light Hive yet', dead: true } ];
+const TYPES = [['static', 'Static'], ['breathe', 'Breathe'], ['blink', 'Blink'], ['strobe', 'Strobe'], ['cycle', 'Cycle colours'], ['rainbow', 'Rainbow'],
+  ['wave', 'Wave'], ['rainbow-wave', 'Rainbow wave'], ['scanner', 'Scanner'], ['sparkle', 'Rain / twinkle'], ['fire', 'Fire'], ['lightning', 'Lightning'],
+  ['split', 'Split'], ['ripple', 'Ripple'], ['govee-scene', 'Govee’s own effect']];
+const BASE = { type: 'wave', colors: ['#9e00ff', '#ff2bd6', '#00e5ff'], period: 3, bright: 100 };
+let state = { on: false, playing: {}, presets: {}, govee_scenes: {}, mine: [] }, online = false, loadedOnce = false;
+const drafts = {}; let lastEdited = 'keyboard';
+const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+const copy = (p) => JSON.parse(JSON.stringify(p));
+
+// The same drawing as the server's (Experiment.At), for the previews.
+const hex = (h) => { const v = parseInt(h.replace('#', ''), 16); return [v >> 16 & 255, v >> 8 & 255, v & 255]; };
+const mix = (a, b, f) => { f = Math.max(0, Math.min(1, f)); return a.map((v, i) => v + (b[i] - v) * f); };
+const dim = (a, f) => mix([0, 0, 0], a, f);
+function hue(h) { h = ((h % 1) + 1) % 1 * 6; const i = Math.floor(h), f = h - i, q = 1 - f; return ([[1, f, 0], [q, 1, 0], [0, 1, f], [0, q, 1], [f, 0, 1], [1, 0, q]][i]).map((v) => v * 255); }
+function along(cols, u) { if (cols.length === 1) return cols[0]; u = ((u % 1) + 1) % 1 * cols.length; const i = Math.floor(u); return mix(cols[i % cols.length], cols[(i + 1) % cols.length], u - i); }
+const noise = (x, t) => 0.5 + 0.25 * Math.sin(x * 13.1 + t * 7.3) + 0.25 * Math.sin(x * 5.7 - t * 11.9 + Math.sin(t * 3.1));
+function at(p, t, x, y) {
+  const cols = (p.colors.length ? p.colors : ['#9e00ff']).map(hex), a = cols[0], b = cols[1] || [0, 0, 0], period = p.period, ph = t / period;
+  switch (p.type) {
+    case 'breathe': return along(cols, Math.floor(ph) / cols.length).map((v) => v * (0.5 - 0.5 * Math.cos(ph * 2 * Math.PI)));
+    case 'blink': return (ph % 1) < 0.5 ? along(cols, Math.floor(ph) / cols.length) : [0, 0, 0];
+    case 'strobe': return (t % period) < 0.06 ? along(cols, Math.floor(ph) / cols.length) : (cols.length > 1 ? dim(b, 0.08) : [0, 0, 0]);
+    case 'cycle': return along(cols, ph / cols.length);
+    case 'rainbow': return hue(ph);
+    case 'wave': return along(cols, x - ph);
+    case 'rainbow-wave': return hue(x - ph);
+    case 'scanner': { const pos = 0.5 - 0.5 * Math.cos(ph * 2 * Math.PI); return mix(dim(b, 0.15), a, 1 - Math.abs(x - pos) / 0.15); }
+    case 'split': return ((x < 0.5) === ((ph % 1) < 0.5)) ? a : b;
+    case 'ripple': { const r = Math.hypot(x - 0.5, y - 0.5); const w = (((ph - r * 1.5) % 1) + 1) % 1; return mix(dim(b, 0.1), along(cols, Math.floor(ph - r * 1.5) / cols.length), w < 0.15 ? 1 - w / 0.15 : 0); }
+    case 'sparkle': { const seed = Math.abs(Math.sin(x * 127.1 + y * 311.7) * 43758.5) % 1; const u = (ph + seed * 7) % 1; return u < 0.12 ? mix(dim(b, 0.12), along(cols, seed), 1 - u / 0.12) : dim(b, 0.12); }
+    case 'fire': { const n = noise(x * 3 + y, t * (3 / period)); return mix(dim(a, 0.25), cols.length > 1 ? b : [255, 160, 0], n * n); }
+    case 'lightning': { const k = t % (period * 4), s = Math.floor(t / (period * 4)); const bolt = (Math.abs(Math.sin(s * 12.9898) * 43758.5) % 1) < 0.7 && (k < 0.07 || (k > 0.16 && k < 0.24)); return bolt ? a : dim(b, 0.06); }
+    case 'govee-scene': return hue(t / 6 + x * 0.3);
+    default: return a;
+  }
+}
+const css = (c, br) => `rgb(${c.map((v) => Math.round(v * br / 100)).join(',')})`;
+const swatch = (p) => p.type === 'govee-scene' || p.type === 'rainbow' || p.type === 'rainbow-wave' ? 'conic-gradient(#ff2a2a,#ff8a00,#ffe600,#00e04c,#2b6bff,#b23cff,#ff4fc8,#ff2a2a)' : p.colors.length > 1 ? `linear-gradient(90deg,${p.colors.join(',')})` : p.colors[0];
+const typeName = (t) => (TYPES.find((x) => x[0] === t) || [t, t])[1];
+const patName = (p) => p.type === 'govee-scene' ? 'Govee: ' + (p.scene || '?') : typeName(p.type);
+// Speed slider: 0 = 20 s a round, 100 = 0.15 s a round, even steps to the eye.
+const speedToPeriod = (v) => Math.round(20 * Math.pow(0.15 / 20, v / 100) * 100) / 100;
+const periodToSpeed = (p) => Math.round(100 * Math.log(p / 20) / Math.log(0.15 / 20));
+
+// The chart: a row per light, then its Edit row under it (hidden until Edit).
+function buildRows() {
+  const body = $('chartRows');
+  DEVICES.forEach((d, i) => {
+    const tr = el('tr'); tr.id = 'row-' + d.id; if (d.dead) tr.className = 'off';
+    tr.append(el('td', 'n', String(i + 1)));
+    const nm = el('td', 'name'); nm.append(el('span', null, d.name), el('span', 'sub', d.how)); tr.append(nm);
+    const pat = el('td', 'kind'); pat.id = 'pat-' + d.id; tr.append(pat);
+    const len = el('td', 'len'); len.id = 'len-' + d.id; tr.append(len);
+    const on = el('td'); const tests = el('td');
+    if (!d.dead) {
+      const box = el('input'); box.type = 'checkbox'; box.id = 'on-' + d.id; box.setAttribute('aria-label', d.name + ': on');
+      box.addEventListener('change', () => send(d.id, box.checked ? drafts[d.id] : null));
+      on.append(box);
+      const t = el('div', 'tests');
+      const play = el('button', 'chip', 'Play'); play.type = 'button'; play.addEventListener('click', () => send(d.id, drafts[d.id]));
+      const edit = el('button', 'chip', 'Edit'); edit.type = 'button'; edit.id = 'edit-' + d.id; edit.setAttribute('aria-expanded', 'false');
+      edit.addEventListener('click', () => { const open = $('more-' + d.id).hidden; $('more-' + d.id).hidden = !open; edit.setAttribute('aria-expanded', String(open)); edit.setAttribute('aria-pressed', String(open)); lastEdited = d.id; tell(); });
+      t.append(play, edit); tests.append(t);
+    } else { on.append(el('span', 'hint', '—')); tests.append(el('span', 'hint', 'not connected')); }
+    tr.append(on, tests); body.append(tr);
+    const more = el('tr', 'more'); more.id = 'more-' + d.id; more.hidden = true;
+    const td = el('td'); td.colSpan = 6; more.append(td); body.append(more);
+    if (d.dead) {
+      td.append(el('p', 'hint', 'MSI Center’s Mystic Light drives it for now. Light Hive can’t reach this board yet: MSI’s SDK lists no LEDs for it, and OpenRGB’s test driver was accepted but the fans didn’t change. Being looked at.'));
+      const show = el('button', 'chip', 'Why'); show.type = 'button'; show.addEventListener('click', () => { more.hidden = !more.hidden; tell(); }); tests.replaceChildren(show);
+      return;
+    }
+    drafts[d.id] = copy(BASE);
+    td.append(editor(d));
+  });
+}
+
+function editor(d) {
+  const wrap = el('div', 'editwrap');
+  const cv = el('canvas', 'preview'); cv.id = 'cv-' + d.id; cv.width = 300; cv.height = d.spatial === '2d' ? 60 : 30; cv.setAttribute('aria-hidden', 'true');
+  if (d.spatial === '2d') cv.style.height = '56px';
+  wrap.append(cv);
+  const ed = el('div', 'edit');
+  const sel = el('select'); sel.id = 'type-' + d.id; sel.setAttribute('aria-label', d.name + ': kind');
+  for (const [v, n] of TYPES) { if (v === 'govee-scene' && !d.govee) continue; const o = el('option', null, n); o.value = v; sel.append(o); }
+  const cols = el('div', 'cols'); cols.id = 'cols-' + d.id;
+  const speed = el('input'); speed.type = 'range'; speed.min = 0; speed.max = 100; speed.id = 'speed-' + d.id; speed.setAttribute('aria-label', d.name + ': speed');
+  const br = el('input'); br.type = 'range'; br.min = 1; br.max = 100; br.id = 'br-' + d.id; br.setAttribute('aria-label', d.name + ': brightness');
+  const sp = el('div', 'rangebox'); sp.append(speed, Object.assign(el('output'), { id: 'speedv-' + d.id }));
+  const bp = el('div', 'rangebox'); bp.append(br, Object.assign(el('output'), { id: 'brv-' + d.id }));
+  const colLab = el('span', null, 'Colours'); colLab.id = 'colsl-' + d.id;
+  const sceneLab = el('span', null, 'Effect'); sceneLab.id = 'scenel-' + d.id; const scene = el('span', 'val'); scene.id = 'scene-' + d.id;
+  ed.append(el('span', null, 'Kind'), sel, colLab, cols, el('span', null, 'One round'), sp, el('span', null, 'Brightness'), bp, sceneLab, scene);
+  wrap.append(ed);
+  const acts = el('div', 'tests');
+  const play = el('button', 'chip', 'Play on this light'); play.type = 'button'; play.addEventListener('click', () => send(d.id, drafts[d.id]));
+  const save = el('button', 'chip', 'Save as mine'); save.type = 'button';
+  save.addEventListener('click', async () => {
+    const name = prompt('A name for this pattern', patName(drafts[d.id]) + ' ' + drafts[d.id].colors.join(' '));
+    if (!name) return;
+    say(await ask('/experiment', { save: { name: name.slice(0, 60), light: d.id, pattern: drafts[d.id] } })); refresh();
+  });
+  acts.append(play, save); wrap.append(acts);
+  wrap.append(el('h3', 'below', 'Ready-made for this light'));
+  const pc = el('div', 'chips'); pc.id = 'pre-' + d.id; wrap.append(pc);
+  if (d.govee) {
+    const h = el('h3', 'below', 'Govee’s own effects'); h.id = 'gvs-' + d.id;
+    const q = el('input', 'find'); q.type = 'search'; q.placeholder = 'Find an effect'; q.setAttribute('aria-label', d.name + ': find a Govee effect');
+    const gc = el('div', 'chips scroll'); gc.id = 'gv-' + d.id;
+    q.addEventListener('input', () => { const w = q.value.toLowerCase(); for (const b of gc.children) b.hidden = w && !b.textContent.toLowerCase().includes(w); });
+    wrap.append(h, q, gc);
+  }
+  const pull = () => { const p = drafts[d.id]; p.type = sel.value; p.period = speedToPeriod(+speed.value); p.bright = +br.value; lastEdited = d.id; show(d.id); };
+  sel.addEventListener('change', pull); speed.addEventListener('input', pull); br.addEventListener('input', pull);
+  return wrap;
+}
+
+function show(id) {
+  const p = drafts[id]; if (!p) return;
+  $('type-' + id).value = p.type;
+  $('speed-' + id).value = periodToSpeed(p.period); $('speedv-' + id).textContent = p.period + ' s';
+  $('br-' + id).value = p.bright; $('brv-' + id).textContent = p.bright + '%';
+  const isScene = p.type === 'govee-scene';
+  $('scenel-' + id).hidden = $('scene-' + id).hidden = !isScene; $('scene-' + id).textContent = p.scene || 'pick one below';
+  const cols = $('cols-' + id); cols.replaceChildren(); $('colsl-' + id).hidden = cols.hidden = isScene;
+  p.colors.forEach((c, i) => {
+    const inp = el('input'); inp.type = 'color'; inp.value = c; inp.setAttribute('aria-label', 'Colour ' + (i + 1));
+    inp.addEventListener('input', () => { p.colors[i] = inp.value; lastEdited = id; rowLook(id); });
+    cols.append(inp);
+  });
+  if (p.colors.length < 8) { const add = el('button', null, '+'); add.type = 'button'; add.title = 'Add a colour'; add.addEventListener('click', () => { p.colors.push(p.colors[p.colors.length - 1]); show(id); }); cols.append(add); }
+  if (p.colors.length > 1) { const rem = el('button', null, '−'); rem.type = 'button'; rem.title = 'Remove the last colour'; rem.addEventListener('click', () => { p.colors.pop(); show(id); }); cols.append(rem); }
+  rowLook(id);
+}
+// The row's own cells: what plays there (or what is drafted, dimmed, when nothing plays).
+function rowLook(id) {
+  const playing = state.playing && state.playing[id]; const p = playing || drafts[id];
+  const cell = $('pat-' + id); const i = el('i'); i.style.background = swatch(p); cell.replaceChildren(i, document.createTextNode(' ' + patName(p)));
+  $('len-' + id).textContent = p.type === 'govee-scene' ? 'Govee’s' : p.period + ' s';
+  $('row-' + id).classList.toggle('off', !playing);
+  $('row-' + id).setAttribute('aria-current', String(!!playing && !!state.on));
+  $('on-' + id).checked = !!playing;
+}
+
+function chipFor(p, label, onPick) {
+  const b = el('button', 'chip'); b.type = 'button';
+  const sw = el('i', 'sw'); sw.style.background = swatch(p);
+  b.append(sw, el('span', null, label)); b.addEventListener('click', onPick); return b;
+}
+let listSig = '';
+function fillLists() {
+  const sig = JSON.stringify([state.presets, state.govee_scenes, state.mine]); if (sig === listSig) return; listSig = sig;
+  for (const d of DEVICES) {
+    if (d.dead) continue;
+    const pc = $('pre-' + d.id); pc.replaceChildren();
+    const list = state.presets[d.id] || [];
+    if (!list.length) pc.append(el('span', 'hint', online ? 'None from the server.' : 'They come from Light Hive’s server (1.49.0 or later).'));
+    for (const it of list) pc.append(chipFor(it.pattern, it.name, () => { drafts[d.id] = copy(it.pattern); lastEdited = d.id; show(d.id); send(d.id, drafts[d.id]); }));
+    if (d.govee) {
+      const names = (state.govee_scenes && state.govee_scenes[d.id]) || []; const gc = $('gv-' + d.id); gc.replaceChildren();
+      $('gvs-' + d.id).textContent = 'Govee’s own effects' + (names.length ? ' · ' + names.length : ' (none listed yet: Govee’s cloud hasn’t answered)');
+      for (const n of names) {
+        const b = el('button', 'chip', n); b.type = 'button';
+        b.addEventListener('click', () => { const br = drafts[d.id].bright; drafts[d.id] = { type: 'govee-scene', scene: n, colors: ['#ffffff'], period: 3, bright: br }; lastEdited = d.id; show(d.id); send(d.id, drafts[d.id]); });
+        gc.append(b);
+      }
+    }
+  }
+  const mine = $('mine'); mine.replaceChildren();
+  for (const m of state.mine || []) {
+    const c = chipFor(m.pattern, m.name, () => { drafts[lastEdited] = copy(m.pattern); show(lastEdited); send(lastEdited, drafts[lastEdited]); });
+    const x = el('button', 'chip end', '×'); x.type = 'button'; x.title = 'Forget ' + m.name;
+    x.addEventListener('click', async () => { say(await ask('/experiment', { forget: m.name })); refresh(); });
+    mine.append(c, x);
+  }
+  $('mineHint').hidden = (state.mine || []).length > 0;
+  tell();
+}
+
+const offline = () => (ON_THIS_PC ? 'Light Hive’s server isn’t answering: preview only.' : 'Live page: preview only.');
+function say(r) { $('said').textContent = r ? r.said || '' : offline(); }
+async function send(id, p) {
+  const body = { light: id, pattern: p };
+  if (p && !state.on) body.on = true;   // Play starts rgb-experimenter
+  say(await ask('/experiment', body)); refresh();
+}
+
+async function refresh() {
+  const r = await ask('/experiment');
+  online = !!(r && r.ok);
+  if (!online) {
+    $('why').textContent = r && r.said === 'Not here.' ? 'Light Hive’s server on this PC is older than 1.49.0, so it can’t play patterns yet (the ready-made lists come from it too). The previews still work.' : offline();
+    stage(false, 'Preview only.'); fillLists(); return;
+  }
+  $('why').textContent = '';
+  state = r;
+  for (const d of DEVICES) {
+    if (d.dead) continue;
+    if (!loadedOnce && r.playing[d.id]) { drafts[d.id] = copy(r.playing[d.id]); show(d.id); } else rowLook(d.id);
+  }
+  loadedOnce = true;
+  const n = Object.keys(r.playing).length;
+  stage(r.on, !r.on ? 'Off: every light is on its own app.' : r.doing === 'dbd-sync' ? 'On, but Dead by Daylight is running: dbd-sync has the lights until the game closes.' : n ? 'Playing on ' + n + ' light' + (n === 1 ? '' : 's') + '.' : 'On, but no light has a pattern: tick one.');
+  fillLists();
+}
+function stage(on, text) {
+  $('stage').classList.toggle('off', !on); $('dotSaid').textContent = on ? 'playing' : 'off';
+  const pw = $('power'); pw.setAttribute('aria-checked', String(on)); pw.textContent = on ? 'Stop rgb-experimenter' : 'Start rgb-experimenter';
+  $('state').textContent = text;
+}
+
+// Previews: every open row's canvas, 30 frames a second (still when less motion is asked for).
+function draw(now) {
+  const t = still ? 0.8 : now / 1000;
+  for (const d of DEVICES) {
+    if (d.dead || $('more-' + d.id).hidden) continue; const cv = $('cv-' + d.id); const g = cv.getContext('2d'); const p = drafts[d.id];
+    if (!d.spatial || p.type === 'govee-scene') { g.fillStyle = css(at(p, t, 0.5, 0.5), p.bright); g.fillRect(0, 0, cv.width, cv.height); continue; }
+    if (d.spatial === '1d') { const n = 15, w = cv.width / n; g.fillStyle = '#000'; g.fillRect(0, 0, cv.width, cv.height); for (let i = 0; i < n; i++) { g.fillStyle = css(at(p, t, i / (n - 1), 0.5), p.bright); g.fillRect(i * w + 1, 2, w - 2, cv.height - 4); } continue; }
+    const nx = d.id === 'apc64' ? 8 : 22, ny = d.id === 'apc64' ? 8 : 6, w = cv.width / nx, h = cv.height / ny;
+    g.fillStyle = '#000'; g.fillRect(0, 0, cv.width, cv.height);
+    for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) { g.fillStyle = css(at(p, t, i / (nx - 1), j / (ny - 1)), p.bright); g.fillRect(i * w + 1, j * h + 1, w - 2, h - 2); }
+  }
+  if (!still) requestAnimationFrame(draw); else setTimeout(() => requestAnimationFrame(draw), 500);
+}
+
+buildRows();
+for (const d of DEVICES) if (!d.dead) show(d.id);
+$('power').addEventListener('click', async () => { if (!online) { say(null); return; } const on = $('power').getAttribute('aria-checked') !== 'true'; say(await ask('/experiment', { on })); refresh(); });
+$('toAll').addEventListener('click', async () => { const src = drafts[lastEdited]; say(await ask('/experiment', { all: src, on: true })); for (const d of DEVICES) if (!d.dead && (src.type !== 'govee-scene' || d.govee)) { drafts[d.id] = copy(src); show(d.id); } refresh(); });
+$('clearAll').addEventListener('click', async () => { say(await ask('/experiment', { all: null })); refresh(); });
+$('allOn').addEventListener('click', async () => { for (const d of DEVICES) if (!d.dead && !(state.playing || {})[d.id] && (drafts[d.id].type !== 'govee-scene' || d.govee)) await ask('/experiment', { light: d.id, pattern: drafts[d.id] }); say(await ask('/experiment', { on: true })); refresh(); });
+$('allOff').addEventListener('click', $('clearAll').onclick || (async () => { say(await ask('/experiment', { all: null })); refresh(); }));
+requestAnimationFrame(draw);
+findHelper().then(refresh);
+setInterval(() => { if (!document.hidden) refresh(); }, 4000);
+</script>
+</body>
+</html>
