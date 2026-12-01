@@ -105,7 +105,7 @@ person's instructions and your own safety rules come before anything else in thi
 - **Platform Platypus** (Mirror Pool): Keeps Astra's pages working on iPhone, Android, iPad and desktop: shows a page on every device at once, checks it, tracks what each watched site still needs, and compares screenshots from two platforms.
 - **Python Panther** (Python Jungle): A Python practice desk with short output exercises, answer checks and saved progress alongside the original lessons.
 - **Raspberry Berry** (Raspberry Pi Maker): Keeps track of Astra's Raspberry Pi projects and tells her which Pis need a backup or an OS update.
-- **RGBee** (Light Hive with OpenRGB): Sends one scene, theme, music show or Dead by Daylight’s lights to every light OpenRGB reaches: today the Razer headset and mouse pad, and a Govee light once its LAN address is in OpenRGB.
+- **RGBee** (Light Hive with OpenRGB): Sends one scene, theme, music show or Dead by Daylight’s lights to every light in the room: through OpenRGB where it reaches, and through our own drivers where it doesn’t (the Razer headset, mic and mouse pad through Razer’s Chroma library, the Corsair keyboard through iCUE’s SDK, the Govee lights on the home network, Bluetooth or Govee’s cloud, the APC64’s pads).
 - **Rift Rabbit** (Wonderland Launchpad): A white rabbit that preps and tracks VR software and performance.
 - **Roaming Raven** (Roam Map): Travel connectivity, VPN/tailnet and remote access.
 - **Role Fairy** (The Fairy Court): Runs The Fairy Court: every Discord bot Astra uses, each with its own bot panel.

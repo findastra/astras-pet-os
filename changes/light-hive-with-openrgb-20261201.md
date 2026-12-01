@@ -36,6 +36,22 @@ redone. So when you do this, look for systemic errors and things that you can fi
 - Server-side fixes are in findastra/rgbee (light-hive-openrgb-server 1.1.0) and the Stream Deck key in
   findastra/deck-duck, each in its own pull request.
 
+## Our own drivers (later the same day)
+
+Astra, 2026-12-01: "we were going to make our own drivers for all of this stuff if it wasn't available ... the microphone
+and the mouse pad are not [synced] ... the drum pad ... the keyboard, or the mirror, or the squiggle, or the light
+strip. If I need those drivers ... do it all for me, please." light-hive-with-openrgb-server 1.2.0 (findastra/rgbee#34)
+switches Light Hive's own drivers back on where OpenRGB has none: Razer's Chroma library while Synapse runs (headset,
+Seiren mic, mouse pad; OpenRGB then leaves the Razers alone, since Synapse undid its writes to the mouse pad), iCUE's SDK
+(K65 PLUS), Govee on the home network, Bluetooth and cloud, the APC64 in DAW mode. The page follows: every tool works
+again (guest-sleeper, APC64 light player, colour corrector back to "works today"), every device link names its route,
+the hookup tool ticks each light from its own driver's live status, and the DBD page lists every device again. MSI's
+board is held: it ignores OpenRGB, so MSI Center keeps it.
+
+Tested on Astra's PC with 1.2.0 installed: a DBD Test moment (`gen`) and one dim red. The keyboard read back `#190000`
+on all 81 keys; Chroma `ok` with its session open; Govee 2 lights on the home network, 3 by Bluetooth, the cloud `ok`
+for all three; the APC64 `showing`. Nothing was checked by eye.
+
 ## Checked against
 
 OpenRGB's source (gitlab.com/CalcProgrammer1/OpenRGB master, `Controllers/`, 2026-12-01), its 1.1 release
@@ -53,9 +69,9 @@ Goliathus Extended).
 
 ## Not done
 
-- The OpenRGB server 1.1.0 is built and tested but not installed on Astra's PC (the running one is 1.0.0, from
-  `openrgb-dbd\light-hive-openrgb-server-20261201.exe`); after this merges, the star looks for the new file, so it
-  has to be installed first.
+- 1.2.0 is installed and running on Astra's PC (`rgbee\server\light-hive-with-openrgb-server-20261201.exe`), from
+  rgbee#34's branch, ahead of its merge. iCUE doesn't start at sign-in yet (the keyboard needs it): Astra's call.
+- No light was checked by eye; the Razer and Govee results are the drivers' own answers.
 - The OpenRGB version's own work (preserved from the uncommitted branch `claude/dbd-sync-openrgb-20261201`, first
   commit here) was never reviewed by a second assistant.
 
