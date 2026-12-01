@@ -96,7 +96,7 @@ flowchart LR
   github_goldfish -.->|findings| vscode_angel
   github_goldfish -.->|findings| ghost_protocol
   api_fairy -.->|keys| ghost_protocol
-  rgbee -->|keys| api_fairy
+  rgbee ==>|keys| api_fairy
   claude_bot -.->|keys| api_fairy
   data_dealer -.->|keys| api_fairy
   github_goldfish -.->|keys| api_fairy
@@ -155,7 +155,7 @@ flowchart LR
 | GitHub Goldfish | VSCode Angel | `findings` | idea | Code findings become worklist items. |
 | GitHub Goldfish | Gone Ghost | `findings` | idea | A secret found in a repo becomes a checklist step. |
 | API Fairy | Gone Ghost | `keys` | idea | An old or exposed key becomes a checklist step. |
-| RGBee * | API Fairy | `keys` | planned | Cloud light APIs (Govee and others) need keys; API Fairy keeps the notes. |
+| RGBee * | API Fairy | `keys` | now | Govee’s cloud key came through an API Fairy key request; Light Hive reads it by name and never writes it down. |
 | Claude Bot * | API Fairy | `keys` | idea | Quick chat uses an Anthropic key. |
 | Data Chip | API Fairy | `keys` | idea | Data Dealer uses several service keys. |
 | GitHub Goldfish | API Fairy | `keys` | idea | The Goldfish uses a GitHub token. |
@@ -163,7 +163,7 @@ flowchart LR
 | Claude Bot * | Discord Damsel | `status` | idea | Claude Bot's status feeds the Anthropic presence card. |
 | Mommy's Mommies | RGBee * | `cue` | idea | A class or show starts its lighting scene. |
 | Mommy's Mommies | Drum Dog | `cue` | idea | A session pulls its track list. |
-| Drum Dog | RGBee * | `cue` | idea | Lights follow the track's beat (RGBee v3). |
+| Drum Dog | RGBee * | `cue` | idea | Lights follow the track's beat. |
 | Deck Duck * | RGBee * | `cue` | idea | Stream Deck buttons switch scenes. |
 | Deck Duck * | Claude Bot * | `cue` | idea | A Stream Deck button opens quick chat. |
 | Rift Rabbit * | Unity Unicorn | `findings` | idea | VR performance notes feed world build tasks. |

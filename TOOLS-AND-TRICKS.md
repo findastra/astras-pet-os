@@ -375,7 +375,7 @@ data, never this table. Private pets (Health Hummy, Finance Finch) and private r
 | 22 | RGBee | Light Hive | third-party program | Razer Chroma App |  | Works today |
 | 22 | RGBee | Light Hive | third-party program | Razer Synapse |  | Works today |
 | 22 | RGBee | Light Hive | third-party program | Voicemeeter |  | Works today |
-| 22 | RGBee | Light Hive | third-party program | Logitech G HUB |  | Planned |
+| 22 | RGBee | Light Hive | third-party program | Logitech G HUB |  | Idea |
 | 22 | RGBee | Light Hive | third-party program | MSI Center |  | Planned |
 | 23 | Mine Mole | Crypto Burrow | native tool | hash-lab-tool | `crypto-burrow-v1.0-hash-lab-tool-v1.0` | Works today |
 | 23 | Mine Mole | Crypto Burrow | native tool | learn-mining-tool | `crypto-burrow-v1.0-learn-mining-tool-v1.0` | Works today |
