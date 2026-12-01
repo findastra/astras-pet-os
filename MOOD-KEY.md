@@ -50,7 +50,7 @@ A pet changes its own lines by submitting `moods` (and `audit`) in `hub.submit` 
 | **Role Fairy** | every Discord bot: its servers, roles, permissions and health | weekly, Tuesday | a bot's access to its server, or your OK for a new bot |
 | **Spoonfed Sugarcube** * | Spoonfed’s restaurant discovery, saved spots, and sample-data labels | weekly, Wednesday | review of Spoonfed Sugarcube draft artwork and a live restaurant provider before real recommendations |
 | **Claude Bot** * | the Claude Bot plan and build | weekly, Thursday | a decision on the plan |
-| **RGBee** * | your RGB lights and scenes | weekly, Friday | the brand and model of each light |
+| **RGBee** * | your RGB lights and scenes | weekly, Friday | how to reach MSI’s board lights: OpenRGB with PawnIO, or MSI Center by hand (rgbee card 002) |
 | **Mine Mole** * | the crypto mining research | weekly, Saturday | your power price and graphics card model |
 | **Mail Snail** * | your mail: bills not paid yet, and what could be sorted or cleaned up | weekly, Sunday | which mail I may read (no mail account is connected yet) |
 | **Patch Cat** * | the security patches Windows, your drivers and your apps are still missing | weekly, Monday | a job: what should Patch Cat do |
