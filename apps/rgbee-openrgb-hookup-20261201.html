@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>openrgb-hookup-tool · Light Hive with OpenRGB</title>
+<!--
+  openrgb-hookup-tool (Light Hive with OpenRGB). Astra, 2026-12-01: "Give me the instructions for how to hook everything
+  up with the OpenRGB." One card per light in her room: whether OpenRGB reaches it right now (asked from the running
+  light-hive-openrgb-server's GET /lights, on this PC only), the steps to get it there, or, where OpenRGB can't reach it,
+  what keeps it and what Light Hive with OpenRGB could do instead.
+  Checked 2026-12-01 against OpenRGB's source (gitlab.com/CalcProgrammer1/OpenRGB master 252dbed4, Controllers/), its
+  1.1 release (2026-10-16) and the local build in Documents\Astra's PetOS Data\rgbee\openrgb-build-20261127
+  (master 664118d plus one MSI board line, card 002). Not from memory.
+  Claude Opus 5.5 (claude-opus-5-5), 2026-12-01.
+-->
+<style>
+:root{--bg:#0b0c10;--ink:#f3f3f7;--soft:#b9bbc6;--dim:#7d8090;--pink:#ff2bd6;--cyan:#00e5ff;--green:#39ff88;--amber:#ffb020;--line:#2a2c36}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,'Segoe UI',sans-serif}
+html.in-tool,html.in-tool body{background:transparent;overflow:hidden}
+main{max-width:860px;margin:0 auto;padding:14px 16px}
+html.in-tool main{padding:4px 2px 8px}
+h1{font-size:20px;margin:0 0 4px}
+.lead{color:var(--soft);font-size:14px;margin:0 0 12px}
+.live{font-size:13px;color:var(--dim);margin:0 0 12px;min-height:1.2em}
+.cards{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+.card{border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:#101118}
+.card h2{font-size:15px;margin:0;display:flex;gap:8px;align-items:center}
+.card .what{color:var(--dim);font-size:12px;margin:2px 0 6px}
+.badge{font:600 11px system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;border-radius:999px;padding:2px 8px;border:1px solid currentColor;white-space:nowrap}
+.yes{color:var(--green)}.setup{color:var(--cyan)}.no{color:var(--amber)}
+.card ol,.card ul{margin:4px 0 0;padding-left:20px;font-size:13px;color:var(--soft)}
+.card li{margin:2px 0}
+.card p{font-size:13px;color:var(--soft);margin:6px 0 0}
+.card .now{font-size:12px;margin-top:6px}
+code{font:12px ui-monospace,Consolas,monospace;background:#1a1b24;padding:1px 4px;border-radius:4px;color:var(--ink)}
+details.start{border:1px solid var(--line);border-radius:14px;padding:8px 12px;margin:0 0 12px;background:#101118}
+details.start summary{cursor:pointer;font-weight:600}
+details.start ol{font-size:13px;color:var(--soft);padding-left:20px}
+.src{font-size:12px;color:var(--dim);margin-top:12px}
+a{color:var(--cyan)}
+</style>
+</head>
+<body>
+<main>
+  <h1>Hook your lights up to OpenRGB</h1>
+  <p class="lead">Light Hive with OpenRGB colours only what OpenRGB can reach. Each card says whether OpenRGB reaches that light now, how to get it there, or, if OpenRGB can't, what keeps it.</p>
+  <p class="live" id="live" aria-live="polite">Asking Light Hive with OpenRGB which lights OpenRGB reaches…</p>
+
+  <details class="start" id="start">
+    <summary>Start here: how Light Hive with OpenRGB runs</summary>
+    <ol>
+      <li>Light Hive with OpenRGB is <code>light-hive-with-openrgb-server-20261201.exe</code> in <code>%USERPROFILE%\Documents\Astra's PetOS Data\rgbee\server</code> (its settings in <code>rgbee\openrgb-dbd</code>), on port 38781; Startup Star starts it at sign-in. It serves Light Hive's pages itself, under <code>/light-hive/</code> on that port (this PC only); RGBee's Stream Deck key opens them.</li>
+      <li>It starts OpenRGB itself, hidden, as an SDK server on port 6742, from the local build in <code>rgbee\openrgb-build-20261127</code> (with MSI's detectors off). Don't also open OpenRGB's own window: two OpenRGBs fight over the USB devices.</li>
+      <li>One at a time: it stops Light Hive's own server (port 38780) when it starts. Since 2026-12-01 stopping it leaves Light Hive's own server off.</li>
+      <li>Dead by Daylight's lights play only while a Light Hive page is open (Astra, 2026-11-30). Keep this page or DBD Survivor LED Sync with Open RGB open; it can sit behind the game.</li>
+      <li>After you add a light in OpenRGB (a Govee address, say), stop and start Light Hive with OpenRGB so OpenRGB looks again.</li>
+    </ol>
+  </details>
+
+  <div class="cards" id="cards"></div>
+  <p class="src">Checked 2026-12-01 against OpenRGB's source code (master, <code>Controllers/</code>), its 1.1 release of 2026-10-16 and our own build, not memory. OpenRGB's <a href="https://openrgb.org/devices.html" target="_blank" rel="noopener">devices page</a> still shows the old 1.0rc3 list, so the source is the better guide.</p>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+let inTool = false; try { inTool = window.self !== window.top; } catch (e) { inTool = true; }
+if (inTool) document.documentElement.classList.add('in-tool');
+function tell() { if (inTool) try { parent.postMessage({ type: 'tool-panel-height', height: Math.ceil(document.querySelector('main').getBoundingClientRect().height) + 2 }, '*'); } catch (e) {} }
+if (window.ResizeObserver) new ResizeObserver(tell).observe(document.querySelector('main'));
+$('start').addEventListener('toggle', tell);
+
+// The server is found the house way: served by it (/light-hive/), or, opened on this PC, through the address it writes
+// in Documents\Astra's PetOS Data\rgbee. The live site never reaches the lights.
+const ON_THIS_PC = location.protocol === 'file:' || /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+const HELPER_DATA = "../../../Astra's PetOS Data/rgbee/light-hive-helper-data.js";
+let HELPER = null, lastFind = 0;
+function findHelper() {
+  lastFind = Date.now();
+  return new Promise((done) => {
+    if (location.pathname.startsWith('/light-hive/')) { HELPER = location.origin; done(); return; }
+    if (!ON_THIS_PC) { HELPER = null; done(); return; }
+    const s = document.createElement('script'); s.src = HELPER_DATA + '?t=' + Date.now();
+    s.onload = () => { s.remove(); const d = window.lightHiveHelper; HELPER = d && d.schema === 'light-hive-helper-v1' && Date.now() - new Date(d.time).getTime() < 60000 && /^http:\/\/(127\.0\.0\.1|localhost):\d+$/.test(d.control) ? d.control : null; done(); };
+    s.onerror = () => { s.remove(); HELPER = null; done(); };
+    document.head.appendChild(s);
+  });
+}
+async function ask(path) {
+  if (!HELPER && Date.now() - lastFind > 5000) await findHelper();
+  if (!HELPER) return null;
+  try { const r = await fetch(HELPER + path); return await r.json(); } catch (e) { HELPER = null; return null; }
+}
+
+// One entry per light. kind: yes (OpenRGB reaches it today), setup (it can, after the steps), no (OpenRGB can't).
+// match: the name OpenRGB gives it, to tick the card when the running server reports it.
+const LIGHTS = [
+  { name: 'Razer Kraken Ultimate', what: 'headset · USB 1532:0527', kind: 'yes', match: /kraken ultimate/i,
+    steps: ['Nothing to do: OpenRGB has it built in (Razer controller, no driver needed).', 'If it stops taking colours, unplug and replug it, then restart Light Hive with OpenRGB.'],
+    note: 'Razer Synapse can stay installed; if Synapse puts its own effect back, Light Hive with OpenRGB paints it again within three seconds.' },
+  { name: 'Razer Goliathus Chroma Extended', what: 'mouse pad · USB 1532:0C02', kind: 'yes', match: /goliathus/i,
+    steps: ['Nothing to do: OpenRGB has it built in (it calls it "Razer Goliathus Extended").'],
+    note: 'It is its own light in the shows (the tempo), apart from the headset.' },
+  { name: 'Govee lights (Mirror H6159, Squiggle H61A0, Light Strip H619E)', what: 'Wi-Fi lights · OpenRGB\'s Govee controller, home network only', kind: 'setup', match: /govee/i,
+    steps: ['In the Govee Home app on your phone, open each light, tap the gear and turn on LAN Control. No LAN Control switch for a light means OpenRGB can\'t reach it.',
+      'Give each light a fixed address in your router (a DHCP reservation), so it doesn\'t move.',
+      'Find each light\'s address in the router\'s device list (named like ihoment_H6159 or GBK_H61A0).',
+      'Add the addresses to OpenRGB\'s settings for Light Hive with OpenRGB: in rgbee\\openrgb-dbd\\openrgb-config\\OpenRGB.json, a "GoveeDevices" entry with "devices": [{"ip": "…"}] for each light (ask Claude to write it).',
+      'Restart Light Hive with OpenRGB. Each light then shows up here and takes the room\'s colour.'],
+    note: 'What OpenRGB can\'t do for Govee: it has no Bluetooth and no Govee cloud, so a light without LAN Control stays on the Govee Home app. OpenRGB knows the H6159 by model; the H61A0 and H619E come in as one colour for the whole light, so the Squiggle\'s and the Light Strip\'s sections, the rainbow worm and the colour corrector for the two damaged spots don\'t work this way. Keep the Govee Home app\'s own effects off while Light Hive plays, or they fight.' },
+  { name: 'Corsair K65 PLUS Wireless', what: 'keyboard · dongle 1B1C:2B07, cable 1B1C:2B11', kind: 'no', match: /k65 plus/i,
+    steps: ['Keep it on Corsair iCUE: its own lighting shows while Light Hive with OpenRGB runs.'],
+    note: 'OpenRGB doesn\'t support it in any mode (dongle, cable or Bluetooth): it is not in OpenRGB\'s Corsair controllers on master or in 1.1; it is an open request (OpenRGB issue 4320). Instead, Light Hive with OpenRGB could use iCUE\'s own SDK for this one keyboard, the way Light Hive did. That breaks "OpenRGB only", so it waits on your OK.' },
+  { name: 'Razer Seiren V3 Chroma', what: 'microphone ring', kind: 'no', match: /seiren v3/i,
+    steps: ['Keep it on Razer Synapse.'],
+    note: 'OpenRGB\'s Razer list has the Seiren Emote but not the Seiren V3 Chroma. Instead, Razer\'s Chroma SDK (as Light Hive did) is the only route; that also waits on your OK.' },
+  { name: 'Akai APC64', what: 'drum pads · USB-MIDI 09E8:0053', kind: 'no', match: /apc64/i,
+    steps: ['Keep it on Ableton Live (or the APC64 Light Player, which needs Light Hive\'s own MIDI code).'],
+    note: 'The APC64 isn\'t an RGB device to OpenRGB: it is a MIDI controller, and OpenRGB has no Akai support. Light Hive with OpenRGB carries Light Hive\'s APC64 code but keeps it switched off, so the pads stay Ableton\'s. Switching it back on talks to the APC64 over MIDI directly, not through OpenRGB; it waits on your OK.' },
+  { name: 'MSI board (MAKIMA, PRO B840-VC WIFI)', what: 'motherboard lights · USB HID 0DB0:0076', kind: 'no', match: /mystic light|msi/i,
+    steps: ['Leave it to MSI Center for now.'],
+    note: 'The board needs no PawnIO: its lighting chip is on USB, which OpenRGB drives without a driver. OpenRGB master knows the PRO B840-P WIFI but not this B840-VC name; our build adds it and finds the chip, but on 2026-11-27 the chip ignored every colour (card 002). Light Hive with OpenRGB never sends it anything. Next step, if you want it: a USB capture of what MSI Center sends (USBPcap is a driver install, so your OK first).' },
+  { name: 'G.Skill Trident Z memory', what: 'RAM lights · SMBus', kind: 'no', match: /trident/i,
+    steps: ['Leave it to MSI Center for now.'],
+    note: 'This one does need PawnIO: OpenRGB reaches memory lights over SMBus, which on Windows takes the PawnIO driver (pawnio.eu) and OpenRGB running as administrator (OpenRGB 1.0 and 1.1 release notes). Not installed, not OK\'d.' },
+];
+const LABEL = { yes: 'Works now', setup: 'Needs setup', no: 'Not through OpenRGB' };
+
+function build(seen) {
+  const box = $('cards'); box.textContent = '';
+  for (const l of LIGHTS) {
+    const c = document.createElement('section'); c.className = 'card';
+    const h = document.createElement('h2'); const n = document.createElement('span'); n.textContent = l.name; h.appendChild(n);
+    const b = document.createElement('span'); b.className = 'badge ' + l.kind; b.textContent = LABEL[l.kind]; h.appendChild(b); c.appendChild(h);
+    const w = document.createElement('div'); w.className = 'what'; w.textContent = l.what; c.appendChild(w);
+    const ol = document.createElement(l.steps.length > 1 ? 'ol' : 'ul');
+    for (const s of l.steps) { const li = document.createElement('li'); li.textContent = s; ol.appendChild(li); }
+    c.appendChild(ol);
+    const p = document.createElement('p'); p.textContent = l.note; c.appendChild(p);
+    if (seen) {
+      const hit = seen.find((m) => l.match.test(m));
+      const now = document.createElement('div'); now.className = 'now ' + (hit ? 'yes' : 'no');
+      now.textContent = hit ? '✓ OpenRGB reaches it now (' + hit + ')' : '✗ Not reached right now';
+      c.appendChild(now);
+    }
+    box.appendChild(c);
+  }
+  tell();
+}
+
+async function look() {
+  const r = await ask('/lights');
+  const ok = r && r.ok && r.razer && Array.isArray(r.razer.devices);
+  const seen = ok ? r.razer.devices.map((d) => (d && typeof d.model === 'string' ? d.model.slice(0, 60) : '')).filter(Boolean) : null;
+  const isClone = ok && typeof r.helper === 'string' && r.helper.startsWith('openrgb-');
+  $('live').textContent = !ok ? (ON_THIS_PC ? 'Light Hive with OpenRGB isn\'t running, so this page can\'t check what OpenRGB reaches. The steps below still apply.' : 'Live page: the steps only. On the PC, this page also shows what OpenRGB reaches right now.')
+    : !isClone ? 'The server answering is Light Hive\'s own (not the OpenRGB version), so these ticks are not OpenRGB\'s.'
+    : 'OpenRGB reaches ' + (seen.length ? seen.length + ' light' + (seen.length === 1 ? '' : 's') + ' right now: ' + seen.join(', ') + '.' : 'no lights right now (is OpenRGB\'s SDK server running?).');
+  build(ok ? seen : null);
+}
+build(null); look(); setInterval(look, 15000);
+</script>
+</body>
+</html>

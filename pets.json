@@ -323,7 +323,7 @@
         "to": "api-fairy",
         "carries": "keys",
         "state": "now",
-        "why": "Govee’s cloud key came through an API Fairy key request; Light Hive reads it by name and never writes it down."
+        "why": "Govee’s cloud key came through an API Fairy key request; Light Hive’s own server read it by name and never wrote it down. Light Hive with OpenRGB has no Govee cloud, so it doesn’t use the key (2026-12-01)."
       },
       {
         "from": "claude-bot",
@@ -2269,7 +2269,7 @@
       "pet": "RGBee",
       "visibility": "private",
       "status": "hatching",
-      "job": "Sends one scene, theme or music show to every RGB light in the room: the Govee lights, the Corsair keyboard, the Razer mic, headset and mouse pad, and the APC64’s pads. MSI’s board lights are not reached yet.",
+      "job": "Sends one scene, theme, music show or Dead by Daylight’s lights to every light OpenRGB reaches: today the Razer headset and mouse pad, and a Govee light once its LAN address is in OpenRGB. The Corsair keyboard, the Razer mic and the APC64 keep their own apps; MSI’s board stays dark.",
       "added": "2026-10-09",
       "version": "0.1.0",
       "version_assigned": true,
@@ -2280,7 +2280,7 @@
       "audit": {
         "cadence": "weekly",
         "subject": "your RGB lights and scenes",
-        "needs": "how to reach MSI’s board lights: OpenRGB with PawnIO, or MSI Center by hand (rgbee card 002)"
+        "needs": "which server Startup Star starts (Light Hive with OpenRGB’s, or Light Hive’s own), and whether the lights OpenRGB can’t reach (Corsair keyboard, Razer mic, APC64) may use their brands’ own routes (rgbee card 002)"
       },
       "note": "Card 004. Art waits on Astra.",
       "checks": {
@@ -2296,7 +2296,7 @@
           {
             "repo": "api-fairy",
             "how": "optional",
-            "why": "Govee’s cloud key came through an API Fairy key request: the Mirror, and Govee’s own effects on every Govee light, use it."
+            "why": "Govee’s cloud key came through an API Fairy key request: Light Hive’s own server used it for the Mirror and Govee’s own effects. Light Hive with OpenRGB has no Govee cloud and doesn’t use it."
           }
         ],
         "core": [
@@ -2308,6 +2308,11 @@
         ],
         "programs": [
           {
+            "node": "openrgb",
+            "how": "required",
+            "why": "Light Hive with OpenRGB sends every colour through OpenRGB’s SDK server, which its server starts itself (the local build in Astra’s PetOS Data\\rgbee\\openrgb-build-20261127)."
+          },
+          {
             "node": "msi-center",
             "how": "optional",
             "why": "Planned: MSI’s lights (MAKIMA’s board) aren’t reached yet; OpenRGB finds the chip, but the board ignores what it sends."
@@ -2315,17 +2320,17 @@
           {
             "node": "corsair-icue",
             "how": "optional",
-            "why": "Light Hive reaches the Corsair K65 through iCUE’s SDK, so iCUE must be running."
+            "why": "iCUE keeps the Corsair K65 PLUS’s own lighting: OpenRGB doesn’t support that keyboard (Light Hive’s own server reached it through iCUE’s SDK)."
           },
           {
             "node": "razer-synapse",
             "how": "optional",
-            "why": "Razer’s lighting runs inside Synapse: Light Hive reaches the Razer lights only while it runs."
+            "why": "Synapse keeps the Razer Seiren V3 mic’s lighting (not in OpenRGB); the headset and mouse pad come through OpenRGB."
           },
           {
             "node": "razer-chroma",
             "how": "optional",
-            "why": "Light Hive’s colours, themes and lightning reach the Razer mic and headset through Razer’s Chroma SDK."
+            "why": "Light Hive’s own server used Razer’s Chroma SDK; Light Hive with OpenRGB doesn’t."
           },
           {
             "node": "logitech-g-hub",

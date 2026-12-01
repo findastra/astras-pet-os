@@ -155,7 +155,7 @@ flowchart LR
 | GitHub Goldfish | VSCode Angel | `findings` | idea | Code findings become worklist items. |
 | GitHub Goldfish | Gone Ghost | `findings` | idea | A secret found in a repo becomes a checklist step. |
 | API Fairy | Gone Ghost | `keys` | idea | An old or exposed key becomes a checklist step. |
-| RGBee * | API Fairy | `keys` | now | Govee’s cloud key came through an API Fairy key request; Light Hive reads it by name and never writes it down. |
+| RGBee * | API Fairy | `keys` | now | Govee’s cloud key came through an API Fairy key request; Light Hive’s own server read it by name and never wrote it down. Light Hive with OpenRGB has no Govee cloud, so it doesn’t use the key (2026-12-01). |
 | Claude Bot * | API Fairy | `keys` | idea | Quick chat uses an Anthropic key. |
 | Data Chip | API Fairy | `keys` | idea | Data Dealer uses several service keys. |
 | GitHub Goldfish | API Fairy | `keys` | idea | The Goldfish uses a GitHub token. |

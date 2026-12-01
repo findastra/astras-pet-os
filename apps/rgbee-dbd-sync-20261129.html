@@ -709,7 +709,8 @@ function draw() {
   $('dotSaid').textContent = !online ? 'offline' : !lit ? 'off' : playing ? nameOf(playing) : 'red';
   // What is on and why, and what Stop or Start does.
   const st = $('state');
-  st.textContent = !online ? offline() : !d ? 'This server has no dbd-sync yet: light-hive-server 1.25.0 or later has it.'
+  st.textContent = !online ? offline() : r0 && r0.doing === 'paused' ? 'Paused: ' + (d && d.game ? 'Dead by Daylight is running' : 'the show is on') + ', but no Light Hive page is open, so your lights went back to their own apps. Keep this page open (it can sit behind the game).'
+    : !d ? 'This server has no dbd-sync yet: light-hive-server 1.25.0 or later has it.'
     : lit ? (picked() ? 'dbd-sync is on (you started it).' : d.setting === 'on' ? 'dbd-sync is on (Always on).' : 'dbd-sync is on by itself: Dead by Daylight is running.') + (showOn() ? ' The spotify-sync show waits underneath.' : '')
     : d.setting === 'off' && d.game ? 'dbd-sync is off for this game; the next game turns it on again.'
     : 'dbd-sync is off.' + (d.setting === 'auto' ? ' It turns on by itself when Dead by Daylight starts.' : '');
@@ -749,8 +750,18 @@ let busy = false, loopT = 0;
 async function look() {
   if (busy) return; busy = true;
   const r = await ask('/sync'); busy = false;
-  if (r && r.ok) { const first = !online; online = true; take(r, first && !Object.keys(pending).length); if (first) said(''); }
+  if (r && r.ok) { const first = !online; online = true; holdWatch(); take(r, first && !Object.keys(pending).length); if (first) said(''); }
   else if (online || !$('said').textContent) { online = false; r0 = null; draw(); said(offline()); }
+}
+// Holds GET /sync/watch open while this page is open, on screen or behind the game (2026-12-01). The server plays DBD
+// only while a Light Hive page is open (Astra, 2026-11-30), but this page asked only while on screen, so once the game
+// covered it DBD paused after 90 s and nothing said why. EventSource reconnects by itself.
+let watch = null, watchAt = '';
+function holdWatch() {
+  if (!HELPER || typeof EventSource !== 'function') return;
+  if (watch && watchAt === HELPER && watch.readyState !== 2) return;
+  if (watch) watch.close();
+  watchAt = HELPER; watch = new EventSource(HELPER + '/sync/watch');
 }
 function loop() {
   clearTimeout(loopT);
