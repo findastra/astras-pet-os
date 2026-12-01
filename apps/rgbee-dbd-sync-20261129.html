@@ -69,6 +69,15 @@ button:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible{o
 .hint{color:var(--dim);font-size:12.5px;line-height:1.3}
 ul.devices{display:flex;flex-wrap:nowrap;gap:5px;list-style:none;margin:8px 0 10px;padding:0;overflow-x:auto;scrollbar-width:none}
 ul.devices::-webkit-scrollbar{display:none}
+ul.devices li.add{padding:0;border-style:dashed}
+ul.devices li.add button{background:none;border:0;color:#00e5ff;font:600 13px/1.4 system-ui,sans-serif;padding:1px 10px;cursor:pointer}
+ul.devices li.mine{border-color:rgba(255,43,214,.45);background:rgba(255,43,214,.06)}
+ul.devices li.mine button{background:none;border:0;color:#b9bbc6;margin-left:4px;padding:0;cursor:pointer;font-size:12px}
+.add-panel{margin:-4px 0 10px;padding:10px 12px;border:1px solid rgba(0,229,255,.3);border-radius:12px;background:#101119;font-size:13px}
+.add-panel label{display:inline-flex;gap:6px;align-items:center;margin:0 12px 6px 0;color:#b9bbc6}
+.add-panel select,.add-panel input{background:#16171f;color:#f3f3f7;border:1px solid #3a3c48;border-radius:7px;padding:3px 6px;font:inherit}
+.add-panel ol{margin:4px 0 8px 18px;padding:0;color:#cfd3dc;line-height:1.45}
+.add-panel .add-row{display:flex;gap:6px}
 ul.devices li{flex:none;padding:2px 9px;border-radius:999px;border:1px solid rgba(0,229,255,.35);background:rgba(0,229,255,.06);color:#cfd3dc;font-size:12px;line-height:1.5;white-space:nowrap}.chips{display:flex;flex-wrap:wrap;gap:6px}
 .switch{display:grid;gap:2px;color:var(--soft);font-size:14px}
 .switch input{width:18px;height:18px;vertical-align:-3px;accent-color:var(--red);margin-right:6px}
@@ -177,7 +186,16 @@ table.chart{width:100%;border-collapse:collapse;font-size:14px}
     <p class="hint">A lighting setup for playing Survivor in Dead by Daylight: game actions trigger whole-room lighting sequences. Between effects every light is dim red. An effect is one of five, on every light at once: a red, white or rainbow strobe for its length (its strobe frequency in Hz is flashes a second; 0 is one solid colour), carried's red ⇄ white flip, or Sable's aqua. Untick one and the game never plays it. Test plays exactly what the game plays, game open or closed.</p>
     <!-- The devices as pills, one line, under the paragraph (Astra, 2026-12-01: "a list of devices and make it all one
          line", then "below that little paragraph ... like pills"). Select all / Select none are gone (same day). -->
-    <ul class="devices" aria-label="Devices"><li>Corsair K65 Plus</li><li>Razer Seiren V3 Chroma</li><li>Razer Kraken Ultimate</li><li>Razer Goliathus Chroma</li><li>Govee Light Strip</li><li>Govee Squiggle</li><li>Govee Mirror</li><li>Akai APC64</li></ul>
+    <ul class="devices" aria-label="Devices"><li>Corsair K65 Plus</li><li>Razer Seiren V3 Chroma</li><li>Razer Kraken Ultimate</li><li>Razer Goliathus Chroma</li><li>Govee Light Strip</li><li>Govee Squiggle</li><li>Govee Mirror</li><li>Akai APC64</li><li class="add"><button type="button" id="addDevice" aria-expanded="false" aria-controls="addPanel" title="Add a device">+</button></li></ul>
+    <!-- The + pill (Astra, 2026-12-01: "Make a little plus button where those other devices are for anybody to add any
+         device that they want, and it'll have the instructions for that device"). Pick a brand, name the device, read
+         that brand's setup steps, add it as a pill; added devices are kept in this browser only. -->
+    <div class="add-panel" id="addPanel" hidden>
+      <label>Brand <select id="addBrand"></select></label>
+      <label>Name <input id="addName" type="text" maxlength="40" placeholder="e.g. Govee Glide Hexa"></label>
+      <ol id="addSteps"></ol>
+      <div class="add-row"><button type="button" class="chip" id="addSave">Add device</button><button type="button" class="chip" id="addCancel">Cancel</button></div>
+    </div>
     <div class="chartwrap"><table class="chart" id="chart" hidden>
       <thead><tr><th scope="col">#</th><th scope="col">Game action</th><th scope="col">Type</th><th scope="col">Color</th><th scope="col">Pattern</th><th scope="col">Pattern frequency</th><th scope="col">Length</th><th scope="col">On</th><th scope="col">Test</th></tr></thead>
       <tbody id="chartRows"></tbody>
@@ -299,6 +317,43 @@ const NO_HZ = new Set(['solid', 'ramp-up', 'ramp-down']);   // these have no fre
 // A bar's two parts (Astra, 2026-11-30: "There's the buildup, and then there's the effect after"): Buildup while it fills,
 // Completion when it's done.
 const TYPES = { fill: 'Buildup', completion: 'Completion', 'skill check': 'Skill check', moment: 'Moment' };
+// The + device pill (Astra, 2026-12-01): each brand Light Hive talks to, with its setup steps; added devices are kept in
+// this browser (localStorage), shown as pink pills with an × to take them off.
+const DEVICE_BRANDS = {
+  govee: ['Govee (strips, bars, lamps)', ['In the Govee Home app, open the light, tap the gear, and turn on LAN Control (lights without it are reached through Govee’s cloud, a little slower).', 'Keep it on the same Wi-Fi as this PC.', 'Light Hive finds it by itself within a minute: it joins every effect.']],
+  razer: ['Razer Chroma (keyboard, mouse pad, headset, mic …)', ['Install Razer Synapse and the Razer Chroma App, and plug the device in.', 'In the Chroma App, leave Chroma Connect on so other apps can light it.', 'Light Hive starts Synapse when it needs it; every Chroma device lights together.']],
+  corsair: ['Corsair iCUE (keyboard, mouse, fans …)', ['Install Corsair iCUE and plug the device in.', 'In iCUE’s settings, turn on “Enable SDK”.', 'Light Hive lights every device iCUE lists; keep iCUE running.']],
+  apc64: ['Akai APC64', ['Plug it into a USB port on the back of the PC (not a hub).', 'Close Ableton Live first: only one program can hold it.', 'Light Hive uses its 64 pads as lights.']],
+  other: ['Another brand', ['Light Hive can’t light this brand yet.', 'Add it here so it’s on the list, and leave a note in Light Hive’s notes asking for it: say the brand and model.']] };
+let myDevices = [];
+try { myDevices = JSON.parse(localStorage.getItem('dbd-sync-devices') || '[]').filter((d) => d && typeof d.name === 'string').slice(0, 20); } catch (e) { myDevices = []; }
+function drawMyDevices() {
+  const ul = document.querySelector('ul.devices'), add = ul.querySelector('li.add');
+  ul.querySelectorAll('li.mine').forEach((li) => li.remove());
+  myDevices.forEach((d, i) => {
+    const li = document.createElement('li'); li.className = 'mine'; li.title = (DEVICE_BRANDS[d.brand] || DEVICE_BRANDS.other)[0];
+    li.append(document.createTextNode(d.name));
+    const x = document.createElement('button'); x.type = 'button'; x.textContent = '×'; x.setAttribute('aria-label', 'Take ' + d.name + ' off the list');
+    x.addEventListener('click', () => { myDevices.splice(i, 1); saveMyDevices(); drawMyDevices(); });
+    li.append(x); ul.insertBefore(li, add);
+  });
+}
+function saveMyDevices() { try { localStorage.setItem('dbd-sync-devices', JSON.stringify(myDevices)); } catch (e) {} }
+(() => {
+  const sel = document.getElementById('addBrand'), steps = document.getElementById('addSteps'), panel = document.getElementById('addPanel'), btn = document.getElementById('addDevice');
+  for (const [v, [label]] of Object.entries(DEVICE_BRANDS)) { const o = document.createElement('option'); o.value = v; o.textContent = label; sel.append(o); }
+  const showSteps = () => { steps.replaceChildren(...DEVICE_BRANDS[sel.value][1].map((s) => { const li = document.createElement('li'); li.textContent = s; return li; })); };
+  sel.addEventListener('change', showSteps); showSteps();
+  const open = (v) => { panel.hidden = !v; btn.setAttribute('aria-expanded', String(v)); if (v) document.getElementById('addName').focus(); };
+  btn.addEventListener('click', () => open(panel.hidden));
+  document.getElementById('addCancel').addEventListener('click', () => open(false));
+  document.getElementById('addSave').addEventListener('click', () => {
+    const name = document.getElementById('addName').value.trim().slice(0, 40); if (!name) { document.getElementById('addName').focus(); return; }
+    myDevices.push({ brand: sel.value, name }); saveMyDevices(); drawMyDevices();
+    document.getElementById('addName').value = ''; open(false);
+  });
+  drawMyDevices();
+})();
 const nameOf = (m) => MOMENTS[m] || (typeof chartInfo !== 'undefined' && chartInfo.get(m) && typeof chartInfo.get(m).label === 'string' ? chartInfo.get(m).label.slice(0, 60) : m.charAt(0).toUpperCase() + m.slice(1).replace(/-/g, ' '));
 // The chart's colors (options.dbd_chart kind, light-hive-server 1.35.0): red, white, white + red or RGB strobes.
 // The five effects (light-hive-server 1.51.0; Astra, 2026-11-30: "There's a red strobe, there's a white strobe, and
