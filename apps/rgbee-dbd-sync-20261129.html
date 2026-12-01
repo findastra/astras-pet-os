@@ -563,6 +563,7 @@ function learnChart(op) {
     } else len.textContent = lengthSaid(c);
     if (m === 'collapse') { len.replaceChildren(); len.textContent = 'until the match ends'; }
     if (m === 'start') { len.replaceChildren(); len.textContent = 'the intro, until the Trial begins'; }
+    if (m === 'collapse') { len.replaceChildren(); len.textContent = 'until the match ends'; }   // a Duration: no time of its own, its Test is 5 s (2026-12-01)
     // Strobe frequency (light-hive-server 1.52.0; Astra, 2026-11-30: "I want another column, and I want it to be called
     // strobe frequency ... where I can set the hertz"): flashes a second, the colour and the dim red taking turns; 0 is
     // one solid colour. The lights switch at most every 16 ms, so the server's dbd_max_hz (30) is the top.
