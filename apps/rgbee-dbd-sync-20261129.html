@@ -101,6 +101,8 @@ table.chart{width:100%;border-collapse:collapse;font-size:14px}
 .chart td.pattern select{width:82px}
 .chart input.wheel{width:26px;height:22px;padding:0;border:1px solid var(--card-line);border-radius:5px;background:none;vertical-align:middle;margin-right:4px;cursor:pointer}
 .chart td.type{color:var(--dim);font-size:12.5px;white-space:nowrap}
+.chart tr.section td{padding:18px 6px 4px;color:var(--ink);font-weight:800;font-size:15px;letter-spacing:.1em;text-transform:uppercase;border-bottom:2px solid var(--card-line)}
+.chart tr.group.sub td{padding-left:18px;font-size:11px;color:var(--soft,#b9bbc6)}
 .chart tr.group td{padding:12px 6px 4px;color:var(--ink);font-weight:700;font-size:12px;letter-spacing:.08em;text-transform:uppercase;border-bottom:1px solid var(--card-line)}
 .chart .tests{display:flex;flex-wrap:wrap;gap:4px}
 .chart .chip{font-size:12.5px;padding:2px 10px}
@@ -259,25 +261,36 @@ const MOMENTS = { start: 'Trial start', 'start-end': 'Trial begins', 'gen-fill':
 // the server adds later and no group names goes under Other.
 const PAIRS = { 'gen-fill': 'gen', 'heal-fill': 'heal', 'gate-fill': 'gate', 'totem-fill': 'totem', 'chest-fill': 'chest', 'unhook-fill': 'rescue', 'sabotage-fill': 'sabotage',
   'mend-fill': 'mend', 'bless-fill': 'bless', 'recover-fill': 'picked-up', perk: 'perk-done' };
-const GROUPS = [
-  ['The Trial', ['start', 'start-end', 'escape', 'open-hatch', 'hatch', 'dead']],
-  ['Generators', ['gen-fill', 'gen', 'great', 'good', 'miss']],
-  ['Exit Gates and the Endgame', ['endgame', 'gate-fill', 'gate', 'collapse']],
-  ['Totems and Chests', ['totem-fill', 'totem', 'bless-fill', 'bless', 'chest-fill', 'chest']],
-  ['The Killer', ['near', 'chase', 'hit', 'downed', 'recover-fill', 'picked-up', 'pallet-drop', 'vault', 'distraction', 'carried', 'free', 'hook', 'struggle', 'self-unhook', 'unhooked', 'stun', 'locker', 'exposed', 'mori']],
-  ['Healing and Teammates', ['heal-fill', 'heal', 'mend-fill', 'mend', 'unhook-fill', 'rescue', 'safe-rescue', 'grasp-rescue', 'protection', 'sabotage-fill', 'sabotage', 'mate-hook', 'mate-dead']],
-  ['Perks', ['perk', 'perk-done']],
-  ['Rewards', ['reward', 'bold', 'basement', 'achievement']]];
+// Three sections with groups inside (Astra, 2026-11-30: "make the killer section organized per killer too. So like you'll
+// have three sections. You'll have like subsections in there"): the Trial, what she does as a survivor, and the killers,
+// where every killer's own rows (options.dbd_chart's "killer", light-hive-server 1.64.0) get a group of their own.
+const SECTIONS = [
+  ['The Trial', [
+    ['Start and end', ['start', 'start-end', 'escape', 'open-hatch', 'hatch', 'dead']],
+    ['Exit Gates and the Endgame', ['endgame', 'gate-fill', 'gate', 'collapse']],
+    ['Rewards', ['reward', 'bold', 'basement', 'achievement']]]],
+  ['Survivor actions', [
+    ['Generators', ['gen-fill', 'gen', 'great', 'good', 'miss']],
+    ['Totems and Chests', ['totem-fill', 'totem', 'bless-fill', 'bless', 'chest-fill', 'chest']],
+    ['Healing and Teammates', ['heal-fill', 'heal', 'mend-fill', 'mend', 'unhook-fill', 'rescue', 'safe-rescue', 'grasp-rescue', 'protection', 'sabotage-fill', 'sabotage', 'mate-hook', 'mate-dead']],
+    ['Perks', ['perk', 'perk-done']]]],
+  ['Killers', [
+    ['Any killer', ['near', 'chase', 'hit', 'downed', 'recover-fill', 'picked-up', 'pallet-drop', 'vault', 'distraction', 'carried', 'free', 'hook', 'struggle', 'self-unhook', 'unhooked', 'stun', 'locker', 'exposed', 'mori']]]]];
+const GROUPS = SECTIONS.flatMap((s) => s[1]);
 // Her colours (light-hive-server 1.57.0; Astra, 2026-11-30: "red, orange, yellow, green, blue, white, purple, pink, and then
 // sable aqua"), the rainbow, and any colour picked from the colour wheel.
 const COLOURS = [['red', 'Red', '#ff0000'], ['orange', 'Orange', '#ff7800'], ['yellow', 'Yellow', '#ffe600'], ['green', 'Green', '#00ff00'],
   ['blue', 'Blue', '#003cff'], ['white', 'White', '#ffffff'], ['purple', 'Purple', '#9600ff'], ['pink', 'Pink', '#ff1eaa'], ['aqua', 'Sable aqua', '#00e5ff'],
   ['rgb', 'Rainbow', '#ff0000']];
-const PATTERNS = [['strobe', 'Strobe'], ['solid', 'Solid'], ['sparkle', 'Sparkle'], ['pulse', 'Pulse']];
+// + Ramp up and Ramp down (light-hive-server 1.64.0; Astra, 2026-11-30: "if it's a build up, you don't give the option to
+// pick strobe, solid, sparkle, or pulse ... one of them should be ramp up, and then another one could be ramp down").
+// A buildup starts as Ramp up, which is how every buildup looked before.
+const PATTERNS = [['strobe', 'Strobe'], ['solid', 'Solid'], ['sparkle', 'Sparkle'], ['pulse', 'Pulse'], ['ramp-up', 'Ramp up'], ['ramp-down', 'Ramp down']];
+const NO_HZ = new Set(['solid', 'ramp-up', 'ramp-down']);   // these have no frequency
 // A bar's two parts (Astra, 2026-11-30: "There's the buildup, and then there's the effect after"): Buildup while it fills,
 // Completion when it's done.
 const TYPES = { fill: 'Buildup', completion: 'Completion', 'skill check': 'Skill check', moment: 'Moment' };
-const nameOf = (m) => MOMENTS[m] || m.charAt(0).toUpperCase() + m.slice(1).replace(/-/g, ' ');
+const nameOf = (m) => MOMENTS[m] || (typeof chartInfo !== 'undefined' && chartInfo.get(m) && typeof chartInfo.get(m).label === 'string' ? chartInfo.get(m).label.slice(0, 60) : m.charAt(0).toUpperCase() + m.slice(1).replace(/-/g, ' '));
 // The chart's colors (options.dbd_chart kind, light-hive-server 1.35.0): red, white, white + red or RGB strobes.
 // The five effects (light-hive-server 1.51.0; Astra, 2026-11-30: "There's a red strobe, there's a white strobe, and
 // there's a rainbow strobe ... a carried wiggle, which flips from white to red ... And then Sable ... aqua"). Every light
@@ -296,7 +309,7 @@ function clean(s) {
   s = s && typeof s === 'object' ? s : {};
   const out = { dbd: modes.includes(s.dbd) ? s.dbd : DEFAULTS.dbd, dbd_eyes: s.dbd_eyes === 'off' ? 'off' : 'on' };
   for (const [k, , lo, hi] of FEEL) out[k] = int(s[k], lo, hi, DEFAULTS[k]);
-  out.dbd_off = Array.isArray(s.dbd_off) ? [...new Set(s.dbd_off.filter(okName))].slice(0, 80) : [];   // 1.35.0: the unticked effects
+  out.dbd_off = Array.isArray(s.dbd_off) ? [...new Set(s.dbd_off.filter(okName))].slice(0, 240) : [];   // 1.35.0: the unticked effects
   return out;
 }
 
@@ -376,14 +389,15 @@ function modeChips() {
 // The chart: one numbered row per effect the server offers (options.dbd_moments; each state's "-end" is its row's End
 // button, not a row of its own), with its colors and length from options.dbd_chart when the server has it.
 let chartSig = '', chartInfo = new Map();
+const c0 = (m) => chartInfo.get(m) || null;
 const lengthSaid = (c) => {
   if (!c) return '—';
   const sec = Number(c.seconds), t = c.seconds != null && Number.isFinite(sec) && sec > 0 ? (sec >= 90 ? Math.round(sec / 60 * 10) / 10 + ' min' : Math.round(sec * 10) / 10 + ' s') : '';
   return c.held === true ? (t ? 'held, up to ' + t : 'held until it ends') : t || '—';
 };
 function learnChart(op) {
-  const chart = Array.isArray(op.dbd_chart) ? op.dbd_chart.filter((c) => c && typeof c === 'object' && okName(c.name)).slice(0, 80) : [];
-  let list = Array.isArray(op.dbd_moments) ? op.dbd_moments.filter(okName).slice(0, 80) : [];
+  const chart = Array.isArray(op.dbd_chart) ? op.dbd_chart.filter((c) => c && typeof c === 'object' && okName(c.name)).slice(0, 240) : [];
+  let list = Array.isArray(op.dbd_moments) ? op.dbd_moments.filter(okName).slice(0, 240) : [];
   if (!list.length) list = chart.map((c) => c.name);
   const sig = list.join() + '|' + JSON.stringify(chart); if (sig === chartSig) return; chartSig = sig;
   chartInfo = new Map(chart.map((c) => [c.name, c]));
@@ -402,18 +416,33 @@ function learnChart(op) {
     return b;
   };
   let n = 0, pairB = null;
-  const placed = new Set(GROUPS.flatMap((g) => g[1])), ordered = [];
-  for (const [title, names] of GROUPS) { const here = names.filter((x) => list.includes(x)); if (here.length) ordered.push(['#' + title], ...here.map((x) => [x])); }
+  // Each killer's rows, in the server's order, under that killer's name (light-hive-server 1.64.0).
+  const byKiller = new Map();
+  for (const x of list) { const c = chartInfo.get(x); if (c && typeof c.killer === 'string' && c.killer) { const k = c.killer.slice(0, 40); if (!byKiller.has(k)) byKiller.set(k, []); byKiller.get(k).push(x); } }
+  const placed = new Set([...GROUPS.flatMap((g) => g[1]), ...[...byKiller.values()].flat()]), ordered = [];
+  for (const [section, groups] of SECTIONS) {
+    const parts = groups.map(([t, names]) => [t, names.filter((x) => list.includes(x))]);
+    if (section === 'Killers') for (const [k, names] of [...byKiller.entries()].sort((a, b) => a[0].replace(/^The /, '').localeCompare(b[0].replace(/^The /, '')))) parts.push([k, names]);
+    if (!parts.some((p) => p[1].length)) continue;
+    ordered.push(['##' + section]);
+    for (const [t, here] of parts) if (here.length) ordered.push(['#' + t], ...here.map((x) => [x]));
+  }
   const rest = list.filter((x) => !/-end$/.test(x) && !placed.has(x)); if (rest.length) ordered.push(['#Other'], ...rest.map((x) => [x]));
   for (const [m] of ordered) {
-    if (m.startsWith('#')) { const gr = el('tr', 'group'), td = el('td', null, m.slice(1)); td.colSpan = 9; gr.append(td); rows.append(gr); continue; }
+    if (m.startsWith('##')) { const gr = el('tr', 'section'), td = el('td', null, m.slice(2)); td.colSpan = 9; gr.append(td); rows.append(gr); continue; }
+    if (m.startsWith('#')) { const gr = el('tr', 'group sub'), td = el('td', null, m.slice(1)); td.colSpan = 9; gr.append(td); rows.append(gr); continue; }
     if (/-end$/.test(m)) continue;   // an ending is no effect of its own (nothing is held since light-hive-server 1.36.0)
     // Related rows share a number with letters (Astra, 2026-11-30: "do 2A and 2B. Do letters for things that are
     // related"): a bar's Buildup is A, its Completion right after it is B.
     const c = chartInfo.get(m) || null, tr = el('tr'); tr.dataset.row = m;
     let numSaid;
     if (pairB === m) { numSaid = n + 'B'; pairB = null; }
-    else { n++; pairB = PAIRS[m] && list.includes(PAIRS[m]) ? PAIRS[m] : null; numSaid = pairB ? n + 'A' : String(n); }
+    else {
+      n++;
+      // A killer row's Buildup and its Completion pair up too ("demo-seal-fill" then "demo-seal").
+      const pair = PAIRS[m] || (c0(m) && c0(m).killer && /-fill$/.test(m) ? m.slice(0, -5) : null);
+      pairB = pair && list.includes(pair) ? pair : null; numSaid = pairB ? n + 'A' : String(n);
+    }
     const kind = el('td', 'kind'), k = c && KINDS[c.kind];
     if (k) { for (const col of k[1]) kind.append(el('i', col)); kind.append(document.createTextNode(' ' + k[0])); } else kind.textContent = c && typeof c.kind === 'string' ? c.kind.slice(0, 24) : '—';
     const on = el('td'), box = el('input'); box.type = 'checkbox'; box.dataset.effect = m; box.setAttribute('aria-label', nameOf(m) + ' on');
@@ -440,7 +469,9 @@ function learnChart(op) {
     // strobe frequency ... where I can set the hertz"): flashes a second, the colour and the dim red taking turns; 0 is
     // one solid colour. The lights switch at most every 16 ms, so the server's dbd_max_hz (30) is the top.
     const hzCell = el('td', 'len');
-    if (c && c.kind !== 'blocks' && c.kind !== 'aqua' && c.type !== 'fill' && serverKeys.has('dbd_hz')) {
+    // Buildups get a frequency too since light-hive-server 1.64.0 (their strobe, pulse or sparkle); Sable's chant doesn't.
+    const fillPatterns = c && c.type === 'fill' && m !== 'perk' && c.patterned === true;
+    if (c && c.kind !== 'blocks' && c.kind !== 'aqua' && (c.type !== 'fill' || fillPatterns) && serverKeys.has('dbd_hz')) {
       const top = Number(r0 && r0.settings && r0.settings.dbd_max_hz) || 30;
       const hz = el('input'); hz.type = 'number'; hz.min = '0'; hz.max = String(top); hz.step = '0.5'; hz.className = 'secs';
       hz.value = String(Number(c.hz) || 0); hz.setAttribute('aria-label', nameOf(m) + ' pattern frequency in hertz (strobe, pulse or sparkle)');
@@ -476,14 +507,16 @@ function learnChart(op) {
       sel.addEventListener('change', () => { if (sel.value === 'custom') { wheel.click(); return; } wheel.value = hexOf(sel.value); rainbowSwatch(); save(sel.value); });
       wheel.addEventListener('change', () => { sel.value = 'custom'; rainbowSwatch(); save(wheel.value.toLowerCase()); });
       colourCell.append(wheel, sel);
-      if (c.type === 'fill') patternCell.textContent = 'Builds up';
+      // A server before 1.64.0 knows no buildup patterns: its buildups only build up.
+      if (c.type === 'fill' && !fillPatterns) patternCell.textContent = 'Builds up';
       else {
         const pat = el('select'); pat.setAttribute('aria-label', nameOf(m) + ' pattern');
         for (const [v, label] of PATTERNS) { const o = el('option', null, label); o.value = v; pat.append(o); }
-        pat.value = c.pattern === 'state' ? 'solid' : PATTERNS.some((x) => x[0] === c.pattern) ? c.pattern : 'strobe';
+        pat.value = c.pattern === 'state' ? 'solid' : PATTERNS.some((x) => x[0] === c.pattern) ? c.pattern : c.type === 'fill' ? 'ramp-up' : 'strobe';
         // Solid has no frequency (Astra, 2026-11-30: "if you choose solid, then you're not allowed to set a frequency").
         // Solid goes down to 0 Hz (Astra, 2026-11-30: "If you change it to solid, it just needs to go down to 0 hertz").
-        const solidHz = (saving) => { const box = hzCell.querySelector('input'); if (!box) return; const solid = pat.value === 'solid'; box.disabled = solid; box.title = solid ? 'Solid has no frequency' : ''; box.closest('td').classList.toggle('no-hz', solid);
+        // The ramps have none either: they rise or fall once over the length.
+        const solidHz = (saving) => { const box = hzCell.querySelector('input'); if (!box) return; const none = NO_HZ.has(pat.value), solid = pat.value === 'solid'; box.disabled = none; box.title = none ? pat.selectedOptions[0].textContent + ' has no frequency' : ''; box.closest('td').classList.toggle('no-hz', none);
           if (solid) { box.value = '0'; if (saving && Number(c.hz) !== 0) ask('/sync', { dbd_hz: { [m]: 0 } }); } };
         solidHz(false);
         pat.addEventListener('change', async () => { solidHz(true); const r = await ask('/sync', { dbd_patterns: { [m]: pat.value } }); said(r && r.ok ? nameOf(m) + ': ' + pat.selectedOptions[0].textContent + '.' : offline()); });
