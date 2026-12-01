@@ -38,7 +38,8 @@ h1{font-size:19px;margin:0;letter-spacing:.02em;white-space:nowrap}
 /* On its own page: no More details, Astra's unified footer instead; in Light Hive's tool box the other way round. */
 html:not(.in-tool) details.about{display:none}
 html.in-tool .astra-footer{display:none}
-.astra-footer{display:grid;justify-items:center;gap:8px;text-align:center;font-size:13px;padding:14px 0 6px;border-top:1px solid var(--card-line);margin-top:6px}
+/* Red borders (Astra, 2026-12-01: "Make the border of the star and the unified footer a red border"). */
+.astra-footer{display:grid;justify-items:center;gap:8px;text-align:center;font-size:13px;padding:12px 14px;border:1px solid var(--red);border-radius:16px;margin-top:6px}
 .footer-line{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 18px}
 .footer-group{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px}
 .footer-group::before,.footer-sparkle{content:"✦";color:var(--red);font-size:12px;line-height:1;margin-right:8px}
@@ -50,7 +51,7 @@ html.in-tool .astra-footer{display:none}
 .footer-icons a:hover{background:rgba(255,255,255,.1)}
 .footer-icons svg{width:22px;height:22px;fill:currentColor}
 .footer-star{display:block;line-height:0}
-.footer-star img{width:48px;height:48px}
+.footer-star img{width:48px;height:48px;border:2px solid var(--red);border-radius:50%;box-sizing:border-box}
 .said:empty{display:none}
 h2{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);margin:0;font-weight:600}
 h3{font-size:14px;font-weight:650;margin:0;color:var(--ink)}
