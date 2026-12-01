@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>guest-sleeper-tool · Light Hive</title>
+<!--
+  guest-sleeper-tool (Light Hive). Astra, 2026-11-30: "Guest sleeper is a separate tool ... It's literally just turns off
+  the two devices. It turns off the snake and it turns off the mirror. It should be completely separate from everything,
+  and it should triumph every other effect". One switch: light-hive-server's guest_sleeper (1.42.0). While it is on, the
+  server sends the Squiggle and the Mirror "off" and nothing else reaches them, whatever plays (dbd-sync, spotify-sync,
+  a theme, a test). It used to sit inside spotify-sync's and dbd-sync's pages; it lives only here now.
+  Claude Opus 5.5 (claude-opus-5-5), 2026-11-30.
+-->
+<style>
+:root{--bg:#0b0c10;--ink:#f3f3f7;--soft:#b9bbc6;--dim:#7d8090;--pink:#ff2bd6;--cyan:#00e5ff}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,'Segoe UI',sans-serif}
+html.in-tool,html.in-tool body{background:transparent;overflow:hidden}
+main{max-width:720px;margin:0 auto;padding:14px 16px}
+html.in-tool main{padding:4px 2px 8px}
+.guest{padding:12px 14px;border-radius:16px;border:1px solid rgba(255,43,214,.45);background:linear-gradient(90deg,rgba(158,0,255,.14),rgba(255,43,214,.08));box-shadow:0 0 14px rgba(255,43,214,.15)}
+.guest.asleep{border-color:rgba(0,229,255,.25);background:#07070c;box-shadow:none}
+.guestrow{display:flex;gap:10px;align-items:flex-start;cursor:pointer}
+.guestrow input{width:22px;height:22px;flex:none;margin-top:1px;accent-color:var(--pink)}
+.guestrow b{display:block;letter-spacing:.08em;color:var(--pink)}.guest.asleep .guestrow b{color:var(--cyan)}
+.guestrow small{display:block;color:var(--soft);font-size:13px;line-height:1.35}
+.said{color:var(--dim);font-size:13px;margin:8px 2px 0;min-height:1.2em}
+</style>
+</head>
+<body>
+<main>
+  <section class="guest" id="guestCard" aria-labelledby="guestTitle">
+    <label class="guestrow"><input type="checkbox" id="guest" disabled>
+      <span><b id="guestTitle">😴 GUEST SLEEPER</b>
+        <small id="guestSaid">A man is sleeping in the guest room. Tick this and the Squiggle + Mirror go full blackout: zero photons, zero mood lighting, zero evidence. Opsec-approved.</small></span>
+    </label>
+  </section>
+  <p class="said" id="said" aria-live="polite"></p>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+let inTool = false; try { inTool = window.self !== window.top; } catch (e) { inTool = true; }
+if (inTool) document.documentElement.classList.add('in-tool');
+function tell() { if (inTool) try { parent.postMessage({ type: 'tool-panel-height', height: Math.ceil(document.querySelector('main').getBoundingClientRect().height) + 2 }, '*'); } catch (e) {} }
+if (window.ResizeObserver) new ResizeObserver(tell).observe(document.querySelector('main'));
+
+// Light Hive's server is found the house way: only a page opened on this PC reads the address it writes in
+// Documents\Astra's PetOS Data\rgbee, so the live site never reaches the lights and no address is published.
+const ON_THIS_PC = location.protocol === 'file:' || /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+const HELPER_DATA = "../../../Astra's PetOS Data/rgbee/light-hive-helper-data.js";
+let HELPER = null, lastFind = 0;
+function findHelper() {
+  lastFind = Date.now();
+  return new Promise((done) => {
+    if (!ON_THIS_PC) { HELPER = null; done(); return; }
+    const s = document.createElement('script'); s.src = HELPER_DATA + '?t=' + Date.now();
+    s.onload = () => { s.remove(); const d = window.lightHiveHelper; HELPER = d && d.schema === 'light-hive-helper-v1' && Date.now() - new Date(d.time).getTime() < 60000 && /^http:\/\/(127\.0\.0\.1|localhost):\d+$/.test(d.control) ? d.control : null; done(); };
+    s.onerror = () => { s.remove(); HELPER = null; done(); };
+    document.head.appendChild(s);
+  });
+}
+async function ask(path, body) {
+  if (!HELPER && Date.now() - lastFind > 5000) await findHelper();
+  if (!HELPER) return null;
+  try {
+    const r = await fetch(HELPER + path, body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : {});
+    return await r.json();
+  } catch (e) { HELPER = null; return null; }
+}
+
+const AWAKE = $('guestSaid').textContent;
+const ASLEEP = '🤫 Quiet hours, boys. Squiggle + Mirror are dark and staying dark until you untick this. Sleep tight, king. 👑';
+let clickedAt = 0;
+function draw(v) {
+  const online = typeof v === 'boolean';
+  $('guest').disabled = !online;
+  if (!online) { $('said').textContent = ON_THIS_PC ? 'Light Hive’s server isn’t running.' : 'Live page: preview only.'; return; }
+  if (Date.now() - clickedAt < 1500) return;   // a click still on its way wins
+  $('guest').checked = v; $('guestCard').classList.toggle('asleep', v);
+  $('guestSaid').textContent = v ? ASLEEP : AWAKE;
+  if ($('said').textContent.startsWith('Light Hive')) $('said').textContent = '';
+}
+async function look() {
+  const r = await ask('/sync');
+  draw(r && r.settings ? r.settings.guest_sleeper : undefined);
+}
+$('guest').addEventListener('change', async () => {
+  const v = $('guest').checked; clickedAt = 0; $('guestCard').classList.toggle('asleep', v); $('guestSaid').textContent = v ? ASLEEP : AWAKE; clickedAt = Date.now();
+  const r = await ask('/sync', { guest_sleeper: v });
+  $('said').textContent = r && r.ok ? (v ? 'Lights out, handsome. 😴 The Squiggle and the Mirror are off, and nothing turns them back on.' : 'Rise and shine, king. 👑 The Squiggle and the Mirror are back.') : 'Light Hive’s server isn’t running.';
+});
+look(); setInterval(look, 5000); tell();
+</script>
+</body>
+</html>
