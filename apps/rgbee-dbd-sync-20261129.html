@@ -256,7 +256,7 @@ const MOMENTS = { start: 'Trial start', 'start-end': 'Trial begins', 'gen-fill':
   'recover-fill': 'Recovering in the Dying State', struggle: 'Struggle phase (on the hook)', 'bless-fill': 'Blessing a Totem (Boon)', bless: 'Boon Totem blessed',
   'perk-done': 'Invocation completed', 'pallet-drop': 'Pallet dropped (in a chase)', vault: 'Vaulted a window (in a chase)',
   'grasp-rescue': 'Freed a teammate from the Killer', distraction: 'Distraction (the Killer switched to you)', 'safe-rescue': 'Safe Hook Rescue',
-  'open-hatch': 'Hatch opened with a Key', basement: 'Basement Time', bold: 'Bold', play: 'PLAY clicked (main menu)' };
+  'open-hatch': 'Hatch opened with a Key', basement: 'Basement Time', bold: 'Bold', play: 'PLAY clicked (main menu)', ready: 'READY clicked (lobby)' };
 // The table in groups, in the order a Trial goes (Astra, 2026-11-30: "reorganize it so it makes sense"). A game action
 // the server adds later and no group names goes under Other.
 const PAIRS = { 'gen-fill': 'gen', 'heal-fill': 'heal', 'gate-fill': 'gate', 'totem-fill': 'totem', 'chest-fill': 'chest', 'unhook-fill': 'rescue', 'sabotage-fill': 'sabotage',
@@ -266,7 +266,7 @@ const PAIRS = { 'gen-fill': 'gen', 'heal-fill': 'heal', 'gate-fill': 'gate', 'to
 // where every killer's own rows (options.dbd_chart's "killer", light-hive-server 1.64.0) get a group of their own.
 const SECTIONS = [
   ['The Trial', [
-    ['Start and end', ['play', 'start', 'start-end', 'escape', 'open-hatch', 'hatch', 'dead']],
+    ['Start and end', ['play', 'ready', 'start', 'start-end', 'escape', 'open-hatch', 'hatch', 'dead']],
     ['Exit Gates and the Endgame', ['endgame', 'gate-fill', 'gate', 'collapse']],
     ['Rewards', ['reward', 'bold', 'basement', 'achievement']]]],
   ['Survivor actions', [
