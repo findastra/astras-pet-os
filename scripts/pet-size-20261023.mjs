@@ -10,6 +10,10 @@ export const NORMAL_HEIGHT = 58.75;
 export const MAX_PET_WIDTH = 96;
 // The pet's own size in LayoutPets; the test checks this matches the star's switch.
 export const SIZE = {
+  // Astra's highlighted oversized group (2026-11-28); retain the shared 256px source canvases.
+  'linux-penguin': 0.8, 'cluster-crab': 0.8, 'door-dormouse': 0.8, 'journal-jellyfish': 0.8,
+  'osc-sealion': 0.8, 'inference-iguana': 0.8, 'piranesi-nessi': 0.8, 'kernel-koala': 0.8,
+  'proxy-axolotl': 0.8, 'deck-duck': 0.8, 'workflow-whale': 0.8, 'packet-piranha': 0.8, 'pole-puff': 0.8,
   'wifi-butterfly': 0.7, 'fuzzboi-friend': 0.75, 'paper-girl': 0.72, 'claude-bot': 1.5, 'rift-rabbit': 0.9, 'chat-rat': 0.8,
   'meme-fiend': 0.8, 'raspberry-berry': 0.8, rgbee: 0.7, 'mesh-moth': 0.64, 'spoonfed-sugarcube': 0.7, 'health-hummy': 0.7776,
   'voicemeeter-bug': 0.8, 'mail-snail': 0.8, 'portfolio-puffer': 0.8, 'ghost-protocol': 0.8, 'finance-finch': 0.85,
