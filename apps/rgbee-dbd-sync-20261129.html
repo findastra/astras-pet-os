@@ -393,6 +393,9 @@ const c0 = (m) => chartInfo.get(m) || null;
 const lengthSaid = (c) => {
   if (!c) return '—';
   const sec = Number(c.seconds), t = c.seconds != null && Number.isFinite(sec) && sec > 0 ? (sec >= 90 ? Math.round(sec / 60 * 10) / 10 + ' min' : Math.round(sec * 10) / 10 + ' s') : '';
+  // Held until it ends (light-hive-server 1.72.0; Astra, 2026-11-30: "Hiding in a locker should pulse until you get out of
+  // the locker"): the server says until what ("until you leave the locker"), with no seconds box.
+  if (c.held === true && typeof c.until === 'string' && c.until) return c.until.slice(0, 80);
   return c.held === true ? (t ? 'held, up to ' + t : 'held until it ends') : t || '—';
 };
 function learnChart(op) {
@@ -493,11 +496,12 @@ function learnChart(op) {
       const sel = el('select'); sel.setAttribute('aria-label', nameOf(m) + ' color');
       for (const [v, label] of COLOURS) { const o = el('option', null, label); o.value = v; sel.append(o); }
       const custom = el('option', null, 'Picked color'); custom.value = 'custom'; sel.append(custom);
-      const none = el('option', null, 'None (off)'); none.value = 'none'; sel.append(none);
+      // No "None (off)" (Astra, 2026-11-30: "There also shouldn't be an option for none off for the colors. Just let it
+      // default to whatever it is before it gets grayed out. Get rid of that option"): an effect is turned off by its tick.
       const wheel = el('input'); wheel.type = 'color'; wheel.className = 'wheel'; wheel.setAttribute('aria-label', nameOf(m) + ': pick a color');
       const hexOf = (v) => (COLOURS.find((x) => x[0] === v) || [, , /^#[0-9a-f]{6}$/.test(v) ? v : '#ff0000'])[2];
-      const now = String(c.color || 'none');
-      sel.value = /^#/.test(now) ? 'custom' : COLOURS.some((x) => x[0] === now) ? now : 'none';
+      const now = String(c.color && c.color !== 'none' ? c.color : 'white');   // a server before 1.72.0 may still say none: white
+      sel.value = /^#/.test(now) ? 'custom' : COLOURS.some((x) => x[0] === now) ? now : 'white';
       wheel.value = hexOf(now);
       const save = async (v) => { const r = await ask('/sync', { dbd_kinds: { [m]: v } }); said(r && r.ok ? nameOf(m) + ': ' + (sel.selectedOptions[0] ? sel.selectedOptions[0].textContent : v) + '.' : offline()); };
       // Rainbow shows the colour wheel itself in its square (Astra, 2026-11-30: "The rainbow color needs to show like an RGB
