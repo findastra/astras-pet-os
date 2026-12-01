@@ -286,6 +286,23 @@
       "embed": "https://findastra.github.io/astras-pet-os/apps/rgbee-dbd-sync-20261129.html",
       "frame": "wide",
       "in_pill": true
+    },
+    {
+      "id": "dbd-sync-openrgb-tool",
+      "name": "dbd-survivor-led-sync-with-open-rgb",
+      "type": "tool",
+      "of": "rgbee",
+      "state": "now",
+      "layer": 6,
+      "category": "Tool",
+      "version": "v1.0",
+      "label": "light-hive-v1.0-dbd-sync-openrgb-tool-v1.0",
+      "url": "https://findastra.github.io/astras-pet-os/apps/rgbee-dbd-sync-openrgb-20261201.html",
+      "job": "A clone of dbd-survivor-led-sync that sends every colour through OpenRGB instead of Razer Synapse, Corsair iCUE and Govee (Astra, 2026-12-01: \"name this one DBD Survivor LED Sync with Open RGB. So they’re both clones of each other\"): the same page, effects chart and eyes, from its own copy of Light Hive’s server (light-hive-openrgb-server, findastra/rgbee openrgb-server/), one at a time with Light Hive’s own server. Today OpenRGB reaches the Razer Kraken headset and the Goliathus mouse pad only.",
+      "does": "Dead by Daylight’s Survivor lights through OpenRGB only, a clone of dbd-survivor-led-sync.",
+      "embed": "https://findastra.github.io/astras-pet-os/apps/rgbee-dbd-sync-openrgb-20261201.html",
+      "frame": "wide",
+      "in_pill": true
     },    {
       "id": "rgb-experimenter-tool",
       "name": "rgb-experimenter",
