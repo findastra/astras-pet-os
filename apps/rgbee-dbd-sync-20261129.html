@@ -100,14 +100,8 @@ button:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible{o
 ul.devices{display:flex;flex-wrap:nowrap;gap:5px;list-style:none;margin:8px 0 10px;padding:0;overflow-x:auto;scrollbar-width:none}
 ul.devices::-webkit-scrollbar{display:none}
 ul.devices li.add{padding:0;border-style:dashed}
-ul.devices li.add button{background:none;border:0;color:var(--cyan);font:600 12.5px/1.4 inherit;padding:1px 10px;cursor:pointer}
-ul.devices li.mine{border-color:color-mix(in srgb,var(--cyan) 45%,transparent)}
-ul.devices li.mine button{background:none;border:0;color:var(--dim);margin-left:4px;padding:0;cursor:pointer;font-size:12.5px}
-.add-panel{margin:-4px 0 10px;padding:10px 12px;border:1px solid var(--card-line);border-radius:12px;background:var(--card);font-size:13px;color:var(--soft)}
-.add-panel label{display:inline-flex;gap:6px;align-items:center;margin:0 12px 6px 0;color:var(--soft)}
-.add-panel select,.add-panel input{background:#11131a;color:var(--ink);border:1px solid var(--card-line);border-radius:6px;padding:2px 6px;font:inherit}
-.add-panel ol{margin:4px 0 8px 18px;padding:0;line-height:1.45}
-.add-panel .add-row{display:flex;gap:6px}
+ul.devices li.add a{display:block;color:#000;font-weight:800;text-decoration:none;padding:3px 12px}
+ul.devices li.add a:hover,ul.devices li.add a:focus-visible{text-decoration:underline}
 /* The devices look like the page's own chips (2026-12-01: "Make sure that it's matching aesthetic"). */
 ul.devices li{flex:none;padding:2px 10px;border-radius:999px;border:1px solid var(--card-line);background:rgba(255,255,255,.03);color:var(--soft);font-size:12.5px;line-height:1.5;white-space:nowrap}
 /* Red pills, white text, the + the same (Astra, 2026-12-01: "make the pill like red and make the text like white and make
@@ -120,9 +114,6 @@ ul.devices li{background:#ff3b3b;border-color:#ff3b3b;color:#000;font-weight:800
    grayer font"). */
 ul.devices li i{font-style:normal;font-weight:500;color:rgba(0,0,0,.62);margin-left:3px}
 ul.devices li.add{background:var(--red);border-style:solid;border-color:var(--red)}
-ul.devices li.add button{color:#000;font-weight:800}
-ul.devices li.mine{background:var(--red);border-color:#000}
-ul.devices li.mine button{color:#000}
 /* Blood-red titles in the table (Astra, 2026-12-01: "All of the titles inside of the listing need to be like ... a darker
    red, and like a blood red instead of gray, because I can't differentiate between the effect and then the titles"). */
 .chart tr.section td{color:#d4141c!important;border-bottom-color:rgba(212,20,28,.5)!important}
@@ -250,17 +241,11 @@ table.chart{width:100%;border-collapse:collapse;font-size:14px}
     <p class="hint">A lighting setup for playing Survivor in Dead by Daylight: game actions trigger whole-room lighting sequences on every light at once. Between effects every light is dim red. Each row sets its own colour (any colour, rainbow or black), pattern (strobe, sparkle, pulse, solid, ramp up or ramp down), speed in Hz and length. Buildups follow the game's own bar; Durations last as long as the moment does, like a chase, a locker or the hook. Untick a row and the game never plays it; Test plays exactly what the game plays, game open or closed. Missing your device? Tell me your exact model and what's missing, and I'll add it.</p>
     <!-- The devices as pills, one line, under the paragraph (Astra, 2026-12-01: "a list of devices and make it all one
          line", then "below that little paragraph ... like pills"). Select all / Select none are gone (same day). -->
-    <ul class="devices" aria-label="Devices"><li>Corsair K65 Plus <i>keyboard</i></li><li>Razer Seiren V3 Chroma <i>microphone</i></li><li>Razer Kraken Ultimate <i>headset</i></li><li>Razer Goliathus Chroma <i>mouse pad</i></li><li>Govee H619E <i>LED strip</i></li><li>Govee H61A0 <i>LED strip</i></li><li>Govee H6159 <i>LED strip</i></li><li>Akai APC64 <i>drum pad</i></li><li class="add"><button type="button" id="addDevice" aria-expanded="false" aria-controls="addPanel" title="Add a device">+</button></li></ul>
+    <ul class="devices" aria-label="Devices"><li>Corsair K65 Plus <i>keyboard</i></li><li>Razer Seiren V3 Chroma <i>microphone</i></li><li>Razer Kraken Ultimate <i>headset</i></li><li>Razer Goliathus Chroma <i>mouse pad</i></li><li>Govee H619E <i>LED strip</i></li><li>Govee H61A0 <i>LED strip</i></li><li>Govee H6159 <i>LED strip</i></li><li>Akai APC64 <i>drum pad</i></li><li class="add"><a id="addDevice" href="mailto:astraonvr@gmail.com?subject=DBD%20Survivor%20LED%20Sync%3A%20please%20add%20my%20device&amp;body=Brand%20and%20exact%20model%20(from%20the%20box%20or%20label)%3A%20%0D%0AWhat%20it%20is%20(keyboard%2C%20mouse%2C%20LED%20strip%2C%20lamp...)%3A%20%0D%0AWhich%20app%20you%20use%20to%20change%20its%20lights%3A%20%0D%0ALink%20or%20photo%20of%20the%20model%20label%20(optional)%3A%20%0D%0A" title="Opens an email to astraonvr@gmail.com">+ Request another device</a></li></ul>
     <!-- The "Missing your device?" line is the paragraph's last sentence now (Astra, 2026-12-01). -->
-    <!-- The + pill (Astra, 2026-12-01: "Make a little plus button where those other devices are for anybody to add any
-         device that they want, and it'll have the instructions for that device"). Pick a brand, name the device, read
-         that brand's setup steps, add it as a pill; added devices are kept in this browser only. -->
-    <div class="add-panel" id="addPanel" hidden>
-      <label>Brand <select id="addBrand"></select></label>
-      <label>Name <input id="addName" type="text" maxlength="40" placeholder="e.g. Govee Glide Hexa"></label>
-      <ol id="addSteps"></ol>
-      <div class="add-row"><button type="button" class="chip" id="addSave">Add device</button><button type="button" class="chip" id="addCancel">Cancel</button></div>
-    </div>
+    <!-- The + pill is "+ Request another device": an email to Astra with the questions filled in, no form and no server
+         (Astra, 2026-12-01: "plus request another device added ... email me at astraonvr@gmail.com. Your exact model
+         and whatever else you need"). The old add-a-device panel is gone. -->
     <div class="chartwrap"><table class="chart" id="chart" hidden>
       <thead><tr><th scope="col">#</th><th scope="col">Game action</th><th scope="col">Type</th><th scope="col">Color</th><th scope="col">Pattern</th><th scope="col">Pattern frequency</th><th scope="col">Length</th><th scope="col">On</th><th scope="col">Test</th></tr></thead>
       <tbody id="chartRows"></tbody>
@@ -395,43 +380,6 @@ const NO_HZ = new Set(['solid', 'ramp-up', 'ramp-down']);   // these have no fre
 // A bar's two parts (Astra, 2026-11-30: "There's the buildup, and then there's the effect after"): Buildup while it fills,
 // Completion when it's done.
 const TYPES = { fill: 'Buildup', completion: 'Completion', 'skill check': 'Skill check', moment: 'Moment' };
-// The + device pill (Astra, 2026-12-01): each brand Light Hive talks to, with its setup steps; added devices are kept in
-// this browser (localStorage), shown as pink pills with an × to take them off.
-const DEVICE_BRANDS = {
-  govee: ['Govee (strips, bars, lamps)', ['In the Govee Home app, open the light, tap the gear, and turn on LAN Control (lights without it are reached through Govee’s cloud, a little slower).', 'Keep it on the same Wi-Fi as this PC.', 'Light Hive finds it by itself within a minute: it joins every effect.']],
-  razer: ['Razer Chroma (keyboard, mouse pad, headset, mic …)', ['Install Razer Synapse and the Razer Chroma App, and plug the device in.', 'In the Chroma App, leave Chroma Connect on so other apps can light it.', 'Light Hive starts Synapse when it needs it; every Chroma device lights together.']],
-  corsair: ['Corsair iCUE (keyboard, mouse, fans …)', ['Install Corsair iCUE and plug the device in.', 'In iCUE’s settings, turn on “Enable SDK”.', 'Light Hive lights every device iCUE lists; keep iCUE running.']],
-  apc64: ['Akai APC64', ['Plug it into a USB port on the back of the PC (not a hub).', 'Close Ableton Live first: only one program can hold it.', 'Light Hive uses its 64 pads as lights.']],
-  other: ['Another brand', ['Light Hive can’t light this brand yet.', 'Add it here so it’s on the list, and leave a note in Light Hive’s notes asking for it: say the brand and model.']] };
-let myDevices = [];
-try { myDevices = JSON.parse(localStorage.getItem('dbd-sync-devices') || '[]').filter((d) => d && typeof d.name === 'string').slice(0, 20); } catch (e) { myDevices = []; }
-function drawMyDevices() {
-  const ul = document.querySelector('ul.devices'), add = ul.querySelector('li.add');
-  ul.querySelectorAll('li.mine').forEach((li) => li.remove());
-  myDevices.forEach((d, i) => {
-    const li = document.createElement('li'); li.className = 'mine'; li.title = (DEVICE_BRANDS[d.brand] || DEVICE_BRANDS.other)[0];
-    li.append(document.createTextNode(d.name));
-    const x = document.createElement('button'); x.type = 'button'; x.textContent = '×'; x.setAttribute('aria-label', 'Take ' + d.name + ' off the list');
-    x.addEventListener('click', () => { myDevices.splice(i, 1); saveMyDevices(); drawMyDevices(); });
-    li.append(x); ul.insertBefore(li, add);
-  });
-}
-function saveMyDevices() { try { localStorage.setItem('dbd-sync-devices', JSON.stringify(myDevices)); } catch (e) {} }
-(() => {
-  const sel = document.getElementById('addBrand'), steps = document.getElementById('addSteps'), panel = document.getElementById('addPanel'), btn = document.getElementById('addDevice');
-  for (const [v, [label]] of Object.entries(DEVICE_BRANDS)) { const o = document.createElement('option'); o.value = v; o.textContent = label; sel.append(o); }
-  const showSteps = () => { steps.replaceChildren(...DEVICE_BRANDS[sel.value][1].map((s) => { const li = document.createElement('li'); li.textContent = s; return li; })); };
-  sel.addEventListener('change', showSteps); showSteps();
-  const open = (v) => { panel.hidden = !v; btn.setAttribute('aria-expanded', String(v)); if (v) document.getElementById('addName').focus(); };
-  btn.addEventListener('click', () => open(panel.hidden));
-  document.getElementById('addCancel').addEventListener('click', () => open(false));
-  document.getElementById('addSave').addEventListener('click', () => {
-    const name = document.getElementById('addName').value.trim().slice(0, 40); if (!name) { document.getElementById('addName').focus(); return; }
-    myDevices.push({ brand: sel.value, name }); saveMyDevices(); drawMyDevices();
-    document.getElementById('addName').value = ''; open(false);
-  });
-  drawMyDevices();
-})();
 const nameOf = (m) => MOMENTS[m] || (typeof chartInfo !== 'undefined' && chartInfo.get(m) && typeof chartInfo.get(m).label === 'string' ? chartInfo.get(m).label.slice(0, 60) : m.charAt(0).toUpperCase() + m.slice(1).replace(/-/g, ' '));
 // The chart's colors (options.dbd_chart kind, light-hive-server 1.35.0): red, white, white + red or RGB strobes.
 // The five effects (light-hive-server 1.51.0; Astra, 2026-11-30: "There's a red strobe, there's a white strobe, and
@@ -555,7 +503,11 @@ function learnChart(op) {
       // Aqua: an 8-second build-up, then the white flash; Red blocks: 8 seconds of filling, a second full, then dim red
       // The server plays exactly the game's effect (light-hive-server 1.51.0): a flash as in a match, carried flipping
       // as if every wiggle check were GREAT, Sable's chant in 8 s.
-      const r = await ask('/dbd/moment', { moment: m });
+      // Pressed again while it plays, it stops (light-hive-server 1.81.0; Astra, 2026-12-01: "you should be able to click
+      // it once you've clicked it, and it'll stop testing it").
+      const stop = b.getAttribute('aria-pressed') === 'true';
+      b.setAttribute('aria-pressed', String(!stop));
+      const r = await ask('/dbd/moment', stop ? { moment: m, stop: true } : { moment: m });
       said(r && typeof r.said === 'string' ? r.said.slice(0, 160) : offline());
       look();
     });
@@ -730,7 +682,7 @@ function draw() {
   // Only effect rows: the section and group headings have no Test button (2026-11-30: the killer headings made
   // every refresh stop here, so the page stopped updating).
   for (const tr of document.querySelectorAll('#chartRows tr[data-row]')) {
-    const m = tr.dataset.row, now = !!(d && m === playing);
+    const m = tr.dataset.row, now = !!(d && (m === playing || m === d.building));
     if (now) tr.setAttribute('aria-current', 'true'); else tr.removeAttribute('aria-current');
     const t = tr.querySelector('.tests [data-moment]'); if (t) t.setAttribute('aria-pressed', String(now));
     tr.querySelector('.tests').classList.toggle('unused', !!online && !lit);
