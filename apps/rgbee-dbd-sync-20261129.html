@@ -477,12 +477,14 @@ function learnChart(op) {
     const hzCell = el('td', 'len');
     // Buildups get a frequency too since light-hive-server 1.64.0 (their strobe, pulse or sparkle); Sable's chant doesn't.
     const fillPatterns = c && c.type === 'fill' && m !== 'perk' && c.patterned === true;
-    if (c && c.kind !== 'blocks' && c.kind !== 'aqua' && (c.type !== 'fill' || fillPatterns) && serverKeys.has('dbd_hz')) {
+    // Sable's aqua effects too (Astra, 2026-12-01: "Sable's Aqua Sparkle needs to have a frequency, be able to set it.
+    // Make sure I can set it anywhere from 0 to 1 in the frequency too"): only the chant's own buildup has none; tenths.
+    if (c && c.kind !== 'blocks' && m !== 'perk' && (c.type !== 'fill' || fillPatterns) && serverKeys.has('dbd_hz')) {
       const top = Number(r0 && r0.settings && r0.settings.dbd_max_hz) || 30;
-      const hz = el('input'); hz.type = 'number'; hz.min = '0'; hz.max = String(top); hz.step = '0.5'; hz.className = 'secs';
+      const hz = el('input'); hz.type = 'number'; hz.min = '0'; hz.max = String(top); hz.step = '0.1'; hz.className = 'secs';
       hz.value = String(Number(c.hz) || 0); hz.setAttribute('aria-label', nameOf(m) + ' pattern frequency in hertz (strobe, pulse or sparkle)');
       hz.addEventListener('change', async () => {
-        const want = Math.max(0, Number(hz.value) || 0), v = Math.min(top, want); hz.value = String(v);
+        const want = Math.max(0, Math.round((Number(hz.value) || 0) * 10) / 10), v = Math.min(top, want); hz.value = String(v);
         const r = await ask('/sync', { dbd_hz: { [m]: v } });
         said(r && r.ok ? nameOf(m) + ': ' + (v ? v + ' Hz' : 'solid') + (want > top ? ' (' + top + ' Hz is the fastest your lights switch)' : '') + '.' : offline());
       });
