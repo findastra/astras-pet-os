@@ -381,7 +381,7 @@ test('every program, tool and trick is a pill: its two lights on the oval, and a
       assert.match(p, /<span class="item-desc( empty)?">/, `${d.repo}: one line on what it does, on the pill`);
       assert.match(p, /<div class="pill-body">/, `${d.repo}: something to open`);
       // only an item with a live picture starts open, so the page shows it (Astra's Star Window, 2026-10-19), or one that
-      // works inside its own tool box (Astra, 2026-11-02, use-my-apc64-tool: "that board needs to be within a tool")
+      // works inside its own tool box (Astra, 2026-11-02, preview-my-apc64-tool: "that board needs to be within a tool")
       // A tool in its own tool box may start closed (start_closed) so a page with several stays short (2026-11-02).
       const open = p.includes('<details class="pill-more" open>');
       if (p.includes('class="pill-picture"')) assert.ok(open, `${d.repo}: a live picture starts open`);
@@ -398,10 +398,18 @@ test('every program, tool and trick is a pill: its two lights on the oval, and a
   assert.ok(!puffer.includes('astras-star-window-tool-panel'), "no panel of its own");
   assert.match(puffer.slice(at), /^<div class="pill-tool" id="astras-star-window"><iframe class="tool-frame" src="https:\/\/findastra\.github\.io\/astras-star-window\/\?embed"/);
   assert.ok(puffer.slice(puffer.indexOf(">portfolio-puffer-L1-control-panel<"), levelsEnd).includes('<span class="item-name">Astra&#39;s Window Star</span>'), "the tool is still listed in L1");
-  assert.match(puffer, /<a class="button" href="https:\/\/findastra\.github\.io\/astras-star-window\/" target="_blank" rel="noopener">Open it full screen<\/a>/, 'its own page opens full screen');
+  // Astra, 2026-11-30: "get rid of the open it full screen option": a tool that works in its own tool box has no
+  // button to its own page, on any pet program page.
+  assert.ok(!puffer.includes('href="https://findastra.github.io/astras-star-window/"'), 'no button to the star\'s own page');
+  for (const d of pages) assert.ok(!files[pagePath(d.repo)].includes('Open it full screen'), `${d.repo}: no Open it full screen button`);
   const damsel = pages.find((d) => d.repo === 'discord-tower');
   const html = files[pagePath(damsel.repo)];
-  for (const name of ['Sticker Manager', 'CLI Proxy API manager']) assert.match(html, new RegExp(`<span class="item-name">${name}</span>[\\s\\S]*?<a class="button" href="https://github\\.com/findastra/discord-tower/tree/main/tools/[a-z-]+">Open it</a>`), `${name}: its pill links its folder`);
+  // Open it opens the real program, never its GitHub folder (Astra, 2026-11-30: "these Open It should open the actual
+  // app, not the GitHub repo").
+  assert.match(html, /<span class="item-name">Sticker Manager<\/span>[\s\S]*?<button type="button" class="button" data-open-program="discord"/, 'Sticker Manager: Open it opens Discord');
+  assert.match(html, /<span class="item-name">CLI Proxy API manager<\/span>[\s\S]*?<button type="button" class="button" data-open-local="cli-proxy-api-manager"/, 'CLI Proxy API manager: Open it opens its control page');
+  for (const key of ['openai', 'anthropic', 'ableton', 'anthropic-ipo', 'openai-ipo']) assert.match(html, new RegExp(`<a class="button" href="#discord-damsel-presence-control" data-presence-open="${key}">Open it</a>`), `${key}: Open it starts it through Damsel's presence controls`);
+  assert.ok(!/github\.com[^"]*">Open it</.test(html), 'no Open it on her page goes to GitHub');
 });
 
 test('every local picture, stylesheet and script a page uses is in the hub', () => {

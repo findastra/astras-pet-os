@@ -279,6 +279,16 @@
         if (x.status === 200 && x.a && x.a.ok === true) watchClosely();
       }, function () { watchLink = null; sayAt(b, name + ': ' + SAYS.noAnswer); });
   }
+  // A tool's Open it that opens a program (System Map `opens: "program:<id>"`, Astra 2026-11-30: "these Open It should
+  // open the actual app, not the GitHub repo"): asked of program-watch exactly like that program's red light.
+  document.addEventListener('click', function (e) {
+    var o = e.target.closest && e.target.closest('button[data-open-program]');
+    if (!o) return;
+    e.preventDefault();
+    if (!askHere) { sayAt(o, o.dataset.name + ': open this page on your PC to start it.'); return; }
+    if (!watchLink) { sayAt(o, o.dataset.name + ': ' + SAYS.noAnswer); return; }
+    ask(o, 'open', 'Opening ' + o.dataset.name + '…');
+  });
   document.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('button.light[data-item]');
     if (!b) return;
@@ -1461,6 +1471,10 @@
   // its panel fits it (Astra's Window Star, 2026-10-20). Only the tool page in that panel is listened to, from the site
   // its panel opened (on any farm, whoever's site that is), and only for a height. ----
   function originOf(src) { try { return new URL(src, location.href).origin; } catch (e) { return null; } }
+  // A page opened from its file (file:///...): Chrome calls a file's origin "null" in URLs but "file://" in messages, so
+  // the tool box never heard its tool's height, scrolled inside, and after its scroll bar went (dbd-sync, 2026-11-30) cut
+  // the last rows off. Files are matched as files; the frame's own window is checked above either way.
+  function sameSite(from, src) { var o = originOf(src); return from === o || (o === 'null' && (from === 'null' || from === 'file://')); }
   window.addEventListener('message', function (e) {
     var msg = e.data;
     if (!msg || msg.type !== 'tool-panel-height') return;
@@ -1468,7 +1482,7 @@
     for (var i = 0; i < frames.length; i++) {
       // A wide tool in its own tool box (Bass & Biscuits' APC64 board, kits and lessons) may be long: its box grows to
       // fit it, with no scroll bar inside (Astra, 2026-11-02: "get rid of like the scroll bar on it").
-      if (frames[i].contentWindow === e.source && e.origin === originOf(frames[i].getAttribute('src'))) frames[i].style.height = Math.min(frames[i].classList.contains('wide') ? 12000 : 1400, Math.max(200, Number(msg.height) || 0)) + 'px';
+      if (frames[i].contentWindow === e.source && sameSite(e.origin, frames[i].getAttribute('src'))) frames[i].style.height = Math.min(frames[i].classList.contains('wide') ? 12000 : 1400, Math.max(200, Number(msg.height) || 0)) + 'px';
     }
   });
 })();

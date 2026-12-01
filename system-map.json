@@ -205,20 +205,52 @@
       "start_closed": true
     },
     {
-      "id": "use-my-apc64-tool",
-      "name": "use-my-apc64-tool",
+      "id": "preview-my-apc64-tool",
+      "name": "preview-my-apc64-tool",
       "type": "tool",
       "of": "drum-dog",
       "state": "now",
       "layer": 6,
       "category": "Tool",
       "version": "v1.0",
-      "label": "bass-biscuits-v1.0-use-my-apc64-tool-v1.0",
+      "label": "bass-biscuits-v1.0-preview-my-apc64-tool-v1.0",
       "url": "https://findastra.github.io/astras-pet-os/apps/drum-dog-apc64-deck-20261102.html",
       "job": "Your APC64 on the page. Tap a pad to play the kit you picked, tap a button to see what it does.",
       "does": "Play your APC64: tap pads for drums, tap buttons to learn them, or hit the real pads.",
       "embed": "https://findastra.github.io/astras-pet-os/apps/drum-dog-apc64-deck-20261102.html",
       "frame": "wide",
+      "in_pill": true
+    },
+    {
+      "id": "guest-sleeper-tool",
+      "name": "guest-sleeper-tool",
+      "type": "tool",
+      "of": "rgbee",
+      "state": "now",
+      "layer": 6,
+      "category": "Tool",
+      "version": "v1.0",
+      "label": "light-hive-v1.0-guest-sleeper-tool-v1.0",
+      "url": "https://findastra.github.io/astras-pet-os/apps/rgbee-guest-sleeper-tool-20261130.html",
+      "job": "One switch that turns the Squiggle, the Mirror and the Light Strip sections you tick (the end in the guest room) off while someone sleeps there; it wins over every other Light Hive effect until it is turned off.",
+      "does": "Turns the Squiggle, the Mirror and the Light Strip's guest-room end off, over every other effect.",
+      "embed": "https://findastra.github.io/astras-pet-os/apps/rgbee-guest-sleeper-tool-20261130.html",
+      "in_pill": true
+    },
+    {
+      "id": "apc64-light-player-tool",
+      "name": "apc64-light-player-tool",
+      "type": "tool",
+      "of": "rgbee",
+      "state": "now",
+      "layer": 6,
+      "category": "Tool",
+      "version": "v1.0",
+      "label": "light-hive-v1.0-apc64-light-player-tool-v1.0",
+      "url": "https://findastra.github.io/astras-pet-os/apps/rgbee-apc64-light-player-tool-20261201.html",
+      "job": "The APC64's 8 x 8 pads as a light console: each column one of her colours, each row an effect (solid, strobes at 8, 30 and 120 Hz, pulse, sparkle, ramp up, ramp down); holding a pad plays it on every light until it is let go, and the page's grid plays the same pads with a click.",
+      "does": "Plays a colour and an effect on every light from each APC64 pad.",
+      "embed": "https://findastra.github.io/astras-pet-os/apps/rgbee-apc64-light-player-tool-20261201.html",
       "in_pill": true
     },
     {
@@ -240,7 +272,7 @@
     },
     {
       "id": "dbd-sync-tool",
-      "name": "dbd-sync",
+      "name": "dbd-survivor-led-sync",
       "type": "tool",
       "of": "rgbee",
       "state": "now",
@@ -249,9 +281,25 @@
       "version": "v1.0",
       "label": "light-hive-v1.0-dbd-sync-tool-v1.0",
       "url": "https://findastra.github.io/astras-pet-os/apps/rgbee-dbd-sync-20261129.html",
-      "job": "Dead by Daylight’s lights: every light dim red and the keyboard breathing red, by itself while the game runs, with a show for each game moment; its tool box on Light Hive holds every setting, the watch-the-game switch and the chart of every effect, each with a tick box to turn it on or off and a Test button.",
-      "does": "Every light dim red for Dead by Daylight, with a show for each game moment.",
+      "job": "Dead by Daylight’s lights for playing Survivor (read from the Survivor's screen; a Killer side would be its own tool): every light dim red and the keyboard breathing red, by itself while the game runs, with a show for each game moment; its tool box on Light Hive holds every setting, the watch-the-game switch and the chart of every effect, each with a tick box to turn it on or off and a Test button.",
+      "does": "Every light dim red for Dead by Daylight as Survivor, with a show for each game moment.",
       "embed": "https://findastra.github.io/astras-pet-os/apps/rgbee-dbd-sync-20261129.html",
+      "frame": "wide",
+      "in_pill": true
+    },    {
+      "id": "rgb-experimenter-tool",
+      "name": "rgb-experimenter",
+      "type": "tool",
+      "of": "rgbee",
+      "state": "now",
+      "layer": 6,
+      "category": "Tool",
+      "version": "v1.0",
+      "label": "light-hive-v1.0-rgb-experimenter-tool-v1.0",
+      "url": "https://findastra.github.io/astras-pet-os/apps/rgbee-rgb-experimenter-20261130.html",
+      "job": "Like dbd-sync, a chart with one row per light Light Hive reaches (keyboard, Razer lights, Govee lights, APC64), each with its own pattern: pick a kind, colours, speed and brightness with a moving preview, or start from ready-made patterns modelled on iCUE, Synapse and Govee effects and Govee’s own effects by name; save the ones you like.",
+      "does": "New light patterns, made and played one light at a time.",
+      "embed": "https://findastra.github.io/astras-pet-os/apps/rgbee-rgb-experimenter-20261130.html",
       "frame": "wide",
       "in_pill": true
     },
@@ -316,9 +364,9 @@
       "category": "Made by Astra",
       "version": "v1.0",
       "label": "light-hive-v1.0-light-hive-server-v1.0",
-      "url": "https://github.com/findastra/rgbee/tree/main/server",
-      "job": "Light Hive’s server (light-hive-server-YYYYMMDD.exe, named light-hive-helper until 2026-11-20): the small Windows program that sends Light Hive’s colours, themes and the spotify-sync show to the real lights, listening on this PC only: Razer through Razer’s Chroma SDK while Razer Synapse runs, the Corsair K65 through iCUE’s SDK, Govee by Bluetooth, the home network or Govee’s cloud. It hears the music for its themes and the spotify-sync show, keeps the Light Strip’s colour corrections, and is the light-hive MCP, so Claude can set the lights. MSI’s lights aren’t reached yet. Its flash limit is off by Astra’s choice for her own room since 2026-11-27 (it was three a second, then six); 40 ms per light is the show’s own step. The Startup Star starts it at sign-in and never stops it (hub #460, 2026-11-28).",
-      "does": "Sends Light Hive’s colours, themes, lightning and the spotify-sync show to the real lights, from this PC only."
+      "url": "https://github.com/findastra/rgbee/tree/claude/light-hive-corsair-20261126/server",
+      "job": "Light Hive’s server (light-hive-server-YYYYMMDD.exe, named light-hive-helper until 2026-11-20): the small Windows program that sends Light Hive’s colours, themes, the spotify-sync show, Dead by Daylight’s effects, rgb-experimenter’s patterns, the APC64 light player and the guest sleeper to the real lights, listening on this PC only: Razer (mic, headset, mouse pad) through Razer’s Chroma SDK while Razer Synapse runs, the Corsair K65 through iCUE’s SDK, Govee by Bluetooth, the home network or Govee’s cloud, and the APC64’s pads through its DAW port. It hears the music for its themes and the spotify-sync show (and can make this PC a Bluetooth speaker for her phone, so phone music is heard too), keeps the Light Strip’s colour corrections, and is the light-hive MCP, so Claude can set the lights. MSI’s lights aren’t reached yet. Its flash limit is off by Astra’s choice for her own room since 2026-11-27 (it was three a second, then six); since 1.52.0 only the hardware floor is left, one change per light every 16 ms. The Startup Star starts it at sign-in and never stops it (hub #460, 2026-11-28). Its source is on rgbee’s working branch, not on main yet.",
+      "does": "Sends Light Hive’s colours, themes, shows and game effects to the real lights, from this PC only."
     },
     {
       "id": "ableton-usb-audio-driver",
@@ -342,7 +390,7 @@
       "version": "v1.0",
       "label": "bass-biscuits-v1.0-apc64-drum-kit-tool-v1.0",
       "url": "https://findastra.github.io/astras-pet-os/apps/drum-dog-apc64-drum-kits-20261102.html",
-      "job": "All your drum kits: seven ready-made, plus your own. Pick the kit the APC64 plays, change a pad, add your own sounds.",
+      "job": "All your drum kits: nine ready-made (two of weird digital sounds), plus your own. Pick the kit the APC64 plays, change a pad, add your own sounds.",
       "does": "All your drum kits: pick the one the APC64 deck plays, change pads, add your own sounds.",
       "embed": "https://findastra.github.io/astras-pet-os/apps/drum-dog-apc64-drum-kits-20261102.html",
       "frame": "wide",
@@ -368,6 +416,7 @@
     },
     {
       "id": "dm-archive-review",
+      "opens": "not-built",
       "name": "DM archive review",
       "type": "own-program",
       "of": "program-13",
@@ -645,6 +694,7 @@
     },
     {
       "id": "openai-discord-presence",
+      "opens": "presence:openai",
       "name": "OpenAI Discord Presence",
       "url": "https://github.com/findastra/ai-discord-presence/tree/main/openai-discord-presence",
       "type": "own-program",
@@ -656,6 +706,7 @@
     },
     {
       "id": "anthropic-discord-presence",
+      "opens": "presence:anthropic",
       "name": "Anthropic Discord Presence",
       "url": "https://github.com/findastra/ai-discord-presence/tree/main/anthropic-discord-presence",
       "type": "own-program",
@@ -667,6 +718,7 @@
     },
     {
       "id": "ableton-live-discord-presence",
+      "opens": "presence:ableton",
       "name": "Ableton Live Discord Presence",
       "url": "https://github.com/findastra/ableton-live-discord-presence",
       "type": "own-program",
@@ -678,6 +730,7 @@
     },
     {
       "id": "anthropic-ipo-countdown",
+      "opens": "presence:anthropic-ipo",
       "name": "Anthropic IPO Countdown",
       "url": "https://github.com/findastra/anthropic-ipo-countdown",
       "type": "own-program",
@@ -689,6 +742,7 @@
     },
     {
       "id": "openai-ipo-countdown",
+      "opens": "presence:openai-ipo",
       "name": "OpenAI IPO Countdown",
       "url": "https://github.com/findastra/openai-ipo-countdown",
       "type": "own-program",
@@ -700,6 +754,7 @@
     },
     {
       "id": "sticker-manager",
+      "opens": "program:discord",
       "name": "Sticker Manager",
       "type": "tool",
       "of": "program-13",
@@ -830,6 +885,7 @@
     },
     {
       "id": "cli-proxy-api-manager",
+      "opens": "local:cli-proxy-api-manager",
       "name": "CLI Proxy API manager",
       "type": "tool",
       "of": "program-13",
@@ -3901,6 +3957,15 @@
       "job": "Mouse, connected to the Desktop PC. It has no RGB lights (Razer left them out to keep it light), so it can never match the other lights; Razer Synapse sets its buttons and DPI."
     },
     {
+      "id": "razer-goliathus-chroma",
+      "name": "Razer Goliathus Chroma",
+      "type": "host-machine",
+      "state": "now",
+      "layer": 6,
+      "category": "Lights",
+      "job": "Astra’s RGB mouse pad on the Desktop PC, on USB (seen by Windows 2026-11-27). Light Hive lights it through Razer’s Chroma SDK as its own light since light-hive-server 1.9.0."
+    },
+    {
       "id": "razer-seiren-v3-chroma",
       "name": "Razer Seiren V3 Chroma",
       "type": "host-machine",
@@ -6538,6 +6603,13 @@
     },
     {
       "from": "program-watch",
+      "to": "discord-canary",
+      "carries": "manages",
+      "state": "planned",
+      "why": "Open or closed, and opened from its Start menu shortcut or closed like its X when Astra presses its light, never forced (Astra, 2026-11-30, of Discord Tower's page: \"Make sure every tool on this page is checked\"). Discord Tower lists it in its own parts file, discord-tower's program-watch-parts-20261130.json."
+    },
+    {
+      "from": "program-watch",
       "to": "tcpview",
       "carries": "manages",
       "state": "planned",
@@ -7863,8 +7935,8 @@
       "from": "rgbee",
       "to": "logitech-g-hub",
       "carries": "manages",
-      "state": "planned",
-      "why": "RGBee plans lighting scenes for every RGB light in the room; these are the apps that control those lights."
+      "state": "idea",
+      "why": "No Logitech light is in the room (the BRIO webcam has none), so Light Hive doesn’t use G HUB; it would, if a Logitech light joined."
     },
     {
       "from": "file-master",
@@ -8042,7 +8114,7 @@
       "why": "Installed with Live; the APC64 does not need it."
     },
     {
-      "from": "use-my-apc64-tool",
+      "from": "preview-my-apc64-tool",
       "to": "web-browser",
       "carries": "runs-on",
       "state": "now",
@@ -9027,7 +9099,7 @@
       "to": "razer-chroma",
       "carries": "manages",
       "state": "now",
-      "why": "Light Hive’s colours, themes and lightning reach the Razer mic and headset through Razer’s Chroma SDK (light-hive-server)."
+      "why": "Light Hive’s colours, themes and lightning reach the Razer mic, headset and mouse pad through Razer’s Chroma SDK (light-hive-server)."
     },
     {
       "from": "rgbee",
@@ -9094,10 +9166,17 @@
     },
     {
       "from": "rgbee",
+      "to": "razer-goliathus-chroma",
+      "carries": "manages",
+      "state": "now",
+      "why": "The mouse pad is its own light through Razer’s Chroma SDK (light-hive-server 1.9.0): the spotify-sync show’s metronome, its own row in rgb-experimenter, and one of dbd-sync’s devices."
+    },
+    {
+      "from": "rgbee",
       "to": "akai-apc64",
       "carries": "manages",
       "state": "now",
-      "why": "The spotify-sync show lights its pads as bars or a snake through its DAW port (light-hive-server 1.20.0, 2026-11-27), and hands it back to Ableton whenever the show stops."
+      "why": "Its pads light through its DAW port: bars or a snake in the spotify-sync show (light-hive-server 1.20.0, 2026-11-27), patterns in rgb-experimenter, and apc64-light-player-tool turns them into a light console. Ableton gets it back whenever Light Hive lets go."
     },
     {
       "from": "spotify-sync-tool",

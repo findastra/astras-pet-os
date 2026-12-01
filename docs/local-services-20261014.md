@@ -23,8 +23,13 @@ window.LOCAL_SERVICES = {
   'anthropic-discord-presence': '<the control panel address from Anthropic Discord Presence on this PC>',
   'ableton-live-discord-presence': '<the control panel address from Ableton Live Discord Presence on this PC>',
   'discord-damsel-presence-control': '<the address of Discord Damsel\'s presence controls (Start and Stop) on this PC>',
+  'cli-proxy-api-manager': '<the address of Discord Damsel\'s CLI Proxy API manager control page on this PC>',
 };
 ```
+
+`cli-proxy-api-manager` is what the CLI Proxy API manager's Open it opens (Claude Opus 5.5, 2026-11-30); without it,
+that button says the address is missing and opens nothing. The presences and the two IPO countdowns need no new line
+for Open it: Damsel's presence controls start them and open their pages.
 
 Discord Damsel's pet program page (`apps/pet-programs/discord-tower-20261018.html`) reads the same file through
 `apps/discord-damsel-presence-control-20261030.js` for its Open controls links and its Start and Stop buttons. Without
