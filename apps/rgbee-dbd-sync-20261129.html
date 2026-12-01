@@ -91,6 +91,8 @@ table.chart{width:100%;border-collapse:collapse;font-size:14px}
 /* No gap, and no squashing (Astra, 2026-11-30: "there's a thick space in the middle ... don't allow this to collapse on
    itself"): only cells with controls stay on one line; the long carried / Sable text wraps instead of stretching Color. */
 .chart td.kind{white-space:normal}
+.chart input.wheel.rainbow{-webkit-appearance:none;appearance:none;background:conic-gradient(#ff0000,#ff7800,#ffe600,#00ff00,#00e5ff,#003cff,#9600ff,#ff1eaa,#ff0000)}
+.chart input.wheel.rainbow::-webkit-color-swatch-wrapper{padding:0}.chart input.wheel.rainbow::-webkit-color-swatch{opacity:0}
 .chart td.kind:has(select),.chart td.pattern:has(select),.chart td.len:has(input){white-space:nowrap}
 .chart td.len:not(:has(input)){max-width:150px}
 .chart td.kind:not(:has(select)){max-width:170px}
@@ -238,7 +240,7 @@ const MODES = [['auto', 'Automatic', ''], ['on', 'On', ''], ['off', 'Off', '']];
 // Exposed, Endgame Collapse, Invocation: Weaving Spiders). The server's own keys stay the same.
 const MOMENTS = { start: 'Trial start', 'start-end': 'Trial begins', 'gen-fill': 'Repairing a Generator', gen: 'Generator repaired',
   great: 'Great Skill Check', reward: 'Score event (Bloodpoints)', 'chest-fill': 'Searching a Chest', chest: 'Chest searched',
-  achievement: 'Achievement unlocked', perk: 'Invocation: Weaving Spiders (Sable)', endgame: 'Exit Gates powered',
+  achievement: 'Achievement unlocked', perk: 'Invocation: Weaving Spiders (Sable’s chant)', endgame: 'Exit Gates powered',
   'gate-fill': 'Opening an Exit Gate', gate: 'Exit Gate opened', 'totem-fill': 'Cleansing a Totem', totem: 'Totem cleansed', escape: 'Escaped',
   hit: 'Injured (hit)', miss: 'Failed Skill Check', stun: 'Killer stunned or blinded', free: 'Wiggled free', 'self-unhook': 'Self-Unhook',
   'mate-hook': 'Teammate hooked', hatch: 'Hatch escape', 'picked-up': 'Healed out of the Dying State', unhooked: 'Rescued from the hook',
@@ -249,20 +251,23 @@ const MOMENTS = { start: 'Trial start', 'start-end': 'Trial begins', 'gen-fill':
   exposed: 'Exposed', 'exposed-end': 'Not Exposed', collapse: 'Endgame Collapse', 'collapse-end': 'Collapse over', mori: 'Memento Mori',
   good: 'Good Skill Check', 'unhook-fill': 'Unhooking a teammate', rescue: 'Teammate rescued', protection: 'Protection hit',
   'sabotage-fill': 'Sabotaging a hook', sabotage: 'Hook sabotaged', 'mend-fill': 'Mending (Deep Wound)', mend: 'Mended',
-  'recover-fill': 'Recovering in the Dying State', struggle: 'Struggle phase (on the hook)', 'bless-fill': 'Blessing a Totem (Boon)', bless: 'Boon Totem blessed' };
+  'recover-fill': 'Recovering in the Dying State', struggle: 'Struggle phase (on the hook)', 'bless-fill': 'Blessing a Totem (Boon)', bless: 'Boon Totem blessed',
+  'perk-done': 'Invocation completed', 'pallet-drop': 'Pallet dropped (in a chase)', vault: 'Vaulted a window (in a chase)',
+  'grasp-rescue': 'Freed a teammate from the Killer', distraction: 'Distraction (the Killer switched to you)', 'safe-rescue': 'Safe Hook Rescue',
+  'open-hatch': 'Hatch opened with a Key', basement: 'Basement Time', bold: 'Bold' };
 // The table in groups, in the order a Trial goes (Astra, 2026-11-30: "reorganize it so it makes sense"). A game action
 // the server adds later and no group names goes under Other.
 const PAIRS = { 'gen-fill': 'gen', 'heal-fill': 'heal', 'gate-fill': 'gate', 'totem-fill': 'totem', 'chest-fill': 'chest', 'unhook-fill': 'rescue', 'sabotage-fill': 'sabotage',
-  'mend-fill': 'mend', 'bless-fill': 'bless', 'recover-fill': 'picked-up' };
+  'mend-fill': 'mend', 'bless-fill': 'bless', 'recover-fill': 'picked-up', perk: 'perk-done' };
 const GROUPS = [
-  ['The Trial', ['start', 'start-end', 'escape', 'hatch', 'dead']],
+  ['The Trial', ['start', 'start-end', 'escape', 'open-hatch', 'hatch', 'dead']],
   ['Generators', ['gen-fill', 'gen', 'great', 'good', 'miss']],
   ['Exit Gates and the Endgame', ['endgame', 'gate-fill', 'gate', 'collapse']],
   ['Totems and Chests', ['totem-fill', 'totem', 'bless-fill', 'bless', 'chest-fill', 'chest']],
-  ['The Killer', ['near', 'chase', 'hit', 'downed', 'recover-fill', 'picked-up', 'carried', 'free', 'hook', 'struggle', 'self-unhook', 'unhooked', 'stun', 'locker', 'exposed', 'mori']],
-  ['Healing and Teammates', ['heal-fill', 'heal', 'mend-fill', 'mend', 'unhook-fill', 'rescue', 'protection', 'sabotage-fill', 'sabotage', 'mate-hook', 'mate-dead']],
-  ['Perks', ['perk']],
-  ['Rewards', ['reward', 'achievement']]];
+  ['The Killer', ['near', 'chase', 'hit', 'downed', 'recover-fill', 'picked-up', 'pallet-drop', 'vault', 'distraction', 'carried', 'free', 'hook', 'struggle', 'self-unhook', 'unhooked', 'stun', 'locker', 'exposed', 'mori']],
+  ['Healing and Teammates', ['heal-fill', 'heal', 'mend-fill', 'mend', 'unhook-fill', 'rescue', 'safe-rescue', 'grasp-rescue', 'protection', 'sabotage-fill', 'sabotage', 'mate-hook', 'mate-dead']],
+  ['Perks', ['perk', 'perk-done']],
+  ['Rewards', ['reward', 'bold', 'basement', 'achievement']]];
 // Her colours (light-hive-server 1.57.0; Astra, 2026-11-30: "red, orange, yellow, green, blue, white, purple, pink, and then
 // sable aqua"), the rainbow, and any colour picked from the colour wheel.
 const COLOURS = [['red', 'Red', '#ff0000'], ['orange', 'Orange', '#ff7800'], ['yellow', 'Yellow', '#ffe600'], ['green', 'Green', '#00ff00'],
@@ -464,8 +469,12 @@ function learnChart(op) {
       sel.value = /^#/.test(now) ? 'custom' : COLOURS.some((x) => x[0] === now) ? now : 'none';
       wheel.value = hexOf(now);
       const save = async (v) => { const r = await ask('/sync', { dbd_kinds: { [m]: v } }); said(r && r.ok ? nameOf(m) + ': ' + (sel.selectedOptions[0] ? sel.selectedOptions[0].textContent : v) + '.' : offline()); };
-      sel.addEventListener('change', () => { if (sel.value === 'custom') { wheel.click(); return; } wheel.value = hexOf(sel.value); save(sel.value); });
-      wheel.addEventListener('change', () => { sel.value = 'custom'; save(wheel.value.toLowerCase()); });
+      // Rainbow shows the colour wheel itself in its square (Astra, 2026-11-30: "The rainbow color needs to show like an RGB
+      // like color wheel inside a square next to it").
+      const rainbowSwatch = () => wheel.classList.toggle('rainbow', sel.value === 'rgb');
+      rainbowSwatch();
+      sel.addEventListener('change', () => { if (sel.value === 'custom') { wheel.click(); return; } wheel.value = hexOf(sel.value); rainbowSwatch(); save(sel.value); });
+      wheel.addEventListener('change', () => { sel.value = 'custom'; rainbowSwatch(); save(wheel.value.toLowerCase()); });
       colourCell.append(wheel, sel);
       if (c.type === 'fill') patternCell.textContent = 'Builds up';
       else {
