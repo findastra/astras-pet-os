@@ -68,9 +68,11 @@ next to this one).
 - Tell Astra the `say` line: which version is showing (branch or `main`) and whether it is merged.
 - When you finish, leave the server if she is still looking (it stops by itself after two hours with nobody looking),
   or stop it with `... stop "<folder>"` before you remove the temporary worktree.
-- If the tool is not installed (no file at that path), install it from Luna's Log with Astra's OK
-  (`node tools/editorial-preview-tool/editorial-preview-tool-20261111.mjs install --yes`); do not fall back to
-  `python -m http.server`, which shows no bar and no PC data.
+- If the tool is not installed (no file at that path), install it with Astra's OK using Luna's Log's
+  skill-install-tool, like every skill. From the lunas-log folder, run
+  `node tools/skill-install-tool/skill-install-tool-20261112.mjs install --yes`. If Claude Code's hooks are missing
+  too, add them with `node tools/editorial-preview-tool/editorial-preview-tool-20261111.mjs install --yes`, which adds
+  only the hooks. Do not fall back to `python -m http.server`, which shows no bar and no PC data.
 
 ## Never
 - Never show or link the live page as the work in progress (see the top).

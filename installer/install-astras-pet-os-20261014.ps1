@@ -125,6 +125,8 @@ function Set-FarmPets([string]$Dir, [string[]]$Keep) {
 # brings every pet it requires (answer 6), and setting up a farm writes its farm lock, which the Friendly Farmer's
 # farm-pets tool reads and keeps. test/farm-lock-test-20261021.mjs checks that these give what Node gives. ----------
 $farmLock = 'farm-lock-20261021.json'
+# This computer's device in the farm (card 451, step 2): the source folder's own file is never copied into a new farm.
+$farmHost = 'farm-host-20261128.json'
 $farmCatalog = 'farm-catalog'
 $upstreamOwner = 'findastra'   # Astra's PetOS itself (upstream), as upstream() in scripts/farm-owner-20261020.mjs says
 
@@ -583,7 +585,7 @@ try {
     # pointer would make the new farm look like a hub copy to the Friendly Farmer, and git there would use the hub's.
     Write-Host "Copying to $InstallDir"
     New-Item -ItemType Directory -Force -Path $InstallDir | Out-Null
-    $null = & robocopy $source $InstallDir /E /XD .git node_modules bin .claude $farmCatalog /XF $farmLock .git /NFL /NDL /NJH /NJS /NP
+    $null = & robocopy $source $InstallDir /E /XD .git node_modules bin .claude $farmCatalog /XF $farmLock $farmHost .git /NFL /NDL /NJH /NJS /NP
     if ($LASTEXITCODE -ge 8) { throw "Copy failed (robocopy exit $LASTEXITCODE)." }
     Get-ChildItem -LiteralPath $InstallDir -Recurse -File | Unblock-File -ErrorAction SilentlyContinue
     # The farm's list of pets (its catalog): the release's own pets.json and draft list, unfiltered, so the Friendly
