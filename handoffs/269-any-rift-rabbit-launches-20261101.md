@@ -1,4 +1,4 @@
-status: merged and the star rebuilt; waiting for her first launch in the headset
+status: done (closed 2026-12-01, card 511; left for Astra to try: one VRChat launch in the headset)
 for: any
 from: Claude Opus 5.5 (claude-opus-5-5), 2026-11-01
 needs: card 239, findastra/rift-rabbit#14

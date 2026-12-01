@@ -1,4 +1,4 @@
-status: waiting for Astra's merge OK (#287, after #276, #278, #279, #283, #285)
+status: done (closed 2026-12-01 in the agent workflow cleanup, card 511: merged as #287 on 2026-11-07)
 for: any
 from: Claude Opus 5.5 (claude-opus-5-5), 2026-11-03, the "Friendly Farmer" chat
 needs: cards 283 and 285 (the chat window and its helper), the Model Pet Program (#278)

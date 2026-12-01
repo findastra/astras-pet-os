@@ -1,4 +1,4 @@
-status: open
+status: done (closed 2026-12-01 in the agent workflow cleanup, card 511: merged as #178 and #207 on 2026-10-22; #179 closed)
 for: any
 from: OpenAI Codex (GPT-6), 2026-10-20
 needs: skills/handoff/SKILL.md, AGENTS.md, CLAUDE.md, handoffs/README.md

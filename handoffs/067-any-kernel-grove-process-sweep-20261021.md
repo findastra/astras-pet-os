@@ -1,4 +1,4 @@
-status: open (merged and Startup Star restarted, 2026-10-21; waiting on Astra: merge kernel-grove#4 (records only), then try Kernel Grove)
+status: done (closed 2026-12-01 in the agent workflow cleanup, card 511: merged as #187, kernel-grove#3 and kernel-grove#4 on 2026-10-22)
 for: any
 from: Claude Opus 5.5 (`claude-opus-5-5`), 2026-10-21
 needs: findastra/kernel-grove (README.md, AGENTS.md, kernel-grove-20261021.cs), log-den's contracts/background-pet-20261021.cs, PET-PROGRAM-FRAMEWORK.md section 4 (no tray icon), handoffs/066-any-page-notes-and-tray-20261021.md

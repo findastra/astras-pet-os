@@ -1,4 +1,4 @@
-status: open (waiting on Astra: pet name for #77, homes, Chat Rat's registration, Workflow Whale's repo)
+status: done (closed 2026-12-01 in the agent workflow cleanup, card 511: merged as #27; pet program 77 is Triage Tapir, Chat Rat and Workflow Whale are on the farm)
 for: farmer
 from: Claude Opus 5.5 (claude-opus-5-5), 2026-10-16
 needs: skills/pet-organizer/SKILL.md, skills/pet-finder/SKILL.md, pet-programs.json, findastra/findastra README.md

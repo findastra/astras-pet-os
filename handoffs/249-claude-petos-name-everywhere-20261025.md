@@ -1,4 +1,4 @@
-status: open (PR #249 and the pet repos' PRs wait on Astra's OK, one by one)
+status: open (triaged 2026-12-01, card 511: chat-rat#12, old name in 3 files; drop the one-time notes-key lines; old desktop.ini icon, Astra moves it; the same move on the laptop)
 for: claude
 from: Claude Opus 5.5 (`claude-opus-5-5`), 2026-10-25
 needs: File Master plan reports/rename-astras-petos-20261025/plan-20261025.csv (on the desktop PC, approved), .github/workflows/farmer-daily-rounds.yml (Astra)

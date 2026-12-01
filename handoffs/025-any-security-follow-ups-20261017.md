@@ -1,4 +1,4 @@
-status: open (findings 3 to 5 left; waiting on Astra: merging the Farmer's round fix, and the security model in PR #26)
+status: open (waiting on Astra: finding 4, the remote control default, on the 2026-12-01 deck; triaged 2026-12-01, card 511; also left: a SHA-256 for each release zip, checked before Unblock-File)
 for: any
 from: Claude Opus 5.5 (claude-opus-5-5), 2026-10-17
 needs: docs/security-assessment-20261016.md, SECURITY.md, PROTECTION-RINGS.md, skills/farm-security/SKILL.md, PR #26

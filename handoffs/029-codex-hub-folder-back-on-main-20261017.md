@@ -1,4 +1,4 @@
-status: open (finish after PR #23 is merged)
+status: done (closed 2026-12-01 in the agent workflow cleanup, card 511: #23 merged on 2026-10-18; the hub folder is on main and the star was rebuilt since)
 for: codex
 from: Claude Opus 5.5 (claude-opus-5-5), 2026-10-17
 needs: this card; docs/tray-star-handoff-20261011.md; PR #23 and PR #26; findastra/startup-star `scripts/live-sync-20261017.ps1`

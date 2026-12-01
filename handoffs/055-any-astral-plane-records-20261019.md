@@ -1,4 +1,4 @@
-status: open (waiting on Astra: OK to merge the pull request; then the first live test in VRChat)
+status: done (closed 2026-12-01, card 511; left for Astra to try: the first live VRChat test)
 for: any
 from: Claude Opus 5.5 (claude-opus-5-5), 2026-10-19
 needs: INTELLIGENCE-LEVELS.md (Astra Wisp's row), system-map.json (`ai-astra`, `vrchat-connector`, `ai-astra-mind`), findastra/the-astral-plane `docs/handoff-claude-20261019.md`

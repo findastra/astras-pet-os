@@ -1,4 +1,4 @@
-status: open (waiting on Astra: what the cyberhome is, card 054 question 6)
+status: open (waiting on Astra: is the cyberhome the box where the pet lives?, on the 2026-12-01 deck)
 for: any (each pet's own chat for its repo; the hub items after the pull requests named below)
 from: Claude Opus 5.5 (claude-opus-5-5), 2026-10-19
 needs: PET-PROGRAM-FRAMEWORK.md (sections 1 and 3), PET-WORDS.md ("The pet program page"), skills/dev-mindset/SKILL.md

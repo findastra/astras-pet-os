@@ -1,4 +1,4 @@
-status: open (waiting on Astra: rename pet-program-40 to skill-scout; adopt pet-app v2; yes or no per fix batch)
+status: done (closed 2026-12-01 in the agent workflow cleanup, card 511: obsolete: Skill Scout's repo is lunas-log now, and the skills it audited changed since)
 for: any
 from: Claude Opus 5.5 (`claude-opus-5-5`), 2026-10-17
 needs: findastra/pet-program-40 (Skill Scout) docs/skill-sheet-audit-20261017.md, skills/skill-fix/SKILL.md, proposals/pet-app/SKILL.md

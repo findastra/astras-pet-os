@@ -1,4 +1,4 @@
-status: open (waiting on Astra: questions 1, 2 and 4 at the end of the doc)
+status: open (waiting on Astra: drop the "26 dated tools" job line?, the same question as card 311 on the 2026-12-01 deck; triaged 2026-12-01, card 511)
 for: any
 from: Claude Opus 5.5 (claude-opus-5-5), 2026-10-18
 needs: docs/unity-unicorn-page-modules-20261018.md, PET-PROGRAM-FRAMEWORK.md (section 3), findastra/unity-unicorn pet.json (`intelligence_levels`)

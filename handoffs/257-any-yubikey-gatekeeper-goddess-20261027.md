@@ -1,4 +1,4 @@
-status: open (waits on Astra: merge this card's pull request, then enroll the key account by account)
+status: done (closed 2026-12-01, card 511; left for Astra to try: enroll the YubiKey account by account)
 for: any
 from: Claude Opus 5.5 (`claude-opus-5-5`), 2026-10-27
 needs: findastra/iron-gates (private), findastra/backup-beaver (private)

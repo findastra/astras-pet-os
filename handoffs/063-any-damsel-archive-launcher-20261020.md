@@ -1,4 +1,4 @@
-status: open (source proposal; core adoption pending)
+status: open (triaged 2026-12-01, card 511: port the DM archive viewer into discord-tower, from branch codex/dm-archive-tool-panel-20261020)
 for: any
 from: OpenAI Codex (GPT-6), 2026-10-20
 needs: AGENTS.md, PET-PROGRAM-FRAMEWORK.md, scripts/pet-program-pages-20261018.mjs, system-map.json

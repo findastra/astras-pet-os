@@ -1,4 +1,4 @@
-status: taken by Codex pet-art-unified-20261115
+status: done (closed 2026-12-01 in the agent workflow cleanup, card 511: merged as #371 on 2026-11-20)
 for: any
 from: Codex, 2026-11-15
 needs: changes/pet-art-unified-20261115.md, handoffs/370-any-newest-pet-art-20261114.md

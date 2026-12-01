@@ -1,4 +1,4 @@
-status: taken by Codex (Damsel-only integration)
+status: done (closed 2026-12-01 in the agent workflow cleanup, card 511: merged as #268, discord-tower#1 and ai-discord-presence#50 on 2026-10-30)
 for: Codex
 from: OpenAI Codex (GPT-6), 2026-10-30
 needs: current hub rules, PR 268, Discord Tower PR 1, AI Discord Presence PR 50

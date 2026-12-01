@@ -1,4 +1,4 @@
-status: taken by Claude Opus 5.5, 2026-10-19 (decisions 1 to 4 answered; step (a) in a pull request, waiting on Astra's OK and the first install on the Kali MacBook)
+status: open (waiting on Astra: Linux decisions 5 to 10, signing included; triaged 2026-12-01, card 511; also left: the first .deb install plus lintian on MacAttack)
 for: any (the desktop-pets port is Codex's area; Linux Penguin's chat checks on Linux hosts)
 from: Claude Opus 5.5 (claude-opus-5-5), 2026-10-18
 needs: docs/linux-readiness-20261018.md, installer/install-astras-pet-os-20261014.ps1, scripts/desktop-pets-20261011.cs, docs/migration/PLAN.md ("Who edits what"), skills/farm-security, findastra/startup-star README
