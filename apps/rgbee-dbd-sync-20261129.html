@@ -113,6 +113,9 @@ ul.devices li{flex:none;padding:2px 10px;border-radius:999px;border:1px solid va
    is getting cut off"). */
 ul.devices{flex-wrap:wrap!important;overflow:visible!important}
 ul.devices li{background:#ff3b3b;border-color:#ff3b3b;color:#000;font-weight:800;font-size:13.5px;letter-spacing:.01em;padding:3px 12px}   /* bold and a touch bigger (2026-12-01: "hard for me to read it") */
+/* What each device is, lighter (2026-12-01: "write if it's a keyboard, mouse pad, drum pad, microphone ... in like a slightly
+   grayer font"). */
+ul.devices li i{font-style:normal;font-weight:500;color:rgba(0,0,0,.62);margin-left:3px}
 ul.devices li.add{background:var(--red);border-style:solid;border-color:var(--red)}
 ul.devices li.add button{color:#000;font-weight:800}
 ul.devices li.mine{background:var(--red);border-color:#000}
@@ -242,7 +245,7 @@ table.chart{width:100%;border-collapse:collapse;font-size:14px}
     <p class="hint">A lighting setup for playing Survivor in Dead by Daylight: game actions trigger whole-room lighting sequences on every light at once. Between effects every light is dim red. Each row sets its own colour (any colour, rainbow or black), pattern (strobe, sparkle, pulse, solid, ramp up or ramp down), speed in Hz and length. Buildups follow the game's own bar; Durations last as long as the moment does, like a chase, a locker or the hook. Untick a row and the game never plays it; Test plays exactly what the game plays, game open or closed.</p>
     <!-- The devices as pills, one line, under the paragraph (Astra, 2026-12-01: "a list of devices and make it all one
          line", then "below that little paragraph ... like pills"). Select all / Select none are gone (same day). -->
-    <ul class="devices" aria-label="Devices"><li>Corsair K65 Plus</li><li>Razer Seiren V3 Chroma</li><li>Razer Kraken Ultimate</li><li>Razer Goliathus Chroma</li><li>Govee Light Strip</li><li>Govee Squiggle</li><li>Govee Mirror</li><li>Akai APC64</li><li class="add"><button type="button" id="addDevice" aria-expanded="false" aria-controls="addPanel" title="Add a device">+</button></li></ul>
+    <ul class="devices" aria-label="Devices"><li>Corsair K65 Plus <i>keyboard</i></li><li>Razer Seiren V3 Chroma <i>microphone</i></li><li>Razer Kraken Ultimate <i>headset</i></li><li>Razer Goliathus Chroma <i>mouse pad</i></li><li>Govee Light Strip <i>LED strip</i></li><li>Govee Squiggle <i>neon light</i></li><li>Govee Mirror <i>mirror light</i></li><li>Akai APC64 <i>drum pad</i></li><li class="add"><button type="button" id="addDevice" aria-expanded="false" aria-controls="addPanel" title="Add a device">+</button></li></ul>
     <!-- The + pill (Astra, 2026-12-01: "Make a little plus button where those other devices are for anybody to add any
          device that they want, and it'll have the instructions for that device"). Pick a brand, name the device, read
          that brand's setup steps, add it as a pill; added devices are kept in this browser only. -->
