@@ -269,7 +269,7 @@ export function pageData({ reg, prog, registry, map, frameIndex, drafts, status,
   // built yet" (Astra, 2026-11-07, "all recommended"), and Benchmark Rock's table leaves it out too.
   const watched = new Map(map.links.filter((l) => l.from === PROGRAM_WATCH && l.carries === 'manages' && built(nodes.get(l.to)?.state))
     .map((l) => [l.to, WATCH_KINDS.includes(nodes.get(l.to)?.watch) ? nodes.get(l.to).watch : 'window']));
-  const item = (n, l) => ({ id: n.id, name: n.name, watch: watched.get(n.id) || null, site: isSite(n.site) ? n.site : null, state: l?.state || n.state || 'now', unmade: !!n.state && n.state !== 'now', why: l?.why || n.job || '', desc: n.does || brief(n.job), url: isUrl(n.url) ? n.url : null, picture: isUrl(n.picture) ? n.picture : null, embed: isUrl(n.embed) ? hubRelative(n.embed) : null, frame: ['wide', 'square'].includes(n.frame) ? n.frame : null, inL1: n.in_l1 === true, inPill: n.in_pill === true || isUrl(n.embed), pillOpen: (n.in_pill === true || isUrl(n.embed)) && n.start_closed !== true, startClosed: n.start_closed === true, panel: n.panel || null, sharedWith: n.shared_with || null, cadence: n.cadence || null, serial: n.serial || null, group: n.in || null, groupName: (n.in && nodes.get(n.in)?.name) || null });
+  const item = (n, l) => ({ id: n.id, name: n.name, watch: watched.get(n.id) || null, site: isSite(n.site) ? n.site : null, state: l?.state || n.state || 'now', unmade: !!n.state && n.state !== 'now', why: l?.why || n.job || '', desc: n.does || brief(n.job), url: isUrl(n.url) ? n.url : null, opens: OPENS.test(n.opens || '') ? n.opens : null, picture: isUrl(n.picture) ? n.picture : null, embed: isUrl(n.embed) ? hubRelative(n.embed) : null, frame: ['wide', 'square'].includes(n.frame) ? n.frame : null, inL1: n.in_l1 === true, inPill: n.in_pill === true || isUrl(n.embed), pillOpen: (n.in_pill === true || isUrl(n.embed)) && n.start_closed !== true, startClosed: n.start_closed === true, panel: n.panel || null, sharedWith: n.shared_with || null, cadence: n.cadence || null, serial: n.serial || null, group: n.in || null, groupName: (n.in && nodes.get(n.in)?.name) || null });
   const uniq = (arr) => [...new Map(arr.map((x) => [x.id, x])).values()];
   const ofType = (types, links = from) => uniq(links.filter((l) => types.includes(nodes.get(l.to)?.type)).map((l) => item(nodes.get(l.to), l)));
   // A tool node may say which side it is on, avatar or world (Astra, 2026-10-19, for Unity Stable: "separate the page by
@@ -556,6 +556,7 @@ const showPicture = (i) => !!i.picture && !i.embed;
 // on every tool: "etc."), and the pill says in one line what the item does, without opening it (her screenshot:
 // "summarize what each program does in here", and a tool panel's "tool description"). Since 2026-10-23 there is no
 // dropdown arrow: clicking the pill shows or hides the rest, and an Open it button inside goes to the item itself.
+const OPENS = /^(?:(?:presence|program|local):[a-z0-9-]{1,60}|not-built)$/;
 function itemList(items, prefix, empty) {
   if (!items.length) return `<p class="empty">${esc(empty)}</p>`;
   return `<ul class="items">${items.map((i) => {
@@ -567,16 +568,27 @@ function itemList(items, prefix, empty) {
     // drop down. I like how Halo List has it for the info expansion, just clicking the bubble opens it"), so its own
     // page or panel is a button inside.
     const inPanel = i.embed && !i.inPill;
-    const href = inPanel ? `#${i.id}-tool-panel` : i.url;
-    // A device's own page on the home network (plain http, like the router's tplinkwifi.net) opens in a new tab, never
-    // in place of the pet program (Astra, 2026-11-27: "the TP link wasnt working"): the router's page refuses to show
-    // inside a frame (X-Frame-Options: deny), and in the Claude chat's browser pane its scripts are blocked, so opened
-    // in place it went blank and took the pet program with it. Links to websites keep opening as before.
-    const elsewhere = !inPanel && /^http:\/\//i.test(href || '');
-    const open = href ? `\n<p><a class="button" href="${esc(href)}"${i.inPill || elsewhere ? ' target="_blank" rel="noopener"' : ''}>${esc(inPanel ? 'Use it below' : i.inPill ? 'Open it full screen' : 'Open it')}</a></p>` : '';
-    const tool = i.inPill && i.embed ? `\n<div class="pill-tool" id="${esc(i.id)}"><iframe class="tool-frame${i.frame ? ` ${i.frame}` : ''}" src="${esc(i.embed)}" title="${esc(i.name)}" allow="midi; autoplay; fullscreen; hid"${i.pillOpen ? "" : " loading=\"lazy\""}></iframe></div>` : '';
+    // A tool that works inside its own tool box has no button to its own page (Astra, 2026-11-30: "get rid of the open
+    // it full screen option"): the tool already works right there, and the button opened a second copy in a new tab.
+    const inBox = i.inPill && i.embed;
+    // `opens` (System Map): Open it starts the real program on this PC instead of going to its source (Astra,
+    // 2026-11-30: "these Open It should open the actual app, not the GitHub repo"). presence:<app> starts it through
+    // Discord Damsel's presence controls and opens its control page, the same as her Start and open; program:<id> asks
+    // Inference Iguana's program-watch to open that program (Sticker Manager lives inside Discord); local:<name> opens
+    // its control page from this PC's own list of local addresses; not-built: there is nothing to open yet.
+    const [opensKind, opensWhat] = (i.opens || '').split(':');
+    // Nothing on a pet program page opens another page (Astra, 2026-11-30: "you should not be able to open anything on
+    // another page, so get rid of all of that too"): no Open it to GitHub, a website or a device's page, and no new
+    // tab. The only plain link left is "Use it below", to the tool's own panel on this same page.
+    const href = opensKind ? null : inPanel ? `#${i.id}-tool-panel` : null;
+    const open = opensKind === 'presence' ? `\n<p><a class="button" href="#discord-damsel-presence-control" data-presence-open="${esc(opensWhat)}">Open it</a></p>`
+      : opensKind === 'program' ? `\n<p><button type="button" class="button" data-open-program="${esc(opensWhat)}" data-item="third-party:${esc(opensWhat)}" data-name="${esc(i.name)}">Open it</button></p>`
+      : opensKind === 'local' ? `\n<p><button type="button" class="button" data-open-local="${esc(opensWhat)}" data-name="${esc(i.name)}">Open it</button></p>`
+      : opensKind === 'not-built' ? '\n<p class="small">Not built yet, so there is nothing to open.</p>'
+      : href && !inBox ? `\n<p><a class="button" href="${esc(href)}">Use it below</a></p>` : '';
+    const tool = inBox ? `\n<div class="pill-tool" id="${esc(i.id)}"><iframe class="tool-frame${i.frame ? ` ${i.frame}` : ''}" src="${esc(i.embed)}" title="${esc(i.name)}" allow="midi; autoplay; fullscreen; hid"${i.pillOpen ? "" : " loading=\"lazy\""}></iframe></div>` : '';
     const more = i.more != null ? `<p class="small">${esc(i.more)}</p>` : `${i.why && i.why !== i.desc ? `<p>${esc(i.why)}</p>` : ''}
-<p class="small">${esc(STATE[i.state] || i.state || STATE.now)}${href ? '' : ' · its own page is not linked on the System Map yet'}</p>${showPicture(i) ? `
+<p class="small">${esc(STATE[i.state] || i.state || STATE.now)}${href || opensKind || i.url ? '' : ' · its own page is not linked on the System Map yet'}</p>${showPicture(i) ? `
 <p class="pill-picture"><img src="${esc(i.picture)}" alt="${esc(`${i.name}, as it is live now`)}" width="160" loading="lazy"></p>` : ''}${tool}${open}`;
     const name = `<span class="item-name">${esc(i.name)}</span>`;
     // Something waiting for your OK (what L3 asks you) has one light, the legend's orange "update waiting for your OK",
@@ -1459,7 +1471,7 @@ export function modelProgramData(src) {
   const map = systemMapData(src.registry, src.extra, src.programs);
   const frames = Object.fromEntries(MOODS.map((m) => [m, `${MODEL_PROGRAM.art}/${m}-${MODEL_PROGRAM.date}.svg`]));
   // Its 3rd party programs are placeholders, so program-watch knows neither (`watch`) and neither is a website (`site`).
-  const item = (id, name, desc, more = {}) => ({ id: `model-${id}`, name, watch: null, site: null, state: 'now', unmade: false, why: '', desc, url: null, picture: null, embed: null, frame: null,
+  const item = (id, name, desc, more = {}) => ({ id: `model-${id}`, name, watch: null, site: null, state: 'now', unmade: false, why: '', desc, url: null, opens: null, picture: null, embed: null, frame: null,
     inL1: false, inPill: false, pillOpen: false, startClosed: false, panel: null, sharedWith: null, cadence: null, serial: null, group: null, groupName: null, ...more });
   const guide = `https://github.com/${OWNER}/${HUB}/blob/main/PET-PROGRAM-FRAMEWORK.md`;
   const tool = (n, desc, more) => ({ ...item(`tool-${n}`, `tool-${n}`, desc, more), label: `pet-program-name-v1.0-tool-${n}-v1.0`, side: null });
@@ -1492,7 +1504,7 @@ export function modelProgramData(src) {
       tool('three', 'A tool with an update waiting for your OK: its second light is yellow, and L3 asks you.'),
       tool('four', 'A tool that is not built yet: off (red), and its second light grey.', { state: 'planned' }),
       tool('five', 'A tool that runs on its own every day and has not been checked yet: report issues until someone checks it.', { cadence: 'daily' }),
-      tool('six', 'A tool that works right here, inside its own tool box: its own page, with Open it full screen below.', { embed: toolPage('six'), url: toolPage('six'), inL1: true, inPill: true, pillOpen: true }),
+      tool('six', 'A tool that works right here, inside its own tool box, with no button to open it anywhere else.', { embed: toolPage('six'), url: toolPage('six'), inL1: true, inPill: true, pillOpen: true }),
       // A toolset: tools that name it with `in` (`group` here) sit inside its rounded box.
       { ...item('toolset-one', 'toolset-one', 'A toolset: one rounded box that holds several tools, each with its own lights; it folds to its name.'), label: 'pet-program-name-v1.0-toolset-one-v1.0', side: null },
       tool('seven', 'A tool inside toolset-one.', { group: 'model-toolset-one', groupName: 'toolset-one' }),
