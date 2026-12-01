@@ -269,7 +269,7 @@ export function pageData({ reg, prog, registry, map, frameIndex, drafts, status,
   // built yet" (Astra, 2026-11-07, "all recommended"), and Benchmark Rock's table leaves it out too.
   const watched = new Map(map.links.filter((l) => l.from === PROGRAM_WATCH && l.carries === 'manages' && built(nodes.get(l.to)?.state))
     .map((l) => [l.to, WATCH_KINDS.includes(nodes.get(l.to)?.watch) ? nodes.get(l.to).watch : 'window']));
-  const item = (n, l) => ({ id: n.id, name: n.name, watch: watched.get(n.id) || null, site: isSite(n.site) ? n.site : null, state: l?.state || n.state || 'now', opensWithPage: from.some((x) => x.to === n.id && x.opens_with_page === true), why: l?.why || n.job || '', desc: n.does || brief(n.job), url: isUrl(n.url) ? n.url : null, opens: OPENS.test(n.opens || '') ? n.opens : null, picture: isUrl(n.picture) ? n.picture : null, embed: isUrl(n.embed) ? hubRelative(n.embed) : null, frame: ['wide', 'square'].includes(n.frame) ? n.frame : null, inL1: n.in_l1 === true, inPill: n.in_pill === true || isUrl(n.embed), pillOpen: (n.in_pill === true || isUrl(n.embed)) && n.start_closed !== true, startClosed: n.start_closed === true, panel: n.panel || null, sharedWith: n.shared_with || null, cadence: n.cadence || null, serial: n.serial || null, group: n.in || null, groupName: (n.in && nodes.get(n.in)?.name) || null });
+  const item = (n, l) => ({ id: n.id, name: n.name, watch: watched.get(n.id) || null, site: isSite(n.site) ? n.site : null, state: l?.state || n.state || 'now', opensWithPage: from.some((x) => x.to === n.id && x.opens_with_page === true), why: l?.why || n.job || '', desc: n.does || brief(n.job), url: isUrl(n.url) ? n.url : null, opens: OPENS.test(n.opens || '') ? n.opens : null, picture: isUrl(n.picture) ? n.picture : null, embed: isUrl(n.embed) ? hubRelative(n.embed) : null, frame: ['wide', 'square'].includes(n.frame) ? n.frame : null, mic: n.mic === true, inL1: n.in_l1 === true, inPill: n.in_pill === true || isUrl(n.embed), pillOpen: (n.in_pill === true || isUrl(n.embed)) && n.start_closed !== true, startClosed: n.start_closed === true, panel: n.panel || null, sharedWith: n.shared_with || null, cadence: n.cadence || null, serial: n.serial || null, group: n.in || null, groupName: (n.in && nodes.get(n.in)?.name) || null });
   const uniq = (arr) => [...new Map(arr.map((x) => [x.id, x])).values()];
   const ofType = (types, links = from) => uniq(links.filter((l) => types.includes(nodes.get(l.to)?.type)).map((l) => item(nodes.get(l.to), l)));
   // A tool node may say which side it is on, avatar or world (Astra, 2026-10-19, for Unity Stable: "separate the page by
@@ -533,6 +533,8 @@ const showPicture = (i) => !!i.picture && !i.embed;
 // A tool that works right on the page: its own tool panel inside L1, labelled with its name on the map. A `frame: "wide"`
 // tool fills the panel's width (Bass & Biscuits' APC64 deck, Astra 2026-11-02: "build that right on the base and
 // biscuit"); `allow="midi"` and `allow="hid"` let it hear a controller plugged into this PC after the browser asks (`hid`: the Stream Deck +, 2026-11-02).
+// A node with `mic: true` may also ask for the microphone (Audio Rescue's voice-check-tool, Astra 2026-12-01); no other
+// tool gets it.
 // `in_l1: true` puts it inside the L1 control panel with the other tools instead of above the levels (Astra, 2026-11-02,
 // of the APC64 deck: "remember this is a tool... its not above it"; tools "under L1").
 // `in_pill: true` goes further: no panel at all, the tool works inside its own rounded tool box in L1, which starts open
@@ -580,7 +582,7 @@ function itemList(items, prefix, empty) {
       : opensKind === 'local' ? `\n<p><button type="button" class="button" data-open-local="${esc(opensWhat)}" data-name="${esc(i.name)}">Open it</button></p>`
       : opensKind === 'not-built' ? '\n<p class="small">Not built yet, so there is nothing to open.</p>'
       : href && !inBox ? `\n<p><a class="button" href="${esc(href)}">Use it below</a></p>` : '';
-    const tool = inBox ? `\n<div class="pill-tool" id="${esc(i.id)}"><iframe class="tool-frame${i.frame ? ` ${i.frame}` : ''}" src="${esc(i.embed)}" title="${esc(i.name)}" allow="midi; autoplay; fullscreen; hid"${i.pillOpen ? "" : " loading=\"lazy\""}></iframe></div>` : '';
+    const tool = inBox ? `\n<div class="pill-tool" id="${esc(i.id)}"><iframe class="tool-frame${i.frame ? ` ${i.frame}` : ''}" src="${esc(i.embed)}" title="${esc(i.name)}" allow="midi; autoplay; fullscreen; hid${i.mic ? '; microphone' : ''}"${i.pillOpen ? "" : " loading=\"lazy\""}></iframe></div>` : '';
     const more = i.more != null ? `<p class="small">${esc(i.more)}</p>` : `${i.why && i.why !== i.desc ? `<p>${esc(i.why)}</p>` : ''}
 <p class="small">${esc(STATE[i.state] || i.state || STATE.now)}${href || opensKind || i.url ? '' : ' · its own page is not linked on the System Map yet'}</p>${showPicture(i) ? `
 <p class="pill-picture"><img src="${esc(i.picture)}" alt="${esc(`${i.name}, as it is live now`)}" width="160" loading="lazy"></p>` : ''}${tool}${open}`;
@@ -1465,7 +1467,7 @@ export function modelProgramData(src) {
   const map = systemMapData(src.registry, src.extra, src.programs);
   const frames = Object.fromEntries(MOODS.map((m) => [m, `${MODEL_PROGRAM.art}/${m}-${MODEL_PROGRAM.date}.svg`]));
   // Its 3rd party programs are placeholders, so program-watch knows neither (`watch`) and neither is a website (`site`).
-  const item = (id, name, desc, more = {}) => ({ id: `model-${id}`, name, watch: null, site: null, state: 'now', opensWithPage: false, why: '', desc, url: null, opens: null, picture: null, embed: null, frame: null,
+  const item = (id, name, desc, more = {}) => ({ id: `model-${id}`, name, watch: null, site: null, state: 'now', opensWithPage: false, why: '', desc, url: null, opens: null, picture: null, embed: null, frame: null, mic: false,
     inL1: false, inPill: false, pillOpen: false, startClosed: false, panel: null, sharedWith: null, cadence: null, serial: null, group: null, groupName: null, ...more });
   const guide = `https://github.com/${OWNER}/${HUB}/blob/main/PET-PROGRAM-FRAMEWORK.md`;
   const tool = (n, desc, more) => ({ ...item(`tool-${n}`, `tool-${n}`, desc, more), label: `pet-program-name-v1.0-tool-${n}-v1.0`, side: null });
