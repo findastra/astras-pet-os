@@ -560,14 +560,17 @@ function itemList(items, prefix, empty) {
     // drop down. I like how Halo List has it for the info expansion, just clicking the bubble opens it"), so its own
     // page or panel is a button inside.
     const inPanel = i.embed && !i.inPill;
+    // A tool that works inside its own tool box has no button to its own page (Astra, 2026-11-30: "get rid of the open
+    // it full screen option"): the tool already works right there, and the button opened a second copy in a new tab.
+    const inBox = i.inPill && i.embed;
     const href = inPanel ? `#${i.id}-tool-panel` : i.url;
     // A device's own page on the home network (plain http, like the router's tplinkwifi.net) opens in a new tab, never
     // in place of the pet program (Astra, 2026-11-27: "the TP link wasnt working"): the router's page refuses to show
     // inside a frame (X-Frame-Options: deny), and in the Claude chat's browser pane its scripts are blocked, so opened
     // in place it went blank and took the pet program with it. Links to websites keep opening as before.
     const elsewhere = !inPanel && /^http:\/\//i.test(href || '');
-    const open = href ? `\n<p><a class="button" href="${esc(href)}"${i.inPill || elsewhere ? ' target="_blank" rel="noopener"' : ''}>${esc(inPanel ? 'Use it below' : i.inPill ? 'Open it full screen' : 'Open it')}</a></p>` : '';
-    const tool = i.inPill && i.embed ? `\n<div class="pill-tool" id="${esc(i.id)}"><iframe class="tool-frame${i.frame ? ` ${i.frame}` : ''}" src="${esc(i.embed)}" title="${esc(i.name)}" allow="midi; autoplay; fullscreen; hid"${i.pillOpen ? "" : " loading=\"lazy\""}></iframe></div>` : '';
+    const open = href && !inBox ? `\n<p><a class="button" href="${esc(href)}"${i.inPill || elsewhere ? ' target="_blank" rel="noopener"' : ''}>${esc(inPanel ? 'Use it below' : 'Open it')}</a></p>` : '';
+    const tool = inBox ? `\n<div class="pill-tool" id="${esc(i.id)}"><iframe class="tool-frame${i.frame ? ` ${i.frame}` : ''}" src="${esc(i.embed)}" title="${esc(i.name)}" allow="midi; autoplay; fullscreen; hid"${i.pillOpen ? "" : " loading=\"lazy\""}></iframe></div>` : '';
     const more = i.more != null ? `<p class="small">${esc(i.more)}</p>` : `${i.why && i.why !== i.desc ? `<p>${esc(i.why)}</p>` : ''}
 <p class="small">${esc(STATE[i.state] || i.state || STATE.now)}${href ? '' : ' · its own page is not linked on the System Map yet'}</p>${showPicture(i) ? `
 <p class="pill-picture"><img src="${esc(i.picture)}" alt="${esc(`${i.name}, as it is live now`)}" width="160" loading="lazy"></p>` : ''}${tool}${open}`;
@@ -1485,7 +1488,7 @@ export function modelProgramData(src) {
       tool('three', 'A tool with an update waiting for your OK: its second light is yellow, and L3 asks you.'),
       tool('four', 'A tool that is not built yet: off (red), and its second light grey.', { state: 'planned' }),
       tool('five', 'A tool that runs on its own every day and has not been checked yet: report issues until someone checks it.', { cadence: 'daily' }),
-      tool('six', 'A tool that works right here, inside its own tool box: its own page, with Open it full screen below.', { embed: toolPage('six'), url: toolPage('six'), inL1: true, inPill: true, pillOpen: true }),
+      tool('six', 'A tool that works right here, inside its own tool box, with no button to open it anywhere else.', { embed: toolPage('six'), url: toolPage('six'), inL1: true, inPill: true, pillOpen: true }),
       // A toolset: tools that name it with `in` (`group` here) sit inside its rounded box.
       { ...item('toolset-one', 'toolset-one', 'A toolset: one rounded box that holds several tools, each with its own lights; it folds to its name.'), label: 'pet-program-name-v1.0-toolset-one-v1.0', side: null },
       tool('seven', 'A tool inside toolset-one.', { group: 'model-toolset-one', groupName: 'toolset-one' }),

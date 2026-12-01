@@ -1556,7 +1556,7 @@
         },
         "tool:astras-star-window": {
           "result": "works",
-          "note": "The star and its editor load inside its tool box, and Open it full screen opens its page (button audit, click-check).",
+          "note": "The star and its editor load inside its tool box (button audit, click-check).",
           "on": "2026-11-11"
         },
         "tool:portfolio-puffer-system-map": {

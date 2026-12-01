@@ -82,8 +82,8 @@ and gives you the switches (the paired lights, short lists, buttons, a note box)
 we should try our hardest to put it on the actual page." Where the rule above would make a tool its own website, try
 first to make it work **inside its own tool box** in L1 (`in_pill: true` on its System Map node, with `frame: "wide"`).
 The rounded box takes the whole row and holds the working tool. The box grows to fit the tool, so there is no scroll
-bar inside: the tool page sends its height, as `apps/drum-dog-in-tool-20261102.js` does. The tool's own page stays
-only as an "Open it full screen" button. A box can start closed (`start_closed: true`) when the page holds several.
+bar inside: the tool page sends its height, as `apps/drum-dog-in-tool-20261102.js` does. The box has no
+button to the tool's own page (Astra, 2026-11-30: "get rid of the open it full screen option"). A box can start closed (`start_closed: true`) when the page holds several.
 Bass & Biscuits is the first: use-my-apc64-tool (starts open), apc64-drum-kit-tool and learn-apc64-tool. A real
 breakout, its own website with only a summary tool panel, needs Astra's OK.
 
