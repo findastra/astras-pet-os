@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>apc64-light-player-tool · Light Hive</title>
+<!--
+  apc64-light-player-tool (Light Hive). Astra, 2026-12-01: "add another tool entirely on here called APC64 Light Player,
+  and we're gonna hook up a different effect to each one of these buttons on the grid that makes sense in a way".
+  light-hive-server 1.73.0 turns the APC64's 8 x 8 pads into a light console: each column is one of her colours, each
+  row an effect; holding a pad plays it on every light until it is let go (a ramp plays once). This page is the switch
+  (apc64_player) and the same grid, which plays a pad for 0.6 s with a click (apc64_pad). The held pad lights up here
+  too (live.apc64_player.held). The grid's layout comes from the server (colours, rows), so the two always agree.
+  Claude Opus 5.5 (claude-opus-5-5), 2026-12-01.
+-->
+<style>
+:root{--bg:#0b0c10;--panel:#14151c;--ink:#f3f3f7;--soft:#b9bbc6;--dim:#7d8090;--pink:#ff2bd6;--cyan:#00e5ff;--line:#2a2c36}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,'Segoe UI',sans-serif}
+html.in-tool,html.in-tool body{background:transparent;overflow:hidden}
+main{max-width:720px;margin:0 auto;padding:14px 16px}
+html.in-tool main{padding:4px 2px 8px}
+.head{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:16px;border:1px solid rgba(0,229,255,.35);background:linear-gradient(90deg,rgba(0,229,255,.10),rgba(255,43,214,.06))}
+.head input{width:22px;height:22px;flex:none;margin-top:1px;accent-color:var(--cyan)}
+.head b{display:block;letter-spacing:.08em;color:var(--cyan)}
+.head small{display:block;color:var(--soft);font-size:13px;line-height:1.35}
+.grid{display:grid;grid-template-columns:minmax(74px,auto) repeat(8,minmax(0,1fr));gap:5px;margin-top:12px;align-items:center}
+.grid .rowname{color:var(--soft);font-size:12px;text-align:right;padding-right:4px;white-space:nowrap}
+.grid .colname{color:var(--dim);font-size:11px;text-align:center;text-transform:capitalize}
+/* Each pad at its row's brightness, like the APC64 itself (light-hive-server 1.88.0: rows are brightness, 2026-12-01). */
+.pad{aspect-ratio:1;border-radius:8px;border:1px solid var(--line);background:var(--c);opacity:var(--o,.5);cursor:pointer;padding:0;min-width:0}
+.pad:hover{outline:2px solid #fff;outline-offset:1px}
+.pad:disabled{cursor:default;opacity:.12}
+.pad.held{box-shadow:0 0 0 3px #fff,0 0 14px var(--c);border-color:#fff}
+.said{color:var(--dim);font-size:13px;margin:10px 2px 0;min-height:1.2em}
+@media (max-width:420px){.grid{grid-template-columns:56px repeat(8,minmax(0,1fr));gap:3px}.grid .rowname{font-size:10px}}
+</style>
+</head>
+<body>
+<main>
+  <label class="head"><input type="checkbox" id="on" disabled>
+    <span><b>🎛️ APC64 LIGHT PLAYER</b>
+      <small id="headSaid">Turns the APC64's pads into a colour picker. Each column is a colour, each row a brightness, brightest at the bottom: press a pad and every light stays that colour until you press another. While it's on, Ableton can't use the APC64.</small></span>
+  </label>
+  <div class="grid" id="grid" role="group" aria-label="APC64 pads: columns are colours, rows are brightness"></div>
+  <p class="said" id="said" aria-live="polite"></p>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+let inTool = false; try { inTool = window.self !== window.top; } catch (e) { inTool = true; }
+if (inTool) document.documentElement.classList.add('in-tool');
+function tell() { if (inTool) try { parent.postMessage({ type: 'tool-panel-height', height: Math.ceil(document.querySelector('main').getBoundingClientRect().height) + 2 }, '*'); } catch (e) {} }
+if (window.ResizeObserver) new ResizeObserver(tell).observe(document.querySelector('main'));
+
+// Light Hive's server is found the house way: only a page opened on this PC reads the address it writes in
+// Documents\Astra's PetOS Data\rgbee, so the live site never reaches the lights and no address is published.
+const ON_THIS_PC = location.protocol === 'file:' || /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+const HELPER_DATA = "../../../Astra's PetOS Data/rgbee/light-hive-helper-data.js";
+let HELPER = null, lastFind = 0;
+function findHelper() {
+  lastFind = Date.now();
+  return new Promise((done) => {
+    if (location.pathname.startsWith('/light-hive/')) { HELPER = location.origin; done(); return; }   // served by light-hive-server itself
+    if (!ON_THIS_PC) { HELPER = null; done(); return; }
+    const s = document.createElement('script'); s.src = HELPER_DATA + '?t=' + Date.now();
+    s.onload = () => { s.remove(); const d = window.lightHiveHelper; HELPER = d && d.schema === 'light-hive-helper-v1' && Date.now() - new Date(d.time).getTime() < 60000 && /^http:\/\/(127\.0\.0\.1|localhost):\d+$/.test(d.control) ? d.control : null; done(); };
+    s.onerror = () => { s.remove(); HELPER = null; done(); };
+    document.head.appendChild(s);
+  });
+}
+async function ask(path, body) {
+  if (!HELPER && Date.now() - lastFind > 5000) await findHelper();
+  if (!HELPER) return null;
+  try {
+    const r = await fetch(HELPER + path, body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : {});
+    return await r.json();
+  } catch (e) { HELPER = null; return null; }
+}
+
+// The grid as the server lays it out (light-hive-server 1.73.0); these are only for drawing before it answers.
+const HEX = { red: '#ff0000', orange: '#ff7800', yellow: '#ffe600', green: '#00ff00', blue: '#003cff', purple: '#9600ff', pink: '#ff1eaa', white: '#ffffff' };
+let colours = ['red', 'orange', 'yellow', 'green', 'blue', 'purple', 'pink', 'white'];
+let rows = ['7%', '14%', '23%', '34%', '47%', '62%', '80%', '100%'];   // top to bottom (1.88.0)
+let gridSig = '', online = false, playerOn = false, clickedAt = 0;
+const okList = (a, n) => Array.isArray(a) && a.length === n && a.every((x) => typeof x === 'string' && x.length < 40);
+function drawGrid() {
+  const sig = colours.join() + '|' + rows.join(); if (sig === gridSig) return; gridSig = sig;
+  const g = $('grid'); g.replaceChildren();
+  g.append(document.createElement('span'));
+  for (const c of colours) { const h = document.createElement('span'); h.className = 'colname'; h.textContent = c; g.append(h); }
+  rows.forEach((name, r) => {
+    const rn = document.createElement('span'); rn.className = 'rowname'; rn.textContent = name; g.append(rn);
+    colours.forEach((c, col) => {
+      const pad = (7 - r) * 8 + col;   // the APC64's numbering: 0 at the bottom left
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'pad'; b.dataset.pad = pad;
+      b.style.setProperty('--c', HEX[c] || '#888'); b.setAttribute('aria-label', c + ', ' + name);
+      const pct = parseInt(name, 10); b.style.setProperty('--o', String(Number.isFinite(pct) ? Math.max(0.18, pct / 100) : 0.5));
+      b.title = c + ' · ' + name;
+      b.addEventListener('click', async () => {
+        const r2 = await ask('/sync', { apc64_pad: pad });
+        $('said').textContent = r2 && r2.ok ? 'Every light: ' + c + ', ' + name.toLowerCase() + '. It stays until you press another.' : 'Light Hive’s server isn’t running.';
+        look();
+      });
+      g.append(b);
+    });
+  });
+  tell();
+}
+function draw(p) {
+  online = !!p; $('on').disabled = !online;
+  for (const b of document.querySelectorAll('.pad')) b.disabled = !online;
+  if (!online) { $('said').textContent = ON_THIS_PC ? 'Light Hive’s server isn’t running (or is older than 1.73.0).' : 'Live page: preview only.'; return; }
+  if (okList(p.colours, 8)) colours = p.colours;
+  if (okList(p.rows, 8)) rows = p.rows;
+  drawGrid();
+  const picked = typeof p.chosen === 'number' ? (p.showing === false ? -1 : p.chosen) : p.held;   // 1.88.0: the lasting choice
+  for (const b of document.querySelectorAll('.pad')) b.classList.toggle('held', +b.dataset.pad === picked);
+  if (Date.now() - clickedAt > 1500) $('on').checked = !!p.on;
+  playerOn = !!p.on;
+  const st = typeof p.state === 'string' ? p.state.slice(0, 120) : '';
+  if ($('said').textContent.startsWith('Light Hive') || $('said').dataset.state === '1') { $('said').textContent = 'APC64: ' + st + '.'; $('said').dataset.state = '1'; }
+}
+async function look() {
+  const r = await ask('/sync');
+  draw(r && r.live && r.live.apc64_player && typeof r.live.apc64_player === 'object' ? r.live.apc64_player : null);
+}
+$('on').addEventListener('change', async () => {
+  const v = $('on').checked; clickedAt = Date.now();
+  const r = await ask('/sync', { apc64_player: v });
+  $('said').dataset.state = '1';
+  $('said').textContent = r && r.ok ? (v ? 'Turning the pads on…' : 'Off: the APC64 is free for Ableton again.') : 'Light Hive’s server isn’t running.';
+  setTimeout(look, 400);
+});
+drawGrid(); look(); setInterval(look, 700); tell();
+</script>
+</body>
+</html>

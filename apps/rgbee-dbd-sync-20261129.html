@@ -1,0 +1,853 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DBD Survivor LED Sync · Light Hive</title>
+<!-- Light Hive's dbd-sync tool, in its own tool box on Light Hive's page (Astra, 2026-11-29: "i realized this needs to be dbd-sync and its its own
+     tool like spotify-sync so make those changes"; then "I want this tool to just be on the Light Hive, and I want the
+     chart to be on there, and I can check or uncheck effects"). Pet program pages hold no inline code and no special
+     panels (PET-PROGRAM-FRAMEWORK.md), so like every tool that works on the page this file is what Light Hive's dbd-sync
+     tool box holds, open there from the start. Dead by Daylight's lights were a button and a box on spotify-sync's
+     page (light-hive-server 1.25.0 to 1.33.0); from 1.34.0 they are their own theme, dbd-sync, and this page holds every
+     one of their controls: on and off (POST /theme {"theme":"dbd-sync"}, like spotify-sync's Start), the dbd setting
+     (auto, on, off on POST /sync), the room's red and the keyboard's breath, the watch-the-game switch (dbd_eyes) and
+     what DBD's eyes see (GET /sync live.dbd.eyes), and a button for each game moment the server offers
+     (POST /dbd/moment, options.dbd_moments). Same shell as spotify-sync's page: the server is found the house way, only
+     from this PC or through light-hive-server's own /light-hive/ address; the live site only previews.
+     Server and game text goes in with textContent. Claude Opus 5.5 (claude-opus-5-5), 2026-11-29. -->
+<style>
+:root{color-scheme:dark;--bg:#050507;--card:rgba(255,255,255,.045);--card-line:rgba(255,255,255,.10);--ink:#f2f5f8;--soft:#c3ccd5;--dim:#9aa6b2;
+  --cyan:#00e5ff;--amber:#ffc23d;--red:#ff2a2a;--c:#ff2a2a}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,'Segoe UI',sans-serif}
+html.in-tool,html.in-tool body{background:transparent}
+main{padding:14px;display:grid;gap:12px;max-width:1100px;margin:0 auto}   /* centred in the window (2026-12-01) */
+html.in-tool main{padding:4px 2px 8px}
+html.in-tool .alone{display:none}
+h1{font-size:19px;margin:0;letter-spacing:.02em;white-space:nowrap}
+/* The title row (2026-12-01): title, then Automatic / On / Off to its right. */
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px}
+/* Automatic / On / Off as tall as the warning (2026-12-01: "the same height as the photosensitivity seizure warning"). */
+#dbdModes .chip{height:40px;padding:0 18px;font-size:14px}
+.seizure{margin-left:auto;display:flex;align-items:center;gap:9px;height:40px;padding:0 12px 0 8px;border-radius:10px;border:1px solid #ffd400;background:rgba(255,212,0,.08)}
+.seizure svg{width:30px;height:27px;flex:none}
+.seizure span{display:grid;line-height:1.15}
+.seizure b{color:#ffd400;font-size:13px;font-weight:700}
+.seizure small{color:var(--soft);font-size:12px}
+/* On its own page: no More details, Astra's unified footer instead; in Light Hive's tool box the other way round. */
+html:not(.in-tool) details.about{display:none}
+html.in-tool .astra-footer{display:none}
+/* Red borders (Astra, 2026-12-01: "Make the border of the star and the unified footer a red border"). */
+/* The unified footer as on the Anthropic IPO page (Astra, 2026-12-01: "Look at the Anthropic IPO footer ... including the
+   red line"): a red line edge to edge, monospace titles, sparkles either side of the photostar, at the window's bottom. */
+html:not(.in-tool) body{min-height:100vh;display:flex;flex-direction:column}
+html:not(.in-tool) body>main{flex:1 0 auto;width:100%;box-sizing:border-box;align-content:start}
+.astra-footer{padding:12px 22px 14px;border-top:1px solid var(--red);color:var(--ink);width:100%;box-sizing:border-box;margin-top:10px}
+.ask-model{margin:-4px 0 4px;color:var(--soft)}
+.astra-footer .footer-line{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 18px}
+.astra-footer .footer-group{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px}
+.astra-footer .footer-sparkle{display:none}
+.footer-title{font:600 14px ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:.02em}
+.footer-icons{display:inline-flex;gap:4px}
+.footer-icons a{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:6px;color:var(--ink);text-decoration:none}
+.footer-icons a:hover,.footer-icons a:focus-visible{background:#ffffff1f}
+.footer-icons svg{width:22px;height:22px;fill:currentColor}
+.astra-footer .footer-star{display:inline-flex;align-items:center;gap:18px;line-height:0}
+.astra-footer .footer-star::before,.astra-footer .footer-star::after{content:"✦"/"";color:var(--red);font-size:12px;line-height:1}
+.footer-star img{width:48px;height:48px}
+.said:empty{display:none}
+h2{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);margin:0;font-weight:600}
+h3{font-size:14px;font-weight:650;margin:0;color:var(--ink)}
+p{margin:0}
+a{color:var(--cyan)}
+button{font:inherit;cursor:pointer;color:var(--ink)}
+[hidden]{display:none!important}
+.chip{font-size:13px;display:inline-flex;align-items:center;gap:7px;border-radius:999px;padding:5px 12px;
+  border:1px solid var(--card-line);background:rgba(255,255,255,.03)}
+.chip:hover{border-color:rgba(255,255,255,.28)}
+.chip[aria-pressed=true]{border-color:var(--red);background:rgba(255,20,20,.16);color:#ffd6d6;box-shadow:0 0 0 2px var(--red),0 0 14px rgba(255,20,20,.4)}
+.chip.end{color:var(--soft);border-style:dashed}
+.why{color:var(--amber);font-size:12px;line-height:1.25;display:block}
+.why:empty{display:none}
+.unused>:not(.why){opacity:.4}
+.quiet{font-size:13px;border-radius:999px;padding:6px 14px;border:1px solid var(--card-line);background:transparent;color:var(--soft)}
+.quiet:hover{color:var(--ink);border-color:rgba(255,255,255,.28)}
+.go{font-weight:700;border:0;border-radius:999px;padding:9px 20px;background:var(--c);color:#050507;
+  box-shadow:0 0 18px color-mix(in srgb,var(--c) 55%,transparent)}
+.go[aria-checked=true]{background:transparent;color:var(--ink);border:2px solid var(--c)}
+.said{color:var(--cyan);font-size:13px}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+button:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+
+/* The stage: a red dot that glows while dbd-sync is on, the switch, and what is happening now. */
+.stage{display:grid;grid-template-columns:auto 1fr;gap:10px 16px;align-items:center;padding:12px 14px;border-radius:18px;background:var(--card);border:1px solid var(--card-line)}
+.dot{width:96px;height:96px;border-radius:50%;background:var(--c);box-shadow:0 0 0 4px rgba(255,255,255,.06),0 0 36px color-mix(in srgb,var(--c) 70%,transparent);
+  display:grid;place-items:center;text-align:center;color:#050507;font-weight:700;font-size:13px;line-height:1.15;padding:6px;overflow-wrap:anywhere}
+.stage.off .dot{background:#2c333a;box-shadow:0 0 0 4px rgba(255,255,255,.06);color:var(--dim)}
+.side{display:grid;gap:6px;min-width:0}
+.hear{color:var(--soft);font-size:14px}
+.hear.red{color:#ff9d9d}
+.hear.no{color:var(--amber)}
+
+.guest{padding:10px 14px;border-radius:16px;border:1px solid rgba(255,43,214,.45);background:linear-gradient(90deg,rgba(158,0,255,.14),rgba(255,43,214,.08));box-shadow:0 0 14px rgba(255,43,214,.15)}
+.guest.asleep{border-color:rgba(0,229,255,.25);background:#07070c;box-shadow:none}
+.guestrow{display:flex;gap:10px;align-items:flex-start;cursor:pointer}
+.guestrow input{width:22px;height:22px;flex:none;margin-top:1px;accent-color:#ff2bd6}
+.guestrow b{display:block;letter-spacing:.08em;color:#ff2bd6}.guest.asleep .guestrow b{color:var(--cyan)}
+.guestrow small{display:block;color:var(--soft);font-size:13px;line-height:1.35}
+.card{padding:12px 14px;border-radius:16px;background:var(--card);border:1px solid var(--card-line);display:grid;gap:8px}
+.hint{color:var(--dim);font-size:12.5px;line-height:1.3}
+ul.devices{display:flex;flex-wrap:nowrap;gap:5px;list-style:none;margin:8px 0 10px;padding:0;overflow-x:auto;scrollbar-width:none}
+ul.devices::-webkit-scrollbar{display:none}
+ul.devices li.add{padding:0;border-style:dashed}
+ul.devices li.add a{display:block;color:#000;font-weight:800;text-decoration:none;padding:3px 12px}
+ul.devices li.add a:hover,ul.devices li.add a:focus-visible{text-decoration:underline}
+/* The devices look like the page's own chips (2026-12-01: "Make sure that it's matching aesthetic"). */
+ul.devices li{flex:none;padding:2px 10px;border-radius:999px;border:1px solid var(--card-line);background:rgba(255,255,255,.03);color:var(--soft);font-size:12.5px;line-height:1.5;white-space:nowrap}
+/* Red pills, white text, the + the same (Astra, 2026-12-01: "make the pill like red and make the text like white and make
+   sure the plus is the same theme"). */
+/* Black text, and the pills wrap (2026-12-01: "Make it black text inside those red pills ... Let them stack because the plus
+   is getting cut off"). */
+ul.devices{flex-wrap:wrap!important;overflow:visible!important}
+ul.devices li{background:#ff3b3b;border-color:#ff3b3b;color:#000;font-weight:800;font-size:13.5px;letter-spacing:.01em;padding:3px 12px}   /* bold and a touch bigger (2026-12-01: "hard for me to read it") */
+/* What each device is, lighter (2026-12-01: "write if it's a keyboard, mouse pad, drum pad, microphone ... in like a slightly
+   grayer font"). */
+ul.devices li i{font-style:normal;font-weight:500;color:rgba(0,0,0,.62);margin-left:3px}
+ul.devices li.add{background:var(--red);border-style:solid;border-color:var(--red)}
+/* Both + pills yellow, and the add panel, as on DBD Survivor LED Sync's own page (2026-12-01). */
+ul.devices li{position:relative}
+ul.devices li .x{position:absolute;top:-7px;right:-7px;width:18px;height:18px;border-radius:50%;border:1.5px solid #ff3b3b;background:#111;color:#fff;font:700 12px/1 system-ui,sans-serif;display:grid;place-items:center;padding:0;cursor:pointer;opacity:0;transform:scale(.8);pointer-events:none}
+ul.devices li:hover .x,ul.devices li:focus-within .x{opacity:1;transform:none;pointer-events:auto}
+ul.devices li .x:hover,ul.devices li .x:focus-visible{background:#ff3b3b;color:#000}
+ul.devices li.add,ul.devices li.add.own{background:#ffd400;border-color:#ffd400}
+ul.devices li.add button{display:block;background:none;border:0;color:#000;font:inherit;font-weight:800;letter-spacing:inherit;padding:3px 12px;cursor:pointer}
+ul.devices li.add button:hover,ul.devices li.add button:focus-visible{text-decoration:underline}
+.add-panel{margin:-2px 0 12px;padding:12px 14px;border:1px solid #ffd400;border-radius:12px;background:rgba(255,212,0,.05);font-size:12.5px;line-height:1.3;color:var(--dim);display:grid;gap:8px}
+.add-panel[hidden]{display:none}
+.add-panel h3{margin:0;font-size:13.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#ffd400}
+.add-fields{display:flex;flex-wrap:wrap;gap:8px 14px}
+.add-fields label{display:inline-flex;gap:6px;align-items:center;color:var(--dim);font-size:12.5px}
+.add-fields select,.add-fields input{background:#11131a;color:var(--ink);border:1px solid var(--card-line);border-radius:6px;padding:2px 4px;font:inherit;font-size:13px}
+.add-fields input{width:min(240px,60vw)}
+.add-fields input[hidden]{display:none}
+.add-say{margin:0;color:var(--dim);font-size:12.5px}
+.add-steps{margin:0 0 0 20px;padding:0;font-size:12.5px;line-height:1.45;color:var(--dim)}.add-steps b{color:var(--soft);font-weight:700}
+.add-steps code{background:#11131a;border-radius:4px;padding:0 4px;font-size:12px;color:var(--soft)}
+.add-row{display:flex;gap:6px}
+/* Blood-red titles in the table (Astra, 2026-12-01: "All of the titles inside of the listing need to be like ... a darker
+   red, and like a blood red instead of gray, because I can't differentiate between the effect and then the titles"). */
+.chart tr.section td{color:#d4141c!important;border-bottom-color:rgba(212,20,28,.5)!important}
+.chart tr.group td,.chart tr.group.sub td{color:#b3121a!important}
+.chart tr.group.sub td{font-size:13.5px!important}   /* subheadings a bit bigger (2026-12-01) */
+/* The card titles match the subheadings (2026-12-01: "The effects and start and end ... the same font and the same size"). */
+h2{font-size:13.5px;font-weight:700;letter-spacing:.08em}.chips{display:flex;flex-wrap:wrap;gap:6px}
+.switch{display:grid;gap:2px;color:var(--soft);font-size:14px}
+.switch input{width:18px;height:18px;vertical-align:-3px;accent-color:var(--red);margin-right:6px}
+.eyes{display:grid;gap:3px}
+/* No scroll bar (Astra, 2026-11-30: "Get rid of the scroll bar in the dbd lighting menu"): the table fits its box and
+   the box grows to the page's height, which the page tells its tool box. */
+.chartwrap{overflow:visible}
+html.in-tool,html.in-tool body{overflow:hidden}
+.chart th{white-space:normal}
+table.chart{width:100%;border-collapse:collapse;font-size:14px}
+.chart th{text-align:left;color:var(--dim);font-weight:600;font-size:12px;letter-spacing:.06em;text-transform:uppercase;padding:4px 6px;border-bottom:1px solid var(--card-line)}
+.chart td{padding:4px 6px;border-bottom:1px solid rgba(255,255,255,.05);color:var(--soft);vertical-align:middle}
+.chart td.n{color:var(--dim);font-variant-numeric:tabular-nums;width:2.5em}
+.chart td.name{color:var(--ink)}
+.chart tr[aria-current=true] td{background:rgba(255,20,20,.12)}
+.chart tr.off td.name,.chart tr.off td.kind,.chart tr.off td.len{opacity:.45}
+.chart input.secs{width:3em;-moz-appearance:textfield;background:#11131a;border:1px solid var(--card-line);border-radius:6px;padding:2px 4px;color:var(--ink);font:inherit;font-variant-numeric:tabular-nums}
+.chart input{width:18px;height:18px;accent-color:var(--red);margin:0}
+/* Two-thirds the size (2026-12-01: "those boxes are huge ... two-thirds the size"): no spinner arrows eating the room. */
+.chart input.secs::-webkit-inner-spin-button,.chart input.secs::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.chart select{background:#11131a;border:1px solid var(--card-line);border-radius:6px;padding:2px 4px;color:var(--ink);font:inherit;font-size:13px}
+/* The swatch and its list on one line, the list short enough to fit (Astra, 2026-11-30: "Make the bar to the right of
+   the color and then make that bar shorter"). */
+/* No gap, and no squashing (Astra, 2026-11-30: "there's a thick space in the middle ... don't allow this to collapse on
+   itself"): only cells with controls stay on one line; the long carried / Sable text wraps instead of stretching Color. */
+.chart td.kind{white-space:normal}
+.chart input.wheel.rainbow{-webkit-appearance:none;appearance:none;background:conic-gradient(#ff0000,#ff7800,#ffe600,#00ff00,#00e5ff,#003cff,#9600ff,#ff1eaa,#ff0000)}
+.chart input.wheel.rainbow::-webkit-color-swatch-wrapper{padding:0}.chart input.wheel.rainbow::-webkit-color-swatch{opacity:0}
+.chart td.kind:has(select),.chart td.pattern:has(select),.chart td.len:has(input){white-space:nowrap}
+.chart td.len:not(:has(input)){max-width:230px;font-size:12.5px;line-height:1.25;color:var(--dim)}
+.chart td.kind:not(:has(select)){max-width:170px}
+.chart td.no-hz{opacity:.35}
+.chart td.kind select{width:92px}
+.chart td.pattern select{width:106px}   /* "Ramp down" fits (2026-12-01: "some of those ramp downs getting cut off") */
+.chart input.wheel{width:26px;height:22px;padding:0;border:1px solid var(--card-line);border-radius:5px;background:none;vertical-align:middle;margin-right:4px;cursor:pointer}
+.chart td.type{color:var(--dim);font-size:12.5px;white-space:nowrap}
+.chart tr.section td{padding:18px 6px 4px;color:var(--ink);font-weight:800;font-size:15px;letter-spacing:.1em;text-transform:uppercase;border-bottom:2px solid var(--card-line)}
+.chart tr.group.sub td{padding-left:18px;font-size:11px;color:var(--soft,#b9bbc6)}
+.chart tr.group td{padding:12px 6px 4px;color:var(--ink);font-weight:700;font-size:12px;letter-spacing:.08em;text-transform:uppercase;border-bottom:1px solid var(--card-line)}
+.chart .tests{display:flex;flex-wrap:wrap;gap:4px}
+.chart .chip{font-size:12.5px;padding:2px 10px}
+.kind i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:2px;vertical-align:-1px;border:1px solid #ffffff33}
+.kind .red{background:#ff2a2a}.kind .white{background:#fff}.kind .green{background:#00ff4c}.kind .blue{background:#2b5bff}
+.kind .aqua{background:linear-gradient(90deg,#003a42,#00e5ff)}
+.kind .blocks{background:linear-gradient(90deg,#ff2a2a 0 25%,#000 25% 33%,#ff2a2a 33% 58%,#000 58% 66%,#000 66%)}
+.kind .rainbow{background:conic-gradient(#ff2a2a,#ff8a00,#ffe600,#00e04c,#2b6bff,#b23cff,#ff4fc8,#ff2a2a)}
+.sliders{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:2px 10px}
+.slider{display:grid;grid-template-columns:7.5em 1fr 4.2em;align-items:center;gap:0 8px;color:var(--soft);font-size:14px;padding:5px 8px}
+.slider input{width:100%;accent-color:var(--red)}
+.slider output{text-align:right;color:var(--ink);font-variant-numeric:tabular-nums}
+.slider .hint{grid-column:1/-1;margin-top:-3px}
+
+/* More details: the same lines as every panel on the pet program page. */
+.about{color:var(--soft);font-size:14px}
+.about summary{cursor:pointer;width:fit-content;list-style:none;display:flex;align-items:center;gap:8px;color:var(--ink)}
+.about summary::-webkit-details-marker{display:none}
+.about summary::before{content:"";width:0;height:0;border-left:9px solid var(--cyan);border-top:6px solid transparent;border-bottom:6px solid transparent}
+.about[open] summary::before{transform:rotate(90deg)}
+.about dl{margin:10px 0 0 18px;display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 14px}
+.about dt{color:var(--ink);font-weight:600}
+.about dd{margin:0}
+@media (max-width:560px){.stage{grid-template-columns:1fr;justify-items:center}.side{width:100%}.about dl{grid-template-columns:1fr}.about dd{margin-bottom:6px}
+  .slider{grid-template-columns:6.5em 1fr 3.8em}}
+/* Smooth, never sudden: only when the computer doesn't ask for less motion. */
+@media (prefers-reduced-motion:no-preference){.dot,.go{transition:background-color .3s,box-shadow .3s}.about summary::before{transition:transform .15s}}
+</style>
+</head>
+<body>
+<main>
+  <!-- Renamed (Astra, 2026-12-01: "rename this DBD Survivor Sync ... I think like we need the survivor to be separate from
+       the killer perspectives", then "Make it DBD Survivor Light Sync or DBD Survivor LED Sync"): everything here is read
+       from the Survivor's screen. File and server keep "dbd-sync". -->
+  <!-- The title and Automatic / On / Off on one row (Astra, 2026-12-01: "move those buttons automatic on and off to the right
+       of the ... word. So you could squish that title down"); inside Light Hive's tool box only the buttons show. -->
+  <div class="top"><h1 class="alone">DBD Survivor LED Sync</h1><div class="chips" id="dbdModes" role="group" aria-label="DBD Survivor LED Sync: Automatic, On or Off"></div>
+    <!-- Epilepsy warning, top right (Astra, 2026-12-01: "There needs to be an epilepsy warning in the top right of the main
+         page ... an actual symbol somebody officially made for that"). No standard pictogram is only for photosensitive
+         epilepsy, so it is ISO 7010 W001, the official general warning sign (yellow triangle, black border, !). -->
+    <div class="seizure" role="note" title="This page can make every light in the room strobe fast (up to 120 flashes a second). If you or anyone in the room has photosensitive epilepsy, do not use it.">
+      <svg viewBox="0 0 100 88" aria-hidden="true"><path d="M50 3 L97 85 L3 85 Z" fill="#ffd400" stroke="#111" stroke-width="7" stroke-linejoin="round"/><rect x="45" y="28" width="10" height="34" rx="3" fill="#111"/><circle cx="50" cy="73" r="5.5" fill="#111"/></svg>
+      <span><b>Photosensitive seizure warning</b><small>Fast strobing lights, up to 120 Hz</small></span>
+    </div>
+  </div>
+  <p class="hint" id="dbdModeSaid" hidden></p>
+
+  <section class="stage off" id="stage" aria-label="dbd-sync and what it is doing" hidden>
+    <div class="dot" id="dot" aria-hidden="true"><span id="dotSaid">off</span></div>
+    <div class="side">
+      <div class="row">
+        <button class="go" id="power" type="button" role="switch" aria-checked="false">Start dbd-sync</button>
+        <button class="quiet" id="defaults" type="button" title="When the game runs back to By itself; the room’s red, Watch the game and the effects you ticked stay as you set them">Reset to default</button>
+        <button class="quiet" id="refresh" type="button" hidden>Show what it is doing now</button>
+      </div>
+      <p class="hear red" id="state" role="status"></p>
+      <p class="hear" id="game"></p>
+    </div>
+  </section>
+  <p class="said" id="said" role="status"></p>
+
+
+
+  <!-- light-hive-server 1.27.0 (Astra said yes to Light Hive reading her DBD window): it watches the game's picture. -->
+  <section class="card" id="eyesCard" aria-labelledby="eyesTitle" hidden>
+    <h2 id="eyesTitle">Watch the game</h2>
+    <label class="switch"><span><input type="checkbox" id="dbdEyes"> Watch the game for its moments</span>
+      <span class="hint">While Dead by Daylight is the window in front and dbd-sync is on, it looks at the generator counter, the score pop-ups, the action bar, the Endgame bar and the survivors’ portraits, and plays each moment’s show. Nothing is kept, and the game’s memory is never read.</span></label>
+    <div class="eyes"><p class="hear" id="eyesSaid" role="status"></p><span class="why" id="eyesProblem"></span></div>
+  </section>
+
+  <!-- The chart (Astra, 2026-11-29: "I want the chart to be on there, and I can check or uncheck effects"): every game
+       moment the server knows, numbered, with its colors and length (options.dbd_chart, light-hive-server 1.35.0) and a
+       tick box; the unticked ones go to the server as dbd_off and never play. How each show looks is the server's, so a
+       moment it adds later gets a row under its own name. -->
+  <section class="card" id="momentsCard" aria-labelledby="momentsTitle">
+    <h2 id="momentsTitle">The effects</h2>
+    <!-- Astra, 2026-12-01: "Under the effects ... give like a summary of what it is, very high level". -->
+    <!-- Rewritten for the page as it is (Astra, 2026-12-01: "that summary under the effects, it's wrong. So just redo it
+         for the actual page"). -->
+    <p class="hint">A lighting setup for playing Survivor in Dead by Daylight: game actions trigger whole-room lighting sequences on every light at once. Between effects every light is dim red. Each row sets its own colour (any colour, rainbow or black), pattern (strobe, sparkle, pulse, solid, ramp up or ramp down), speed in Hz and length. Buildups follow the game's own bar; Durations last as long as the moment does, like a chase, a locker or the hook. Untick a row and the game never plays it; Test plays exactly what the game plays, game open or closed. Your devices are below: add your own, and a device you add can come off again with its ×. Missing a device? Request it, with its exact model, and I'll add it.</p>
+    <!-- The devices as pills, one line, under the paragraph (Astra, 2026-12-01: "a list of devices and make it all one
+         line", then "below that little paragraph ... like pills"). Select all / Select none are gone (same day). -->
+    <!-- + Add your own device and + Request another device, both yellow, as on DBD Survivor LED Sync's own page
+         (2026-12-01): the devices Light Hive already lights stay listed; ones she adds go after them with an ×. -->
+    <ul class="devices" id="devices" aria-label="Devices"><li>Corsair K65 Plus <i>keyboard</i></li><li>Razer Seiren V3 Chroma <i>microphone</i></li><li>Razer Kraken Ultimate <i>headset</i></li><li>Razer Goliathus Chroma <i>mouse pad</i></li><li>Govee H619E <i>LED strip</i></li><li>Govee H61A0 <i>LED strip</i></li><li>Govee H6159 <i>LED strip</i></li><li>Akai APC64 <i>drum pad</i></li><li class="add own"><button type="button" id="addOwn" aria-expanded="false" aria-controls="addPanel">+ Add your own device</button></li><li class="add"><a id="addDevice" href="mailto:astraonvr@gmail.com?subject=DBD%20Survivor%20LED%20Sync%3A%20please%20add%20my%20device&amp;body=Brand%20and%20exact%20model%20(from%20the%20box%20or%20label)%3A%20%0D%0AWhat%20it%20is%20(keyboard%2C%20mouse%2C%20LED%20strip%2C%20lamp...)%3A%20%0D%0AWhich%20app%20you%20use%20to%20change%20its%20lights%3A%20%0D%0ALink%20or%20photo%20of%20the%20model%20label%20(optional)%3A%20%0D%0A" title="Opens an email to astraonvr@gmail.com">+ Request another device</a></li></ul>
+    <!-- The "Missing your device?" line is the paragraph's last sentence now (Astra, 2026-12-01). -->
+    <!-- The + pill is "+ Request another device": an email to Astra with the questions filled in, no form and no server
+         (Astra, 2026-12-01: "plus request another device added ... email me at astraonvr@gmail.com. Your exact model
+         and whatever else you need"). -->
+    <div class="add-panel" id="addPanel" hidden>
+      <h3>Add your own device</h3>
+      <div class="add-fields">
+        <label>Brand <select id="addBrand"></select></label>
+        <input id="addBrandOwn" type="text" maxlength="24" placeholder="type the brand" aria-label="Brand" hidden>
+        <label>Exact model <input id="addModel" type="text" maxlength="40" placeholder="as on the box, e.g. H6047"></label>
+        <label>What it is <select id="addKind"></select></label>
+        <input id="addKindOwn" type="text" maxlength="24" placeholder="type what it is" aria-label="What it is" hidden>
+      </div>
+      <p class="add-say" id="addSay"></p>
+      <ol class="add-steps" id="addSteps"></ol>
+      <div class="add-row"><button type="button" class="chip" id="addSave">Add to my list</button><button type="button" class="chip" id="addCancel">Cancel</button></div>
+    </div>
+    <div class="chartwrap"><table class="chart" id="chart" hidden>
+      <thead><tr><th scope="col">#</th><th scope="col">Game action</th><th scope="col">Type</th><th scope="col">Color</th><th scope="col">Pattern</th><th scope="col">Pattern frequency</th><th scope="col">Length</th><th scope="col">On</th><th scope="col">Test</th></tr></thead>
+      <tbody id="chartRows"></tbody>
+    </table></div>
+    <span class="why" id="chartWhy"></span>
+    <span class="why" id="momentsWhy"></span>
+  </section>
+
+  <!-- The "Room red" slider is gone (Astra, 2026-11-30: "get rid of the room red color selector. Just get rid of that
+       entirely and base default red, dim"): the base is light-hive-server 1.51.0's fixed dim red. -->
+  <div class="sliders" id="feel" hidden></div>
+
+  <details class="about">
+    <summary>More details</summary>
+    <dl>
+      <dt>What it is</dt><dd>Light Hive’s lights for Dead by Daylight: every light dim red and the keyboard breathing red, with a show over the red for each game moment. This page holds all of it: Start and Stop, when it turns on by itself (with the game, always, or off for this game), the room’s red, the breath’s peak and length, a switch to let it watch the game for its moments with a line saying what it sees (watching or not, the generators left, your portrait’s look, the last moment it saw and any problem), and the chart: every effect the server knows, numbered, with its colors and length, a tick box to turn it on or off and a Test button (End too for a held one): the round start, a generator, a great skill check, a reward, a chest, an achievement, Sable’s perk, the exit gates powered, a gate opened, a totem cleansed, an escape, a hit, a miss, a stun, getting free, a self-unhook, a teammate hooked, the hatch, being picked up and being unhooked; and the chase, downed, the hook, a teammate dead, dead, healing, a locker, the killer near, exposed and the Endgame Collapse, each with its end.</dd>
+      <dt>How it works</dt><dd>Press Start dbd-sync, or just start Dead by Daylight: it turns on by itself. Stop turns it off; while the game runs it then stays off until the game closes, and the next game turns it on again. If the spotify-sync show is on, dbd-sync goes over it and the show waits underneath. With Watch the game on, the server looks at the game’s picture four times a second while the game is the window in front and plays each moment’s show by itself; the buttons here play one now.</dd>
+      <dt>Where it comes from</dt><dd>Light Hive’s server on this PC (findastra/rgbee <code>server/</code>, light-hive-server 1.25.0 and later; its own theme, dbd-sync, since 1.34.0). It reads the game’s picture with Windows’ own text recognition and shapes learned from your saved rounds, kept in Documents\Astra’s PetOS Data\rgbee on this PC. Only your PC’s copy of this page reaches it; the live site only previews.</dd>
+      <dt>Your rules</dt><dd>2026-11-29: a setting for when you play DBD that makes everything dim red and the keyboard a breathing bright red, on auto detect; then “bro wwayyy too red” (the room at 3%, the breath’s peak at 35%); only red, white or black, flashing fast like a strobe, RGB for the big rewards, white and red for getting away from the killer, deaths that slow down and fade, raindrop keys on the keyboard; alerts a second at most; and DBD as its own tool, dbd-sync, like spotify-sync. Fast strobing is on by your choice: you lifted Light Hive’s flash limit for your own room on 2026-11-27. Nothing on this page moves when your computer asks for less motion.</dd>
+      <dt>Not built yet</dt><dd>This page has not been checked live on your PC yet. A chase shows nothing on screen, so the eyes find it only from your portrait. The eyes’ positions are for a 16:9 game picture.</dd>
+    </dl>
+  </details>
+
+</main>
+  <!-- On its own page: no More details, and Astra's unified footer at the bottom (Astra, 2026-12-01: "Get rid of the more
+       details section entirely on the separate page. You can keep it on like my Lighthive ... I don't want people to see
+       any of that stuff. And instead on the bottom, put the unified footer panel"). In Light Hive's tool box it is the
+       other way round. The footer is the hub's (scripts/pet-program-pages-20261018.mjs FOOTER_LINKS), GitHub only, the
+       photostar never a link. -->
+  <footer class="astra-footer" aria-label="By Astra and her links">
+    <div class="footer-line">
+      <div class="footer-group footer-by"><span class="footer-title">By Astra</span></div>
+      <span class="footer-sparkle" aria-hidden="true">✦</span><span class="footer-star"><img src="rgbee-star-window-red-20261201.svg" alt="Astra's photostar" width="48" height="48"></span>
+      <div class="footer-group footer-more"><span class="footer-title">Find Out More</span><span class="footer-icons"><a href="https://github.com/findastra" title="GitHub: Astra" aria-label="GitHub: Astra"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 .8a11.2 11.2 0 0 0-3.54 21.83c.56.1.77-.24.77-.54v-2.09c-3.14.68-3.8-1.33-3.8-1.33-.51-1.3-1.25-1.65-1.25-1.65-1.02-.7.08-.68.08-.68 1.13.08 1.73 1.16 1.73 1.16 1 1.73 2.63 1.23 3.27.94.1-.73.4-1.23.71-1.51-2.51-.29-5.15-1.26-5.15-5.58 0-1.23.44-2.24 1.16-3.03-.12-.29-.5-1.43.11-2.98 0 0 .95-.3 3.08 1.16A10.7 10.7 0 0 1 12 6.12c.95 0 1.9.13 2.8.38 2.14-1.46 3.08-1.16 3.08-1.16.61 1.55.23 2.69.11 2.98.72.79 1.16 1.8 1.16 3.03 0 4.33-2.65 5.29-5.17 5.57.41.35.77 1.03.77 2.08v3.09c0 .3.2.65.78.54A11.2 11.2 0 0 0 12 .8Z"/></svg></a></span></div>
+    </div>
+  </footer>
+<script>
+'use strict';
+const $ = (id) => document.getElementById(id);
+// Inside its tool box on the pet program page: no background or header of its own, and the box is told how tall it is.
+let inTool = false; try { inTool = window.self !== window.top; } catch (e) { inTool = true; }
+if (inTool) document.documentElement.classList.add('in-tool');
+function tell() { if (inTool) try { parent.postMessage({ type: 'tool-panel-height', height: Math.ceil(document.querySelector('main').getBoundingClientRect().height) + 2 }, '*'); } catch (e) {} }
+if (window.ResizeObserver) new ResizeObserver(tell).observe(document.querySelector('main'));
+document.querySelector('.about').addEventListener('toggle', tell);
+
+// Light Hive's server is found the house way (like spotify-sync's page): only a page opened on this PC reads the address
+// it writes in Documents\Astra's PetOS Data\rgbee, so the live site never reaches the lights and no address is published.
+const ON_THIS_PC = location.protocol === 'file:' || /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+const HELPER_DATA = "../../../Astra's PetOS Data/rgbee/light-hive-helper-data.js"; // from apps/ up to Documents
+let HELPER = null, lastFind = 0;
+function findHelper() {
+  lastFind = Date.now();
+  return new Promise((done) => {
+    if (location.pathname.startsWith('/light-hive/')) { HELPER = location.origin; done(); return; } // served by light-hive-server (this PC or Astra's phone)
+    if (!ON_THIS_PC) { HELPER = null; done(); return; }
+    const s = document.createElement('script'); s.src = HELPER_DATA + '?t=' + Date.now();
+    s.onload = () => { s.remove(); const d = window.lightHiveHelper; HELPER = d && d.schema === 'light-hive-helper-v1' && Date.now() - new Date(d.time).getTime() < 60000 && /^http:\/\/(127\.0\.0\.1|localhost):\d+$/.test(d.control) ? d.control : null; done(); };
+    s.onerror = () => { s.remove(); HELPER = null; done(); };
+    document.head.appendChild(s);
+  });
+}
+async function ask(path, body) {
+  if (!HELPER && Date.now() - lastFind > 5000) await findHelper();   // not running: look again every 5 s, not every poll
+  if (!HELPER) return null;
+  try {
+    const r = await fetch(HELPER + path, body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : {});
+    return await r.json();
+  } catch (e) { HELPER = null; return null; }
+}
+
+// The names this page shows for what the server offers (options.dbd, options.dbd_moments). Which ones exist comes from
+// the server, so a moment it learns later gets a button under its own name.
+// Only Automatic, On, Off at the top (Astra, 2026-11-29: "I really just wanted to be like ... it's either on automatic,
+// it's on, off ... Get rid of all the extra junk up there").
+const MODES = [['auto', 'Automatic', ''], ['on', 'On', ''], ['off', 'Off', '']];
+// Dead by Daylight's own words for each game action (Astra, 2026-11-30: "check the official game documentation and rename
+// them correctly"; the DBD wiki: Trial, Great / Failed Skill Check, Dying State, Sacrificed, Memento Mori, Terror Radius,
+// Exposed, Endgame Collapse, Invocation: Weaving Spiders). The server's own keys stay the same.
+const MOMENTS = { start: 'Trial start', 'start-end': 'Trial begins', 'gen-fill': 'Repairing a Generator', gen: 'Generator repaired',
+  great: 'Great Skill Check', reward: 'Score event (Bloodpoints)', 'chest-fill': 'Searching a Chest', chest: 'Chest searched',
+  achievement: 'Achievement unlocked', perk: 'Invocation: Weaving Spiders (Sable’s chant)', endgame: 'Exit Gates powered',
+  'gate-fill': 'Opening an Exit Gate', gate: 'Exit Gate opened', 'totem-fill': 'Cleansing a Totem', totem: 'Totem cleansed', escape: 'Escaped',
+  hit: 'Injured (hit)', miss: 'Failed Skill Check', stun: 'Killer stunned or blinded', free: 'Wiggled free', 'self-unhook': 'Self-Unhook',
+  'mate-hook': 'Teammate hooked', hatch: 'Hatch escape', 'picked-up': 'Healed out of the Dying State', unhooked: 'Rescued from the hook',
+  carried: 'Being carried (Wiggle Skill Checks)', chase: 'Chase', 'chase-end': 'Chase over', downed: 'Dying State (downed)', 'downed-end': 'Back up',
+  hook: 'Hooked', 'hook-end': 'Off the hook', 'mate-dead': 'Teammate sacrificed or killed', 'mate-dead-end': 'Teammate gone',
+  dead: 'Sacrificed or killed', 'dead-end': 'Gone', 'heal-fill': 'Healing', heal: 'Healed', 'heal-end': 'Healing done',
+  locker: 'Hiding in a Locker', 'locker-end': 'Out of the Locker', near: 'In the Terror Radius', 'near-end': 'Out of the Terror Radius',
+  exposed: 'Exposed', 'exposed-end': 'Not Exposed', collapse: 'Endgame Collapse', 'collapse-end': 'Collapse over', mori: 'Memento Mori',
+  good: 'Good Skill Check', 'unhook-fill': 'Unhooking a teammate', rescue: 'Teammate rescued', protection: 'Protection hit',
+  'sabotage-fill': 'Sabotaging a hook', sabotage: 'Hook sabotaged', 'mend-fill': 'Mending (Deep Wound)', mend: 'Mended',
+  'recover-fill': 'Recovering in the Dying State', struggle: 'Struggle phase (on the hook)', 'bless-fill': 'Blessing a Totem (Boon)', bless: 'Boon Totem blessed',
+  'perk-done': 'Invocation completed', 'pallet-drop': 'Pallet dropped (in a chase)', vault: 'Vaulted a window (in a chase)',
+  'grasp-rescue': 'Freed a teammate from the Killer', distraction: 'Distraction (the Killer switched to you)', 'safe-rescue': 'Safe Hook Rescue',
+  'open-hatch': 'Hatch opened with a Key', basement: 'Basement Time', bold: 'Bold', play: 'PLAY clicked (main menu)', ready: 'READY clicked (lobby)', heartbeat: 'Heartbeat (Terror Radius)', 'locker-grab': 'Pulled out of a locker (caught)' };
+// The table in groups, in the order a Trial goes (Astra, 2026-11-30: "reorganize it so it makes sense"). A game action
+// the server adds later and no group names goes under Other.
+const PAIRS = { 'gen-fill': 'gen', 'heal-fill': 'heal', 'gate-fill': 'gate', 'totem-fill': 'totem', 'chest-fill': 'chest', 'unhook-fill': 'rescue', 'sabotage-fill': 'sabotage',
+  'mend-fill': 'mend', 'bless-fill': 'bless', 'recover-fill': 'picked-up', perk: 'perk-done' };
+// Three sections with groups inside (Astra, 2026-11-30: "make the killer section organized per killer too. So like you'll
+// have three sections. You'll have like subsections in there"): the Trial, what she does as a survivor, and the killers,
+// where every killer's own rows (options.dbd_chart's "killer", light-hive-server 1.64.0) get a group of their own.
+const SECTIONS = [
+  ['The Trial', [
+    ['Start and end', ['play', 'ready', 'start', 'start-end', 'escape', 'open-hatch', 'hatch', 'dead']],
+    ['Exit Gates and the Endgame', ['endgame', 'gate-fill', 'gate', 'collapse']],
+    ['Rewards', ['reward', 'bold', 'basement', 'achievement']]]],
+  ['Survivor actions', [
+    ['Generators', ['gen-fill', 'gen', 'great', 'good', 'miss']],
+    ['Totems and Chests', ['totem-fill', 'totem', 'bless-fill', 'bless', 'chest-fill', 'chest']],
+    ['Healing and Teammates', ['heal-fill', 'heal', 'mend-fill', 'mend', 'unhook-fill', 'rescue', 'safe-rescue', 'grasp-rescue', 'protection', 'sabotage-fill', 'sabotage', 'mate-hook', 'mate-dead']],
+    ['Perks', ['perk', 'perk-done']]]],
+  ['Killers', [
+    // "Killer close" (near) is gone (Astra, 2026-12-01: "the terror radius doesn't need to have a moment ... get rid of
+    // number 33 entirely"): the terror radius is the Heartbeat row, a Duration.
+    ['Any killer', ['heartbeat', 'chase', 'hit', 'downed', 'recover-fill', 'picked-up', 'pallet-drop', 'vault', 'distraction', 'carried', 'free', 'hook', 'struggle', 'self-unhook', 'unhooked', 'stun', 'locker', 'locker-grab', 'exposed', 'mori']]]]];
+const GROUPS = SECTIONS.flatMap((s) => s[1]);
+// Her colours (light-hive-server 1.57.0; Astra, 2026-11-30: "red, orange, yellow, green, blue, white, purple, pink, and then
+// sable aqua"), the rainbow, and any colour picked from the colour wheel.
+const COLOURS = [['red', 'Red', '#ff0000'], ['orange', 'Orange', '#ff7800'], ['yellow', 'Yellow', '#ffe600'], ['green', 'Green', '#00ff00'],
+  ['blue', 'Blue', '#003cff'], ['white', 'White', '#ffffff'], ['purple', 'Purple', '#9600ff'], ['pink', 'Pink', '#ff1eaa'], ['aqua', 'Sable aqua', '#00e5ff'],
+  ['rgb', 'Rainbow', '#ff0000'],
+  // Black (light-hive-server 1.75.0; Astra, 2026-12-01: "add the nothing color back so we can have it black"): every
+  // light dark for the effect, a real colour, not "off" (the tick turns an effect off).
+  ['black', 'Black', '#000000']];   // "Black (lights off)" was cut off in its box (2026-12-01)
+// + Ramp up and Ramp down (light-hive-server 1.64.0; Astra, 2026-11-30: "if it's a build up, you don't give the option to
+// pick strobe, solid, sparkle, or pulse ... one of them should be ramp up, and then another one could be ramp down").
+// A buildup starts as Ramp up, which is how every buildup looked before.
+const PATTERNS = [['strobe', 'Strobe'], ['solid', 'Solid'], ['sparkle', 'Sparkle'], ['sable-sparkle', 'Sable Sparkle'], ['pulse', 'Pulse'], ['ramp-up', 'Ramp up'], ['ramp-down', 'Ramp down']];
+const NO_HZ = new Set(['solid', 'ramp-up', 'ramp-down', 'sable-sparkle']);   // these have no frequency (Sable Sparkle speeds up by itself, 2026-12-01)
+// A bar's two parts (Astra, 2026-11-30: "There's the buildup, and then there's the effect after"): Buildup while it fills,
+// Completion when it's done.
+const TYPES = { fill: 'Buildup', completion: 'Completion', 'skill check': 'Skill check', moment: 'Moment' };
+const nameOf = (m) => MOMENTS[m] || (typeof chartInfo !== 'undefined' && chartInfo.get(m) && typeof chartInfo.get(m).label === 'string' ? chartInfo.get(m).label.slice(0, 60) : m.charAt(0).toUpperCase() + m.slice(1).replace(/-/g, ' '));
+// The chart's colors (options.dbd_chart kind, light-hive-server 1.35.0): red, white, white + red or RGB strobes.
+// The five effects (light-hive-server 1.51.0; Astra, 2026-11-30: "There's a red strobe, there's a white strobe, and
+// there's a rainbow strobe ... a carried wiggle, which flips from white to red ... And then Sable ... aqua"). Every light
+// does the same one at once; between them, every light is the base dim red.
+const KINDS = { red: ['Red strobe', ['red']], white: ['White strobe', ['white']], rgb: ['Rainbow strobe', ['rainbow']],
+  blocks: ['Carried: red ⇄ white on each GREAT', ['red', 'white']],
+  // Sable's chant sparkles (light-hive-server 1.80.0; Astra, 2026-12-01: "Sable's buildup needs to be a Sable Aqua Sparkle").
+  aqua: ['Sable Aqua Sparkle', ['aqua']] };
+const LOOKS = { healthy: 'healthy', injured: 'injured', down: 'downed', hooked: 'on the hook', dead: 'dead' };
+const FEEL = [];   // no settings for the base since light-hive-server 1.51.0: it is always the same dim red
+const DEFAULTS = { dbd: 'auto', dbd_eyes: 'on', dbd_off: [] };
+const KEYS = Object.keys(DEFAULTS);
+const okName = (m) => typeof m === 'string' && /^[a-z][a-z-]{0,23}$/.test(m);
+const int = (v, lo, hi, d) => { const n = Math.round(Number(v)); return Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : d; };
+let modes = MODES.map((x) => x[0]);
+function clean(s) {
+  s = s && typeof s === 'object' ? s : {};
+  const out = { dbd: modes.includes(s.dbd) ? s.dbd : DEFAULTS.dbd, dbd_eyes: s.dbd_eyes === 'off' ? 'off' : 'on' };
+  for (const [k, , lo, hi] of FEEL) out[k] = int(s[k], lo, hi, DEFAULTS[k]);
+  out.dbd_off = Array.isArray(s.dbd_off) ? [...new Set(s.dbd_off.filter(okName))].slice(0, 240) : [];   // 1.35.0: the unticked effects
+  return out;
+}
+
+let S = clean(DEFAULTS), r0 = null, online = false, serverKeys = new Set();
+function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+const said = (text) => { $('said').textContent = text; };
+const offline = () => (ON_THIS_PC ? 'Light Hive’s server isn’t running: preview only.' : 'Live page: preview only.');
+const dbdNow = () => (r0 && r0.live && r0.live.dbd && typeof r0.live.dbd === 'object' ? r0.live.dbd : null);
+// On: the lights are doing dbd-sync now (picked as the theme, set to Always on, or the game running By itself).
+const isOn = () => { const d = dbdNow(); return !!r0 && (r0.doing === 'dbd-sync' || !!(d && d.lights)); };
+const picked = () => !!r0 && r0.theme === 'dbd-sync';
+const showOn = () => !!r0 && r0.theme === 'spotify-sync';
+
+// Settings: changes wait a quarter of a second, then go together on POST /sync; the server saves them on the PC.
+let pending = {}, sendT = 0;
+function change(part) {
+  S = clean({ ...S, ...part });
+  for (const k of Object.keys(part)) pending[k] = S[k];
+  fill(); draw();
+  clearTimeout(sendT); sendT = setTimeout(() => send(), 250);
+}
+async function send(note) {
+  clearTimeout(sendT);
+  const body = { ...pending }; pending = {};
+  if (!Object.keys(body).length) return;
+  const r = await ask('/sync', body);
+  if (!r || !r.ok) { online = false; said(offline()); draw(); return; }
+  online = true; take(r, !Object.keys(pending).length);
+  said(note || 'Saved on the PC.');
+}
+
+// Start and Stop, the way spotify-sync's page starts and stops its show (Astra, 2026-11-29: dbd-sync is its own tool).
+// Start picks the dbd-sync theme (POST /theme, light-hive-server 1.34.0); with the spotify-sync show on, it goes over the
+// show instead (dbd on) so the show waits underneath. Stop leaves the theme, and turns dbd off while the game or Always
+// on keeps it lit (the server turns off back into By itself once the game closes).
+async function power() {
+  if (!online) { said(offline()); return; }
+  const d = dbdNow();
+  if (isOn()) {
+    if (picked()) await ask('/theme', { theme: 'none' });
+    if (d && d.lights) await ask('/sync', { dbd: 'off' });
+    await look();
+    said('dbd-sync off' + (d && d.game ? ' until the game closes; the next game turns it on again' : '') + (showOn() ? ': back to the spotify-sync show.' : '.'));
+    return;
+  }
+  if (S.dbd === 'off') await ask('/sync', { dbd: 'auto' });   // her Start wins over Off for this game
+  let r = null;
+  if (!showOn()) r = await ask('/theme', { theme: 'dbd-sync' });
+  if (!r || !r.ok) await ask('/sync', { dbd: 'on' });   // over the show, or a server before 1.34.0 (no dbd-sync theme)
+  await look();
+  said(showOn() ? 'dbd-sync on: every light dim red. The spotify-sync show waits underneath.' : 'dbd-sync on: every light dim red.');
+}
+
+function build() {
+  for (const [key, label, lo, hi, step, u, what] of FEEL) {
+    const box = el('label', 'slider'); box.append(el('span', null, label));
+    const r = el('input'); r.type = 'range'; r.min = lo; r.max = hi; r.step = step; r.id = 'feel-' + key;
+    const out = el('output'); out.id = 'said-' + key;
+    r.addEventListener('input', () => { out.textContent = r.value + u; });
+    r.addEventListener('change', () => change({ [key]: +r.value }));
+    box.append(r, out, el('span', 'hint', what)); $('feel').append(box);
+  }
+  $('dbdEyes').addEventListener('change', () => change({ dbd_eyes: $('dbdEyes').checked ? 'on' : 'off' }));
+  modeChips();
+}
+let modeSig = '';
+function modeChips() {
+  const sig = modes.join(); if (sig === modeSig) return; modeSig = sig;
+  const box = $('dbdModes'); box.replaceChildren();
+  for (const m of modes) {
+    const [, label, what] = MODES.find((x) => x[0] === m) || [m, m.replace(/-/g, ' '), ''];
+    const b = el('button', 'chip', label); b.type = 'button'; b.dataset.mode = m; b.setAttribute('aria-pressed', 'false'); if (what) b.title = what;
+    b.addEventListener('click', () => change({ dbd: m }));
+    box.append(b);
+  }
+}
+// The chart: one numbered row per effect the server offers (options.dbd_moments; each state's "-end" is its row's End
+// button, not a row of its own), with its colors and length from options.dbd_chart when the server has it.
+let chartSig = '', chartInfo = new Map();
+const c0 = (m) => chartInfo.get(m) || null;
+const lengthSaid = (c) => {
+  if (!c) return '—';
+  const sec = Number(c.seconds), t = c.seconds != null && Number.isFinite(sec) && sec > 0 ? (sec >= 90 ? Math.round(sec / 60 * 10) / 10 + ' min' : Math.round(sec * 10) / 10 + ' s') : '';
+  // Held until it ends (light-hive-server 1.72.0; Astra, 2026-11-30: "Hiding in a locker should pulse until you get out of
+  // the locker"): the server says until what ("until you leave the locker"), with no seconds box.
+  if (c.held === true && typeof c.until === 'string' && c.until) return c.until.slice(0, 80);
+  return c.held === true ? (t ? 'held, up to ' + t : 'held until it ends') : t || '—';
+};
+function learnChart(op) {
+  const chart = Array.isArray(op.dbd_chart) ? op.dbd_chart.filter((c) => c && typeof c === 'object' && okName(c.name)).slice(0, 240) : [];
+  let list = Array.isArray(op.dbd_moments) ? op.dbd_moments.filter(okName).slice(0, 240) : [];
+  if (!list.length) list = chart.map((c) => c.name);
+  const sig = list.join() + '|' + JSON.stringify(chart); if (sig === chartSig) return; chartSig = sig;
+  chartInfo = new Map(chart.map((c) => [c.name, c]));
+  const rows = $('chartRows'); rows.replaceChildren();
+  const test = (m, label) => {
+    const b = el('button', 'chip' + (/-end$/.test(m) ? ' end' : ''), label); b.type = 'button'; b.dataset.moment = m; b.setAttribute('aria-pressed', 'false');
+    b.setAttribute('aria-label', label + ': ' + nameOf(m));
+    b.addEventListener('click', async () => {
+      // Aqua: an 8-second build-up, then the white flash; Red blocks: 8 seconds of filling, a second full, then dim red
+      // The server plays exactly the game's effect (light-hive-server 1.51.0): a flash as in a match, carried flipping
+      // as if every wiggle check were GREAT, Sable's chant in 8 s.
+      // Pressed again while it plays, it stops (light-hive-server 1.81.0; Astra, 2026-12-01: "you should be able to click
+      // it once you've clicked it, and it'll stop testing it").
+      const stop = b.getAttribute('aria-pressed') === 'true';
+      b.setAttribute('aria-pressed', String(!stop));
+      const r = await ask('/dbd/moment', stop ? { moment: m, stop: true } : { moment: m });
+      said(r && typeof r.said === 'string' ? r.said.slice(0, 160) : offline());
+      look();
+    });
+    return b;
+  };
+  let n = 0, pairB = null;
+  // Each killer's rows, in the server's order, under that killer's name (light-hive-server 1.64.0).
+  const byKiller = new Map();
+  for (const x of list) { const c = chartInfo.get(x); if (c && typeof c.killer === 'string' && c.killer) { const k = c.killer.slice(0, 40); if (!byKiller.has(k)) byKiller.set(k, []); byKiller.get(k).push(x); } }
+  const placed = new Set([...GROUPS.flatMap((g) => g[1]), ...[...byKiller.values()].flat()]), ordered = [];
+  for (const [section, groups] of SECTIONS) {
+    const parts = groups.map(([t, names]) => [t, names.filter((x) => list.includes(x))]);
+    if (section === 'Killers') for (const [k, names] of [...byKiller.entries()].sort((a, b) => a[0].replace(/^The /, '').localeCompare(b[0].replace(/^The /, '')))) parts.push([k, names]);
+    if (!parts.some((p) => p[1].length)) continue;
+    ordered.push(['##' + section]);
+    for (const [t, here] of parts) if (here.length) ordered.push(['#' + t], ...here.map((x) => [x]));
+  }
+  const rest = list.filter((x) => !/-end$/.test(x) && !placed.has(x)); if (rest.length) ordered.push(['#Other'], ...rest.map((x) => [x]));
+  for (const [m] of ordered) {
+    if (m.startsWith('##')) { const gr = el('tr', 'section'), td = el('td', null, m.slice(2)); td.colSpan = 9; gr.append(td); rows.append(gr); continue; }
+    if (m.startsWith('#')) { const gr = el('tr', 'group sub'), td = el('td', null, m.slice(1)); td.colSpan = 9; gr.append(td); rows.append(gr); continue; }
+    if (/-end$/.test(m)) continue;   // an ending is no effect of its own (nothing is held since light-hive-server 1.36.0)
+    // Related rows share a number with letters (Astra, 2026-11-30: "do 2A and 2B. Do letters for things that are
+    // related"): a bar's Buildup is A, its Completion right after it is B.
+    const c = chartInfo.get(m) || null, tr = el('tr'); tr.dataset.row = m;
+    let numSaid;
+    if (pairB === m) { numSaid = n + 'B'; pairB = null; }
+    else {
+      n++;
+      // A killer row's Buildup and its Completion pair up too ("demo-seal-fill" then "demo-seal").
+      const pair = PAIRS[m] || (c0(m) && c0(m).killer && /-fill$/.test(m) ? m.slice(0, -5) : null);
+      pairB = pair && list.includes(pair) ? pair : null; numSaid = pairB ? n + 'A' : String(n);
+    }
+    const kind = el('td', 'kind'), k = c && KINDS[c.kind];
+    if (k) { for (const col of k[1]) kind.append(el('i', col)); kind.append(document.createTextNode(' ' + k[0])); } else kind.textContent = c && typeof c.kind === 'string' ? c.kind.slice(0, 24) : '—';
+    const on = el('td'), box = el('input'); box.type = 'checkbox'; box.dataset.effect = m; box.setAttribute('aria-label', nameOf(m) + ' on');
+    box.addEventListener('change', () => change({ dbd_off: box.checked ? S.dbd_off.filter((x) => x !== m) : S.dbd_off.concat(m) }));
+    on.append(box);
+    const tests = el('td'), tb = el('div', 'tests'); tb.append(test(m, 'Test')); tests.append(tb);
+    // Length (light-hive-server 1.50.0; Astra, 2026-11-30: "let me set the length myself for every one"): a seconds box
+    // per flash, saved on the PC as dbd_lengths. Carried has none: it lasts as long as the wiggle (red/white flips).
+    const len = el('td', 'len');
+    if (c && c.kind === 'blocks') len.textContent = 'as long as the wiggle (Test: 5 s)';
+    else if (c && !c.held && serverKeys.has('dbd_lengths')) {   // Sable's chant too: 140 s to start (Astra, 2026-11-30)
+      const box = el('input'); box.type = 'number'; box.min = '0.1'; box.step = '0.1'; box.className = 'secs';   // no top (Astra, 2026-11-30: "get rid of the cap for times")
+      box.value = String(Number(c.seconds) || 0.5); box.setAttribute('aria-label', nameOf(m) + (c.type === 'fill' ? ' fill time in seconds' : ' length in seconds'));
+      box.addEventListener('change', async () => {
+        const v = Math.max(0.1, Number(box.value) || 0.5); box.value = String(v);
+        const r = await ask('/sync', { dbd_lengths: { [m]: v } });
+        said(r && r.ok ? nameOf(m) + ': ' + v + ' s.' : offline());
+      });
+      len.append(box, document.createTextNode(' s'));
+    } else len.textContent = lengthSaid(c);
+    if (m === 'collapse') { len.replaceChildren(); len.textContent = 'until the match ends'; }
+    if (m === 'start') { len.replaceChildren(); len.textContent = 'the intro, until the Trial begins'; }
+    if (m === 'collapse') { len.replaceChildren(); len.textContent = 'until the match ends'; }   // a Duration: no time of its own, its Test is 5 s (2026-12-01)
+    // Strobe frequency (light-hive-server 1.52.0; Astra, 2026-11-30: "I want another column, and I want it to be called
+    // strobe frequency ... where I can set the hertz"): flashes a second, the colour and the dim red taking turns; 0 is
+    // one solid colour. The lights switch at most every 16 ms, so the server's dbd_max_hz (30) is the top.
+    const hzCell = el('td', 'len');
+    // Buildups get a frequency too since light-hive-server 1.64.0 (their strobe, pulse or sparkle); Sable's chant doesn't.
+    const fillPatterns = c && c.type === 'fill' && c.patterned === true;
+    // Sable's aqua effects too (Astra, 2026-12-01: "Sable's Aqua Sparkle needs to have a frequency, be able to set it.
+    // Make sure I can set it anywhere from 0 to 1 in the frequency too"): only the chant's own buildup has none; tenths.
+    if (c && c.kind !== 'blocks' && m !== 'heartbeat' && (c.type !== 'fill' || fillPatterns) && serverKeys.has('dbd_hz')) {
+      const top = Number(r0 && r0.settings && r0.settings.dbd_max_hz) || 30;
+      const hz = el('input'); hz.type = 'number'; hz.min = '0'; hz.max = String(top); hz.step = '0.1'; hz.className = 'secs';
+      hz.value = String(Number(c.hz) || 0); hz.setAttribute('aria-label', nameOf(m) + ' pattern frequency in hertz (strobe, pulse or sparkle)');
+      hz.addEventListener('change', async () => {
+        const want = Math.max(0, Math.round((Number(hz.value) || 0) * 10) / 10), v = Math.min(top, want); hz.value = String(v);
+        const r = await ask('/sync', { dbd_hz: { [m]: v } });
+        said(r && r.ok ? nameOf(m) + ': ' + (v ? v + ' Hz' : 'solid') + (want > top ? ' (' + top + ' Hz is the fastest your lights switch)' : '') + '.' : offline());
+      });
+      hzCell.append(hz, document.createTextNode(' Hz'));
+    } else hzCell.textContent = '—';
+    // Strobe frequency comes before Length (Astra, 2026-11-30: "add the additional column before the duration column").
+    // Type, colour and pattern (light-hive-server 1.57.0; Astra, 2026-11-30: "differentiate between which things are
+    // happening during when you're filling a bar and which things are a skill check and which things are an action item";
+    // "change the color too from a drop down ... choose if it's strobe or state or sparkle ... pick it from a color wheel").
+    // Duration (Astra, 2026-12-01: "the terror radius is not a distinct interval time. It's another like duration time ...
+    // like for example ... when you're in a locker"): an effect that lasts as long as something in the game does (held
+    // until it ends, the collapse, the intro, carried) is its own type, apart from a one-off Moment.
+    const isDuration = c && (c.held === true || m === 'collapse' || m === 'start' || m === 'carried');
+    const typeCell = el('td', 'type', isDuration ? 'Duration' : c && TYPES[c.type] ? TYPES[c.type] : '—');
+    let colourCell = kind, patternCell = el('td', 'pattern', m === 'heartbeat' ? 'The game’s heartbeat' : '—');   // always the game's pace (1.84.0)
+    if (c && c.color !== undefined && c.kind !== 'blocks') {
+      colourCell = el('td', 'kind');
+      const sel = el('select'); sel.setAttribute('aria-label', nameOf(m) + ' color');
+      for (const [v, label] of COLOURS) { const o = el('option', null, label); o.value = v; sel.append(o); }
+      const custom = el('option', null, 'Picked color'); custom.value = 'custom'; sel.append(custom);
+      // No "None (off)" (Astra, 2026-11-30: "There also shouldn't be an option for none off for the colors. Just let it
+      // default to whatever it is before it gets grayed out. Get rid of that option"): an effect is turned off by its tick.
+      const wheel = el('input'); wheel.type = 'color'; wheel.className = 'wheel'; wheel.setAttribute('aria-label', nameOf(m) + ': pick a color');
+      const hexOf = (v) => (COLOURS.find((x) => x[0] === v) || [, , /^#[0-9a-f]{6}$/.test(v) ? v : '#ff0000'])[2];
+      const now = String(c.color && c.color !== 'none' ? c.color : 'white');   // a server before 1.72.0 may still say none: white
+      sel.value = /^#/.test(now) ? 'custom' : COLOURS.some((x) => x[0] === now) ? now : 'white';
+      wheel.value = hexOf(now);
+      const save = async (v) => { const r = await ask('/sync', { dbd_kinds: { [m]: v } }); said(r && r.ok ? nameOf(m) + ': ' + (sel.selectedOptions[0] ? sel.selectedOptions[0].textContent : v) + '.' : offline()); };
+      // Rainbow shows the colour wheel itself in its square (Astra, 2026-11-30: "The rainbow color needs to show like an RGB
+      // like color wheel inside a square next to it").
+      const rainbowSwatch = () => wheel.classList.toggle('rainbow', sel.value === 'rgb');
+      rainbowSwatch();
+      sel.addEventListener('change', () => { if (sel.value === 'custom') { wheel.click(); return; } wheel.value = hexOf(sel.value); rainbowSwatch(); save(sel.value); });
+      wheel.addEventListener('change', () => { sel.value = 'custom'; rainbowSwatch(); save(wheel.value.toLowerCase()); });
+      colourCell.append(wheel, sel);
+      // A server before 1.64.0 knows no buildup patterns: its buildups only build up.
+      if (c.type === 'fill' && !fillPatterns) patternCell.textContent = 'Builds up';
+      else if (m === 'heartbeat') { }   // the game's own pace: no pattern to pick (1.84.0)
+      else {
+        const pat = el('select'); pat.setAttribute('aria-label', nameOf(m) + ' pattern');
+        for (const [v, label] of PATTERNS) { const o = el('option', null, label); o.value = v; pat.append(o); }
+        pat.value = c.pattern === 'state' ? 'solid' : PATTERNS.some((x) => x[0] === c.pattern) ? c.pattern : c.type === 'fill' ? 'ramp-up' : 'strobe';
+        // Solid has no frequency (Astra, 2026-11-30: "if you choose solid, then you're not allowed to set a frequency").
+        // Solid goes down to 0 Hz (Astra, 2026-11-30: "If you change it to solid, it just needs to go down to 0 hertz").
+        // The ramps have none either: they rise or fall once over the length.
+        const solidHz = (saving) => { const box = hzCell.querySelector('input'); if (!box) return; const none = NO_HZ.has(pat.value), solid = pat.value === 'solid'; box.disabled = none; box.title = none ? pat.selectedOptions[0].textContent + ' has no frequency' : ''; box.closest('td').classList.toggle('no-hz', none);
+          if (solid) { box.value = '0'; if (saving && Number(c.hz) !== 0) ask('/sync', { dbd_hz: { [m]: 0 } }); } };
+        solidHz(false);
+        pat.addEventListener('change', async () => { solidHz(true); const r = await ask('/sync', { dbd_patterns: { [m]: pat.value } }); said(r && r.ok ? nameOf(m) + ': ' + pat.selectedOptions[0].textContent + '.' : offline()); });
+        patternCell.replaceChildren(pat);
+      }
+    }
+    if (c && c.type === 'fill') tr.classList.add('fill-row');
+    tr.append(el('td', 'n', numSaid), el('td', 'name', nameOf(m)), typeCell, colourCell, patternCell, hzCell, len, on, tests);
+    rows.append(tr);
+  }
+  $('chart').hidden = !n;
+  fill(); tell();
+}
+function fill() {
+  for (const [key, , , , , u] of FEEL) { const r = $('feel-' + key); if (document.activeElement !== r) r.value = String(S[key]); $('said-' + key).textContent = S[key] + u; }
+  $('dbdEyes').checked = S.dbd_eyes === 'on';
+  const canOff = serverKeys.has('dbd_off');
+  for (const box of document.querySelectorAll('#chartRows [data-effect]')) {
+    box.checked = !S.dbd_off.includes(box.dataset.effect); box.disabled = !canOff;
+    box.title = canOff ? '' : 'Turning effects off needs light-hive-server 1.35.0 or later';
+    box.closest('tr').classList.toggle('off', !box.checked);
+  }
+  for (const b of document.querySelectorAll('#dbdModes [data-mode]')) b.setAttribute('aria-pressed', String(S.dbd === b.dataset.mode));
+  const m = MODES.find((x) => x[0] === S.dbd); $('dbdModeSaid').textContent = m ? m[2] : '';
+}
+function take(r, withSettings) {
+  r0 = r;
+  if (r.settings && typeof r.settings === 'object') serverKeys = new Set(Object.keys(r.settings));
+  drawGuest(r.settings && r.settings.guest_sleeper);
+  const op = r.options && typeof r.options === 'object' ? r.options : {};
+  const ms = Array.isArray(op.dbd) ? op.dbd.filter(okName).slice(0, 8) : [];
+  if (ms.length && ms.join() !== modes.join()) { modes = ms; modeChips(); }
+  learnChart(op);
+  $('eyesCard').hidden = true;   // watching the game stays on in the server; no switch here (2026-11-29)
+  for (const [k] of FEEL) $('feel-' + k).closest('label').hidden = serverKeys.size > 0 && !serverKeys.has(k);
+  if (withSettings && r.settings) { S = clean(r.settings); fill(); }
+  $('chartWhy').textContent = !serverKeys.size || serverKeys.has('dbd_off') ? '' : 'The tick boxes need light-hive-server 1.35.0 or later: this server plays every effect.';
+  draw();
+}
+function draw() {
+  const d = dbdNow(), lit = isOn();
+  $('power').setAttribute('aria-checked', String(lit));
+  $('power').textContent = lit ? 'Stop dbd-sync' : 'Start dbd-sync';
+  $('stage').classList.toggle('off', !lit);
+  const txt = (v, n) => (typeof v === 'string' ? v.slice(0, n) : '');
+  const holding = d && okName(d.holding) ? d.holding : '', playing = d && okName(d.moment) ? d.moment : '';
+  $('dotSaid').textContent = !online ? 'offline' : !lit ? 'off' : playing ? nameOf(playing) : 'red';
+  // What is on and why, and what Stop or Start does.
+  const st = $('state');
+  st.textContent = !online ? offline() : !d ? 'This server has no dbd-sync yet: light-hive-server 1.25.0 or later has it.'
+    : lit ? (picked() ? 'dbd-sync is on (you started it).' : d.setting === 'on' ? 'dbd-sync is on (Always on).' : 'dbd-sync is on by itself: Dead by Daylight is running.') + (showOn() ? ' The spotify-sync show waits underneath.' : '')
+    : d.setting === 'off' && d.game ? 'dbd-sync is off for this game; the next game turns it on again.'
+    : 'dbd-sync is off.' + (d.setting === 'auto' ? ' It turns on by itself when Dead by Daylight starts.' : '');
+  st.classList.toggle('no', !online);
+  $('game').textContent = !d ? '' : d.game ? 'Dead by Daylight is running.' : 'Dead by Daylight isn’t running.';
+  // The blue "Playing: ..." line under the title is gone (Astra, 2026-12-01: "just get rid of that entirely").
+  // The chart: the playing effect and the held one lit; Test is dimmed, with the reason, while dbd-sync is off.
+  // Only effect rows: the section and group headings have no Test button (2026-11-30: the killer headings made
+  // every refresh stop here, so the page stopped updating).
+  for (const tr of document.querySelectorAll('#chartRows tr[data-row]')) {
+    const m = tr.dataset.row, now = !!(d && (m === playing || m === d.building));
+    if (now) tr.setAttribute('aria-current', 'true'); else tr.removeAttribute('aria-current');
+    const t = tr.querySelector('.tests [data-moment]'); if (t) t.setAttribute('aria-pressed', String(now));
+    tr.querySelector('.tests').classList.toggle('unused', !!online && !lit);
+  }
+  $('momentsWhy').textContent = !online ? (chartSig ? '' : offline()) : lit ? '' : 'Test plays only while dbd-sync is on (Start dbd-sync at the top).';
+  // What DBD's eyes see (1.27.0, live.dbd.eyes): watching or not, the generators left, her portrait, the last moment.
+  const e = d && d.eyes && typeof d.eyes === 'object' ? d.eyes : null, es = $('eyesSaid'), eb = [];
+  const gens = txt(e && e.gens_left, 12), last = txt(e && e.last, 60), problem = txt(e && e.problem, 160), lk = txt(e && e.look, 24);
+  const lm = /^([a-z][a-z-]{0,23}) at (\d{1,2}:\d{2}(?::\d{2})?)$/.exec(last);
+  const lastSaid = lm ? nameOf(lm[1]) + ' at ' + lm[2] : last;
+  if (e && S.dbd_eyes !== 'off') {
+    eb.push(e.looking === true ? 'Watching the game now' : 'Not watching right now: it watches only while Dead by Daylight is in front and dbd-sync is on');
+    if (gens) eb.push(/^\d$/.test(gens) ? gens + (gens === '1' ? ' generator left' : ' generators left') : 'counter: ' + gens);
+    if (lk) eb.push('your portrait: ' + (LOOKS[lk] || lk));
+    if (lastSaid) eb.push('last seen: ' + lastSaid);
+    const reads = Number(e.reads); if (Number.isFinite(reads) && reads > 0) eb.push(Math.round(reads).toLocaleString() + ' looks so far');
+  } else if (e) eb.push('Not watching: switched off.');
+  es.textContent = eb.join(' · ') + (eb.length && !/\.$/.test(eb[eb.length - 1]) ? '.' : '');
+  $('eyesProblem').textContent = problem && S.dbd_eyes !== 'off' ? 'Problem: ' + problem : '';
+  tell();
+}
+
+// Asking four times a second, only while this page is on screen and the computer doesn't ask for less motion.
+const calm = window.matchMedia ? matchMedia('(prefers-reduced-motion: reduce)') : { matches: false, addEventListener() {} };
+let busy = false, loopT = 0;
+async function look() {
+  if (busy) return; busy = true;
+  const r = await ask('/sync'); busy = false;
+  if (r && r.ok) { const first = !online; online = true; take(r, first && !Object.keys(pending).length); if (first) said(''); }
+  else if (online || !$('said').textContent) { online = false; r0 = null; draw(); said(offline()); }
+}
+function loop() {
+  clearTimeout(loopT);
+  $('refresh').hidden = !calm.matches;
+  if (calm.matches) return;
+  if (document.visibilityState === 'visible') look();
+  loopT = setTimeout(loop, 250);
+}
+calm.addEventListener('change', loop);
+document.addEventListener('visibilitychange', loop);
+$('refresh').addEventListener('click', look);
+$('power').addEventListener('click', power);
+// Guest Sleeper is its own tool now, guest-sleeper-tool on Light Hive's page (Astra, 2026-11-30: "Guest sleeper is a separate tool").
+function drawGuest() {}
+// Reset to default: By itself; the room's red, Watch the game and her ticked effects stay hers.
+$('defaults').addEventListener('click', () => {
+  const rest = { dbd: DEFAULTS.dbd };
+  S = clean({ ...S, ...rest }); Object.assign(pending, rest); fill(); draw();
+  send('Back to the starting settings (the room’s red, Watch the game and your ticked effects stay as you set them).');
+});
+build(); fill(); draw();
+(async () => {
+  const r = await ask('/sync');
+  if (r && r.ok) { online = true; take(r, true); } else { said(offline()); draw(); }
+  loop();
+})();
+// + Add your own device (2026-12-01, as on DBD Survivor LED Sync's own page): plain setup steps by brand, and the
+// device goes on her list in this browser, after the ones Light Hive already lights, with an × to take it off.
+const PROGRAM_FOLDER = "%USERPROFILE%\\Documents\\Astra's PetOS Data\\rgbee\\server";
+const KINDS_OF_DEVICE = ['keyboard', 'mouse', 'mouse pad', 'headset', 'microphone', 'speaker', 'LED strip', 'light bar', 'lamp', 'fan', 'drum pad'];
+const BRANDS = {
+  govee: ['Govee (LED strips, light bars, lamps)', 'Light Hive finds Govee lights by itself. To set one up:', [
+    'Open the <b>Govee Home</b> app on your phone and tap the light.',
+    'Tap the <b>gear</b> (Settings) at the top right and turn on <b>LAN Control</b>.',
+    'Make sure the light and this PC are on the <b>same Wi-Fi</b> (the same home network).',
+    'Wait about a minute, then press <b>Test</b> on any row here: the light should flash.',
+    'No LAN Control in the app? Some models don’t have it. If this PC has Bluetooth and sits near the light, it may still work: keep the Govee app closed on your phone while you play.']],
+  razer: ['Razer Chroma (keyboards, mice, mouse pads, headsets, mics)', 'Light Hive lights every Razer Chroma device at once. To set them up:', [
+    'Install <b>Razer Synapse</b> from <b>razer.com/synapse</b> and sign in.',
+    'In Synapse, make sure <b>Chroma Connect</b> is installed and turned on (it lets other programs light your Razer gear).',
+    'Plug the device in, then press <b>Test</b> on any row here.']],
+  corsair: ['Corsair iCUE (keyboards, mice, headsets, fans)', 'Corsair needs one extra file from Corsair (it isn’t ours to share). To set it up:', [
+    'Install <b>Corsair iCUE</b> from <b>corsair.com/icue</b>, plug the device in and leave iCUE running.',
+    'In iCUE’s <b>Settings</b>, turn on the SDK option (called <b>Enable SDK</b> or <b>iCUE SDK</b>).',
+    'Download the <b>iCUE SDK</b> zip from <b>github.com/CorsairOfficial/cue-sdk/releases</b> (the newest release, the file that ends in <code>.zip</code>).',
+    'Open the zip and find <code>iCUESDK\\redist\\x64\\iCUESDK.x64_2019.dll</code>.',
+    'Copy that one file into Light Hive’s server folder: press <b>Windows key + R</b>, paste <code>' + PROGRAM_FOLDER + '</code>, press Enter, and paste the file there.',
+    'Restart Light Hive’s server, then press <b>Test</b>.']],
+  apc64: ['Akai APC64', 'The APC64’s 64 pads light up with the room. To set it up:', [
+    'Plug it into a USB port on the PC (the back of the PC is best, not a USB hub).',
+    'Close <b>Ableton Live</b> and any other music program: only one program can use the APC64 at a time.',
+    'Press <b>Test</b> on any row here.']],
+  custom: ['Custom…', 'Light Hive can’t light other brands yet.', [
+    'Add it here anyway if you like, so it’s on your list.',
+    'Then press <b>+ Request another device</b> and send the email: say the brand and the exact model (it’s on the box or on a label on the device), what it is, and which app you use to change its lights.']] };
+const DEVICES_KEY = 'light-hive-dbd-sync-devices';
+let myList = [];
+try { const v = JSON.parse(localStorage.getItem(DEVICES_KEY)); if (Array.isArray(v)) myList = v.filter((d) => Array.isArray(d) && typeof d[0] === 'string').map((d) => [d[0].slice(0, 40), String(d[1] || '').slice(0, 24)]).slice(0, 40); } catch (e) {}
+const saveList = () => { try { localStorage.setItem(DEVICES_KEY, JSON.stringify(myList)); } catch (e) {} };
+function drawMine() {
+  const ul = $('devices'), own = ul.querySelector('li.add.own');
+  for (const li of ul.querySelectorAll('li.mine')) li.remove();
+  myList.forEach(([name, kind], i) => {
+    const li = el('li', 'mine', name); li.tabIndex = 0;
+    if (kind) { li.append(' '); li.append(el('i', null, kind)); }
+    const x = el('button', 'x', '×'); x.type = 'button'; x.title = 'Take ' + name + ' off your list'; x.setAttribute('aria-label', x.title);
+    x.addEventListener('click', () => { myList.splice(i, 1); saveList(); drawMine(); said(name + ' is off your list.'); });
+    li.append(x); ul.insertBefore(li, own);
+  });
+  tell();
+}
+function openAdd(open) { $('addPanel').hidden = !open; $('addOwn').setAttribute('aria-expanded', String(open)); if (open) $('addModel').focus(); tell(); }
+function showSteps() {
+  const v = $('addBrand').value, [, say, steps] = BRANDS[v];
+  $('addBrandOwn').hidden = v !== 'custom';
+  $('addSay').textContent = say;
+  $('addSteps').replaceChildren(...steps.map((s) => { const li = el('li'); li.innerHTML = s; return li; }));   // our own fixed text only
+  tell();
+}
+(() => {
+  for (const [v, [label]] of Object.entries(BRANDS)) { const o = el('option', null, label); o.value = v; $('addBrand').append(o); }
+  for (const k of [...KINDS_OF_DEVICE, 'Custom…']) { const o = el('option', null, k); o.value = k === 'Custom…' ? 'custom' : k; $('addKind').append(o); }
+  $('addBrand').addEventListener('change', showSteps); showSteps();
+  $('addKind').addEventListener('change', () => { $('addKindOwn').hidden = $('addKind').value !== 'custom'; if (!$('addKindOwn').hidden) $('addKindOwn').focus(); });
+  $('addOwn').addEventListener('click', () => openAdd($('addPanel').hidden));
+  $('addCancel').addEventListener('click', () => openAdd(false));
+  const text = (id, n) => $(id).value.replace(/[\u0000-\u001f]/g, '').trim().slice(0, n);
+  $('addSave').addEventListener('click', () => {
+    const model = text('addModel', 40), kind = $('addKind').value === 'custom' ? text('addKindOwn', 24) : $('addKind').value;
+    if (!model) { $('addModel').focus(); said('Type the exact model first (it’s on the box or on a label on the device).'); return; }
+    const brand = $('addBrand').value === 'custom' ? text('addBrandOwn', 24) : { govee: 'Govee', razer: 'Razer', corsair: 'Corsair', apc64: 'Akai' }[$('addBrand').value];
+    const name = brand && !model.toLowerCase().startsWith(brand.toLowerCase()) ? brand + ' ' + model : model;
+    myList.push([name.slice(0, 40), kind]); saveList(); drawMine();
+    $('addModel').value = ''; openAdd(false); said(name + ' is on your list. Follow its steps, then press Test on any row.');
+  });
+  drawMine();
+})();
+</script>
+</body>
+</html>

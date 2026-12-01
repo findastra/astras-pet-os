@@ -32,8 +32,9 @@ test('The Model Pet Program shows every light and every kind of item once', () =
   assert.ok(!html.includes('tool-embed'), 'a tool that works on the page is in its tool box in L1, never a panel above the levels');
   assert.equal((html.match(/<details class="pill-more" open>/g) || []).length, 1, 'one tool that works on the page, its box open');
   assert.ok(html.includes('pet-two-idle-') && html.includes('pet-three-idle-'), 'the friends have pictures');
-  for (const cls of ['is-unset', 'is-update', 'is-fix', 'data-planned="1"', 'data-unseen="1"', 'tag cadence', 'pill-tool', 'Open it full screen',
+  for (const cls of ['is-unset', 'is-update', 'is-fix', 'data-planned="1"', 'data-unseen="1"', 'tag cadence', 'pill-tool',
     'item-serial', 'device-group', 'mark enforced', 'mark written', 'mark planned']) assert.ok(html.includes(cls), cls);
+  assert.ok(!html.includes('Open it full screen'), 'a tool in its own tool box has no full screen button (Astra, 2026-11-30)');
   for (const h of ['3rd party programs · 2', 'Native programs · 2', 'Shared programs · 1', 'Native tools · 9', 'Devices it looks after · 3',
     'Native tricks · 5', 'L3 asks you · 1']) assert.ok(html.includes(h), h);
   assert.match(html, /three clicks/, 'a click count bound to a tool');
