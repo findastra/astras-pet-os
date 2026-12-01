@@ -79,12 +79,13 @@ table.chart{width:100%;border-collapse:collapse;font-size:14px}
 .chart td.name{color:var(--ink)}
 .chart tr[aria-current=true] td{background:rgba(255,20,20,.12)}
 .chart tr.off td.name,.chart tr.off td.kind,.chart tr.off td.len{opacity:.45}
+.chart input.secs{width:4.2em;background:#11131a;border:1px solid var(--card-line);border-radius:6px;padding:2px 4px;color:var(--ink);font:inherit;font-variant-numeric:tabular-nums}
 .chart input{width:18px;height:18px;accent-color:var(--red);margin:0}
 .chart .tests{display:flex;flex-wrap:wrap;gap:4px}
 .chart .chip{font-size:12.5px;padding:2px 10px}
 .kind i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:2px;vertical-align:-1px;border:1px solid #ffffff33}
 .kind .red{background:#ff2a2a}.kind .white{background:#fff}.kind .green{background:#00ff4c}.kind .blue{background:#2b5bff}
-.kind .aqua{background:radial-gradient(circle at 30% 30%,#fff 0 18%,transparent 24%),radial-gradient(circle at 72% 68%,#fff 0 12%,transparent 18%),#00e5ff}
+.kind .aqua{background:linear-gradient(90deg,#003a42,#00e5ff)}
 .kind .blocks{background:linear-gradient(90deg,#ff2a2a 0 25%,#000 25% 33%,#ff2a2a 33% 58%,#000 58% 66%,#000 66%)}
 .kind .rainbow{background:conic-gradient(#ff2a2a,#ff8a00,#ffe600,#00e04c,#2b6bff,#b23cff,#ff4fc8,#ff2a2a)}
 .sliders{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:2px 10px}
@@ -154,7 +155,7 @@ table.chart{width:100%;border-collapse:collapse;font-size:14px}
        moment it adds later gets a row under its own name. -->
   <section class="card" id="momentsCard" aria-labelledby="momentsTitle">
     <h2 id="momentsTitle">The effects</h2>
-    <p class="hint">Every effect is one even strobe of half a second (red, white or RGB) on every light at once, then straight back to the dim red. Untick one and it never plays, from the game or from here. Test plays it once now.</p>
+    <p class="hint">Between effects every light is dim red. An effect is one of five, on every light at once: a red, white or rainbow strobe for its length, carried's red ⇄ white flip, or Sable's aqua. Untick one and the game never plays it. Test plays exactly what the game plays, game open or closed.</p>
     <!-- Astra, 2026-11-29: "Just make a select all tool on there". -->
     <div class="tests" id="allBoxes"><button type="button" class="chip" id="allOn">Select all</button><button type="button" class="chip" id="allOff">Select none</button></div>
     <div class="chartwrap"><table class="chart" id="chart" hidden>
@@ -165,10 +166,9 @@ table.chart{width:100%;border-collapse:collapse;font-size:14px}
     <span class="why" id="momentsWhy"></span>
   </section>
 
-  <section class="card" id="feelCard" aria-labelledby="feelTitle">
-    <h2 id="feelTitle">Feel</h2>
-    <div class="sliders" id="feel"></div>
-  </section>
+  <!-- The "Room red" slider is gone (Astra, 2026-11-30: "get rid of the room red color selector. Just get rid of that
+       entirely and base default red, dim"): the base is light-hive-server 1.51.0's fixed dim red. -->
+  <div class="sliders" id="feel" hidden></div>
 
   <details class="about">
     <summary>More details</summary>
@@ -231,13 +231,15 @@ const MOMENTS = { start: 'Round start', 'start-end': 'Round begins', gen: 'Gener
   exposed: 'Exposed', 'exposed-end': 'Not exposed', collapse: 'Endgame Collapse', 'collapse-end': 'Collapse over' };
 const nameOf = (m) => MOMENTS[m] || m.charAt(0).toUpperCase() + m.slice(1).replace(/-/g, ' ');
 // The chart's colors (options.dbd_chart kind, light-hive-server 1.35.0): red, white, white + red or RGB strobes.
-const KINDS = { red: ['Red', ['red']], white: ['White', ['white']], 'white-red': ['White + red', ['white', 'red']], rgb: ['RGB', ['rainbow']],
-  aqua: ['Aqua sparkle', ['aqua']],
-  blocks: ['Red blocks', ['blocks']],   // carried (light-hive-server 1.44.0): black filling with red, block by block   // Sable's only (light-hive-server 1.43.0): an aqua build-up, then a white flash
-  'red, then dim': ['Red, then dim', ['red']] };
+// The five effects (light-hive-server 1.51.0; Astra, 2026-11-30: "There's a red strobe, there's a white strobe, and
+// there's a rainbow strobe ... a carried wiggle, which flips from white to red ... And then Sable ... aqua"). Every light
+// does the same one at once; between them, every light is the base dim red.
+const KINDS = { red: ['Red strobe', ['red']], white: ['White strobe', ['white']], rgb: ['Rainbow strobe', ['rainbow']],
+  blocks: ['Carried: red ⇄ white on each GREAT', ['red', 'white']],
+  aqua: ['Sable: aqua, dim to bright', ['aqua']] };
 const LOOKS = { healthy: 'healthy', injured: 'injured', down: 'downed', hooked: 'on the hook', dead: 'dead' };
-const FEEL = [['dbd_brightness', 'Room red', 1, 50, 1, '%', 'How bright the dim red is on every light.']];   // no keyboard breath since light-hive-server 1.36.0
-const DEFAULTS = { dbd: 'auto', dbd_brightness: 3, dbd_peak: 35, dbd_breath_s: 4, dbd_eyes: 'on', dbd_off: [] };
+const FEEL = [];   // no settings for the base since light-hive-server 1.51.0: it is always the same dim red
+const DEFAULTS = { dbd: 'auto', dbd_eyes: 'on', dbd_off: [] };
 const KEYS = Object.keys(DEFAULTS);
 const okName = (m) => typeof m === 'string' && /^[a-z][a-z-]{0,23}$/.test(m);
 const int = (v, lo, hi, d) => { const n = Math.round(Number(v)); return Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : d; };
@@ -343,8 +345,9 @@ function learnChart(op) {
     b.setAttribute('aria-label', label + ': ' + nameOf(m));
     b.addEventListener('click', async () => {
       // Aqua: an 8-second build-up, then the white flash; Red blocks: 8 seconds of filling, a second full, then dim red
-      const builds = ['aqua', 'blocks'].includes((chartInfo.get(m) || {}).kind);
-      const r = await ask('/dbd/moment', builds ? { moment: m, build: 8 } : { moment: m });
+      // The server plays exactly the game's effect (light-hive-server 1.51.0): a flash as in a match, carried flipping
+      // as if every wiggle check were GREAT, Sable's chant in 8 s.
+      const r = await ask('/dbd/moment', { moment: m });
       said(r && typeof r.said === 'string' ? r.said.slice(0, 160) : offline());
       look();
     });
@@ -360,7 +363,21 @@ function learnChart(op) {
     box.addEventListener('change', () => change({ dbd_off: box.checked ? S.dbd_off.filter((x) => x !== m) : S.dbd_off.concat(m) }));
     on.append(box);
     const tests = el('td'), tb = el('div', 'tests'); tb.append(test(m, 'Test')); tests.append(tb);
-    tr.append(el('td', 'n', String(n)), el('td', 'name', nameOf(m)), kind, el('td', 'len', c && c.kind === 'aqua' ? 'builds while it charges, then 0.5 s' : c && c.kind === 'blocks' ? 'fills over the wiggle (~16 s)' : lengthSaid(c)), on, tests);
+    // Length (light-hive-server 1.50.0; Astra, 2026-11-30: "let me set the length myself for every one"): a seconds box
+    // per flash, saved on the PC as dbd_lengths. Carried has none: it lasts as long as the wiggle (red/white flips).
+    const len = el('td', 'len');
+    if (c && c.kind === 'blocks') len.textContent = 'as long as the wiggle (Test: 3 s)';
+    else if (c && !c.held && c.kind !== 'aqua' && serverKeys.has('dbd_lengths')) {
+      const box = el('input'); box.type = 'number'; box.min = '0.1'; box.max = '30'; box.step = '0.1'; box.className = 'secs';
+      box.value = String(Number(c.seconds) || 0.5); box.setAttribute('aria-label', nameOf(m) + ' length in seconds');
+      box.addEventListener('change', async () => {
+        const v = Math.min(30, Math.max(0.1, Number(box.value) || 0.5)); box.value = String(v);
+        const r = await ask('/sync', { dbd_lengths: { [m]: v } });
+        said(r && r.ok ? nameOf(m) + ': ' + v + ' s.' : offline());
+      });
+      len.append(box, document.createTextNode(' s'));
+    } else len.textContent = c && c.kind === 'aqua' ? 'the chant (Test: 8 s)' : lengthSaid(c);
+    tr.append(el('td', 'n', String(n)), el('td', 'name', nameOf(m)), kind, len, on, tests);
     rows.append(tr);
   }
   $('chart').hidden = !n;
