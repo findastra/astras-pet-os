@@ -39,7 +39,10 @@ h1{font-size:19px;margin:0;letter-spacing:.02em;white-space:nowrap}
 html:not(.in-tool) details.about{display:none}
 html.in-tool .astra-footer{display:none}
 /* Red borders (Astra, 2026-12-01: "Make the border of the star and the unified footer a red border"). */
-.astra-footer{display:grid;justify-items:center;gap:8px;text-align:center;font-size:13px;padding:14px 16px 16px;border-top:1px solid var(--red);margin-top:6px;width:100%}   /* a line above, edge to edge (2026-12-01) */
+/* A short red line above, centred under the content, like her other pages (2026-12-01: "make it shorter and centered"). */
+.astra-footer{display:grid;justify-items:center;gap:8px;text-align:center;font-size:13px;padding:14px 16px 16px;margin-top:6px;width:100%;position:relative}
+.ask-model{margin:-4px 0 4px;color:var(--soft)}
+.astra-footer::before{content:"";position:absolute;top:0;left:50%;transform:translateX(-50%);width:min(1072px,calc(100% - 28px));height:1px;background:var(--red)}
 .footer-line{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 18px}
 .footer-group{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px}
 .footer-group::before,.footer-sparkle{content:"✦";color:var(--red);font-size:12px;line-height:1;margin-right:8px}
@@ -249,6 +252,8 @@ table.chart{width:100%;border-collapse:collapse;font-size:14px}
     <!-- The devices as pills, one line, under the paragraph (Astra, 2026-12-01: "a list of devices and make it all one
          line", then "below that little paragraph ... like pills"). Select all / Select none are gone (same day). -->
     <ul class="devices" aria-label="Devices"><li>Corsair K65 Plus <i>keyboard</i></li><li>Razer Seiren V3 Chroma <i>microphone</i></li><li>Razer Kraken Ultimate <i>headset</i></li><li>Razer Goliathus Chroma <i>mouse pad</i></li><li>Govee H619E <i>LED strip</i></li><li>Govee H61A0 <i>LED strip</i></li><li>Govee H6159 <i>LED strip</i></li><li>Akai APC64 <i>drum pad</i></li><li class="add"><button type="button" id="addDevice" aria-expanded="false" aria-controls="addPanel" title="Add a device">+</button></li></ul>
+    <!-- Astra, 2026-12-01: "tell me what I'm missing and also tell me your exact model and I can add it". -->
+    <p class="hint ask-model">Missing your device? Tell me your exact model and what's missing, and I'll add it.</p>
     <!-- The + pill (Astra, 2026-12-01: "Make a little plus button where those other devices are for anybody to add any
          device that they want, and it'll have the instructions for that device"). Pick a brand, name the device, read
          that brand's setup steps, add it as a pill; added devices are kept in this browser only. -->
@@ -290,7 +295,7 @@ table.chart{width:100%;border-collapse:collapse;font-size:14px}
   <footer class="astra-footer" aria-label="By Astra and her links">
     <div class="footer-line">
       <div class="footer-group footer-by"><span class="footer-title">By Astra</span></div>
-      <span class="footer-sparkle" aria-hidden="true">✦</span><span class="footer-star"><img src="rgbee-star-window-red-20261201.svg" alt="Astra's photostar" width="48" height="48" loading="lazy"></span>
+      <span class="footer-sparkle" aria-hidden="true">✦</span><span class="footer-star"><img src="rgbee-star-window-red-20261201.svg" alt="Astra's photostar" width="48" height="48"></span>
       <div class="footer-group footer-more"><span class="footer-title">Find Out More</span><span class="footer-icons"><a href="https://github.com/findastra" title="GitHub: Astra" aria-label="GitHub: Astra"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 .8a11.2 11.2 0 0 0-3.54 21.83c.56.1.77-.24.77-.54v-2.09c-3.14.68-3.8-1.33-3.8-1.33-.51-1.3-1.25-1.65-1.25-1.65-1.02-.7.08-.68.08-.68 1.13.08 1.73 1.16 1.73 1.16 1 1.73 2.63 1.23 3.27.94.1-.73.4-1.23.71-1.51-2.51-.29-5.15-1.26-5.15-5.58 0-1.23.44-2.24 1.16-3.03-.12-.29-.5-1.43.11-2.98 0 0 .95-.3 3.08 1.16A10.7 10.7 0 0 1 12 6.12c.95 0 1.9.13 2.8.38 2.14-1.46 3.08-1.16 3.08-1.16.61 1.55.23 2.69.11 2.98.72.79 1.16 1.8 1.16 3.03 0 4.33-2.65 5.29-5.17 5.57.41.35.77 1.03.77 2.08v3.09c0 .3.2.65.78.54A11.2 11.2 0 0 0 12 .8Z"/></svg></a></span></div>
     </div>
   </footer>
@@ -383,7 +388,7 @@ const COLOURS = [['red', 'Red', '#ff0000'], ['orange', 'Orange', '#ff7800'], ['y
   ['rgb', 'Rainbow', '#ff0000'],
   // Black (light-hive-server 1.75.0; Astra, 2026-12-01: "add the nothing color back so we can have it black"): every
   // light dark for the effect, a real colour, not "off" (the tick turns an effect off).
-  ['black', 'Black (lights off)', '#000000']];
+  ['black', 'Black', '#000000']];   // "Black (lights off)" was cut off in its box (2026-12-01)
 // + Ramp up and Ramp down (light-hive-server 1.64.0; Astra, 2026-11-30: "if it's a build up, you don't give the option to
 // pick strobe, solid, sparkle, or pulse ... one of them should be ramp up, and then another one could be ramp down").
 // A buildup starts as Ramp up, which is how every buildup looked before.
