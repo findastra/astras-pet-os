@@ -29,8 +29,26 @@ Implementer: this Claude chat. Reviewer: unassigned (Astra reviews merges).
 
 - P0: ai-doghouse#10 merged (73bad3f7): 51 findings, the seven-phase plan, the file chart, 13 read-only checks
   (first run: 0 of 13 pass).
-- P1 started: read-only triage of every open hub card and every open PR in the account (153), and a File Master
-  disk survey. Nothing closed, merged or deleted yet beyond ai-doghouse#10.
+- P1 (2026-12-01): every open card and PR triaged; the record is ai-doghouse
+  `tools/agent-workflow-audit-tool/agent-workflow-triage-20261201.md` (ai-doghouse#11, #12). 43 backlog PRs merged and
+  35 closed with a reason (open PRs 153 → 77; over 30 days old 102 → 42); hub `npm test` on the merged main: 576 pass,
+  0 fail. #513 closes the finished and obsolete cards and shortens the rest (open cards about 96 → 55).
+- Also merged: hub #512 (`docs/developer-workflow-20261201.md`), token-canopy#6 and #7 (Token Toucan's context meter,
+  installed for every chat at user scope; the usage report from #4 with its Windows test fixed), ai-doghouse#13 and #14
+  (progress; privacy findings K1, K2; File Master's disk findings D7, D11-D15). Checks: 1 of 13 pass.
+- P2 prepared, not run: File Master's plan `file-master\reports\leftover-copies-20261201\leftover-copies-plan-20261201.csv`
+  on Astra's PC (group A 837 rows / 50.5 GB safe; B 28 rows / 51.2 GB check first; C left alone). Waits on her OK.
+- Astra's decisions are on one deck (2026-12-01, privacy first). Answers go into the triage record and the cards.
+
+## Next (for whichever chat picks this up)
+
+1. Read the list's page (Plan tab) and the triage record; don't redo anything marked done there.
+2. When Astra answers the deck: record each answer, then act (the privacy PRs first, K1).
+3. P2 after her OK: File Master's row 1 (save Codex's uncommitted file-master edits to a rescue branch, switch that
+   folder to main), then group A with its undo log; group B row by row (push rescue/ branches first).
+4. P1 leftovers: the "Still to merge, after one more step" and "Needs a rebase" lists in the triage record.
+5. P3, then P4, then P5 in the list's order. P5 changes the assistants' own rules: claim AGENTS.md, CLAUDE.md,
+   skills/* and the lunas-log global rules on this card before editing them.
 
 ## Done when
 
