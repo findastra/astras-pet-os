@@ -15,8 +15,10 @@ The hub's part:
 - **8, left-over preview servers:** White Hat Lab's port watch raises a left-over only when something besides this PC
   can reach it; one only this PC can reach is Kernel Grove's leftover-watch's to clean up. The port watch's tool text
   says so; its test covers both.
-- **9, Ghost In The Walls' "Open it full screen"** opens the guest list; the puzzle portal's address is in the tool's
-  text.
+- **9, Ghost In The Walls' own page is the guest list** (its System Map `url`); the puzzle portal's address is in the
+  tool's text. The answer was about its full-screen button; Astra removed every full-screen button on 2026-11-30
+  (`changes/no-full-screen-button-20261130.md`), so the guest list works only in its tool box, and this pull request
+  adds no button back (2026-12-01, merging main).
 - **10, the second light:** a 3rd party program is grey ("not created") when it is not set up on the farm at all (its
   own System Map node is planned) or a check says it is missing; a program she has whose use by a pet is only planned,
   and every device, stay orange until checked. The deck's slide assumed "planned" meant "not installed"; greying every
