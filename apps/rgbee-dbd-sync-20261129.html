@@ -91,7 +91,8 @@ table.chart{width:100%;border-collapse:collapse;font-size:14px}
 /* No gap, and no squashing (Astra, 2026-11-30: "there's a thick space in the middle ... don't allow this to collapse on
    itself"): only cells with controls stay on one line; the long carried / Sable text wraps instead of stretching Color. */
 .chart td.kind{white-space:normal}
-.chart td.kind:has(select),.chart td.pattern,.chart td.len{white-space:nowrap}
+.chart td.kind:has(select),.chart td.pattern:has(select),.chart td.len:has(input){white-space:nowrap}
+.chart td.len:not(:has(input)){max-width:150px}
 .chart td.kind:not(:has(select)){max-width:170px}
 .chart td.no-hz{opacity:.35}
 .chart td.kind select{width:92px}
