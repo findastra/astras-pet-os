@@ -26,10 +26,11 @@ html.in-tool main{padding:4px 2px 8px}
 .grid{display:grid;grid-template-columns:minmax(74px,auto) repeat(8,minmax(0,1fr));gap:5px;margin-top:12px;align-items:center}
 .grid .rowname{color:var(--soft);font-size:12px;text-align:right;padding-right:4px;white-space:nowrap}
 .grid .colname{color:var(--dim);font-size:11px;text-align:center;text-transform:capitalize}
-.pad{aspect-ratio:1;border-radius:8px;border:1px solid var(--line);background:var(--c);opacity:.42;cursor:pointer;padding:0;min-width:0;transition:opacity .08s,box-shadow .08s}
-.pad:hover{opacity:.7}
-.pad:disabled{cursor:default;opacity:.18}
-.pad.held{opacity:1;box-shadow:0 0 12px var(--c),0 0 2px #fff inset;border-color:#fff}
+/* Each pad at its row's brightness, like the APC64 itself (light-hive-server 1.88.0: rows are brightness, 2026-12-01). */
+.pad{aspect-ratio:1;border-radius:8px;border:1px solid var(--line);background:var(--c);opacity:var(--o,.5);cursor:pointer;padding:0;min-width:0}
+.pad:hover{outline:2px solid #fff;outline-offset:1px}
+.pad:disabled{cursor:default;opacity:.12}
+.pad.held{box-shadow:0 0 0 3px #fff,0 0 14px var(--c);border-color:#fff}
 .said{color:var(--dim);font-size:13px;margin:10px 2px 0;min-height:1.2em}
 @media (max-width:420px){.grid{grid-template-columns:56px repeat(8,minmax(0,1fr));gap:3px}.grid .rowname{font-size:10px}}
 </style>
@@ -38,9 +39,9 @@ html.in-tool main{padding:4px 2px 8px}
 <main>
   <label class="head"><input type="checkbox" id="on" disabled>
     <span><b>🎛️ APC64 LIGHT PLAYER</b>
-      <small id="headSaid">Turns the APC64's pads into a light console. Each column is a colour, each row an effect: hold a pad and every light plays it until you let go. While it's on, Ableton can't use the APC64.</small></span>
+      <small id="headSaid">Turns the APC64's pads into a colour picker. Each column is a colour, each row a brightness, brightest at the bottom: press a pad and every light stays that colour until you press another. While it's on, Ableton can't use the APC64.</small></span>
   </label>
-  <div class="grid" id="grid" role="group" aria-label="APC64 pads: columns are colours, rows are effects"></div>
+  <div class="grid" id="grid" role="group" aria-label="APC64 pads: columns are colours, rows are brightness"></div>
   <p class="said" id="said" aria-live="polite"></p>
 </main>
 <script>
@@ -58,6 +59,7 @@ let HELPER = null, lastFind = 0;
 function findHelper() {
   lastFind = Date.now();
   return new Promise((done) => {
+    if (location.pathname.startsWith('/light-hive/')) { HELPER = location.origin; done(); return; }   // served by light-hive-server itself
     if (!ON_THIS_PC) { HELPER = null; done(); return; }
     const s = document.createElement('script'); s.src = HELPER_DATA + '?t=' + Date.now();
     s.onload = () => { s.remove(); const d = window.lightHiveHelper; HELPER = d && d.schema === 'light-hive-helper-v1' && Date.now() - new Date(d.time).getTime() < 60000 && /^http:\/\/(127\.0\.0\.1|localhost):\d+$/.test(d.control) ? d.control : null; done(); };
@@ -77,7 +79,7 @@ async function ask(path, body) {
 // The grid as the server lays it out (light-hive-server 1.73.0); these are only for drawing before it answers.
 const HEX = { red: '#ff0000', orange: '#ff7800', yellow: '#ffe600', green: '#00ff00', blue: '#003cff', purple: '#9600ff', pink: '#ff1eaa', white: '#ffffff' };
 let colours = ['red', 'orange', 'yellow', 'green', 'blue', 'purple', 'pink', 'white'];
-let rows = ['Solid', 'Strobe 8 Hz', 'Strobe 30 Hz', 'Strobe 120 Hz', 'Pulse', 'Sparkle', 'Ramp up', 'Ramp down'];
+let rows = ['7%', '14%', '23%', '34%', '47%', '62%', '80%', '100%'];   // top to bottom (1.88.0)
 let gridSig = '', online = false, playerOn = false, clickedAt = 0;
 const okList = (a, n) => Array.isArray(a) && a.length === n && a.every((x) => typeof x === 'string' && x.length < 40);
 function drawGrid() {
@@ -91,10 +93,11 @@ function drawGrid() {
       const pad = (7 - r) * 8 + col;   // the APC64's numbering: 0 at the bottom left
       const b = document.createElement('button'); b.type = 'button'; b.className = 'pad'; b.dataset.pad = pad;
       b.style.setProperty('--c', HEX[c] || '#888'); b.setAttribute('aria-label', c + ', ' + name);
+      const pct = parseInt(name, 10); b.style.setProperty('--o', String(Number.isFinite(pct) ? Math.max(0.18, pct / 100) : 0.5));
       b.title = c + ' · ' + name;
       b.addEventListener('click', async () => {
         const r2 = await ask('/sync', { apc64_pad: pad });
-        $('said').textContent = r2 && r2.ok ? 'Played ' + c + ', ' + name.toLowerCase() + '.' : 'Light Hive’s server isn’t running.';
+        $('said').textContent = r2 && r2.ok ? 'Every light: ' + c + ', ' + name.toLowerCase() + '. It stays until you press another.' : 'Light Hive’s server isn’t running.';
         look();
       });
       g.append(b);
@@ -109,7 +112,8 @@ function draw(p) {
   if (okList(p.colours, 8)) colours = p.colours;
   if (okList(p.rows, 8)) rows = p.rows;
   drawGrid();
-  for (const b of document.querySelectorAll('.pad')) b.classList.toggle('held', +b.dataset.pad === p.held);
+  const picked = typeof p.chosen === 'number' ? (p.showing === false ? -1 : p.chosen) : p.held;   // 1.88.0: the lasting choice
+  for (const b of document.querySelectorAll('.pad')) b.classList.toggle('held', +b.dataset.pad === picked);
   if (Date.now() - clickedAt > 1500) $('on').checked = !!p.on;
   playerOn = !!p.on;
   const st = typeof p.state === 'string' ? p.state.slice(0, 120) : '';

@@ -39,21 +39,22 @@ h1{font-size:19px;margin:0;letter-spacing:.02em;white-space:nowrap}
 html:not(.in-tool) details.about{display:none}
 html.in-tool .astra-footer{display:none}
 /* Red borders (Astra, 2026-12-01: "Make the border of the star and the unified footer a red border"). */
-/* A short red line above, centred under the content, like her other pages (2026-12-01: "make it shorter and centered"). */
-.astra-footer{display:grid;justify-items:center;gap:8px;text-align:center;font-size:13px;padding:14px 16px 16px;margin-top:6px;width:100%;position:relative}
+/* The unified footer as on the Anthropic IPO page (Astra, 2026-12-01: "Look at the Anthropic IPO footer ... including the
+   red line"): a red line edge to edge, monospace titles, sparkles either side of the photostar, at the window's bottom. */
+html:not(.in-tool) body{min-height:100vh;display:flex;flex-direction:column}
+html:not(.in-tool) body>main{flex:1 0 auto;width:100%;box-sizing:border-box;align-content:start}
+.astra-footer{padding:12px 22px 14px;border-top:1px solid var(--red);color:var(--ink);width:100%;box-sizing:border-box;margin-top:10px}
 .ask-model{margin:-4px 0 4px;color:var(--soft)}
-.astra-footer::before{content:"";position:absolute;top:0;left:50%;transform:translateX(-50%);width:min(1072px,calc(100% - 28px));height:1px;background:var(--red)}
-.footer-line{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 18px}
-.footer-group{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px}
-.footer-group::before,.footer-sparkle{content:"✦";color:var(--red);font-size:12px;line-height:1;margin-right:8px}
-.footer-by::before{content:none}
-.footer-sparkle{margin:0 -8px 0 0}
-.footer-title{font-weight:600;letter-spacing:.02em}
+.astra-footer .footer-line{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 18px}
+.astra-footer .footer-group{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px}
+.astra-footer .footer-sparkle{display:none}
+.footer-title{font:600 14px ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:.02em}
 .footer-icons{display:inline-flex;gap:4px}
-.footer-icons a{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:8px;color:var(--ink);text-decoration:none}
-.footer-icons a:hover{background:rgba(255,255,255,.1)}
+.footer-icons a{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:6px;color:var(--ink);text-decoration:none}
+.footer-icons a:hover,.footer-icons a:focus-visible{background:#ffffff1f}
 .footer-icons svg{width:22px;height:22px;fill:currentColor}
-.footer-star{display:block;line-height:0}
+.astra-footer .footer-star{display:inline-flex;align-items:center;gap:18px;line-height:0}
+.astra-footer .footer-star::before,.astra-footer .footer-star::after{content:"✦"/"";color:var(--red);font-size:12px;line-height:1}
 .footer-star img{width:48px;height:48px}
 .said:empty{display:none}
 h2{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);margin:0;font-weight:600}
@@ -114,6 +115,26 @@ ul.devices li{background:#ff3b3b;border-color:#ff3b3b;color:#000;font-weight:800
    grayer font"). */
 ul.devices li i{font-style:normal;font-weight:500;color:rgba(0,0,0,.62);margin-left:3px}
 ul.devices li.add{background:var(--red);border-style:solid;border-color:var(--red)}
+/* Both + pills yellow, and the add panel, as on DBD Survivor LED Sync's own page (2026-12-01). */
+ul.devices li{position:relative}
+ul.devices li .x{position:absolute;top:-7px;right:-7px;width:18px;height:18px;border-radius:50%;border:1.5px solid #ff3b3b;background:#111;color:#fff;font:700 12px/1 system-ui,sans-serif;display:grid;place-items:center;padding:0;cursor:pointer;opacity:0;transform:scale(.8);pointer-events:none}
+ul.devices li:hover .x,ul.devices li:focus-within .x{opacity:1;transform:none;pointer-events:auto}
+ul.devices li .x:hover,ul.devices li .x:focus-visible{background:#ff3b3b;color:#000}
+ul.devices li.add,ul.devices li.add.own{background:#ffd400;border-color:#ffd400}
+ul.devices li.add button{display:block;background:none;border:0;color:#000;font:inherit;font-weight:800;letter-spacing:inherit;padding:3px 12px;cursor:pointer}
+ul.devices li.add button:hover,ul.devices li.add button:focus-visible{text-decoration:underline}
+.add-panel{margin:-2px 0 12px;padding:12px 14px;border:1px solid #ffd400;border-radius:12px;background:rgba(255,212,0,.05);font-size:12.5px;line-height:1.3;color:var(--dim);display:grid;gap:8px}
+.add-panel[hidden]{display:none}
+.add-panel h3{margin:0;font-size:13.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#ffd400}
+.add-fields{display:flex;flex-wrap:wrap;gap:8px 14px}
+.add-fields label{display:inline-flex;gap:6px;align-items:center;color:var(--dim);font-size:12.5px}
+.add-fields select,.add-fields input{background:#11131a;color:var(--ink);border:1px solid var(--card-line);border-radius:6px;padding:2px 4px;font:inherit;font-size:13px}
+.add-fields input{width:min(240px,60vw)}
+.add-fields input[hidden]{display:none}
+.add-say{margin:0;color:var(--dim);font-size:12.5px}
+.add-steps{margin:0 0 0 20px;padding:0;font-size:12.5px;line-height:1.45;color:var(--dim)}.add-steps b{color:var(--soft);font-weight:700}
+.add-steps code{background:#11131a;border-radius:4px;padding:0 4px;font-size:12px;color:var(--soft)}
+.add-row{display:flex;gap:6px}
 /* Blood-red titles in the table (Astra, 2026-12-01: "All of the titles inside of the listing need to be like ... a darker
    red, and like a blood red instead of gray, because I can't differentiate between the effect and then the titles"). */
 .chart tr.section td{color:#d4141c!important;border-bottom-color:rgba(212,20,28,.5)!important}
@@ -238,14 +259,29 @@ table.chart{width:100%;border-collapse:collapse;font-size:14px}
     <!-- Astra, 2026-12-01: "Under the effects ... give like a summary of what it is, very high level". -->
     <!-- Rewritten for the page as it is (Astra, 2026-12-01: "that summary under the effects, it's wrong. So just redo it
          for the actual page"). -->
-    <p class="hint">A lighting setup for playing Survivor in Dead by Daylight: game actions trigger whole-room lighting sequences on every light at once. Between effects every light is dim red. Each row sets its own colour (any colour, rainbow or black), pattern (strobe, sparkle, pulse, solid, ramp up or ramp down), speed in Hz and length. Buildups follow the game's own bar; Durations last as long as the moment does, like a chase, a locker or the hook. Untick a row and the game never plays it; Test plays exactly what the game plays, game open or closed. Missing your device? Tell me your exact model and what's missing, and I'll add it.</p>
+    <p class="hint">A lighting setup for playing Survivor in Dead by Daylight: game actions trigger whole-room lighting sequences on every light at once. Between effects every light is dim red. Each row sets its own colour (any colour, rainbow or black), pattern (strobe, sparkle, pulse, solid, ramp up or ramp down), speed in Hz and length. Buildups follow the game's own bar; Durations last as long as the moment does, like a chase, a locker or the hook. Untick a row and the game never plays it; Test plays exactly what the game plays, game open or closed. Your devices are below: add your own, and a device you add can come off again with its ×. Missing a device? Request it, with its exact model, and I'll add it.</p>
     <!-- The devices as pills, one line, under the paragraph (Astra, 2026-12-01: "a list of devices and make it all one
          line", then "below that little paragraph ... like pills"). Select all / Select none are gone (same day). -->
-    <ul class="devices" aria-label="Devices"><li>Corsair K65 Plus <i>keyboard</i></li><li>Razer Seiren V3 Chroma <i>microphone</i></li><li>Razer Kraken Ultimate <i>headset</i></li><li>Razer Goliathus Chroma <i>mouse pad</i></li><li>Govee H619E <i>LED strip</i></li><li>Govee H61A0 <i>LED strip</i></li><li>Govee H6159 <i>LED strip</i></li><li>Akai APC64 <i>drum pad</i></li><li class="add"><a id="addDevice" href="mailto:astraonvr@gmail.com?subject=DBD%20Survivor%20LED%20Sync%3A%20please%20add%20my%20device&amp;body=Brand%20and%20exact%20model%20(from%20the%20box%20or%20label)%3A%20%0D%0AWhat%20it%20is%20(keyboard%2C%20mouse%2C%20LED%20strip%2C%20lamp...)%3A%20%0D%0AWhich%20app%20you%20use%20to%20change%20its%20lights%3A%20%0D%0ALink%20or%20photo%20of%20the%20model%20label%20(optional)%3A%20%0D%0A" title="Opens an email to astraonvr@gmail.com">+ Request another device</a></li></ul>
+    <!-- + Add your own device and + Request another device, both yellow, as on DBD Survivor LED Sync's own page
+         (2026-12-01): the devices Light Hive already lights stay listed; ones she adds go after them with an ×. -->
+    <ul class="devices" id="devices" aria-label="Devices"><li>Corsair K65 Plus <i>keyboard</i></li><li>Razer Seiren V3 Chroma <i>microphone</i></li><li>Razer Kraken Ultimate <i>headset</i></li><li>Razer Goliathus Chroma <i>mouse pad</i></li><li>Govee H619E <i>LED strip</i></li><li>Govee H61A0 <i>LED strip</i></li><li>Govee H6159 <i>LED strip</i></li><li>Akai APC64 <i>drum pad</i></li><li class="add own"><button type="button" id="addOwn" aria-expanded="false" aria-controls="addPanel">+ Add your own device</button></li><li class="add"><a id="addDevice" href="mailto:astraonvr@gmail.com?subject=DBD%20Survivor%20LED%20Sync%3A%20please%20add%20my%20device&amp;body=Brand%20and%20exact%20model%20(from%20the%20box%20or%20label)%3A%20%0D%0AWhat%20it%20is%20(keyboard%2C%20mouse%2C%20LED%20strip%2C%20lamp...)%3A%20%0D%0AWhich%20app%20you%20use%20to%20change%20its%20lights%3A%20%0D%0ALink%20or%20photo%20of%20the%20model%20label%20(optional)%3A%20%0D%0A" title="Opens an email to astraonvr@gmail.com">+ Request another device</a></li></ul>
     <!-- The "Missing your device?" line is the paragraph's last sentence now (Astra, 2026-12-01). -->
     <!-- The + pill is "+ Request another device": an email to Astra with the questions filled in, no form and no server
          (Astra, 2026-12-01: "plus request another device added ... email me at astraonvr@gmail.com. Your exact model
-         and whatever else you need"). The old add-a-device panel is gone. -->
+         and whatever else you need"). -->
+    <div class="add-panel" id="addPanel" hidden>
+      <h3>Add your own device</h3>
+      <div class="add-fields">
+        <label>Brand <select id="addBrand"></select></label>
+        <input id="addBrandOwn" type="text" maxlength="24" placeholder="type the brand" aria-label="Brand" hidden>
+        <label>Exact model <input id="addModel" type="text" maxlength="40" placeholder="as on the box, e.g. H6047"></label>
+        <label>What it is <select id="addKind"></select></label>
+        <input id="addKindOwn" type="text" maxlength="24" placeholder="type what it is" aria-label="What it is" hidden>
+      </div>
+      <p class="add-say" id="addSay"></p>
+      <ol class="add-steps" id="addSteps"></ol>
+      <div class="add-row"><button type="button" class="chip" id="addSave">Add to my list</button><button type="button" class="chip" id="addCancel">Cancel</button></div>
+    </div>
     <div class="chartwrap"><table class="chart" id="chart" hidden>
       <thead><tr><th scope="col">#</th><th scope="col">Game action</th><th scope="col">Type</th><th scope="col">Color</th><th scope="col">Pattern</th><th scope="col">Pattern frequency</th><th scope="col">Length</th><th scope="col">On</th><th scope="col">Test</th></tr></thead>
       <tbody id="chartRows"></tbody>
@@ -740,6 +776,77 @@ build(); fill(); draw();
   const r = await ask('/sync');
   if (r && r.ok) { online = true; take(r, true); } else { said(offline()); draw(); }
   loop();
+})();
+// + Add your own device (2026-12-01, as on DBD Survivor LED Sync's own page): plain setup steps by brand, and the
+// device goes on her list in this browser, after the ones Light Hive already lights, with an × to take it off.
+const PROGRAM_FOLDER = "%USERPROFILE%\\Documents\\Astra's PetOS Data\\rgbee\\server";
+const KINDS_OF_DEVICE = ['keyboard', 'mouse', 'mouse pad', 'headset', 'microphone', 'speaker', 'LED strip', 'light bar', 'lamp', 'fan', 'drum pad'];
+const BRANDS = {
+  govee: ['Govee (LED strips, light bars, lamps)', 'Light Hive finds Govee lights by itself. To set one up:', [
+    'Open the <b>Govee Home</b> app on your phone and tap the light.',
+    'Tap the <b>gear</b> (Settings) at the top right and turn on <b>LAN Control</b>.',
+    'Make sure the light and this PC are on the <b>same Wi-Fi</b> (the same home network).',
+    'Wait about a minute, then press <b>Test</b> on any row here: the light should flash.',
+    'No LAN Control in the app? Some models don’t have it. If this PC has Bluetooth and sits near the light, it may still work: keep the Govee app closed on your phone while you play.']],
+  razer: ['Razer Chroma (keyboards, mice, mouse pads, headsets, mics)', 'Light Hive lights every Razer Chroma device at once. To set them up:', [
+    'Install <b>Razer Synapse</b> from <b>razer.com/synapse</b> and sign in.',
+    'In Synapse, make sure <b>Chroma Connect</b> is installed and turned on (it lets other programs light your Razer gear).',
+    'Plug the device in, then press <b>Test</b> on any row here.']],
+  corsair: ['Corsair iCUE (keyboards, mice, headsets, fans)', 'Corsair needs one extra file from Corsair (it isn’t ours to share). To set it up:', [
+    'Install <b>Corsair iCUE</b> from <b>corsair.com/icue</b>, plug the device in and leave iCUE running.',
+    'In iCUE’s <b>Settings</b>, turn on the SDK option (called <b>Enable SDK</b> or <b>iCUE SDK</b>).',
+    'Download the <b>iCUE SDK</b> zip from <b>github.com/CorsairOfficial/cue-sdk/releases</b> (the newest release, the file that ends in <code>.zip</code>).',
+    'Open the zip and find <code>iCUESDK\\redist\\x64\\iCUESDK.x64_2019.dll</code>.',
+    'Copy that one file into Light Hive’s server folder: press <b>Windows key + R</b>, paste <code>' + PROGRAM_FOLDER + '</code>, press Enter, and paste the file there.',
+    'Restart Light Hive’s server, then press <b>Test</b>.']],
+  apc64: ['Akai APC64', 'The APC64’s 64 pads light up with the room. To set it up:', [
+    'Plug it into a USB port on the PC (the back of the PC is best, not a USB hub).',
+    'Close <b>Ableton Live</b> and any other music program: only one program can use the APC64 at a time.',
+    'Press <b>Test</b> on any row here.']],
+  custom: ['Custom…', 'Light Hive can’t light other brands yet.', [
+    'Add it here anyway if you like, so it’s on your list.',
+    'Then press <b>+ Request another device</b> and send the email: say the brand and the exact model (it’s on the box or on a label on the device), what it is, and which app you use to change its lights.']] };
+const DEVICES_KEY = 'light-hive-dbd-sync-devices';
+let myList = [];
+try { const v = JSON.parse(localStorage.getItem(DEVICES_KEY)); if (Array.isArray(v)) myList = v.filter((d) => Array.isArray(d) && typeof d[0] === 'string').map((d) => [d[0].slice(0, 40), String(d[1] || '').slice(0, 24)]).slice(0, 40); } catch (e) {}
+const saveList = () => { try { localStorage.setItem(DEVICES_KEY, JSON.stringify(myList)); } catch (e) {} };
+function drawMine() {
+  const ul = $('devices'), own = ul.querySelector('li.add.own');
+  for (const li of ul.querySelectorAll('li.mine')) li.remove();
+  myList.forEach(([name, kind], i) => {
+    const li = el('li', 'mine', name); li.tabIndex = 0;
+    if (kind) { li.append(' '); li.append(el('i', null, kind)); }
+    const x = el('button', 'x', '×'); x.type = 'button'; x.title = 'Take ' + name + ' off your list'; x.setAttribute('aria-label', x.title);
+    x.addEventListener('click', () => { myList.splice(i, 1); saveList(); drawMine(); said(name + ' is off your list.'); });
+    li.append(x); ul.insertBefore(li, own);
+  });
+  tell();
+}
+function openAdd(open) { $('addPanel').hidden = !open; $('addOwn').setAttribute('aria-expanded', String(open)); if (open) $('addModel').focus(); tell(); }
+function showSteps() {
+  const v = $('addBrand').value, [, say, steps] = BRANDS[v];
+  $('addBrandOwn').hidden = v !== 'custom';
+  $('addSay').textContent = say;
+  $('addSteps').replaceChildren(...steps.map((s) => { const li = el('li'); li.innerHTML = s; return li; }));   // our own fixed text only
+  tell();
+}
+(() => {
+  for (const [v, [label]] of Object.entries(BRANDS)) { const o = el('option', null, label); o.value = v; $('addBrand').append(o); }
+  for (const k of [...KINDS_OF_DEVICE, 'Custom…']) { const o = el('option', null, k); o.value = k === 'Custom…' ? 'custom' : k; $('addKind').append(o); }
+  $('addBrand').addEventListener('change', showSteps); showSteps();
+  $('addKind').addEventListener('change', () => { $('addKindOwn').hidden = $('addKind').value !== 'custom'; if (!$('addKindOwn').hidden) $('addKindOwn').focus(); });
+  $('addOwn').addEventListener('click', () => openAdd($('addPanel').hidden));
+  $('addCancel').addEventListener('click', () => openAdd(false));
+  const text = (id, n) => $(id).value.replace(/[\u0000-\u001f]/g, '').trim().slice(0, n);
+  $('addSave').addEventListener('click', () => {
+    const model = text('addModel', 40), kind = $('addKind').value === 'custom' ? text('addKindOwn', 24) : $('addKind').value;
+    if (!model) { $('addModel').focus(); said('Type the exact model first (it’s on the box or on a label on the device).'); return; }
+    const brand = $('addBrand').value === 'custom' ? text('addBrandOwn', 24) : { govee: 'Govee', razer: 'Razer', corsair: 'Corsair', apc64: 'Akai' }[$('addBrand').value];
+    const name = brand && !model.toLowerCase().startsWith(brand.toLowerCase()) ? brand + ' ' + model : model;
+    myList.push([name.slice(0, 40), kind]); saveList(); drawMine();
+    $('addModel').value = ''; openAdd(false); said(name + ' is on your list. Follow its steps, then press Test on any row.');
+  });
+  drawMine();
 })();
 </script>
 </body>
