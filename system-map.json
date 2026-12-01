@@ -254,6 +254,22 @@
       "embed": "https://findastra.github.io/astras-pet-os/apps/rgbee-dbd-sync-20261129.html",
       "frame": "wide",
       "in_pill": true
+    },    {
+      "id": "rgb-experimenter-tool",
+      "name": "rgb-experimenter",
+      "type": "tool",
+      "of": "rgbee",
+      "state": "now",
+      "layer": 6,
+      "category": "Tool",
+      "version": "v1.0",
+      "label": "light-hive-v1.0-rgb-experimenter-tool-v1.0",
+      "url": "https://findastra.github.io/astras-pet-os/apps/rgbee-rgb-experimenter-20261130.html",
+      "job": "Like dbd-sync, a chart with one row per light Light Hive reaches (keyboard, Razer lights, Govee lights, APC64), each with its own pattern: pick a kind, colours, speed and brightness with a moving preview, or start from ready-made patterns modelled on iCUE, Synapse and Govee effects and Govee’s own effects by name; save the ones you like.",
+      "does": "New light patterns, made and played one light at a time.",
+      "embed": "https://findastra.github.io/astras-pet-os/apps/rgbee-rgb-experimenter-20261130.html",
+      "frame": "wide",
+      "in_pill": true
     },
     {
       "id": "sync-my-lights-tool",
