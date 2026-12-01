@@ -85,6 +85,10 @@ table.chart{width:100%;border-collapse:collapse;font-size:14px}
 .chart tr.off td.name,.chart tr.off td.kind,.chart tr.off td.len{opacity:.45}
 .chart input.secs{width:4.2em;background:#11131a;border:1px solid var(--card-line);border-radius:6px;padding:2px 4px;color:var(--ink);font:inherit;font-variant-numeric:tabular-nums}
 .chart input{width:18px;height:18px;accent-color:var(--red);margin:0}
+.chart select{background:#11131a;border:1px solid var(--card-line);border-radius:6px;padding:2px 4px;color:var(--ink);font:inherit;font-size:13px}
+.chart input.wheel{width:26px;height:22px;padding:0;border:1px solid var(--card-line);border-radius:5px;background:none;vertical-align:middle;margin-right:4px;cursor:pointer}
+.chart td.type{color:var(--dim);font-size:12.5px;white-space:nowrap}
+.chart tr.fill-row td.name{padding-left:16px}
 .chart .tests{display:flex;flex-wrap:wrap;gap:4px}
 .chart .chip{font-size:12.5px;padding:2px 10px}
 .kind i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:2px;vertical-align:-1px;border:1px solid #ffffff33}
@@ -163,7 +167,7 @@ table.chart{width:100%;border-collapse:collapse;font-size:14px}
     <!-- Astra, 2026-11-29: "Just make a select all tool on there". -->
     <div class="tests" id="allBoxes"><button type="button" class="chip" id="allOn">Select all</button><button type="button" class="chip" id="allOff">Select none</button></div>
     <div class="chartwrap"><table class="chart" id="chart" hidden>
-      <thead><tr><th scope="col">#</th><th scope="col">Effect</th><th scope="col">Colors</th><th scope="col">Strobe frequency</th><th scope="col">Length</th><th scope="col">On</th><th scope="col">Test</th></tr></thead>
+      <thead><tr><th scope="col">#</th><th scope="col">Game action</th><th scope="col">Type</th><th scope="col">Color</th><th scope="col">Pattern</th><th scope="col">Pattern frequency</th><th scope="col">Length</th><th scope="col">On</th><th scope="col">Test</th></tr></thead>
       <tbody id="chartRows"></tbody>
     </table></div>
     <span class="why" id="chartWhy"></span>
@@ -232,7 +236,15 @@ const MOMENTS = { start: 'Round start', 'start-end': 'Round begins', gen: 'Gener
   chase: 'Chase', 'chase-end': 'Chase over', downed: 'Downed', 'downed-end': 'Back up', hook: 'On the hook', 'hook-end': 'Off the hook',
   'mate-dead': 'Teammate dead', 'mate-dead-end': 'Teammate gone (fade back to red)', dead: 'Dead', 'dead-end': 'Gone (fade to black)',
   heal: 'Healing', 'heal-end': 'Healing done', locker: 'In a locker', 'locker-end': 'Out of the locker', near: 'Killer near', 'near-end': 'Killer gone',
-  exposed: 'Exposed', 'exposed-end': 'Not exposed', collapse: 'Endgame Collapse', 'collapse-end': 'Collapse over' };
+  exposed: 'Exposed', 'exposed-end': 'Not exposed', collapse: 'Endgame Collapse', 'collapse-end': 'Collapse over', mori: 'Mori',
+  'gen-fill': 'Generator fill', 'heal-fill': 'Healing fill', 'gate-fill': 'Gate fill', 'totem-fill': 'Totem fill', 'chest-fill': 'Chest fill' };
+// Her colours (light-hive-server 1.57.0; Astra, 2026-11-30: "red, orange, yellow, green, blue, white, purple, pink, and then
+// sable aqua"), the rainbow, and any colour picked from the colour wheel.
+const COLOURS = [['red', 'Red', '#ff0000'], ['orange', 'Orange', '#ff7800'], ['yellow', 'Yellow', '#ffe600'], ['green', 'Green', '#00ff00'],
+  ['blue', 'Blue', '#003cff'], ['white', 'White', '#ffffff'], ['purple', 'Purple', '#9600ff'], ['pink', 'Pink', '#ff1eaa'], ['aqua', 'Sable aqua', '#00e5ff'],
+  ['rgb', 'Rainbow', '#ff0000']];
+const PATTERNS = [['strobe', 'Strobe'], ['solid', 'Solid'], ['sparkle', 'Sparkle'], ['pulse', 'Pulse']];
+const TYPES = { fill: 'Fill', completion: 'Completion', 'skill check': 'Skill check', moment: 'Moment' };
 const nameOf = (m) => MOMENTS[m] || m.charAt(0).toUpperCase() + m.slice(1).replace(/-/g, ' ');
 // The chart's colors (options.dbd_chart kind, light-hive-server 1.35.0): red, white, white + red or RGB strobes.
 // The five effects (light-hive-server 1.51.0; Astra, 2026-11-30: "There's a red strobe, there's a white strobe, and
@@ -372,23 +384,24 @@ function learnChart(op) {
     const len = el('td', 'len');
     if (c && c.kind === 'blocks') len.textContent = 'as long as the wiggle (Test: 3 s)';
     else if (c && !c.held && c.kind !== 'aqua' && serverKeys.has('dbd_lengths')) {
-      const box = el('input'); box.type = 'number'; box.min = '0.1'; box.max = '30'; box.step = '0.1'; box.className = 'secs';
-      box.value = String(Number(c.seconds) || 0.5); box.setAttribute('aria-label', nameOf(m) + ' length in seconds');
+      const box = el('input'); box.type = 'number'; box.min = '0.1'; box.step = '0.1'; box.className = 'secs';   // no top (Astra, 2026-11-30: "get rid of the cap for times")
+      box.value = String(Number(c.seconds) || 0.5); box.setAttribute('aria-label', nameOf(m) + (c.type === 'fill' ? ' fill time in seconds' : ' length in seconds'));
       box.addEventListener('change', async () => {
-        const v = Math.min(30, Math.max(0.1, Number(box.value) || 0.5)); box.value = String(v);
+        const v = Math.max(0.1, Number(box.value) || 0.5); box.value = String(v);
         const r = await ask('/sync', { dbd_lengths: { [m]: v } });
         said(r && r.ok ? nameOf(m) + ': ' + v + ' s.' : offline());
       });
       len.append(box, document.createTextNode(' s'));
     } else len.textContent = c && c.kind === 'aqua' ? 'the chant (Test: 8 s)' : lengthSaid(c);
+    if (m === 'collapse') { len.replaceChildren(); len.textContent = 'until the match ends'; }
     // Strobe frequency (light-hive-server 1.52.0; Astra, 2026-11-30: "I want another column, and I want it to be called
     // strobe frequency ... where I can set the hertz"): flashes a second, the colour and the dim red taking turns; 0 is
     // one solid colour. The lights switch at most every 16 ms, so the server's dbd_max_hz (30) is the top.
     const hzCell = el('td', 'len');
-    if (c && c.kind !== 'blocks' && c.kind !== 'aqua' && serverKeys.has('dbd_hz')) {
+    if (c && c.kind !== 'blocks' && c.kind !== 'aqua' && c.type !== 'fill' && serverKeys.has('dbd_hz')) {
       const top = Number(r0 && r0.settings && r0.settings.dbd_max_hz) || 30;
       const hz = el('input'); hz.type = 'number'; hz.min = '0'; hz.max = String(top); hz.step = '0.5'; hz.className = 'secs';
-      hz.value = String(Number(c.hz) || 0); hz.setAttribute('aria-label', nameOf(m) + ' strobe frequency in hertz');
+      hz.value = String(Number(c.hz) || 0); hz.setAttribute('aria-label', nameOf(m) + ' pattern frequency in hertz (strobe, pulse or sparkle)');
       hz.addEventListener('change', async () => {
         const want = Math.max(0, Number(hz.value) || 0), v = Math.min(top, want); hz.value = String(v);
         const r = await ask('/sync', { dbd_hz: { [m]: v } });
@@ -397,7 +410,37 @@ function learnChart(op) {
       hzCell.append(hz, document.createTextNode(' Hz'));
     } else hzCell.textContent = '—';
     // Strobe frequency comes before Length (Astra, 2026-11-30: "add the additional column before the duration column").
-    tr.append(el('td', 'n', String(n)), el('td', 'name', nameOf(m)), kind, hzCell, len, on, tests);
+    // Type, colour and pattern (light-hive-server 1.57.0; Astra, 2026-11-30: "differentiate between which things are
+    // happening during when you're filling a bar and which things are a skill check and which things are an action item";
+    // "change the color too from a drop down ... choose if it's strobe or state or sparkle ... pick it from a color wheel").
+    const typeCell = el('td', 'type', c && TYPES[c.type] ? TYPES[c.type] : '—');
+    let colourCell = kind, patternCell = el('td', 'pattern', '—');
+    if (c && c.color !== undefined && c.kind !== 'blocks' && m !== 'perk') {
+      colourCell = el('td', 'kind');
+      const sel = el('select'); sel.setAttribute('aria-label', nameOf(m) + ' color');
+      for (const [v, label] of COLOURS) { const o = el('option', null, label); o.value = v; sel.append(o); }
+      const custom = el('option', null, 'Picked color'); custom.value = 'custom'; sel.append(custom);
+      const none = el('option', null, 'None (off)'); none.value = 'none'; sel.append(none);
+      const wheel = el('input'); wheel.type = 'color'; wheel.className = 'wheel'; wheel.setAttribute('aria-label', nameOf(m) + ': pick a color');
+      const hexOf = (v) => (COLOURS.find((x) => x[0] === v) || [, , /^#[0-9a-f]{6}$/.test(v) ? v : '#ff0000'])[2];
+      const now = String(c.color || 'none');
+      sel.value = /^#/.test(now) ? 'custom' : COLOURS.some((x) => x[0] === now) ? now : 'none';
+      wheel.value = hexOf(now);
+      const save = async (v) => { const r = await ask('/sync', { dbd_kinds: { [m]: v } }); said(r && r.ok ? nameOf(m) + ': ' + (sel.selectedOptions[0] ? sel.selectedOptions[0].textContent : v) + '.' : offline()); };
+      sel.addEventListener('change', () => { if (sel.value === 'custom') { wheel.click(); return; } wheel.value = hexOf(sel.value); save(sel.value); });
+      wheel.addEventListener('change', () => { sel.value = 'custom'; save(wheel.value.toLowerCase()); });
+      colourCell.append(wheel, sel);
+      if (c.type === 'fill') patternCell.textContent = 'Fills up';
+      else {
+        const pat = el('select'); pat.setAttribute('aria-label', nameOf(m) + ' pattern');
+        for (const [v, label] of PATTERNS) { const o = el('option', null, label); o.value = v; pat.append(o); }
+        pat.value = c.pattern === 'state' ? 'solid' : PATTERNS.some((x) => x[0] === c.pattern) ? c.pattern : 'strobe';
+        pat.addEventListener('change', async () => { const r = await ask('/sync', { dbd_patterns: { [m]: pat.value } }); said(r && r.ok ? nameOf(m) + ': ' + pat.selectedOptions[0].textContent + '.' : offline()); });
+        patternCell.replaceChildren(pat);
+      }
+    }
+    if (c && c.type === 'fill') tr.classList.add('fill-row');
+    tr.append(el('td', 'n', String(n)), el('td', 'name', nameOf(m)), typeCell, colourCell, patternCell, hzCell, len, on, tests);
     rows.append(tr);
   }
   $('chart').hidden = !n;
