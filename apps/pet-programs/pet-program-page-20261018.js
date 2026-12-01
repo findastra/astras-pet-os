@@ -374,9 +374,21 @@
       }
       running = now; updates = ups; installed = have; kinds = kind; watchLink = to;
       paint();
+      openWithPage();
     };
     script.onerror = function () { script.remove(); running = {}; installed = {}; watchLink = null; paint(); };
     document.head.appendChild(script);
+  }
+  // Programs the pet opens with its page (Astra, 2026-11-30: "make sure the ableton is starting when drum dog opens"):
+  // once per page load, as soon as program-watch answers, each marked light that is not running asks to open, like a
+  // press. Closing the program later is hers; it opens again only when the page is opened again.
+  var openedWithPage = false;
+  function openWithPage() {
+    if (openedWithPage || !askHere || !watchLink) return;
+    openedWithPage = true;
+    Array.prototype.forEach.call(document.querySelectorAll('button.light.onoff[data-opens-with-page]'), function (b) {
+      if (!seen(b) && !b.dataset.planned) ask(b, 'open', 'Opening ' + b.dataset.name + ' with this page…');
+    });
   }
   if (document.querySelector('button.light[data-unseen]') && watchHere) {
     watching = true;

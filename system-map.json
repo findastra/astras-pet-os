@@ -205,15 +205,15 @@
       "start_closed": true
     },
     {
-      "id": "use-my-apc64-tool",
-      "name": "use-my-apc64-tool",
+      "id": "preview-my-apc64-tool",
+      "name": "preview-my-apc64-tool",
       "type": "tool",
       "of": "drum-dog",
       "state": "now",
       "layer": 6,
       "category": "Tool",
       "version": "v1.0",
-      "label": "bass-biscuits-v1.0-use-my-apc64-tool-v1.0",
+      "label": "bass-biscuits-v1.0-preview-my-apc64-tool-v1.0",
       "url": "https://findastra.github.io/astras-pet-os/apps/drum-dog-apc64-deck-20261102.html",
       "job": "Your APC64 on the page. Tap a pad to play the kit you picked, tap a button to see what it does.",
       "does": "Play your APC64: tap pads for drums, tap buttons to learn them, or hit the real pads.",
@@ -390,7 +390,7 @@
       "version": "v1.0",
       "label": "bass-biscuits-v1.0-apc64-drum-kit-tool-v1.0",
       "url": "https://findastra.github.io/astras-pet-os/apps/drum-dog-apc64-drum-kits-20261102.html",
-      "job": "All your drum kits: seven ready-made, plus your own. Pick the kit the APC64 plays, change a pad, add your own sounds.",
+      "job": "All your drum kits: nine ready-made (two of weird digital sounds), plus your own. Pick the kit the APC64 plays, change a pad, add your own sounds.",
       "does": "All your drum kits: pick the one the APC64 deck plays, change pads, add your own sounds.",
       "embed": "https://findastra.github.io/astras-pet-os/apps/drum-dog-apc64-drum-kits-20261102.html",
       "frame": "wide",
@@ -8126,7 +8126,7 @@
       "why": "Installed with Live; the APC64 does not need it."
     },
     {
-      "from": "use-my-apc64-tool",
+      "from": "preview-my-apc64-tool",
       "to": "web-browser",
       "carries": "runs-on",
       "state": "now",
@@ -8150,8 +8150,9 @@
       "from": "drum-dog",
       "to": "ableton-live",
       "carries": "manages",
-      "state": "planned",
-      "why": "Drum Dog’s job: Ableton Live connections are planned."
+      "state": "now",
+      "opens_with_page": true,
+      "why": "Drum Dog opens Ableton Live with its page, and its Ableton add-on (drum_dog) loads Bass & Biscuits' kits on the real APC64 (Astra, 2026-11-30: \"make sure the ableton is starting when drum dog opens\")."
     },
     {
       "from": "drum-dog",

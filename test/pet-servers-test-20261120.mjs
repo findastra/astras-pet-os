@@ -111,3 +111,21 @@ test("Light Hive's server (2026-11-28): the star starts it at sign-in from its i
   assert.match(star, /HoldsTheLights=\{"rgbee"\}/);
   assert.ok(star.includes('&&!HoldsLights(e.Repo);'), 'Adoptable() leaves a server that holds the lights alone');
 });
+
+test("Discord Tower's server (2026-11-30) runs Damsel's presence controls and the three presences: one star entry, never taken over", () => {
+  const pet = (repo) => [...pets.pets, ...pets.pipeline].find((p) => p.repo === repo);
+  const tower = pet('discord-tower');
+  // Astra, 2026-11-30: "Yes, Discord Tower". A module in the pet's own folder (findastra/discord-tower#10).
+  assert.equal(tower.server, 'discord-tower-server-20261130.mjs');
+  assert.equal(tower.host, 'windows-pc');
+  assert.ok(star.includes('ServerIn("discord-tower",Path.Combine(parent,"discord-tower"),null)'), 'from the pet\'s own folder, and not at all without the line');
+  assert.match(star, /AlsoAtSignIn=\{[^}]*"discord-tower"/);
+  // The three presences no longer start one by one, and they are no longer helpers of their own.
+  for (const old of ['openai-discord-presence', 'anthropic-discord-presence', 'ableton-live-discord-presence']) {
+    assert.ok(!star.includes(`"${old}"`), `the star no longer names ${old}`);
+    assert.ok(!(old in (pets.helpers || {})), `${old} is not a helper of its own`);
+  }
+  assert.ok(!star.includes('launch.js') && !star.includes('launch-20261102.js'), 'no presence launcher is started');
+  // It holds her Discord cards: stopping it to take it over would clear all three from her profile.
+  assert.match(star, /NeverAdopted=\{"desktop-commander","discord-tower"\}/);
+});
