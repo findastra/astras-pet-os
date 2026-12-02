@@ -137,3 +137,10 @@ The items are the pet programs in `pet-programs.json` by number: 86 of them, num
 - The template check on The Farm's page found no differences. The page fits at 390, 768 and 1024 px in the browser pane.
 - The ledger passed `assertPublic` after `redactData`. No private details are in any file of this PR.
 - No maker-checker review yet: the round card is one assistant's reading.
+- **Receipt, 2026-12-01 23:40 (America/Denver):** received by Claude Opus 5.5 (`claude-opus-5-5`) in the fresh chat "The
+  Farm's join and the pet servers", started from Flash Audit A. Read: this card and the A72 sheet at #515's head
+  `87604011` (`claude/card-372-handoff-20261201`, now this chat's branch), with `main` at `d5685646` and no uncommitted
+  work in her hub folder. Accepted scope: The Farm's join (A72 rows 9 to 11 and 13: the Flash Audit helper with its
+  walk, pet moods, pet chat written again in Node, and Live Sync, in one `the-farm-server-20261120.mjs`), this card's
+  status line and the A72 sheet, then Chat Stack (row 17) once her chat-rat folder leaves Codex's branch. Next action:
+  ask Astra to merge #515 and "Start The Farm's join next?"; nothing is built before her yes.
