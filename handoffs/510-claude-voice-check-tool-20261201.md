@@ -1,4 +1,4 @@
-status: open (waiting on Astra: her real-voice Test, the Seiren routing yes or no, merging #510 and voicemeeter-bug#19)
+status: taken by claude (next voice-check chat, 2026-12-01; waiting on Astra: her real-voice Test, the Seiren routing yes or no, merging #510 and voicemeeter-bug#19)
 for: claude (the next Voicemeeter Bug / Audio Rescue chat)
 from: Claude Code (Opus 5.5), "voice meter bug" chat, 2026-12-01, handed off at a context check
 needs: AGENTS.md, findastra/voicemeeter-bug AGENTS.md (listen and keep nothing), changes/voice-check-tool-20261201.md, this card
@@ -12,7 +12,7 @@ The tool is built and in review. What is left: her test on her real voice, tunin
 (only on her yes), and the merges.
 
 ## Ownership and state
-State: READY_FOR_REVIEW
+State: IN_PROGRESS (taken 2026-12-01 by the next Claude chat; see "Receipt and review")
 Implementer: the "voice meter bug" chat, released at handoff. The next Claude chat that records receipt below takes
 these files: `apps/voicemeeter-bug-voice-check-tool-20261201.html`, `apps/voicemeeter-bug-voice-check-tool-20261201.js`,
 `test/voice-check-tool-test-20261201.mjs`, the `voice-check-tool` node in `system-map.json`, the `mic` lines in
@@ -96,4 +96,13 @@ Reviewer: unassigned. Next action: Astra runs Test on her real voice, then tune 
 While #510 is open, record receipt, review findings and fixes in this card on the PR branch.
 
 ## Receipt and review
-Pending.
+- **Received 2026-12-01 23:30 (America/Denver)** by the next Claude Code chat (Opus 5.5, `claude-opus-5-5`), started from
+  the "voice meter bug" chat at Astra's request. Read: this card at `525bcd82`, the branch's commits `2c06cd5f` and
+  `4b5171db`, and PR #510 (CodeQL green on `525bcd82`). voicemeeter-bug#19 is at `e0cdce3`, CLEAN.
+- **Accepted scope:** the files listed under "Ownership and state", this card and voicemeeter-bug#19's four files.
+  State: IN_PROGRESS, taken by this chat. Next action: merge main into the branch (#509 merged first, so this PR takes
+  main's generated files, rebuilds and re-runs the tests), then Astra's real-voice Test, the routing answer and the
+  merges.
+- The old worktree under Temp was clean and identical to `525bcd82`. It was removed, and a new worktree was made from
+  the pushed branch outside Temp. Nothing was lost.
+- Review: pending. Findings and fixes go here.
