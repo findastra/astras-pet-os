@@ -36,16 +36,26 @@ Implementer: this Claude chat. Reviewer: unassigned (Astra reviews merges).
 - Also merged: hub #512 (`docs/developer-workflow-20261201.md`), token-canopy#6 and #7 (Token Toucan's context meter,
   installed for every chat at user scope; the usage report from #4 with its Windows test fixed), ai-doghouse#13 and #14
   (progress; privacy findings K1, K2; File Master's disk findings D7, D11-D15). Checks: 1 of 13 pass.
-- P2 prepared, not run: File Master's plan `file-master\reports\leftover-copies-20261201\leftover-copies-plan-20261201.csv`
-  on Astra's PC (group A 837 rows / 50.5 GB safe; B 28 rows / 51.2 GB check first; C left alone). Waits on her OK.
+- P2 (Astra's OK in chat, 2026-12-01: "Yes, dry run first"), File Master's plan
+  `file-master\reports\leftover-copies-20261201\leftover-copies-plan-20261201.csv` on her PC:
+  - Row 1: the file-master folder is on main. Its old uncommitted edits were an October 14 Claude chat's folder-icon
+    tools, never pushed; they are on GitHub as `rescue/folder-icon-matcher-20261014` (plus a local stash), and the
+    leftover partner copy and bundle moved to the holding folder (`undo-row-1-20261201-233115.jsonl`).
+  - Group A: re-checked for changes since the plan (row 915, `C:\c`, held back: something wrote to it at 23:31, finding
+    D17), dry run clean (832 of 832), then applied at 23:40: 829 rows moved into
+    `C:\_file-master-holding\leftover-copies-20261201` (50.4 GB) with the undo log `undo-20261201-234054.jsonl`;
+    131 worktrees re-linked so undo works. Row 127 was in use by git, rows 506 and 670 have paths too long to move.
+    Rows 169-171 pruned three stale worktree records.
+  - Moving on the same drive frees nothing yet: the space comes back when Astra empties the holding folder (D13).
 - Astra's decisions are on one deck (2026-12-01, privacy first). Answers go into the triage record and the cards.
 
 ## Next (for whichever chat picks this up)
 
 1. Read the list's page (Plan tab) and the triage record; don't redo anything marked done there.
 2. When Astra answers the deck: record each answer, then act (the privacy PRs first, K1).
-3. P2 after her OK: File Master's row 1 (save Codex's uncommitted file-master edits to a rescue branch, switch that
-   folder to main), then group A with its undo log; group B row by row (push rescue/ branches first).
+3. P2: group B row by row, after her OK per row (push rescue/ branches first). Rows 127, 506, 670 and 915 can go in a
+   later run. Emptying the holding folder and the Recycle Bin is Astra's own step (D13); after it, plan row 941 prunes
+   the quarantined worktrees' records.
 4. P1 leftovers: the "Still to merge, after one more step" and "Needs a rebase" lists in the triage record.
 5. P3, then P4, then P5 in the list's order. P5 changes the assistants' own rules: claim AGENTS.md, CLAUDE.md,
    skills/* and the lunas-log global rules on this card before editing them.
