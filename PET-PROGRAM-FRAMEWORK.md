@@ -262,7 +262,7 @@ but to a developer a module is a file of code (every `.mjs` script in this repo 
    Awake always shows its own drawing, the `blink` mood frame with its two yellow twinkles (Astra, 2026-11-03, Flash
    Audit deck, answer 1: A), in this panel and in the cyberhome; nothing blinks (2026-10-24: "just want to see it
    static"). The Model Pet Program's awake drawing has open eyes; a real pet's keeps its own until Astra OKs new art.
-8. **`<pet>-clicker-training`** (beside the emotions): what clicking the desktop pet does. **One and two clicks are the
+8. **`<pet>-clicker-training`** (under the session notes, beside the R W X panel; Astra, 2026-10-24: "put this section over here"): what clicking the desktop pet does. **One and two clicks are the
    same for every pet; from three clicks on, each can be assigned a tool** (Astra, 2026-10-18, which matches Flash Audit
    A41). One click: show the current reminder in a dialog box, a blurb like BSOD's (that dialog is not built yet). Two
    clicks: open or close the pet program, its page above. Three clicks or more: a tool of the pet program, one per
