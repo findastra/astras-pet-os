@@ -1,4 +1,4 @@
-status: merged with Astra's OK in chat (2026-11-08: "Yes, merge both"); steps 2 and 3 below wait on her PC
+status: done (closed 2026-12-01 in the agent workflow cleanup, card 511: merged as #309 and #316 on 2026-11-09)
 for: any
 from: Claude Opus 5.5 (claude-opus-5-5), 2026-11-08, a side chat of the "PC Master Race" chat
 needs: nothing to merge; Startup Star rebuilt and restarted on Astra's PC

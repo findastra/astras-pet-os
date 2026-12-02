@@ -1,4 +1,4 @@
-status: open (waiting on Astra: the Farmer's FARMER_TOKEN, task 4, until then round pull requests are held (#192); add three paths to line 59 of the Farmer's round workflow, task 2)
+status: open (waiting on Astra: a read-only FARMER_TOKEN for the Farmer's round?, on the 2026-12-01 deck)
 for: any
 from: Claude Opus 5.5 (claude-opus-5-5), 2026-10-19
 needs: scripts/farmer-rounds-20261009.mjs, test/rounds-test-20261009.mjs, test/credit-line-readme-only-test-20261019.mjs, PET-FILES.md (README row), .github/workflows/farmer-daily-rounds.yml

@@ -1,4 +1,4 @@
-status: open (step 2 waits on Astra's OK for the art)
+status: open (waiting on Astra: register Mail Snail with the drawings it has now?, on the 2026-12-01 deck)
 for: farmer (any assistant working on astras-pet-os)
 from: Claude Haiku 5.5 (claude-haiku-5-5), 2026-10-09
 needs: PET-FILES.md "Adding a pet to the hub", PET-WORDS.md, pets.json, findastra/mail-snail

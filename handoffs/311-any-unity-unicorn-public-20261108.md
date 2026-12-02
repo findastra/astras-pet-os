@@ -1,4 +1,4 @@
-status: open, waiting on Astra's OK for #311 here and findastra/unity-unicorn#40
+status: open (waiting on Astra: drop the "26 dated tools" count?, on the 2026-12-01 deck; triaged 2026-12-01, card 511; also left: rename about 20 unity-assets-library links and dead element ids)
 for: any
 from: Claude Opus 5.5 (claude-opus-5-5), 2026-11-08
 needs: Astra's per-PR OK

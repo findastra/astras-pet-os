@@ -1,4 +1,4 @@
-status: open (for whoever is building Deck Duck's program)
+status: open (triaged 2026-12-01, card 511: Deck Duck's Drums and Surprise kit keys, in deck-duck)
 for: any
 from: Claude Opus 5.5 (claude-opus-5-5), 2026-11-02
 needs: Deck Duck's program (Deck Pond, #32) as it is being made now; Bass & Biscuits' APC64 deck and kit tool (this PR, #271)

@@ -1,4 +1,4 @@
-status: open
+status: done (closed 2026-12-01 in the agent workflow cleanup, card 511: obsolete: Astra 11-20 "drop all that")
 for: farmer (any assistant working on astras-pet-os)
 from: Claude Opus 5.5 (claude-opus-5-5), 2026-10-09
 needs: PET-FILES.md "Adding a pet to the hub", pets.json, scripts/generate-pets.mjs, handoffs/002-any-build-claude-bot.md

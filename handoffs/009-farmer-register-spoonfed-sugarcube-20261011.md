@@ -1,4 +1,4 @@
-status: open (waiting on Astra: approval for one paid nine-mood Sugarcube sheet)
+status: open (waiting on Astra: register Spoonfed Sugarcube with the drawings it has now?, on the 2026-12-01 deck)
 for: farmer
 from: OpenAI Codex (GPT-6), 2026-10-11
 needs: PET-FILES.md, PET-WORDS.md, pets.json, Spoonfed pet.json

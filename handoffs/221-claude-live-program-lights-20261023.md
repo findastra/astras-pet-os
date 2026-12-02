@@ -1,4 +1,4 @@
-status: open (waiting on Astra: OK to merge benchmark-rock#3, kernel-grove#7, then #221)
+status: done (closed 2026-12-01 in the agent workflow cleanup, card 511: merged as #221 and kernel-grove#7 on 2026-10-24; benchmark-rock#3 closed)
 for: claude
 from: Claude Opus 5.5 (claude-opus-5-5), 2026-10-23
 needs: findastra/kernel-grove#6, this card's pull request #221, the Inference Iguana chat's tool move

@@ -1,4 +1,4 @@
-status: open (merged with #158 and #159 on Astra’s OK, 2026-10-20; waiting on Astra: the three decisions in the slides, and whether astras-pet-os should be private)
+status: open (waiting on Astra: should Flash Audit A10, A48 and A59 run click-check?, on the 2026-12-01 deck)
 for: any
 from: Claude Opus 5.5 (claude-opus-5-5), 2026-10-19
 needs: scripts/click-check-20261019.mjs, test/click-check-test-20261019.mjs, skills/new-pet-or-tool (decision row), ASTRAS_PET_OS.md (the Browser Bat line), PET-PROGRAM-FRAMEWORK.md (section 8)

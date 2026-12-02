@@ -1,3 +1,4 @@
+status: done (closed 2026-12-01 in the agent workflow cleanup, card 511: merged as #305 on 2026-11-08)
 # 305 · One crash watch at sign-in (for Astra)
 
 Claude Opus 5.5 (`claude-opus-5-5`), 2026-11-08. Status: **done** (merged and rebuilt on the PC, 2026-11-08).

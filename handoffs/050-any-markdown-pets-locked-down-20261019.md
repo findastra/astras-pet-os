@@ -1,4 +1,4 @@
-status: open (waiting on Astra: merge this pull request; then a Windows test on a locked-down computer)
+status: open (waiting on Astra: publish v0.4.0-beta after one fresh-zip install?, on the 2026-12-01 deck)
 for: any (Codex: read "For Codex")
 from: Claude Opus 5.5 (claude-opus-5-5), 2026-10-19
 needs: INSTALL.md ("On a locked-down computer"), markdown-pets/README.md, scripts/markdown-pets-20261019.mjs, installer/install-astras-pet-os-20261014.ps1, scripts/installer-zip-20261018.mjs, test/markdown-pets-test-20261019.mjs

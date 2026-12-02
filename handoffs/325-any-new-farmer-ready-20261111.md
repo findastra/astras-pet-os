@@ -1,4 +1,4 @@
-status: open (waiting on Astra: the merge OK, then the v0.4.0-beta release)
+status: open (waiting on Astra: cut v0.4.0-beta?, on the 2026-12-01 deck)
 for: any
 from: Claude Opus 5.5 (claude-opus-5-5), 2026-11-11
 needs: changes/new-farmer-ready-20261111.md, MAKE-IT-YOURS.md section 5, INSTALL.md, scripts/installer-zip-20261018.mjs

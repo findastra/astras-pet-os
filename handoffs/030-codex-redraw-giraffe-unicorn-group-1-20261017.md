@@ -1,4 +1,4 @@
-status: open
+status: done (closed 2026-12-01 in the agent workflow cleanup, card 511: obsolete: the pet art was redrawn since, #370 and #464)
 for: codex
 from: Claude Opus 5.5 (claude-opus-5-5), 2026-10-17
 needs: docs/pet-art-redesign-20261017.md, desktop-art/*/prompt-20261011.md (the prompt format), PET-FILES.md ("Making or redoing a pet's art"), handoffs/018-any-curious-faces-and-hummy-beak-20261017.md

@@ -1,4 +1,4 @@
-status: open (Astra said yes to all three on 2026-10-12: create the repo, generate the art, keep the look)
+status: open (waiting on Astra: what Pole Puff does, on the 2026-12-01 deck)
 for: any
 from: Claude Opus 5.5 (claude-opus-5-5), 2026-10-12
 needs: AGENTS.md "Before any work" list, ASTRAS_PET_OS.md, docs/migration/PLAN.md (Seeded pets), PET-FILES.md, pets.json `seeds`, drafts/pole-puff/

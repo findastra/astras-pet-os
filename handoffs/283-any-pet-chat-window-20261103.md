@@ -1,4 +1,4 @@
-status: the window is #283; the helper is #285 (card 285); both wait for Astra's merge OK, after #276, #278 and #279
+status: done (closed 2026-12-01 in the agent workflow cleanup, card 511: merged as #283 on 2026-11-07; the helper's rest is card 285)
 for: any
 from: Claude Opus 5.5 (claude-opus-5-5), 2026-11-03, the "Friendly Farmer" chat
 needs: cards 279 and 061 (the pet chat in the page, on `claude/pet-chat-in-page-20261020`, #172), card 054 (task 4)

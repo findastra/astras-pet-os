@@ -1,4 +1,4 @@
-status: open (waiting on Astra: merge this card's pull request, #200, and github-goldfish#25; two clicks of hers, below)
+status: done (closed 2026-12-01 in the agent workflow cleanup, card 511: merged as #198, #200 and github-goldfish#25 on 2026-10-22)
 for: any
 from: Claude Opus 5.5 (claude-opus-5-5), 2026-10-21
 needs: pets.json (the Friendly Farmer's entry), scripts/farmer-profile-20261009.mjs, apps/github-goldfish-20261008.html, card 068

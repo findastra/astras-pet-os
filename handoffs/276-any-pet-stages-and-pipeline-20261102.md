@@ -1,4 +1,4 @@
-status: waiting for Astra's merge OK (#276 here)
+status: open (triaged 2026-12-01, card 511: pet.json status still seed or roadmap in 7 repos; branch design/yubikey-spend-approval-20261102 uses old ids)
 for: any
 from: Claude Opus 5.5 (claude-opus-5-5), 2026-11-02, the "Friendly Farmer" chat
 needs: nothing

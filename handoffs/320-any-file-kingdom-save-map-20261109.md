@@ -1,4 +1,4 @@
-status: open (waiting on Astra: two Everything settings, in its Tools > Options)
+status: open (waiting on Astra: the Everything Service settings; triaged 2026-12-01, card 511; also left: rename old labels to file-kingdom-v1.0-*, fit-check and click-check)
 for: any
 from: Claude Opus 5.5 (`claude-opus-5-5`), 2026-11-09
 needs: changes/file-kingdom-save-map-20261109.md, pull request 320, findastra/file-master pull request 13 and its card 013

@@ -1,4 +1,4 @@
-status: open (waiting on Astra: OK to merge `claude/map-card-program-page-20261019`; pet.json `entry` or a field of its own (task 1); tasks 3 and 4 to do)
+status: open (waiting on Astra: keep the pet.json homepage field closed, or reopen and merge #143 first?, on the 2026-12-01 deck)
 for: any
 from: Claude Opus 5.5 (claude-opus-5-5), 2026-10-18
 needs: PET-PROGRAM-FRAMEWORK.md (section 3), docs/images/pet-program-page-sketch-20261018.webp, scripts/pet-program-pages-20261018.mjs, test/pet-program-pages-test-20261018.mjs

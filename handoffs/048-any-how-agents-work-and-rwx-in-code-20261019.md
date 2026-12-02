@@ -1,4 +1,4 @@
-status: open (waiting on Astra: merge the R W X panel pull request, branch claude/rwx-panel-20261019; then task 3)
+status: open (triaged 2026-12-01, card 511: Mommy's Helper Bot and Press Plai's help bot as Fairy Court native programs on the map)
 for: any
 from: Claude Opus 5.5 (claude-opus-5-5), 2026-10-19
 needs: AGENTS.md ("How the agents work"), skills/dev-mindset, skills/new-pet-or-tool, PROTECTION-RINGS.md, system-map.json (`access`), scripts/system-map-template-20261012.html, PR #104, PR #106, PR #111
