@@ -1423,6 +1423,24 @@
       "job": "A tool of Audio Rescue (Astra, 2026-11-08): Voicemeeter Bug compares the loudness Voicemeeter sends to each selected output with what Windows’ meter shows arriving. When sound keeps going out without arriving it writes a ROBOTIC notice and marks Fix audio now in his menu; tell first, it never restarts audio on its own yet. Merged (voicemeeter-bug PR #13) and running on Astra’s PC. Not yet proven: on 2026-11-08 a real robotic episode happened past Windows’ meter, which stayed equal to Voicemeeter’s."
     },
     {
+      "id": "voice-check-tool",
+      "name": "voice-check-tool",
+      "type": "tool",
+      "of": "audio-rescue",
+      "state": "now",
+      "layer": 6,
+      "category": "Tool",
+      "version": "v1.0",
+      "label": "audio-rescue-v1.0-voice-check-tool-v1.0",
+      "url": "https://findastra.github.io/astras-pet-os/apps/voicemeeter-bug-voice-check-tool-20261201.html",
+      "job": "A tool of Audio Rescue (Astra, 2026-12-01: \"I want to click test and then get a response, okay or not okay, like as I'm talking\"): click Test, stay quiet 3 seconds, then talk; sixteen voice-engineering checks turn ok, close or not ok live, each with its number and what to do: loud enough, no clipping, steady volume, quiet room, voice above the noise, hiss or static, low rumble, electrical hum, crackles or dropouts, a gate chopping words, echo, bass (boomy or thin), middle (muddy, boxy or nasal), detail (muffled or too sharp), harsh s sounds and mic pops. Listen to can pick the Seiren itself or Voicemeeter Out B1 (what apps set to Voicemeeter hear). It hears the microphone in the page only while a test runs and keeps nothing: no sound is recorded, saved or sent.",
+      "does": "Listens while you talk and ticks off sixteen voice checks (level, noise, hum, echo, boomy, muffled, hissy s, pops...) as ok or not ok, with what to fix.",
+      "embed": "https://findastra.github.io/astras-pet-os/apps/voicemeeter-bug-voice-check-tool-20261201.html",
+      "in_pill": true,
+      "frame": "wide",
+      "mic": true
+    },
+    {
       "id": "voicemeeter",
       "name": "Voicemeeter",
       "type": "program",
@@ -8967,6 +8985,20 @@
       "carries": "opens",
       "state": "now",
       "why": "The Bug runs this tool; its ON/OFF switch is in the Bug’s menu (Astra, 2026-10-18)."
+    },
+    {
+      "from": "razer-seiren-v3-chroma",
+      "to": "voice-check-tool",
+      "carries": "audio",
+      "state": "now",
+      "why": "Listen to: the Seiren. The voice check hears the mic straight from the page, only while a test runs, and keeps nothing: no sound is recorded, saved or sent. The browser asks before it hears any mic (Astra asked for the tool, 2026-12-01)."
+    },
+    {
+      "from": "voicemeeter",
+      "to": "voice-check-tool",
+      "carries": "audio",
+      "state": "now",
+      "why": "Listen to: Voicemeeter Out B1, what apps set to Voicemeeter hear. Only while a test runs, and nothing is kept."
     },
     {
       "from": "audio-rescue",
