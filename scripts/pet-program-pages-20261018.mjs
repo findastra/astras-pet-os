@@ -79,7 +79,7 @@ export const SYSTEM_MAP_LABEL = 'system-map-panel';
 // in <head> before anything is drawn, so the editorial status panel never flashes there: it shows only on a working
 // copy (Astra, 2026-11-02).
 export const LIVE_CHECK = '<script src="../live-site-20261102.js"></script>';
-export const PANELS = ['editorial-status-panel', 'cyberhome-panel', 'quick-summary-panel', 'system-map-panel', 'intelligence-levels-panel', 'L1-control-panel', 'L2-control-panel', 'L3-control-panel', 'L4-control-panel', 'rwx-panel', 'session-notes-panel', 'emotions-panel', 'clicker-training-panel', 'friends-list-panel', 'unified-footer-panel', 'chat-panel'];
+export const PANELS = ['editorial-status-panel', 'cyberhome-panel', 'quick-summary-panel', 'system-map-panel', 'intelligence-levels-panel', 'L1-control-panel', 'L2-control-panel', 'L3-control-panel', 'L4-control-panel', 'rwx-panel', 'session-notes-panel', 'clicker-training-panel', 'emotions-panel', 'friends-list-panel', 'unified-footer-panel', 'chat-panel'];
 
 const MOODS = ['idle', 'blink', 'happy', 'curious', 'worried', 'sad', 'sick', 'alarmed', 'sleep'];
 // The faces every picture of a pet carries, idle first and shown (Astra, 2026-11-14: "I want all of the pets everywhere
@@ -1370,8 +1370,8 @@ ${CYBERHOMES[d.repo] ? `<link rel="stylesheet" href="${CYBERHOMES[d.repo].css}">
 ${editorial}
 <header class="top">${cyberhome}${title}${systemMap}</header>
 ${levels}
-<div class="side-by-side">${rwx}${notes}</div>
-<div class="pair">${emotions}${clicker}</div>
+<div class="side-by-side">${rwx}<div class="notes-column">${notes}${clicker}</div></div>
+${emotions}
 ${related}
 ${footer}
 </main>
