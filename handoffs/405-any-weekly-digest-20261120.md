@@ -18,7 +18,7 @@ as pull requests only. The site itself is built in another chat (findastra/finda
 State: READY_FOR_REVIEW
 Implementer: Claude Opus 5.5, a registration chat; writable files: the ones listed below; ownership: released
 Reviewer: unassigned; next action: Astra's OK on the trick's name (step 2); #405 and portfolio-puffer#15 were rebuilt
-and merged as #PRNUM and portfolio-puffer#17 on 2026-12-02
+and merged as #532 and portfolio-puffer#17 on 2026-12-02
 
 ## What I did
 
@@ -47,7 +47,7 @@ and merged as #PRNUM and portfolio-puffer#17 on 2026-12-02
 - **Not rebuilt:** the Farmer's desk (`apps/astras-pet-os-20261008.html`, from `scripts/build-interfaces-20261008.mjs`,
   which `npm run build` does not run) still holds Puffer's old job, like other recent pets.json changes it is behind on.
 - **Rebuild, 2026-12-02** (Claude Opus 5.5, card 511 P1, agent workflow fixes): #405 conflicted with `main`, so it was
-  rebuilt on a new branch, `claude/weekly-digest-rebuilt-20261202`, as pull request #PRNUM; #405 is closed. What
+  rebuilt on a new branch, `claude/weekly-digest-rebuilt-20261202`, as pull request #532; #405 is closed. What
   differs from #405:
   - Step 1 below is done for the hub: findastra.github.io#210 merged on 2026-11-21, and
     https://findastra.github.io/weekly-digest/ opens signed out (HTTP 200 on 2026-12-02), so the `weekly-digest` node
@@ -65,7 +65,7 @@ and merged as #PRNUM and portfolio-puffer#17 on 2026-12-02
 
 ## Not done / next
 
-1. Done 2026-12-02: the site is live, the `weekly-digest` node and its link are `now` (#PRNUM), and
+1. Done 2026-12-02: the site is live, the `weekly-digest` node and its link are `now` (#532), and
    portfolio-puffer#17 dropped `status: planned`. The trick's node waits on step 2.
 2. Astra: OK the trick's name `weekly-digest-edition`, or give hers. "Weekly Digest" is her name. Then add the trick
    node from #405 (commit b16be955) under the name she gives, and name it in the Weekly Digest node's job and link.
@@ -81,7 +81,7 @@ and merged as #PRNUM and portfolio-puffer#17 on 2026-12-02
 ## Done when
 
 #405 and portfolio-puffer#15 are merged with Astra's OK, the site is live, and its states say `now` (done 2026-12-02, as
-#PRNUM and portfolio-puffer#17), and the trick is on the map under the name Astra OKs.
+#532 and portfolio-puffer#17), and the trick is on the map under the name Astra OKs.
 
 ## Return
 
