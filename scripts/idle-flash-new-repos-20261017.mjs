@@ -3,7 +3,8 @@
 //
 // For every program in the hub's pet-programs.json whose repo is not on GitHub, and whose pet has
 // a real name (not a pet-program-#-icon-# placeholder), this creates the repo the same way the 41
-// seed and roadmap repos were started on 2026-10-14: public, topics astras-pet-os and pet-app,
+// seed and roadmap repos were started on 2026-10-14: public, topic astras-pet-os (they also got the pet-app topic,
+// retired on 2026-12-02 and never added again),
 // README, pet.json, AGENTS.md, CLAUDE.md and an MIT LICENSE, one commit "Start <repo>".
 // It looks on GitHub itself; the catalog's repo_exists field is not trusted.
 //
@@ -58,7 +59,7 @@ for (const p of catalog) {
     git('add', '-A');
     git('commit', '-q', '-m', `Start ${repo}\n\n${p.icon}'s pet program (#${p.number}, ${p.stage}). Started in the Idle Flash Audit at Astra's request (2026-10-17: a repo for every pet).\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`);
     gh('repo', 'create', `${OWNER}/${repo}`, VIS, '--description', description, '--source', dir, '--push');
-    gh('repo', 'edit', `${OWNER}/${repo}`, '--add-topic', 'astras-pet-os', '--add-topic', 'pet-app');
+    gh('repo', 'edit', `${OWNER}/${repo}`, '--add-topic', 'astras-pet-os');
     made.push({ repo, url: `https://github.com/${OWNER}/${repo}` });
     console.error(`created https://github.com/${OWNER}/${repo}`);
   } finally { rmSync(dir, { recursive: true, force: true }); }

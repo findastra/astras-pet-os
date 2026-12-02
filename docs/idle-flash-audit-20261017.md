@@ -47,9 +47,10 @@ the checks themselves take about an hour.
   on an art-only repo), and `pet.json` built from a decided registry entry.
 - README: the credit `*By Astra.*` (Astra, 2026-10-20, card 059; a retired credit line, card 033's or the one before it, is changed to it), a **Limits** section (from `INTELLIGENCE-LEVELS.md`), and **Run it**
   for unbuilt seed repos.
-- The `pet-app` topic on a public pet repo that the registry already lists.
+- Never the `pet-app` topic. It is retired (Astra, 2026-12-02, removed it from every repo after it came back), and A14
+  now flags a repo that carries it. Removing it is a GitHub setting, so it goes on the card, not a branch.
 - **A repo for every named pet that has none** (Astra, 2026-10-17). Same shape as the seed repos started on
-  2026-10-14: README, `pet.json`, `AGENTS.md`, `CLAUDE.md`, MIT `LICENSE`, topics `astras-pet-os` and `pet-app`, one
+  2026-10-14: README, `pet.json`, `AGENTS.md`, `CLAUDE.md`, MIT `LICENSE`, the topic `astras-pet-os`, one
   commit "Start <repo>". Public like the others; if the permission check will not create a public repo while Astra
   is away, start it private and put "make it public?" on its card. A pet with no name yet (`pet-program-#-icon-#`)
   waits for its name.

@@ -58,7 +58,7 @@ test('a whole round with renaming submissions leaves every name alone and report
   const r = clone();
   const github = {
     // Every pet repo is private since 2026-10-28 (Discord Damsel's became discord-tower), so here GitHub shows them all.
-    listRepos: async () => allPets(r).map((p) => ({ name: p.repo, private: false, topics: ['pet-app'], description: '' })),
+    listRepos: async () => allPets(r).map((p) => ({ name: p.repo, private: false, topics: ['astras-pet-os'], description: '' })),
     snapshot: async (repo) => ({ readable: true, files: ['pet.json'], petJson: { pet: 'X', job: 'Y', hub: { submit: { date: '2026-10-17', pet: `New ${repo.name}` } } } }),
   };
   const report = await runRound({ registry: r, status: {}, github, token: null, ownerToken: null, now: new Date('2026-10-17T13:00:00Z'), log: () => {}, only: [] });
@@ -72,7 +72,7 @@ test('a repo whose visibility changed on GitHub is named in the round\'s report,
   const r = clone();
   r.pets.find((p) => p.repo === 'data-dealer').visibility = 'private';
   const github = {
-    listRepos: async () => [{ name: 'data-dealer', private: false, topics: ['pet-app'], description: '' }],
+    listRepos: async () => [{ name: 'data-dealer', private: false, topics: ['astras-pet-os'], description: '' }],
     snapshot: async () => ({ readable: true, files: [] }),
   };
   const report = await runRound({ registry: r, status: {}, github, token: null, ownerToken: null, now: new Date('2026-10-17T13:00:00Z'), log: () => {}, only: [] });
