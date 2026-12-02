@@ -51,16 +51,42 @@ them again. Reviewer: unassigned (Astra reviews merges).
   - Moving on the same drive frees nothing yet: the space comes back when Astra empties the holding folder (D13).
 - Astra's decisions are on one deck (2026-12-01, privacy first). Answers go into the triage record and the cards.
 
+### 2026-12-02, the fresh agent workflow chat (with helpers working in parallel)
+
+- Card received (#517). The list is ai-doghouse#16: 66 findings, `--check` 3 of 15 pass (was 1 of 13); open PRs
+  older than 30 days 20 of 52 (was 41 of 74).
+- D17 fixed: the stray `C:\c` came from `git worktree add` in Git Bash with a `/c/...Astra's PetOS...` path (Git Bash
+  leaves paths with an apostrophe untranslated). Never-list line in `docs/developer-workflow-20261201.md` (#518;
+  #520 reworded it after it tripped the personal-path scan), `C:\c` moved by File Master (row 915, undo log
+  `undo-20261202-021800.jsonl`), check `stray-drive-folders`.
+- A11 new and fixed: hub pull requests now run `npm test` in GitHub Actions (#522; check `hub-tests-on-prs`).
+- K2 fixed: editorial-preview-tool 0.3.1 refuses other sites' requests (lunas-log#35, installed with
+  skill-install-tool; all 51 installed copies match their masters). K3 new (presence-control accepts Origin: null).
+- G6 new: the `pet-app` topic kept coming back because checks and docs still asked for it (the first chat's hub #519
+  and github-goldfish#37 fix it; they wait on Astra's merge OK there).
+- P1: the "still to merge" list is done and most of "needs a rebase": 22 PRs merged (20 of them rebuilt on main;
+  role-fairy#14 fixed in place, spoonfed#31 as it was), rgbee#8 and #280 closed as no longer needed, across the hub (#521, #523, #524), astras-gif-maker (#7 with a fix found by trying it, #8), role-fairy, spoonfed,
+  wifi-butterfly, mesh-moth, mine-mole, chat-rat, raspberry-berry, patch-cat, rift-rabbit, portfolio-puffer and
+  unity-unicorn. Details: the triage record's "Done on 2026-12-02".
+- Checked: D6 (nine folders still without git), D12 (the four "-restored" twins match their originals; maker
+  unknown), E1 (narrowed to orphans, still by command line). Record: `changes/agent-workflow-fixes-20261202.md`.
+- Mistake: #518 was merged after only part of the hub tests ran and left `main` red for about 25 minutes; the new
+  workflow (#522) now catches that.
+
 ## Next (for whichever chat picks this up)
 
 1. Read the list's page (Plan tab) and the triage record; don't redo anything marked done there.
-2. When Astra answers the deck: record each answer, then act (the privacy PRs first, K1).
-3. P2: group B row by row, after her OK per row (push rescue/ branches first). Rows 127, 506, 670 and 915 can go in a
-   later run. Emptying the holding folder and the Recycle Bin is Astra's own step (D13); after it, plan row 941 prunes
-   the quarantined worktrees' records.
-4. P1 leftovers: the "Still to merge, after one more step" and "Needs a rebase" lists in the triage record.
-5. P3, then P4, then P5 in the list's order. P5 changes the assistants' own rules: claim AGENTS.md, CLAUDE.md,
-   skills/* and the lunas-log global rules on this card before editing them.
+2. When Astra answers the decks (2026-12-01's, then 2026-12-02's): record each answer, then act (the privacy PRs
+   first, K1).
+3. Running on 2026-12-02 when this was written: helpers on #402 (split in three), #405, #406, #412, #434, the GIF
+   maker's tool box (old #218) and deck-duck's footer; Kernel Koala's false alarms (E6) and File Master's overcount
+   (D15); outstanding items by PR state (A4) and a local mode for the branch sweeper (D9, dry run only).
+4. P2: group B row by row, after her OK per row (push rescue/ branches first). Rows 127, 506 and 670 can go in a later
+   run. Emptying the holding folder and the Recycle Bin is Astra's own step (D13); after it, plan row 941 prunes the
+   quarantined worktrees' records.
+5. P3, then P4, then P5 in the list's order. E1's fix (the star records the process IDs it starts) needs a rebuild of
+   Startup Star on Astra's PC: do it when she is there. P5 changes the assistants' own rules: claim AGENTS.md,
+   CLAUDE.md, skills/* and the lunas-log global rules on this card before editing them.
 
 ## Done when
 
