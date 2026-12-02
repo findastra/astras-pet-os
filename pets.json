@@ -4167,6 +4167,11 @@
             "node": "rea",
             "how": "optional",
             "why": "Taking a program apart when a check needs it, through White Hat Lab's reverse-engineer-anything skill (white-hat-lab#12, 2026-11-20)."
+          },
+          {
+            "node": "shadowbroker",
+            "how": "optional",
+            "why": "Threat feeds and IP, domain and CVE lookups for what a port check finds (Astra, 2026-11-20). Not installed yet; Docker needed."
           }
         ]
       }
