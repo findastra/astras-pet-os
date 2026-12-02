@@ -932,6 +932,20 @@
       "job": "A trick of Iced Out Iceberg: run GitHub Goldfish's project-image-generator (by grant) over Astra's repos, rebuild the portfolio's project-images.js and art/projects/, and open a pull request for her. Done by hand so far, from the steps in findastra.github.io's AGENTS.md; not a skill in Puffer's repo yet."
     },
     {
+      "id": "weekly-digest",
+      "name": "Weekly Digest",
+      "type": "own-program",
+      "of": "program-14",
+      "state": "now",
+      "layer": 6,
+      "category": "Website",
+      "version": "v1.0",
+      "label": "iced-out-iceberg-v1.0-weekly-digest-v1.0",
+      "url": "https://findastra.github.io/weekly-digest/",
+      "job": "A native program of Iced Out Iceberg (Astra, 2026-11-20: \"I think this can be called the weekly digest, and its part of portfolio puffer. it showcases the things I worked on this week\"): a public website, findastra.github.io/weekly-digest/, with an edition each week of what Astra worked on: mostly the new things, then the most ingenious ones, then anything she asks for. An edition is a numbered list of about 10 items, each a picture with its link under it and a description, sometimes with numbered subsections, and it can be written for one reader (the first is for a friend who DJs in VRChat). It wears the Anthropic IPO guide's colors and lettering (navy with lavender, peach, mint and pink; Anton, Bungee and Space Mono) over AI Discord Presence's slowly spinning galaxies. weekly-digest/index.html shows the newest edition and ?edition=YYYYMMDD an older one; each edition is a data file, weekly-digest/editions/weekly-digest-YYYYMMDD.js, with its pictures in weekly-digest/pictures/. Built in findastra/findastra.github.io pull request 210, live since it merged on 2026-11-21. Each edition is made by a trick of Iced Out Iceberg, which joins the map once Astra OKs its name (card 405).",
+      "does": "What you worked on each week: about ten things, new ones first, each with a picture, a link and a description."
+    },
+    {
       "id": "cli-proxy-api-manager",
       "opens": "local:cli-proxy-api-manager",
       "name": "CLI Proxy API manager",
@@ -9550,6 +9564,13 @@
       "carries": "manages",
       "state": "planned",
       "why": "Card 019: read your LinkedIn profile from your own signed-in browser and propose each change for your OK. Not built."
+    },
+    {
+      "from": "portfolio-puffer",
+      "to": "weekly-digest",
+      "carries": "opens",
+      "state": "now",
+      "why": "Each week's edition comes to you as a pull request on findastra.github.io, made by a trick of Puffer's whose name waits on your OK (card 405). Live since findastra.github.io pull request 210 merged on 2026-11-21."
     },
     {
       "from": "fuzzboi-friend",
