@@ -21,4 +21,6 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 22
+      # The PetOS connector (mcp/) has its own packages; its tests run only where they are installed.
+      - run: npm ci --prefix mcp --no-audit --no-fund
       - run: npm test
