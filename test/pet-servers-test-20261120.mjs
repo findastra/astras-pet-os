@@ -100,8 +100,9 @@ test("Light Hive's server (2026-11-28): the star starts it at sign-in from its i
   const pet = (repo) => [...pets.pets, ...pets.pipeline].find((p) => p.repo === repo);
   const rgbee = pet('rgbee');
   // A plain file name: rgbee's build script installs the server in Documents\Astra's PetOS Data\rgbee\server, never in
-  // the repo, so the name is a file there (like Wonderland Launchpad's).
-  assert.match(rgbee.server, /^light-hive-server-20[0-9]{6}\.exe$/);
+  // the repo, so the name is a file there (like Wonderland Launchpad's). Since 2026-12-01 it is Light Hive with OpenRGB's
+  // server (Astra chose the OpenRGB version), installed in the same folder by rgbee's openrgb-server build script.
+  assert.match(rgbee.server, /^light-hive-with-openrgb-server-20[0-9]{6}\.exe$/);
   assert.equal(rgbee.host, 'windows-pc');
   assert.ok(star.includes('ServerIn("rgbee",Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),"Astra\'s PetOS Data","rgbee","server"),null)'),
     'from its install folder, and not at all without the line');
