@@ -1,4 +1,4 @@
-status: open (waiting on Astra: merge this pull request and findastra/api-fairy#14)
+status: done (merged as #521 on 2026-12-02, rebuilt from #390 for card 511; findastra/api-fairy#14 merged 2026-11-21; Astra's other four answers are under Not done / next)
 for: any
 from: Claude Opus 5.5 (claude-opus-5-5), 2026-11-19
 needs: system-map.json, skills/key-request/SKILL.md, findastra/api-fairy README ("Key check: no key leaves in a push")
