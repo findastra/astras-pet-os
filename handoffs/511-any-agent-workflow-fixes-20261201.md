@@ -72,21 +72,27 @@ them again. Reviewer: unassigned (Astra reviews merges).
   unknown), E1 (narrowed to orphans, still by command line). Record: `changes/agent-workflow-fixes-20261202.md`.
 - Mistake: #518 was merged after only part of the hub tests ran and left `main` red for about 25 minutes; the new
   workflow (#522) now catches that.
+- Later the same day: A4 fixed (outstanding items reads each card's own pull request, #525), D9 fixed (the branch
+  sweeper's local mode, #528; dry run on her copy: 83 of 216 branches to delete), D15 fixed (file-master#17), E6 in
+  progress (kernel-grove#12; her installed build changes after a rebuild with her there), K4 new and fixed (the PetOS
+  connector's 8 Dependabot alerts and 3 hidden test failures, #531; her copy's `mcp` packages updated, 31 connector
+  tests pass). Hub #527, #530, #532 and deck-duck#18 merged; #402 split into #533, #534 and #535 for Astra. List:
+  ai-doghouse#17 (67 findings: 10 fixed, 12 in progress, 15 waiting on Astra, 1 to verify, 29 open). A second deck of
+  18 new questions went to Astra (2026-12-02).
 
 ## Next (for whichever chat picks this up)
 
 1. Read the list's page (Plan tab) and the triage record; don't redo anything marked done there.
 2. When Astra answers the decks (2026-12-01's, then 2026-12-02's): record each answer, then act (the privacy PRs
    first, K1).
-3. Running on 2026-12-02 when this was written: helpers on #402 (split in three), #405, #406, #412, #434, the GIF
-   maker's tool box (old #218) and deck-duck's footer; Kernel Koala's false alarms (E6) and File Master's overcount
-   (D15); outstanding items by PR state (A4) and a local mode for the branch sweeper (D9, dry run only).
-4. P2: group B row by row, after her OK per row (push rescue/ branches first). Rows 127, 506 and 670 can go in a later
+3. P2: group B row by row, after her OK per row (push rescue/ branches first). Rows 127, 506 and 670 can go in a later
    run. Emptying the holding folder and the Recycle Bin is Astra's own step (D13); after it, plan row 941 prunes the
    quarantined worktrees' records.
-5. P3, then P4, then P5 in the list's order. E1's fix (the star records the process IDs it starts) needs a rebuild of
-   Startup Star on Astra's PC: do it when she is there. P5 changes the assistants' own rules: claim AGENTS.md,
-   CLAUDE.md, skills/* and the lunas-log global rules on this card before editing them.
+4. P3, then P4, then P5 in the list's order. Still open in P3: E2 (Live Sync's warning), E3 (device lease), E4 (weekly
+   checks), K3, G2, and E6's two remaining false alarms. With Astra there: E1 (the star records the process IDs it
+   starts; needs a rebuild of Startup Star) and Kernel Grove's rebuild for E6. P5 changes the assistants' own rules:
+   claim AGENTS.md, CLAUDE.md, skills/* and the lunas-log global rules on this card before editing them; it also takes
+   the skills rows #402 and #405 wanted (commits b16be955, c8c5a73b, e952a768), lunas-log#33 and hub #256.
 
 ## Done when
 
