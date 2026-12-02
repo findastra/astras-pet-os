@@ -4196,7 +4196,9 @@
             "why": "Startup Star shows Gatekeeper Goddess on the desktop; Iron Gates' page works without it."
           }
         ],
-        "programs": []
+        "programs": [
+          { "node": "yubico-authenticator", "how": "optional", "why": "Checking and managing both YubiKeys: which sites each key holds, and its PIN (Astra, 2026-11-19)." }
+        ]
       }
     },
     {
