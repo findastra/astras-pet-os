@@ -8987,6 +8987,20 @@
       "why": "The Bug runs this tool; its ON/OFF switch is in the Bug’s menu (Astra, 2026-10-18)."
     },
     {
+      "from": "razer-seiren-v3-chroma",
+      "to": "voice-check-tool",
+      "carries": "audio",
+      "state": "now",
+      "why": "Listen to: the Seiren. The voice check hears the mic straight from the page, only while a test runs, and keeps nothing: no sound is recorded, saved or sent. The browser asks before it hears any mic (Astra asked for the tool, 2026-12-01)."
+    },
+    {
+      "from": "voicemeeter",
+      "to": "voice-check-tool",
+      "carries": "audio",
+      "state": "now",
+      "why": "Listen to: Voicemeeter Out B1, what apps set to Voicemeeter hear. Only while a test runs, and nothing is kept."
+    },
+    {
       "from": "audio-rescue",
       "to": "listen-for-robotic-sound",
       "carries": "opens",

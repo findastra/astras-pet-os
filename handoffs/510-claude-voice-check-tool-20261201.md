@@ -105,4 +105,21 @@ While #510 is open, record receipt, review findings and fixes in this card on th
   merges.
 - The old worktree under Temp was clean and identical to `525bcd82`. It was removed, and a new worktree was made from
   the pushed branch outside Temp. Nothing was lost.
-- Review: pending. Findings and fixes go here.
+- **Merged main (`ba919dc3`).** #509 merged first, so this branch took main's `TOOLS-AND-TRICKS.md` and
+  `system-map-20261012.html`, then ran `npm run build` and `npm test` from Git Bash: 600 tests, 584 pass, 0 fail,
+  16 skipped.
+- **Rules check (the hub's full reading list, and the Bug's AGENTS.md, README and pet.json)**, by this chat and a
+  read-only helper. This was not an independent code review: the reviewer is still unassigned. Findings:
+  - Fixed: there was no record that the tool hears a mic. PROTECTION-RINGS grant 8 says a pet's device use is
+    written in its connection boxes. Two `audio` links were added: `razer-seiren-v3-chroma` → `voice-check-tool`
+    and `voicemeeter` → `voice-check-tool`.
+  - Fixed: `skills/new-pet-or-tool/SKILL.md` had no decision row for the tool (step 7). A row was added below
+    keep-voicemeeter-open. After merge, install it with Luna's Log's skill-install-tool.
+  - Already fine: the tool sends its height (`tool-panel-height`), as an `in_pill` box needs. The label matches
+    the framework pattern. The model-pet test passes with `mic`. Both PRs have a `changes/` file.
+  - Left as is: the tool and card name the mic model. The public System Map already has it as a device node, so
+    this adds nothing new. Known gap 12 (publish kinds, keep items local) is still open for the whole map.
+  - Left as is: INTELLIGENCE-LEVELS.md's Audio Rescue row doesn't mention the robotic listener or this tool. No
+    level changed; that row belongs to the Bug's own chat.
+  - After her Test: voicemeeter-bug#19 adds a `voice_check` entry to `pet.json` `audit.local_verification`, with
+    her real result kept apart from the test results (the Bug's AGENTS.md).
