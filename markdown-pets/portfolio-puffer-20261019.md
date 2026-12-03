@@ -6,7 +6,7 @@
 
 Looks after Astra's portfolio, findastra.github.io, and her GitHub profile's Window Star and hand lettering, and drafts portfolio updates for her OK. LinkedIn is planned; publishing stays hers.
 
-Its job in the registry: Drafts and tracks portfolio updates locally. GitHub and LinkedIn connections are planned; publishing is manual.
+Its job in the registry: Drafts and tracks portfolio updates locally. The Weekly Digest (what Astra worked on each week) and the GitHub and LinkedIn connections are planned; publishing is manual.
 
 ## Open it with nothing to install
 

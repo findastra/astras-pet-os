@@ -29,7 +29,7 @@ test('the matrix gives every check once, in priority order, each with a grey or 
   for (const id of ids) assert.ok([GREY, BLUE].includes(m.dot[id]), `${id} has a dot`);
   assert.equal(m.order[0], 'A59', 'A59 is first in tier 1');
   assert.deepEqual(m.order.slice(m.order.indexOf('A03'), m.order.indexOf('A03') + 2), ['A03', 'A58'], 'A58 sits after A03');
-  assert.deepEqual(m.order.slice(m.order.indexOf('A71'), m.order.indexOf('A71') + 2), ['A71', 'A49'], 'A49 (the emotions) sits where the template has them, after the session notes (2026-11-12)');
+  assert.deepEqual(m.order.slice(m.order.indexOf('A71'), m.order.indexOf('A71') + 2), ['A71', 'A41'], 'A41 (clicker training) sits where the template has it, after the session notes (2026-11-12; under them since Astra, 2026-10-24)');
   assert.equal(m.dot.A59, GREY);
   assert.equal(m.dot.A06, GREY);
   assert.equal(m.dot.A07, BLUE);

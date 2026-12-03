@@ -1500,7 +1500,7 @@
       "kind": "penguin",
       "status": "hatching",
       "published": true,
-      "job": "Drafts and tracks portfolio updates locally. GitHub and LinkedIn connections are planned; publishing is manual.",
+      "job": "Drafts and tracks portfolio updates locally. The Weekly Digest (what Astra worked on each week) and the GitHub and LinkedIn connections are planned; publishing is manual.",
       "added": "2026-10-08",
       "editorial": {
         "says": "Iced Out Iceberg now lists what Puffer really looks after: your portfolio (findastra.github.io), the Portfolio Review Desk, your GitHub profile and its Window Star, the hand lettering, and LinkedIn as planned. Next: the weekly portfolio-update-round (card 019), and the employer pages, which wait on you.",
@@ -2154,7 +2154,8 @@
       "asset_date": "20261112",
       "status": "hatching",
       "published": true,
-      "job": "Runs The Fairy Court: every Discord bot Astra uses, each with its own bot panel. Sets up and looks after a bot for each server (Mommy’s Mommies and Press Plai): role pickers, and help bots that answer members’ questions from what Astra posts or authorizes and walk them through their commands; assigns or ",
+      "job": "Runs The Fairy Court: every Discord bot Astra uses, each with its own bot panel. Sets up and looks after a bot for each server (Mommy’s Mommies and Press Plai): role pickers, help bots that answer members’ questions from what Astra posts or authorizes and walk them through their commands, and a feedback bot that reads Astra’s chat about Astra’s PetOS, looks what people say up in its docs, asks them questions and gives them prompts for their own AI; assigns or changes members’ roles when asked; and keeps each bot’s commands, permissions, servers and health in one place, only where she has been granted. Discord Damsel keeps Astra’s own presence.",
+      "backdrop": "#b184ed",
       "added": "2026-10-17",
       "version": "0.1.0",
       "version_assigned": true,
@@ -4196,7 +4197,9 @@
             "why": "Startup Star shows Gatekeeper Goddess on the desktop; Iron Gates' page works without it."
           }
         ],
-        "programs": []
+        "programs": [
+          { "node": "yubico-authenticator", "how": "optional", "why": "Checking and managing both YubiKeys: which sites each key holds, and its PIN (Astra, 2026-11-19)." }
+        ]
       }
     },
     {

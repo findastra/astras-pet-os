@@ -645,6 +645,9 @@ th { font-weight: 600; color: var(--chalk-dim); }
 
 /* The R W X panel and the session notes side by side. */
 .side-by-side { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 0 28px; align-items: start; }
+/* Clicker training sits under the session notes, beside the R W X panel, and the emotions get the full width (Astra,
+   2026-10-24: "put this section over here", pointing at the space under the session notes). */
+.notes-column { display: grid; gap: 0; align-content: start; min-width: 0; }
 /* No empty band at the top of a panel ("weird gap here"). */
 .rwx-panel > p:first-of-type, .session-notes .notes { margin-top: 0; }
 .may-use > summary { cursor: pointer; margin: 4px 0 6px; }

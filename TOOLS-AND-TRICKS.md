@@ -127,7 +127,7 @@ runs, by pet program number. Generated from `system-map.json` and `pet-programs.
 data, never this table. Private pets (Health Hummy, Finance Finch) and private repos are left out.
 
 <!-- registry:start (generated from system-map.json by scripts/system-map-20261012.mjs; do not edit by hand) -->
-490 rows: 24 native programs, 208 native tools, 35 native tricks, 223 third-party programs. A pet program itself is listed in [PET-PROGRAMS.md](PET-PROGRAMS.md); a third-party program is listed once for each pet program that runs it.
+495 rows: 25 native programs, 211 native tools, 35 native tricks, 224 third-party programs. A pet program itself is listed in [PET-PROGRAMS.md](PET-PROGRAMS.md); a third-party program is listed once for each pet program that runs it.
 
 | # | Pet | Pet program | Kind | Name | Label | State |
 |---|---|---|---|---|---|---|
@@ -200,6 +200,7 @@ data, never this table. Private pets (Health Hummy, Finance Finch) and private r
 | 2 | GitHub Goldfish | GitHub Aquarium | third-party program | Node.js |  | Works today |
 | 4 | API Fairy | API Fairy Ring | native program | API Fairy app | `api-fairy-ring-v1.0-api-fairy-app-v0.1.0` | Works today |
 | 4 | API Fairy | API Fairy Ring | native tool | desktop-signal | `api-fairy-ring-v1.0-desktop-signal-v1.0` | Works today |
+| 4 | API Fairy | API Fairy Ring | native tool | key-check | `api-fairy-ring-v1.0-key-check-v1.0` | Works today |
 | 4 | API Fairy | API Fairy Ring | native tool | key-notebook | `api-fairy-ring-v1.0-key-notebook-v1.0` | Works today |
 | 4 | API Fairy | API Fairy Ring | native tool | key-requests | `api-fairy-ring-v1.0-key-requests-v1.0` | Works today |
 | 4 | API Fairy | API Fairy Ring | native tool | key-watch | `api-fairy-ring-v1.0-key-watch-v1.0` | Works today |
@@ -334,6 +335,7 @@ data, never this table. Private pets (Health Hummy, Finance Finch) and private r
 | 14 | Portfolio Puffer | Iced Out Iceberg | native program | findastra.github.io |  | Works today |
 | 14 | Portfolio Puffer | Iced Out Iceberg | native program | GitHub profile |  | Works today |
 | 14 | Portfolio Puffer | Iced Out Iceberg | native program | Portfolio Review Desk |  | Works today |
+| 14 | Portfolio Puffer | Iced Out Iceberg | native program | Weekly Digest | `iced-out-iceberg-v1.0-weekly-digest-v1.0` | Works today |
 | 14 | Portfolio Puffer | Iced Out Iceberg | native tool | Astra's Window Star | `iced-out-iceberg-v1.0-astras-star-window-v1.0` | Works today |
 | 14 | Portfolio Puffer | Iced Out Iceberg | native tool | github-stats-refresh | `iced-out-iceberg-v1.0-github-stats-refresh-v1.0` | Works today |
 | 14 | Portfolio Puffer | Iced Out Iceberg | native tool | seo-toolkit | `iced-out-iceberg-v1.0-seo-toolkit-v1.0` | Works today |
@@ -448,6 +450,8 @@ data, never this table. Private pets (Health Hummy, Finance Finch) and private r
 | 40 | Skill Scout | Luna's Log | native tool | public-snapshot | `lunas-log-v0.1-public-snapshot-v0.1` | Works today |
 | 40 | Skill Scout | Luna's Log | native tool | skill-census | `lunas-log-v0.1-skill-census-v0.1` | Works today |
 | 40 | Skill Scout | Luna's Log | native tool | skill-diff | `lunas-log-v0.1-skill-diff-v0.1` | Works today |
+| 40 | Skill Scout | Luna's Log | native tool | skill-files-tool | `lunas-log-v0.1-skill-files-tool-v0.1` | Works today |
+| 40 | Skill Scout | Luna's Log | native tool | skill-install-tool | `lunas-log-v0.1-skill-install-tool-v0.1` | Works today |
 | 40 | Skill Scout | Luna's Log | native tool | skill-lint | `lunas-log-v0.1-skill-lint-v0.1` | Works today |
 | 40 | Skill Scout | Luna's Log | native trick | skill-census | `lunas-log-v0.1-skill-census-trick-v0.1` | Works today |
 | 40 | Skill Scout | Luna's Log | native trick | skill-fix | `lunas-log-v0.1-skill-fix-trick-v0.1` | Works today |
@@ -459,6 +463,7 @@ data, never this table. Private pets (Health Hummy, Finance Finch) and private r
 | 41 | OSC Sealion | OSC Sonar | third-party program | VRCFaceTracking |  | Planned |
 | 42 | Piranesi Nessi | Nessi's Ocean | native program | Piranesi House (world) |  | Works today |
 | 42 | Piranesi Nessi | Nessi's Ocean | third-party program | VRChat |  | Planned |
+| 46 | Gatekeeper Goddess | Iron Gates | third-party program | Yubico Authenticator |  | Works today |
 | 48 | Log Lynx | Log Den | native tool | Crash catcher | `log-den-v1.0-crash-catcher-v1.0` | Works today |
 | 48 | Log Lynx | Log Den | native tool | Farm event log | `log-den-v1.0-farm-event-log-v1.0` | Works today |
 | 48 | Log Lynx | Log Den | native tool | Heartbeat checker | `log-den-v1.0-heartbeat-checker-v1.0` | Works today |
