@@ -47,26 +47,28 @@ test('the desktop pets run with the Farmer alone and never look up a pet that ma
   assert.deepEqual(unguarded.map((m) => m[2]), [], 'look up a named pet with a null check (PetHit), never pets.Find(...).Hit');
 });
 
+// The ticked pets are a registered pet, a draft pet and one that needs another. The draft is Mine Mole since RGBee was
+// registered on 2026-12-03 (Astra's answer 9 to the 2026-12-01 deck).
 test('from scratch, the installed farm holds only the core pets, the ticked pets and the pets they need (Windows)', { skip: process.platform !== 'win32' && 'needs Windows PowerShell and its C# compiler' }, () => {
   const out = mkdtempSync(join(tmpdir(), 'farm-'));
   const dir = join(out, 'astras-pet-os');
   try {
     const said = execFileSync('powershell', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', join(root, 'installer', 'install-astras-pet-os-20261014.ps1'),
-      '-InstallDir', dir, '-ShortcutDir', join(out, 'shortcuts'), '-NoLaunch', '-Farm', 'Scratch', '-Pets', 'goldfish,rgbee,evidence-locker'], { encoding: 'utf8', stdio: 'pipe', timeout: 240000 });
+      '-InstallDir', dir, '-ShortcutDir', join(out, 'shortcuts'), '-NoLaunch', '-Farm', 'Scratch', '-Pets', 'goldfish,mine-mole,evidence-locker'], { encoding: 'utf8', stdio: 'pipe', timeout: 240000 });
     assert.match(said, /Log Lynx comes along: Forensic Ferret needs it\./, "Astra's answer 6 (2026-10-21): a picked pet brings the pets it needs");
     const installed = (rel) => JSON.parse(readFileSync(join(dir, rel), 'utf8').replace(/^﻿/, ''));
     assert.deepEqual(installed('pets.json').pets.map((p) => p.art), ['farmer', 'goldfish', 'log-lynx', 'forensic-ferret']);
-    assert.deepEqual(installed('desktop-art/desktop-drafts-20261018.json').pets.map((p) => p.id), ['rgbee']);
+    assert.deepEqual(installed('desktop-art/desktop-drafts-20261018.json').pets.map((p) => p.id), ['mine-mole']);
     const { pets, ...rest } = installed('pets.json');
     const { pets: all, ...release } = JSON.parse(read('pets.json'));
     assert.deepEqual(rest, release, 'everything but the pet list stays as released');
     const receipt = installed('install-receipt.json');
     assert.equal(receipt.farm, 'scratch');
-    assert.deepEqual(receipt.pets, ['farmer', 'goldfish', 'log-lynx', 'forensic-ferret', 'rgbee']);
+    assert.deepEqual(receipt.pets, ['farmer', 'goldfish', 'log-lynx', 'forensic-ferret', 'mine-mole']);
     // The farm keeps its release's list of pets and writes its farm lock (Part 5a of card 058).
     assert.deepEqual(installed('farm-catalog/pets.json'), JSON.parse(read('pets.json')));
     const lock = installed('farm-lock-20261021.json');
-    assert.deepEqual(lock.pets.map((p) => [p.id, p.chosen]), [['farmer', true], ['goldfish', true], ['log-lynx', false], ['forensic-ferret', true], ['rgbee', true]]);
+    assert.deepEqual(lock.pets.map((p) => [p.id, p.chosen]), [['farmer', true], ['goldfish', true], ['log-lynx', false], ['forensic-ferret', true], ['mine-mole', true]]);
     assert.deepEqual(lock.pets.find((p) => p.id === 'log-lynx').needed_by, ['evidence-locker']);
     // The Friendly Farmer works on that farm: he adds Packet Piranha, refuses to take Log Lynx away, and the lock follows.
     const farmer = (...args) => spawnSync(process.execPath, [join(root, 'scripts', 'farm-pets-20261021.mjs'), ...args, '--farm', dir],
