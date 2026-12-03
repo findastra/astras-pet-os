@@ -194,8 +194,9 @@ pass covers every item at once: [a72-own-servers-20261120.md](a72-own-servers-20
 
 Two holds apply to every round:
 
-- **A14's "no `pet-app` topic" rows wait on #256.** The topic's name is the retired word "pet app" (Astra,
-  2026-10-26 and 2026-11-16), so no round adds it.
+- **The `pet-app` topic is gone (Astra, 2026-12-02).** Its name is the retired word (Astra, 2026-10-26 and
+  2026-11-16), and on 2026-12-02 she had it removed from every repo, because it kept coming back. A14 no longer asks
+  for it; it flags a repo that still carries it. No round adds it.
 - **The art checks wait on OpenAI's redraw.** These are A02, A03, A04, A05 and A61. Astra, 2026-11-16: "OpenAI just
   redrew all 85 pets so that update is coming" (#371). Each round checks them on the new drawings once they land.
 

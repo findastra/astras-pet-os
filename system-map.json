@@ -675,6 +675,18 @@
       "job": "A tool of The Farm (Astra, 2026-10-19: \"make it so that computers under other security protocols can download these agents ... The only files the user could give their computer was the markdown files\"): writes every registered and pipeline pet as one Markdown pet (what it does, where it opens in a browser with nothing to install, and the rules an AI follows to act as it), a farm list and one file with every pet, from the same data as the pet program pages. Files in markdown-pets/, rebuilt by npm run build (scripts/markdown-pets-20261019.mjs). It installs and runs nothing and never works around a computer's security."
     },
     {
+      "id": "pet-teams",
+      "name": "pet-teams",
+      "type": "tool",
+      "of": "farm",
+      "state": "now",
+      "layer": 2,
+      "category": "Tool",
+      "version": "v1.0",
+      "label": "the-farm-v1.0-pet-teams-v1.0",
+      "job": "A tool of The Farm (Astra, 2026-11-20: \"people that need stuff, they might not want to download my operating system at all ... I can just sell them my agents\"): writes each pet team in pet-teams-20261120.json as one folder to give someone, a pet team: a README for the person, the whole team as one Markdown file for any AI, one SKILL.md per pet for a harness that loads skill folders, and a SHA-256 fingerprint of every file. Each pet's name, job and tools come from the registry (the same data as its Markdown pet); the team file holds each pet's role and its read-only checks, and the tool refuses a check that would change anything and any private pet. Files in pet-teams/, rebuilt by npm run build (scripts/pet-teams-20261120.mjs). It installs and runs nothing; its rules hold only while the AI follows them."
+    },
+    {
       "id": "click-check",
       "name": "click-check",
       "type": "tool",
@@ -2945,6 +2957,17 @@
       "job": "Third-party program (veredis, AGPL-3.0, github.com/veredis/Orrery), made by a friend of Astra's: an end-to-end encrypted Matrix chat app for Hermes Agent and other agents, for Windows and as a web app for phones, with a model picker, approval cards, a task board and voice to text on the device. It needs a Matrix homeserver and Hermes Agent, which Astra does not run, and keeps no memory of its own. Added to Chat Rat as an idea by Astra, 2026-11-20 (all recommended); read in quarantine (commit 6f0f29b), never run, not installed. Its approval cards and task board inform the pet chat's design.",
       "does": "An encrypted chat app for talking to agents, with their model picker, approvals and a task board.",
       "url": "https://github.com/veredis/Orrery"
+    },
+    {
+      "id": "shadowbroker",
+      "name": "ShadowBroker",
+      "type": "program",
+      "state": "planned",
+      "layer": 6,
+      "category": "OSINT dashboard",
+      "job": "Third-party program (BigBodyCobain, AGPL-3.0, github.com/BigBodyCobain/Shadowbroker): a self-hosted map of public signals (aircraft, ships, satellites, outages, CISA KEV and malware C2 threat feeds) with a recon toolkit (DNS, WHOIS, BGP, CVE lookups) and an optional Shodan connector. Added to White Hat Lab by Astra, 2026-11-20. Runs as Docker containers on 127.0.0.1 (ports 3000 and 8000) and needs an ADMIN_KEY. Downloaded into quarantine and read on 2026-11-20 (commit 3f786b1); not installed or run on Astra's PC. It is set up with MESH_INFONET_FLEET_JOIN=false, so it never joins its public peer-to-peer test network, and with its agent command channel off; it is installed later, with Astra there (Astra, 2026-12-03). Its recon and Shodan tools follow White Hat Weasel's rule: Astra's own devices and network only.",
+      "does": "Shows public threat feeds and world events on one map, with lookups for IPs, domains and CVEs.",
+      "url": "https://github.com/BigBodyCobain/Shadowbroker"
     },
     {
       "id": "mcp-inspector",
@@ -7461,6 +7484,13 @@
       "why": "farm-pets reads a pet’s repo at a pet pack’s commit with git, through the PC’s own sign-in, to check the pack file by file; it changes nothing there."
     },
     {
+      "from": "pet-teams",
+      "to": "nodejs",
+      "carries": "runs-on",
+      "state": "now",
+      "why": "pet-teams runs with Node 20 or newer, its built-in modules only."
+    },
+    {
       "from": "pet-packs",
       "to": "nodejs",
       "carries": "runs-on",
@@ -8895,6 +8925,13 @@
       "carries": "opens",
       "state": "idea",
       "why": "Chats with agents are Chat Rat's job: Orrery is where a friend talks with Hermes Agent, and its exported conversations (Markdown) could be saved like the others (Astra, 2026-11-20). Not installed; it needs a Matrix server and Hermes."
+    },
+    {
+      "from": "white-hat-lab",
+      "to": "shadowbroker",
+      "carries": "opens",
+      "state": "planned",
+      "why": "White Hat Weasel uses ShadowBroker for threat context: CISA KEV and malware C2 feeds, and lookups of an IP, domain or CVE a port check turns up (Astra, 2026-11-20). Recon and Shodan only on Astra's own devices and network; not installed yet: it is installed later, with Astra there, set up with MESH_INFONET_FLEET_JOIN=false (Astra, 2026-12-03)."
     },
     {
       "from": "white-hat-lab",
