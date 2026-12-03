@@ -63,7 +63,7 @@ and merged as #532 and portfolio-puffer#17 on 2026-12-02
   - The Farmer's desk (`apps/astras-pet-os-20261008.html`) is rebuilt with `scripts/build-interfaces-20261008.mjs`,
     so it has Puffer's new job.
 - **The trick's name, 2026-12-03** (Claude Opus 5.5, card 511 helper; Astra's deck answer 15, "All recommended": the
-  trick name is `weekly-digest-edition`): branch `claude/weekly-digest-edition-20261203`, PR_NEW. The trick node from
+  trick name is `weekly-digest-edition`): branch `claude/weekly-digest-edition-20261203`, #542. The trick node from
   #405 (commit b16be955) is in `system-map.json` again (weekly, `planned` until it is a skill), its last line now
   "Named by Claude; Astra OK'd the name on 2026-12-03"; the Weekly Digest's node and its link from `portfolio-puffer`
   name it. `npm run build` rewrote Iced Out Iceberg's page (Native tricks 6 to 7), TOOLS-AND-TRICKS.md (one more native
@@ -75,7 +75,7 @@ and merged as #532 and portfolio-puffer#17 on 2026-12-02
 1. Done 2026-12-02: the site is live, the `weekly-digest` node and its link are `now` (#532), and
    portfolio-puffer#17 dropped `status: planned`. The trick's node waits on step 2.
 2. Done 2026-12-03: Astra OK'd the trick's name `weekly-digest-edition` (deck answer 15); its node from #405 (commit
-   b16be955) is on the map, and the Weekly Digest node's job and link name it (PR_NEW).
+   b16be955) is on the map, and the Weekly Digest node's job and link name it (#542).
 3. Write the trick as a skill in Puffer's repo (`skills/weekly-digest-edition/SKILL.md`; SKILL.md is a reserved file
    name, an exception to the dated lowercase rule that has to be named first). Then Skill Scout tracks it.
 4. When card 511's phase P5 frees the hub's skills: add #405's decision row (commit b16be955) to
@@ -88,7 +88,7 @@ and merged as #532 and portfolio-puffer#17 on 2026-12-02
 ## Done when
 
 #405 and portfolio-puffer#15 are merged with Astra's OK, the site is live, and its states say `now` (done 2026-12-02, as
-#532 and portfolio-puffer#17), and the trick is on the map under the name Astra OKs (done 2026-12-03, PR_NEW). What is
+#532 and portfolio-puffer#17), and the trick is on the map under the name Astra OKs (done 2026-12-03, #542). What is
 left is steps 3 and 4: the trick as a skill in Puffer's repo, and the decision row once P5 frees the hub's skills.
 
 ## Return
