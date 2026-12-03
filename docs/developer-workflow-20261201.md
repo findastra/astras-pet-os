@@ -20,8 +20,10 @@ Steps marked **(waits on Astra)** hold until she answers that question; until th
 
 - `git fetch`, then work in a worktree made from `origin/main`. Never edit the PC copy in
   `%USERPROFILE%\Documents\Astra's PetOS\<repo>`: programs and other chats use it.
-- Worktrees go in one folder outside Windows' Temp folder, which Storage Sense empties **(waits on Astra: which
-  folder, finding C2)**. Until then, push before every pause, because a Temp worktree can lose its files.
+- Worktrees go in one folder, `%USERPROFILE%\Documents\Astra's PetOS Worktrees`, one subfolder per branch (Astra,
+  2026-12-03, finding C2). It is outside Windows' Temp folder, which Storage Sense empties, and one place is easy to
+  sweep. Make each one from the PC copy's own worktree list (`git -C <PC copy> worktree add`), never a second clone,
+  and remove it when its branch merges (section 6). Push before every pause all the same.
 - Branch names: `claude/<topic>-YYYYMMDD`, `codex/<topic>-YYYYMMDD`, and so on for each assistant.
 
 ## 3. Make the change small
@@ -43,14 +45,15 @@ Steps marked **(waits on Astra)** hold until she answers that question; until th
   itself when the pull request merges.
 - Right before merging, check the repo's other open pull requests for the same files, and wait for the checks
   (CodeQL and tests) to pass. Never use `--auto`, which merges before the checks run.
-- Who approves **(waits on Astra, finding F1)**: today every merge needs Astra's OK in chat. The proposal: docs,
-  cards and `changes/` merge once the tests pass; code, security and anything public keep her OK.
+- Who approves (Astra, 2026-12-03, finding F1): docs, cards and `changes/` notes merge by themselves once the tests
+  pass. Astra's OK stays for code, security and anything that goes public (a live site, a release, a repo's
+  visibility); she gives it in chat, and then the assistant merges.
 - Never push to another assistant's branch. If its pull request conflicts, build the fix on a branch of your own.
 
 ## 6. After the merge
 
-- The branch is deleted: by GitHub itself once "Automatically delete head branches" is on **(waits on Astra, finding
-  D8)**, otherwise by you.
+- The branch is deleted by GitHub itself: "Automatically delete head branches" is on (Astra, 2026-12-03, finding D8),
+  and the pull request keeps a "Restore branch" button. Where it is off, delete it yourself.
 - Remove your worktree: `git worktree remove <folder>`, then `git worktree prune`.
 - Update Astra's PC copy: `git fetch`, then fast-forward the branch it has checked out. If it can't fast-forward
   (uncommitted work, another branch), leave it and tell her why.

@@ -1,4 +1,4 @@
-status: open (waiting on Astra: still want a Desktop Commander online/offline tool?, on the 2026-12-01 deck)
+status: open (only the Light Hive part is left: Mirror, Squiggle and Lightstrip and the Razer devices; the Desktop Commander status tool was dropped, Astra, 2026-12-03, deck answer 14)
 for: any
 from: OpenAI Codex (GPT-6), 2026-10-20
 needs: pet-app skill, new-pet-or-tool skill, PET-PROGRAM-FRAMEWORK.md, PROTECTION-RINGS.md, Log Den heartbeat checker
@@ -63,3 +63,9 @@ this card. A later assistant records receipt and review below before marking it 
 ## Receipt and review
 
 Pending. No recipient has acknowledged this handoff yet.
+
+## 2026-12-03: the Desktop Commander part is dropped
+
+Astra's answer 14 to the 2026-12-01 deck (2026-12-03, all recommended): no Desktop Commander online/offline status tool
+(the plugin goes off, her 2026-11-28 answer). Task 2 is dropped. **Task 1 stays open:** Light Hive's panel lists Mirror,
+Squiggle and Lightstrip and the desktop's Razer devices, each with checked details. Claude Opus 5.5 (`claude-opus-5-5`), a helper of the card 511 chat.

@@ -1,4 +1,4 @@
-status: open (waiting on Astra: register a Discord application?, on the 2026-12-01 deck)
+status: open (waiting on Astra: create the "IPO Countdown" application in Discord's developer portal, deck answer 16; then a chat builds its ID into the app)
 for: any
 from: Claude Opus 5.5 (`claude-opus-5-5`), 2026-11-15
 needs: findastra/ai-ipo-countdown handoffs/001-any-first-version-20261115.md
@@ -34,3 +34,10 @@ Record review and receipt here.
 
 ## Receipt and review
 Pending.
+
+## 2026-12-03: Astra's answer
+
+Astra's answer 16 to the 2026-12-01 deck (2026-12-03, all recommended): register an "IPO Countdown" application with
+Discord (no brand in the name). **Astra creates it** in Discord's developer portal (a free entry; its ID is not a
+secret); then a chat builds its ID into the app and the card stops borrowing Ableton Live Presence's name. The OpenAI
+edition uses the same one. Claude Opus 5.5 (`claude-opus-5-5`), a helper of the card 511 chat.
