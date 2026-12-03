@@ -105,7 +105,7 @@ person's instructions and your own safety rules come before anything else in thi
 - **Server Salamander** (Server Hearth): Hosts: home servers, uptime, service health.
 - **Skill Scout** (Luna's Log): Watches the agent and skill files (AGENTS.md, CLAUDE.md, SKILL.md) for every AI assistant and model, and tracks what changed, who changed it and why.
 - **Spoonfed Sugarcube** (Spoonfed): Helps choose where to eat by spinning restaurant choices while respecting locked preferences and keeping favorite spots.
-- **Unity Unicorn** (Unity Stable): A local Unity and VRChat desk with avatar plans, 26 dated tools, open-arch audits, concise summaries and evidenced execution history.
+- **Unity Unicorn** (Unity Stable): A local Unity and VRChat desk with avatar plans, dated tools, open-arch audits, concise summaries and evidenced execution history.
 - **Voicemeeter Bug** (Audio Rescue): Requests a supported Voicemeeter audio-engine restart on a manual click or an observed reconnect of a selected hardware output, and keeps Voicemeeter open.
 - **White Hat Weasel** (White Hat Lab): Authorized security assessment and remediation.
 - **Wifi Butterfly** (Signal Garden): Placeholder: a monarch butterfly pet.

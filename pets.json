@@ -830,7 +830,7 @@
       "kind": "unicorn",
       "status": "hatching",
       "published": true,
-      "job": "A local Unity and VRChat desk with avatar plans, 26 dated tools, open-arch audits, concise summaries and evidenced execution history.",
+      "job": "A local Unity and VRChat desk with avatar plans, dated tools, open-arch audits, concise summaries and evidenced execution history.",
       "added": "2026-10-07",
       "version": "0.5.1-20261019",
       "interface_local_url": "apps/pet-programs/unity-unicorn-20261018.html",
@@ -4826,7 +4826,7 @@
             "becomes": "relations links (findings to unity-unicorn, shipped back) once this seed has a repo"
           }
         ],
-        "draft": "drafts/pole-puff/ (Claude Opus 5.5, 2026-10-11/12; brought to main 2026-10-18): pet.json, README, AGENTS, CLAUDE, LICENSE, page and hand-drawn stand-in art, ready to become findastra/pole-puff (approved by Astra 2026-10-12). Card 024.",
+        "draft": "drafts/pole-puff/ (Claude Opus 5.5, 2026-10-11/12; brought to main 2026-10-18) left the hub on 2026-12-03 (Astra’s answer 13 to the 2026-12-01 deck); its files stay in the hub’s history (commit f2c1aa78). Pole Puff’s first tool will be his weekly audit. Card 024.",
         "kind": "sprite",
         "kind_note": "Astra, 2026-10-11: a puffball sprite that floats (sky zone)."
       },
