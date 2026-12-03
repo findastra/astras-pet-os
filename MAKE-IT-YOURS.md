@@ -268,8 +268,8 @@ scripts/pet-packs-20261020.mjs). Run plan first and show me what it needs, then 
 
 Someone wants a few of the pets for one job (a network agent and a PC security agent, say) and does not want to install
 anything? Give them a **pet team**: several Markdown pets that work together, in one folder of Markdown files, with no
-code. The first is the **[Security Team](pet-teams/security-team/README.md)**: Packet Piranha, White Hat Weasel, Wifi
-Butterfly and Roaming Raven watch the network; Kernel Koala, Log Lynx, Forensic Ferret and Patch Cat watch the PC.
+code. No team is in Astra's hub yet: the first, a Security Team, stays out of the public hub until Astra has read it
+(her answer of 2026-12-03). You can make your own with the steps below.
 
 - They use it one of three ways: the whole team as one file for any AI, one `SKILL.md` per pet copied into an agent
   harness that loads skill folders, or just reading the checks.
