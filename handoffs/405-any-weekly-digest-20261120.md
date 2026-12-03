@@ -66,8 +66,8 @@ and merged as #532 and portfolio-puffer#17 on 2026-12-02
   trick name is `weekly-digest-edition`): branch `claude/weekly-digest-edition-20261203`, PR_NEW. The trick node from
   #405 (commit b16be955) is in `system-map.json` again (weekly, `planned` until it is a skill), its last line now
   "Named by Claude; Astra OK'd the name on 2026-12-03"; the Weekly Digest's node and its link from `portfolio-puffer`
-  name it. `npm run build` rewrote Iced Out Iceberg's page (Native tricks 6 to 7), TOOLS-AND-TRICKS.md (497 rows, 36
-  native tricks), the System Map page and the two Markdown pets. A trick's name lives in its System Map node:
+  name it. `npm run build` rewrote Iced Out Iceberg's page (Native tricks 6 to 7), TOOLS-AND-TRICKS.md (one more native
+  trick: 36), the System Map page and the two Markdown pets. A trick's name lives in its System Map node:
   `pet-programs.json` holds only pet and pet program names, so it has no row to add. The skills row is left for P5.
 
 ## Not done / next
