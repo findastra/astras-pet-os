@@ -1,4 +1,4 @@
-status: open (waiting on Astra: register Mail Snail with the drawings it has now?, on the 2026-12-01 deck)
+status: open (Mail Snail waits for a working app: Astra's answer 9 to the 2026-12-01 deck, 2026-12-03)
 for: farmer (any assistant working on astras-pet-os)
 from: Claude Haiku 5.5 (claude-haiku-5-5), 2026-10-09
 needs: PET-FILES.md "Adding a pet to the hub", PET-WORDS.md, pets.json, findastra/mail-snail
@@ -19,3 +19,9 @@ Mail Snail shows in the hub and ROSTER.md after Astra approves it, or this card 
 
 ## Return
 Work on a branch, open a PR, set this card to `status: done`.
+
+## 2026-12-03: Astra's answer
+
+Astra's answer 9 to the 2026-12-01 deck (2026-12-03, all recommended): RGBee, Fuzzboi Friend and Sugarcube are
+registered with the drawings they have; **Mail Snail waits** until his app works (it is still a placeholder). Nothing
+changed for him. Claude Opus 5.5 (`claude-opus-5-5`), a helper of the card 511 chat.

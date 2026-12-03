@@ -98,7 +98,8 @@ test('new work turns back to sleepy after a day, and a missed check is worried',
 
 test('submissions: taken once, only when dated, only known keys', () => {
   const r = clone();
-  const entry = r.pipeline.find((p) => p.repo === 'rgbee');
+  const entry = [...r.pets, ...r.pipeline].find((p) => p.repo === 'rgbee'); // registered since 2026-12-03
+  const kind = entry.kind;
   const pj = { hub: { submit: { date: '2026-10-11', job: 'New job.', says: ['bzz', 42, ''], moods: { happy: 'All lit.', nope: 'x' }, audit: { cadence: 'daily', needs: 'light brands' }, kind: 'dragon' } } };
   const changes = adoptSubmission(r, entry, pj);
   assert.deepEqual(changes, ['job', 'bubble lines', 'mood key', 'audit']);
@@ -106,7 +107,7 @@ test('submissions: taken once, only when dated, only known keys', () => {
   assert.deepEqual(entry.says, { rgbee: ['bzz'] });
   assert.deepEqual(entry.moods, { happy: 'All lit.' });
   assert.equal(entry.audit.cadence, 'daily');
-  assert.equal(entry.kind, undefined, 'kind belongs to the Farmer');
+  assert.equal(entry.kind, kind, 'kind belongs to the Farmer');
   assert.equal(entry.submitted, '2026-10-11');
   assert.deepEqual(adoptSubmission(r, entry, pj), [], 'the same submission is not taken twice');
   assert.deepEqual(adoptSubmission(r, entry, { hub: { submit: { job: 'undated' } } }), []);

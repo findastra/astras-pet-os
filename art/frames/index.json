@@ -543,6 +543,50 @@
     "blink": "art/frames/role-fairy/plain-blink-20261112.png"
    },
    "sheet": "art/sheets/role-fairy-20261112.png"
+  },
+  "rgbee": {
+   "size": [
+    256,
+    256
+   ],
+   "frames": {
+    "idle": "art/frames/rgbee/idle-20261114.png",
+    "blink": "art/frames/rgbee/blink-20261114.png",
+    "happy": "art/frames/rgbee/happy-20261114.png",
+    "curious": "art/frames/rgbee/curious-20261114.png",
+    "worried": "art/frames/rgbee/worried-20261114.png",
+    "sad": "art/frames/rgbee/sad-20261114.png",
+    "sick": "art/frames/rgbee/sick-20261114.png",
+    "alarmed": "art/frames/rgbee/alarmed-20261114.png",
+    "sleep": "art/frames/rgbee/sleep-20261114.png"
+   },
+   "plain": {
+    "idle": "art/frames/rgbee/plain-idle-20261114.png",
+    "blink": "art/frames/rgbee/plain-blink-20261114.png"
+   },
+   "sheet": "art/sheets/rgbee-20261114.png"
+  },
+  "spoonfed-sugarcube": {
+   "size": [
+    256,
+    256
+   ],
+   "frames": {
+    "idle": "art/frames/spoonfed-sugarcube/idle-20261114.png",
+    "blink": "art/frames/spoonfed-sugarcube/blink-20261114.png",
+    "happy": "art/frames/spoonfed-sugarcube/happy-20261114.png",
+    "curious": "art/frames/spoonfed-sugarcube/curious-20261114.png",
+    "worried": "art/frames/spoonfed-sugarcube/worried-20261114.png",
+    "sad": "art/frames/spoonfed-sugarcube/sad-20261114.png",
+    "sick": "art/frames/spoonfed-sugarcube/sick-20261114.png",
+    "alarmed": "art/frames/spoonfed-sugarcube/alarmed-20261114.png",
+    "sleep": "art/frames/spoonfed-sugarcube/sleep-20261114.png"
+   },
+   "plain": {
+    "idle": "art/frames/spoonfed-sugarcube/plain-idle-20261114.png",
+    "blink": "art/frames/spoonfed-sugarcube/plain-blink-20261114.png"
+   },
+   "sheet": "art/sheets/spoonfed-sugarcube-20261114.png"
   }
  }
 }

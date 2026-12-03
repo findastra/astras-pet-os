@@ -95,6 +95,12 @@ export const PETS = [
   // Her wings carry the five Discord role colours she hands out, so she never reads as API Fairy.
   // From now on redo her only with --match. Claude Opus 5.5.
   { id: 'role-fairy', ref: 'art/seeds/role-fairy-idle-20261031.png', what: 'EXACTLY the fairy girl in the reference image, same slim full-body proportions from head to boots: white hair in two round buns with pink scrunchies, large rainbow butterfly wings, a pink sweetheart dress with a ruffled pink skirt, white gloves, tall pink boots, holding her small gold and pink star wand in front of her in EVERY one of the nine cells, the wand always clearly visible, no key and no props besides the wand', colours: 'wing panels in royal blue, bubblegum pink, lavender purple, ice blue and butter yellow, hot pink dress and boots, snow-white hair, gold and pink star wand' },
+  // RGBee (Light Hive with OpenRGB, #22) and Spoonfed Sugarcube (Spoonfed, #20): registered on 2026-12-03 with the
+  // drawings they have (Astra's answer 9 to the 2026-12-01 deck, cards 004 and 009). Nothing was generated for them here:
+  // each sheet is GPT-6-Astra's nine faces of 2026-11-14 (desktop-art/<id>/sheet-20261114.png), laid on the hub's grey.
+  // These lines describe those drawings, so redo either one only with --match. Claude Opus 5.5.
+  { id: 'rgbee', what: 'a small round chubby bumblebee seen from the front: a round glossy yellow head, a round body striped in rainbow bands, two pairs of big translucent wings with fine veins, two short black antennae with round tips and tiny black feet, no props and no lettering', colours: 'sunshine-yellow head, neon rainbow body bands from red, orange, yellow and green to blue and violet, pale ice-blue wings with sky-blue veins, black antennae and feet' },
+  { id: 'spoonfed-sugarcube', what: 'a sugar cube character: a white cube seen at an angle with a face on its front side, its faces dotted with tiny square sugar crystals, holding a small teaspoon upright beside it, no legs, no other props and no lettering', colours: 'snow-white cube with pearl-grey shaded sides, glittering white sugar crystals, polished silver teaspoon, soft pink cheeks' },
 ];
 
 // PC Master (PC Master Race, #86), draft: generated 2026-11-03 with Astra's OK ("He's going to need art, too"), sheet
