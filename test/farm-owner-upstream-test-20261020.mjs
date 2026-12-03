@@ -180,7 +180,7 @@ test('the pet program page script names no account; each page\'s config carries 
 test('a fixture farm: the round finds new pets only on Dev\'s account and reads Astra\'s examples from Astra\'s', async () => {
   const { registry: dev } = devFarm();
   const asked = [], read = [];
-  const repo = (name) => ({ name, private: false, fork: false, archived: false, topics: ['pet-app'], description: '' });
+  const repo = (name) => ({ name, private: false, fork: false, archived: false, topics: ['astras-pet-os'], description: '' });
   const github = {
     listRepos: async (token, ownerToken, owner) => { asked.push(owner); return owner === DEV ? [repo('dev-diary'), repo('dev-new-pet'), repo('astras-pet-os')] : [repo('meme-fiend'), repo('astra-not-on-devs-farm')]; },
     snapshot: async (r) => { read.push(`${r.owner}/${r.name}`); return { readable: true, files: ['pet.json'], petJson: { pet: 'X', job: 'Y' } }; },

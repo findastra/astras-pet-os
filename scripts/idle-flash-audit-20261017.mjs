@@ -261,7 +261,9 @@ for (const prog of catalog) {
   for (const r of pre) if (r.status !== 'Pass' && !PREFLIGHT_LEFT_OUT.includes(r.check)) add(r.check, r.status, r.detail, { source: 'goldfish preflight' });
   const required = ['LICENSE', 'AGENTS.md', 'CLAUDE.md'].filter((f) => !t.includes(f));
   if (required.length) rec.fixes.push({ type: 'add-files', files: required });
-  if (!meta.private && !(meta.topics || []).includes('pet-app')) add('A14', 'Missing', 'Public pet repo without the pet-app topic.', { fix: { type: 'topic' } });
+  // The GitHub topic pet-app is retired (Astra, 2026-12-02: removed from every repo; it kept coming back while this
+  // check asked for it). Carrying it is the finding now, on any repo, private ones too.
+  if ((meta.topics || []).includes('pet-app')) add('A14', 'Incorrect', 'Carries the retired pet-app topic. No repo carries it (Astra, 2026-12-02): remove it, never add it.', { fix: { type: 'remove-topic' } });
 
   // A15 README.
   const h1 = (readme.match(/^#\s+(.+)$/m) || [])[1];
