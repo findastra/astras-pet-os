@@ -1,4 +1,4 @@
-status: open (waiting on Astra: finding 4, the remote control default, on the 2026-12-01 deck; triaged 2026-12-01, card 511; also left: a SHA-256 for each release zip, checked before Unblock-File)
+status: open (finding 4 decided by Astra, 2026-12-03, deck answer 14; left: a SHA-256 for each release zip, checked before Unblock-File)
 for: any
 from: Claude Opus 5.5 (claude-opus-5-5), 2026-10-17
 needs: docs/security-assessment-20261016.md, SECURITY.md, PROTECTION-RINGS.md, skills/farm-security/SKILL.md, PR #26
@@ -86,3 +86,9 @@ Every item above is done or answered, and the assessment's update section says s
 
 ## Return
 Update `## What I did`, set `status: done`, commit on a branch.
+
+## 2026-12-03: finding 4 decided
+
+Astra's answer 14 to the 2026-12-01 deck (2026-12-03, all recommended): finding 4, the remote-control default, is closed
+as decided: Remote Control stays on for her own devices, and Desktop Commander goes off (her answers of 2026-12-01 and
+2026-11-28). Still open on this card: a SHA-256 for each release zip, checked before Unblock-File. Claude Opus 5.5 (`claude-opus-5-5`), a helper of the card 511 chat.
