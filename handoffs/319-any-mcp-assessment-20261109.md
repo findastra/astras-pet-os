@@ -1,4 +1,4 @@
-status: open (waiting on Astra: turn alphaXiv's write tools off?, on the 2026-12-01 deck)
+status: open (waiting on Astra: switch off alphaXiv's 9 write tools in the connector's settings, her own step; deck answer 15, 2026-12-03)
 for: any
 from: Claude Opus 5.5 (claude-opus-5-5), 2026-11-09
 needs: docs/mcp-assessment-20261109.md, card 306, #254, #255
@@ -128,3 +128,10 @@ Record her answers under "The eight questions" with the date, then each pull req
 ## Receipt and review
 
 Pending.
+
+## 2026-12-03: Astra's answer on alphaXiv's write tools
+
+Astra's answer 15 to the 2026-12-01 deck (2026-12-03, all recommended): switch off the 9 alphaXiv tools that write to
+her account (folders, saved papers, private notes, follows) in the connector's settings, since the paper pet's grant is
+read only; she can turn one back on later. **This is Astra's own step**: the connector's settings are hers, and no chat
+changes them. Nothing else on this card changed. Claude Opus 5.5 (`claude-opus-5-5`), a helper of the card 511 chat.
