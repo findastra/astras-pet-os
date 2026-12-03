@@ -3824,6 +3824,23 @@
       "does": "Makes GIFs in the browser."
     },
     {
+      "id": "gif-maker-tool",
+      "name": "gif-maker-tool",
+      "type": "tool",
+      "of": "gif-maker",
+      "state": "now",
+      "layer": 6,
+      "category": "Tool",
+      "version": "v1.0",
+      "label": "astras-gif-maker-v1.0-gif-maker-tool-v1.0",
+      "url": "https://findastra.github.io/astras-gif-maker/astras-gif-maker-20261022.html",
+      "embed": "https://findastra.github.io/astras-gif-maker/astras-gif-maker-20261022.html?embed",
+      "frame": "wide",
+      "in_pill": true,
+      "job": "A tool of Astra's GIF Maker (Astra, 2026-12-03, deck answer 14: GitHub Pages on for astras-gif-maker, and the GIF maker shown inside a tool box on Gif Giraffe's pet program page, like Astra's Window Star): the GIF maker page from findastra/astras-gif-maker (astras-gif-maker-20261022.html, live on GitHub Pages), working right here in its own tool box. Add frames, preview them, set the delay, size, blend and sparkles, build the GIF, then download it. Everything runs in this browser: nothing leaves it unless you send the GIF to a Discord webhook you paste in yourself. With ?embed the page drops its own title and footer and tells its box how tall it is, as the Window Star does.",
+      "does": "Makes a GIF from your frames, right here: preview, blend, sparkles, download."
+    },
+    {
       "id": "spoonfed-app",
       "name": "Spoonfed",
       "program": 20,

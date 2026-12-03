@@ -127,7 +127,7 @@ runs, by pet program number. Generated from `system-map.json` and `pet-programs.
 data, never this table. Private pets (Health Hummy, Finance Finch) and private repos are left out.
 
 <!-- registry:start (generated from system-map.json by scripts/system-map-20261012.mjs; do not edit by hand) -->
-497 rows: 25 native programs, 212 native tools, 35 native tricks, 225 third-party programs. A pet program itself is listed in [PET-PROGRAMS.md](PET-PROGRAMS.md); a third-party program is listed once for each pet program that runs it.
+498 rows: 25 native programs, 213 native tools, 35 native tricks, 225 third-party programs. A pet program itself is listed in [PET-PROGRAMS.md](PET-PROGRAMS.md); a third-party program is listed once for each pet program that runs it.
 
 | # | Pet | Pet program | Kind | Name | Label | State |
 |---|---|---|---|---|---|---|
@@ -389,6 +389,7 @@ data, never this table. Private pets (Health Hummy, Finance Finch) and private r
 | 23 | Mine Mole | Crypto Burrow | native tool | mining-ledger-tool | `crypto-burrow-v1.0-mining-ledger-tool-v1.0` | Works today |
 | 23 | Mine Mole | Crypto Burrow | native tool | mining-operation-tool | `crypto-burrow-v1.0-mining-operation-tool-v1.0` | Works today |
 | 23 | Mine Mole | Crypto Burrow | native tool | worth-the-power-tool | `crypto-burrow-v1.0-worth-the-power-tool-v1.0` | Works today |
+| 27 | Gif Giraffe | Astra's GIF Maker | native tool | gif-maker-tool | `astras-gif-maker-v1.0-gif-maker-tool-v1.0` | Works today |
 | 27 | Gif Giraffe | Astra's GIF Maker | third-party program | CapCut |  | Idea |
 | 27 | Gif Giraffe | Astra's GIF Maker | third-party program | ShareX |  | Idea |
 | 29 | Rift Rabbit | Wonderland Launchpad | native tool | update-audit | `wonderland-launchpad-v0.1-update-audit-v1.0` | Works today |
