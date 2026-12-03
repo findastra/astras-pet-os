@@ -46,3 +46,19 @@ waiting on Astra's OK, and the helper needs one real try on her PC (rebuild with
 then Gemini CLI and a local model in one pet's chat).
 
 Rebuilt by Claude Opus 5.5 (`claude-opus-5-5`), 2026-12-02.
+
+## Merged on 2026-12-03
+
+**Astra, 2026-12-03** (deck answer 13, "All recommended"): yes, after its Windows test is fixed; one real chat through
+the Gemini seat with Astra there before it counts as working.
+
+- The Windows test (`test/pet-chat-helper-test-20261103.mjs`) expected the old seats. The local model seat had no way
+  to be pinned (it asks Ollama's and LM Studio's ports on the PC), so the helper now takes `--agent local=none` (asks no
+  server) and `--agent local=<address>` (asks only that one, which must still pass `AddressOk`), like the other seats'
+  `--agent <id>=none`; `--self-test` checks both pins. The test pins it and expects Claude Code, Codex, Gemini CLI, the
+  local model, then Copilot CLI, with only the first two ready. Run on Windows (Astra's PC, .NET Framework's C#
+  compiler): 9 of 9 pass, the helper's own checks included.
+- Still open (card 402): one real chat through the Gemini seat with Astra there, and the rebuild of her installed
+  helper with `build-desktop-pets-20261011.ps1`. Gemini CLI's user settings still load; Copilot CLI stays named only.
+
+Claude Opus 5.5 (`claude-opus-5-5`), 2026-12-03, card 511.

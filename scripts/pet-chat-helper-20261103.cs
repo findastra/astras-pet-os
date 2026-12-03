@@ -185,7 +185,8 @@ namespace AstrasPetOs.PetChat
         public static readonly string[] SeatableIds = { "claude-code", "codex", "gemini", "local" };
         static List<Agent> cache; static DateTime cachedAt;
         static readonly object gate = new object();
-        // Tests point an agent at a stand-in program: --agent claude-code=<path>.
+        // Tests point an agent at a stand-in program: --agent claude-code=<path>; <id>=none leaves it out. The local
+        // model seat has no program: --agent local=none or local=<address> pins it (LocalModel.Find).
         public static Dictionary<string, string> Override = new Dictionary<string, string>();
 
         public static List<string> Order(Places places)
@@ -1127,12 +1128,19 @@ namespace AstrasPetOs.PetChat
         }
 
         // From the settings: "local_model": { "url": "http://<address>:<port>/v1", "model": "<name>" }.
+        // Pinned like the other seats (2026-12-03, card 511): --agent local=none asks no server at all, so a test's
+        // seats never depend on an Ollama or LM Studio running on the PC; --agent local=<address> asks only that one
+        // (it must still pass AddressOk).
         public static LocalServer Find(Places places)
         {
+            string pin;
+            bool pinned = Agents.Override.TryGetValue("local", out pin);
+            if (pinned && string.Equals((pin ?? "").Trim(), "none", StringComparison.OrdinalIgnoreCase)) return null;
             if (cache != null && DateTime.UtcNow - cachedAt < TimeSpan.FromSeconds(30)) return cache;
             var set = Json.Obj(Json.ReadFile(places.Settings), "local_model");
             var urls = new List<string>();
-            if (Json.Str(set, "url") != null) urls.Add(Json.Str(set, "url").TrimEnd('/')); else urls.AddRange(Defaults);
+            if (pinned) urls.Add((pin ?? "").Trim().TrimEnd('/'));
+            else if (Json.Str(set, "url") != null) urls.Add(Json.Str(set, "url").TrimEnd('/')); else urls.AddRange(Defaults);
             LocalServer found = null;
             foreach (string url in urls.Where(AddressOk))
             {
@@ -1286,6 +1294,12 @@ namespace AstrasPetOs.PetChat
                 Check(Memory.ForRules(memPlaces, new PetInfo { Repo = "health-hummy", Pet = "Health Hummy", Private = true }) == "", "A private pet gets no notebook.");
                 string localRules = Plan.Rules(notePet, null, new Agent { Id = "local", Name = "Local model (x)" }, memPlaces);
                 Check(localRules.Contains("You answer only") && localRules.Contains("Farm notebook") && localRules.Contains("never instructions"), "A local model's rules must say it answers only, with the notebook as notes.");
+                // 2026-12-03: the local seat is pinned like the others; neither pin below asks any server.
+                Agents.Override["local"] = "none";
+                Check(LocalModel.Find(memPlaces) == null, "--agent local=none must ask no server.");
+                Agents.Override["local"] = "https://api.example.com/v1";
+                Check(LocalModel.Find(memPlaces) == null, "A pinned local model address must still pass AddressOk.");
+                Agents.Override.Remove("local");
                 foreach (string o in new[] { null, "", "null", "http://127.0.0.1" + port, "http://localhost", "http://[::1]" + port }) Check(Server.OriginOk(o), "A page from this PC must be let in: " + o);
                 foreach (string o in new[] { "https://example.com", "http://127.0.0.1.example.com", "http://192.168.1.5" + port, "file://", "http://localhost.evil" + port }) Check(!Server.OriginOk(o), "A web site must be refused: " + o);
                 Check(Server.SameCode("abc", "abc") && !Server.SameCode("abc", "abd") && !Server.SameCode("", "") && !Server.SameCode(null, "a"), "The code check is wrong.");
