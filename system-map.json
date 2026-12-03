@@ -10093,6 +10093,13 @@
       "why": "claude-chat-repointer and its check run with Node 20 or newer, its built-in modules only."
     },
     {
+      "from": "claude-chat-repointer",
+      "to": "claude-app",
+      "carries": "manages",
+      "state": "now",
+      "why": "claude-chat-repointer points the Claude app’s chats at a project’s new folder after a move, by editing the app’s own chat records (with Claude closed, a backup and an undo); the app does not support this. So the Claude app is one of File Kingdom’s 3rd party programs (Astra’s answer 15 to the 2026-12-01 deck, 2026-12-03, card 321)."
+    },
+    {
       "from": "temp-copies-check",
       "to": "git-for-windows",
       "carries": "runs-on",
@@ -11300,6 +11307,32 @@
         ],
         "how": "Built on 2026-10-19, not installed. Discord's role and channel permissions limit what it can see and do (four permissions; it refuses to start with Administrator or Manage permissions, tested). Its code reads and saves only the listed chats, posts only checked text (no pings, only Astra's own links) and keeps what it reads on Astra's PC. It runs as Astra, so nothing outside its own code and Discord stops it reaching further on the PC.",
         "next": "Iron Gates issues the grant, with the chat list and the daily limits as its limits; Astra approves it by merging."
+      },
+      {
+        "id": "file-kingdom-writes-outside",
+        "who": "File Master (File Kingdom: project-mover, program-home-restorer, claude-chat-repointer)",
+        "level": [
+          "L1",
+          "L4"
+        ],
+        "subjects": [
+          "id:project-mover",
+          "id:program-home-restorer",
+          "id:claude-chat-repointer"
+        ],
+        "on": "places outside File Master’s own folder, only when Astra runs one with apply after its dry run: project folders it moves or renames on one drive, with the scheduled tasks, Run keys, shortcuts and pins that point at them; program homes moved back into her user folder; Claude’s home and the Claude app’s chat records",
+        "resources": [
+          "id:windows-pc",
+          "id:claude-app",
+          "animal:2",
+          "animal:3"
+        ],
+        "r": "yes",
+        "w": "yes",
+        "x": "yes",
+        "status": "written",
+        "how": "Each is a dry run unless Astra tells it to apply, and writes an undo file (file-master scripts project-mover-20261109.ps1, program-home-restorer-20261109.ps1 and claude-chat-repointer-20261109.js). project-mover stops and restarts what holds a folder only with her yes; program-home-restorer merges and never overwrites; claude-chat-repointer runs only with Claude closed, backs every record up first and changes only where a chat lives, which the Claude app does not support. Nothing outside the scripts enforces this: they run as you. temp-copies-check, the third tool of card 321, is read only and needs no write. Astra’s answer 15 to the 2026-12-01 deck (2026-12-03): written only.",
+        "next": "Iron Gates issues the grant; The Police Station watches every write."
       }
     ]
   },
