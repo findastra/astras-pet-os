@@ -320,7 +320,7 @@ select{font:inherit;font-size:15px;color:var(--ink);background:#101016;border:1p
     <!-- 1.26.0 (Astra: "every time I repair a generator, my keyboard lights up all rewardingly", "WANT FULL ROOM AFFECTS
          FOR WHEN I GET THE SABLE BASEMEN PERK, LITERALLY WHITE RED FLASHING STROBE CRAZY FOR WHEN IM GETTING CHASED"). -->
     <div class="trybox" id="dbdTryBox" hidden>
-      <span class="hint">Try a game moment’s show: each plays once over DBD’s red, then DBD comes back. Chase strobes until you click it again (90 s at most).</span>
+      <span class="hint">Try a game moment’s show: each plays once over DBD’s red, then DBD comes back. A state (Chase, Downed, On the hook…) keeps going until you click it again.</span>
       <div class="trys" id="dbdTry" role="group" aria-label="Try a game moment’s show"></div>
     </div>
     <!-- 1.27.0 (Astra said yes to Light Hive reading her DBD window): it watches the game's picture for the moments. -->
@@ -477,13 +477,17 @@ const FX_BRIGHTS = [[0, 'Like each light'], [10, 'Very dim'], [25, 'Dim'], [50, 
 // starting ones. A name may be the start of one ("Electro Dance" finds Electro Dance-A to -E).
 const GOVEE = { music: ['Energic', 'Rhythm', 'Spectrum', 'Rolling', 'Separation', 'Hopping', 'PianoKeys', 'Fountain', 'DayAndNight', 'Sprouting', 'Shiny'],
   lights: ['squiggle', 'mirror', 'strip'], scenes: {}, fxMusic: [] };
-// DBD's game moments (light-hive-server 1.26.0, options.dbd_moments): their names here. How each show looks is the
-// server's and still changing (Astra, 2026-11-29: white and red for the everyday ones, colour only for the big ones),
-// so the page doesn't describe it. A moment the server adds later gets a button under its own name. Chase is a toggle
-// (chase, then chase-end).
+// DBD's game moments (light-hive-server 1.26.0 and later, options.dbd_moments): their names here. How each show looks
+// is the server's (Astra, 2026-11-29: red, white and black only), so the page doesn't describe it. A moment the server
+// adds later gets a button under its own name. A state (a moment with a matching "<name>-end", like chase) is a
+// toggle: one click starts it, the next ends it.
 const MOMENTS = [['start', 'Round start'], ['gen', 'Generator'], ['great', 'Great skill check'], ['reward', 'Reward'], ['achievement', 'Achievement'], ['perk', 'Sable’s perk'],
-  ['endgame', 'Exit gates powered'], ['gate', 'Gate opened'], ['totem', 'Totem cleansed'], ['escape', 'Escape'], ['hook', 'On the hook'],
-  ['chase', 'Chase', 'Strobes until you click it again (90 s at most).']];
+  ['endgame', 'Exit gates powered'], ['gate', 'Gate opened'], ['totem', 'Totem cleansed'], ['escape', 'Escape'],
+  ['hit', 'Got hit'], ['miss', 'Missed skill check'], ['mate-dead', 'Teammate died'], ['stun', 'Stun / blind'], ['free', 'Wiggled free'],
+  ['self-unhook', 'Unhooked myself'], ['mate-hook', 'Teammate hooked'], ['hatch', 'Hatch found'],
+  ['chase', 'Chase'], ['downed', 'Downed'], ['hook', 'On the hook'], ['dead', 'Dead'], ['heal', 'Healing'], ['locker', 'In a locker'],
+  ['near', 'Killer close'], ['exposed', 'Exposed'], ['collapse', 'Endgame timer']];
+let momentStates = new Set();
 let momentSig = '';
 const DBD_KEYS = ['dbd', 'dbd_brightness', 'dbd_peak', 'dbd_breath_s', 'dbd_eyes'];
 const GOVEE_KEYS = ['strip_cloud', 'strip_music', 'govee_fx', 'govee_fx_lights', 'govee_fx_beats', 'govee_fx_every', 'govee_fx_brightness', 'govee_fx_loud', 'govee_fx_calm', 'govee_fx_rainbow'];
@@ -782,17 +786,20 @@ function holdWatch() {
   watchAt = HELPER; watch = new EventSource(HELPER + '/sync/watch');
 }
 
-// The Try buttons, one per moment the server offers (chase-end is the Chase button's second click).
+// The Try buttons, one per moment the server offers; a state's "-end" is its button's second click.
 function learnMoments(op) {
-  const list = op && Array.isArray(op.dbd_moments) ? op.dbd_moments.filter((m) => typeof m === 'string' && /^[a-z][a-z-]{0,23}$/.test(m) && m !== 'chase-end').slice(0, 16) : [];
+  const all = op && Array.isArray(op.dbd_moments) ? op.dbd_moments.filter((m) => typeof m === 'string' && /^[a-z][a-z-]{0,23}$/.test(m)).slice(0, 64) : [];
+  momentStates = new Set(all.filter((m) => all.includes(m + '-end')));
+  const list = all.filter((m) => !(/-end$/.test(m) && momentStates.has(m.slice(0, -4))));
   const sig = list.join();
   if (sig === momentSig) return; momentSig = sig;
   const box = $('dbdTry'); box.replaceChildren(); $('dbdTryBox').hidden = !list.length;
   for (const m of list) {
     const [, name, what] = MOMENTS.find((x) => x[0] === m) || [m, m.charAt(0).toUpperCase() + m.slice(1).replace(/-/g, ' ')];
-    const b = el('button', 'chip try', name); b.type = 'button'; b.dataset.moment = m; b.setAttribute('aria-pressed', 'false'); if (what) b.title = what;
+    const b = el('button', 'chip try', name); b.type = 'button'; b.dataset.moment = m; b.dataset.name = name; b.setAttribute('aria-pressed', 'false');
+    b.title = what || (momentStates.has(m) ? 'Starts it; click again to end it' : 'Plays it once');
     b.addEventListener('click', async () => {
-      const d = dbdNow(), send = m === 'chase' && d && d.chasing ? 'chase-end' : m;
+      const send = momentStates.has(m) && b.getAttribute('aria-pressed') === 'true' ? m + '-end' : m;
       const r = await ask('/dbd/moment', { moment: send });
       said(r && typeof r.said === 'string' ? r.said.slice(0, 160) : offline());
     });
@@ -1418,9 +1425,9 @@ function drawLive() {
   $('dbdSaid').textContent = ds; $('dbdSaid').hidden = !ds;
   { const box = $('dbdTryBox'), lit = !!(dbd && dbd.lights);
     for (const b of document.querySelectorAll('#dbdTry [data-moment]')) {
-      const m = b.dataset.moment, chasing = !!(dbd && dbd.chasing === true);
-      b.setAttribute('aria-pressed', String(m === 'chase' ? chasing : !!(dbd && dbd.moment === m)));
-      if (m === 'chase') b.textContent = chasing ? 'End the chase' : 'Chase';
+      const m = b.dataset.moment, held = momentStates.has(m) && !!dbd && (dbd.holding === m || (m === 'chase' && dbd.chasing === true));
+      b.setAttribute('aria-pressed', String(held || !!(dbd && dbd.moment === m)));
+      if (momentStates.has(m)) b.textContent = held ? 'End: ' + b.dataset.name : b.dataset.name;
     }
     box.classList.toggle('unused', !lit);
     let w = box.querySelector(':scope > .why'); if (!w) { w = el('span', 'why'); box.append(w); }
