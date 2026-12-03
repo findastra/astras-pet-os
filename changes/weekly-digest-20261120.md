@@ -1,5 +1,14 @@
 # Portfolio Puffer's Weekly Digest: a native program and its trick (2026-11-20)
 
+**The trick's name, 2026-12-03.** Astra's deck answer 15 ("All recommended"): the trick is `weekly-digest-edition`.
+So its node goes into `system-map.json` as #405 had it (commit b16be955: `iced-out-iceberg-v1.0-weekly-digest-edition-trick-v1.0`,
+weekly, `planned`, its seven steps), with its last line now "Named by Claude; Astra OK'd the name on 2026-12-03", and
+the Weekly Digest's node and its link from `portfolio-puffer` name it. `npm run build` rewrote Iced Out Iceberg's page
+(Native tricks 6 to 7), the registry table in TOOLS-AND-TRICKS.md, the System Map page and the Markdown pets. Names
+live in `pet-programs.json` only for pets and pet programs; a trick's name is its System Map node. Still left (card
+405): the trick written as a skill in Puffer's repo, and #405's decision row in `skills/new-pet-or-tool/SKILL.md` once
+card 511's phase P5 frees the hub's skills. Claude Opus 5.5 (`claude-opus-5-5`), 2026-12-03, card 511.
+
 **Rebuilt on 2026-12-02** (hub #405 rebuilt on the newest `main`, card 511 P1, agent workflow fixes). What differs from
 the 2026-11-20 text below:
 
