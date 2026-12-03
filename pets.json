@@ -2197,83 +2197,16 @@
           }
         ]
       }
-    }
-  ],
-  "pipeline": [
-    {
-      "repo": "spoonfed",
-      "pet": "Spoonfed Sugarcube",
-      "visibility": "private",
-      "published": true,
-      "status": "hatching",
-      "job": "Helps choose where to eat by spinning restaurant choices while respecting locked preferences and keeping favorite spots.",
-      "added": "2026-10-11",
-      "version": "0.1.0",
-      "version_assigned": true,
-      "interface_local_url": "apps/pet-programs/spoonfed-20261018.html",
-      "interface_url": "apps/pet-programs/spoonfed-20261018.html",
-      "audit": {
-        "cadence": "weekly",
-        "subject": "Spoonfed’s restaurant discovery, saved spots, and sample-data labels",
-        "needs": "review of Spoonfed Sugarcube draft artwork and a live restaurant provider before real recommendations"
-      },
-      "note": "Private artwork-only repository published; nine draft frames ready. Application remains a local draft. Card 009.",
-      "needs": {
-        "os": [],
-        "pets": [],
-        "core": [
-          {
-            "part": "startup-star",
-            "how": "optional",
-            "why": "Startup Star runs it on a farm; Spoonfed Sugarcube works without it."
-          }
-        ],
-        "programs": [
-          {
-            "node": "yelp-mcp",
-            "how": "optional",
-            "why": "Real restaurants while Spoonfed is built (hub card 319)."
-          }
-        ]
-      }
-    },
-    {
-      "repo": "claude-bot",
-      "stays_private": "its art is an exact copy of ChatGPT’s BSOD, which may not be public (docs/pet-art-redesign-20261017.md)",
-      "pet": "Claude Bot",
-      "visibility": "private",
-      "status": "hatching",
-      "job": "Claude’s twin of ChatGPT’s BSOD desktop pet, in looks and in function: an orange face on the Windows desktop that shows Claude’s live status in a bubble and opens quick chat.",
-      "added": "2026-10-09",
-      "version": "0.1.0",
-      "version_assigned": true,
-      "interface_local_url": "apps/pet-programs/claude-bot-20261018.html",
-      "interface_url": "apps/pet-programs/claude-bot-20261018.html",
-      "audit": {
-        "cadence": "weekly",
-        "subject": "the Claude Bot plan and build",
-        "needs": "a decision on the plan"
-      },
-      "note": "Cards 001-003.",
-      "needs": {
-        "os": [
-          "windows"
-        ],
-        "pets": [],
-        "core": [
-          {
-            "part": "startup-star",
-            "how": "required",
-            "why": "Claude Bot is a desktop pet: Claude’s twin of ChatGPT’s BSOD. Its pictures stay in its private repo."
-          }
-        ],
-        "programs": []
-      }
     },
     {
       "repo": "rgbee",
       "pet": "RGBee",
+      "role": "pet",
+      "art": "rgbee",
+      "kind": "bug",
+      "asset_date": "20261114",
       "visibility": "private",
+      "published": true,
       "status": "hatching",
       "job": "Sends one scene, theme, music show or Dead by Daylight’s lights to every light in the room: through OpenRGB where it reaches, and through our own drivers where it doesn’t (the Razer headset, mic and mouse pad through Razer’s Chroma library, the Corsair keyboard through iCUE’s SDK, the Govee lights on the home network, Bluetooth or Govee’s cloud, the APC64’s pads). MSI’s board stays with MSI Center.",
       "added": "2026-10-09",
@@ -2288,7 +2221,7 @@
         "subject": "your RGB lights and scenes",
         "needs": "whether iCUE should start with the star at sign-in (the keyboard needs it), and the MSI board (it ignores OpenRGB; MSI Center keeps it, rgbee card 002)"
       },
-      "note": "Card 004. Art waits on Astra.",
+      "note": "Card 004. Registered 2026-12-03 with the drawing it has, GPT-6-Astra’s nine faces of 2026-11-14 (Astra’s answer 9 to the 2026-12-01 deck: register RGBee, Fuzzboi Friend and Sugarcube; Mail Snail waits).",
       "checks": {
         "tool:spotify-sync-tool": {
           "result": "works",
@@ -2349,6 +2282,82 @@
             "why": "spotify-sync hears the music through Voicemeeter: its A1 to A5 levels for Light Hive’s themes, and Voicemeeter Input as the default speakers for the show. Without it, Windows’ default speakers."
           }
         ]
+      }
+    },
+    {
+      "repo": "spoonfed",
+      "pet": "Spoonfed Sugarcube",
+      "role": "pet",
+      "art": "spoonfed-sugarcube",
+      "kind": "tech",
+      "asset_date": "20261114",
+      "visibility": "private",
+      "published": true,
+      "status": "hatching",
+      "job": "Helps choose where to eat by spinning restaurant choices while respecting locked preferences and keeping favorite spots.",
+      "added": "2026-10-11",
+      "version": "0.1.0",
+      "version_assigned": true,
+      "interface_local_url": "apps/pet-programs/spoonfed-20261018.html",
+      "interface_url": "apps/pet-programs/spoonfed-20261018.html",
+      "audit": {
+        "cadence": "weekly",
+        "subject": "Spoonfed’s restaurant discovery, saved spots, and sample-data labels",
+        "needs": "review of Spoonfed Sugarcube draft artwork and a live restaurant provider before real recommendations"
+      },
+      "note": "Card 009. Registered 2026-12-03 with the drawing it has, GPT-6-Astra’s nine faces of 2026-11-14 (Astra’s answer 9 to the 2026-12-01 deck: register RGBee, Fuzzboi Friend and Sugarcube; Mail Snail waits).",
+      "needs": {
+        "os": [],
+        "pets": [],
+        "core": [
+          {
+            "part": "startup-star",
+            "how": "optional",
+            "why": "Startup Star runs it on a farm; Spoonfed Sugarcube works without it."
+          }
+        ],
+        "programs": [
+          {
+            "node": "yelp-mcp",
+            "how": "optional",
+            "why": "Real restaurants while Spoonfed is built (hub card 319)."
+          }
+        ]
+      }
+    }
+  ],
+  "pipeline": [
+    {
+      "repo": "claude-bot",
+      "stays_private": "its art is an exact copy of ChatGPT’s BSOD, which may not be public (docs/pet-art-redesign-20261017.md)",
+      "pet": "Claude Bot",
+      "visibility": "private",
+      "status": "hatching",
+      "job": "Claude’s twin of ChatGPT’s BSOD desktop pet, in looks and in function: an orange face on the Windows desktop that shows Claude’s live status in a bubble and opens quick chat.",
+      "added": "2026-10-09",
+      "version": "0.1.0",
+      "version_assigned": true,
+      "interface_local_url": "apps/pet-programs/claude-bot-20261018.html",
+      "interface_url": "apps/pet-programs/claude-bot-20261018.html",
+      "audit": {
+        "cadence": "weekly",
+        "subject": "the Claude Bot plan and build",
+        "needs": "a decision on the plan"
+      },
+      "note": "Cards 001-003.",
+      "needs": {
+        "os": [
+          "windows"
+        ],
+        "pets": [],
+        "core": [
+          {
+            "part": "startup-star",
+            "how": "required",
+            "why": "Claude Bot is a desktop pet: Claude’s twin of ChatGPT’s BSOD. Its pictures stay in its private repo."
+          }
+        ],
+        "programs": []
       }
     },
     {

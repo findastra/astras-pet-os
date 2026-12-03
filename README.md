@@ -125,9 +125,9 @@ Every pet is at one stage on its way from an idea to a released pet. The chart i
 flowchart LR
   candidate["Candidate · 4"] -->|Astra lets it in| seed["Seed · 11"]
   candidate -->|Astra lets it in| roadmap["Roadmap · 18"]
-  seed -->|real work in its repo| pipeline["Pipeline · 32"]
+  seed -->|real work in its repo| pipeline["Pipeline · 30"]
   roadmap -->|real work in its repo| pipeline
-  pipeline -->|art registered| registered["Registered · 24"]
+  pipeline -->|art registered| registered["Registered · 26"]
 ```
 
 | Stage | What it means | Kept in | Pet program page | Pets | With a GitHub repo |
@@ -135,8 +135,8 @@ flowchart LR
 | **Candidate** | Found, waiting at the gate. A repo or PC folder that might be a pet; Astra has not said yes, so it has no number. | pets.json `candidates` | no | 4 | not counted |
 | **Seed** | Approved pet idea, nothing built. It has a number, a name and a job, and it may have a starter repo (a README and a pet.json), but no working tool yet. | pet-programs.json | no | 11 | 11 |
 | **Roadmap** | Approved for later. A pet the PetOS plan needs (servers, security, sync and the like); it may have a starter repo, but its work has not started. | pet-programs.json | no | 18 | 18 |
-| **Pipeline** | Being built. Its repo has real work (a tool or a page), or Astra has said it is being built; it is an animal in pets.json and has its pet program page. Its art is not registered yet. | pet-programs.json and pets.json `pipeline` | yes | 32 | 32 |
-| **Registered** | Released. In pets.json `pets` with its registered art, in the pet table below and on the desktop. | pet-programs.json and pets.json `pets` | yes | 24 | 24 |
+| **Pipeline** | Being built. Its repo has real work (a tool or a page), or Astra has said it is being built; it is an animal in pets.json and has its pet program page. Its art is not registered yet. | pet-programs.json and pets.json `pipeline` | yes | 30 | 30 |
+| **Registered** | Released. In pets.json `pets` with its registered art, in the pet table below and on the desktop. | pet-programs.json and pets.json `pets` | yes | 26 | 26 |
 
 85 numbered pet programs and 4 candidates at the gate. 56 have a pet program page (registered and pipeline).
 <!-- stages:end -->
@@ -184,6 +184,8 @@ and the ones left out, each with its keeper pet and the reason. The research beh
 | **Packet Piranha** | pet | hatching | Network: packet loss, DNS, latency, routing. | [Pet Program](apps/pet-programs/packet-river-20261018.html) · private repo |
 | **Forensic Ferret** | pet | hatching | Incident timelines and log analysis. | [Pet Program](apps/pet-programs/evidence-locker-20261018.html) · private repo |
 | **Role Fairy** | pet | hatching | Runs The Fairy Court: every Discord bot Astra uses, each with its own bot panel. Sets up and looks after a bot for each server (Mommy’s Mommies and Press Plai): role pickers, help bots that answer members’ questions from what Astra posts or authorizes and walk them through their commands, and a feedback bot that reads Astra’s chat about Astra’s PetOS, looks what people say up in its docs, asks them questions and gives them prompts for their own AI; assigns or changes members’ roles when asked; and keeps each bot’s commands, permissions, servers and health in one place, only where she has been granted. Discord Damsel keeps Astra’s own presence. | [Pet Program](apps/pet-programs/role-fairy-20261018.html) · private repo |
+| **RGBee** | pet | hatching | Sends one scene, theme, music show or Dead by Daylight’s lights to every light in the room: through OpenRGB where it reaches, and through our own drivers where it doesn’t (the Razer headset, mic and mouse pad through Razer’s Chroma library, the Corsair keyboard through iCUE’s SDK, the Govee lights on the home network, Bluetooth or Govee’s cloud, the APC64’s pads). MSI’s board stays with MSI Center. | [Pet Program](apps/pet-programs/rgbee-20261018.html) · private repo |
+| **Spoonfed Sugarcube** | pet | hatching | Helps choose where to eat by spinning restaurant choices while respecting locked preferences and keeping favorite spots. | [Pet Program](apps/pet-programs/spoonfed-20261018.html) · private repo |
 <!-- pets:end -->
 
 The generated count and running list, with every mood of every character, are in [ROSTER.md](ROSTER.md). Gone Ghost's website, [Ghost Protocol](https://findastra.github.io/ghost-protocol/), is already live; Astra approved the ghost artwork on 2026-10-08.

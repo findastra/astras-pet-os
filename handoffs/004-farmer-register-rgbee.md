@@ -1,4 +1,4 @@
-status: open (waiting on Astra: register RGBee with the drawings it has now?, on the 2026-12-01 deck)
+status: done (registered 2026-12-03 with the drawing it has; Astra's answer 9 to the 2026-12-01 deck)
 for: farmer (any assistant working on astras-pet-os)
 from: Claude Opus 5.5 (claude-opus-5-5), 2026-10-09
 needs: PET-FILES.md "Adding a pet to the hub", PET-WORDS.md, pets.json, scripts/generate-pets.mjs, findastra/rgbee
@@ -29,3 +29,18 @@ draft until Astra approves it.
 
 ## Return
 Work on a branch, open a PR, set this card to `status: done`.
+
+## What I did (2026-12-03)
+
+Claude Opus 5.5 (`claude-opus-5-5`), a helper of the card 511 chat. Astra's answer 9 to the 2026-12-01 deck
+(2026-12-03, all recommended): register RGBee, Fuzzboi Friend and Sugarcube with the drawings they have.
+- `pets.json`: RGBee moved from `pipeline` to `pets` (`role: "pet"`, `art: "rgbee"`, `kind: "bug"`,
+  `asset_date: "20261114"`, `published: true`); his Light Hive server line is unchanged. `pet-programs.json` #22:
+  stage `registered`.
+- `art/sheets/rgbee-20261114.png`: GPT-6-Astra's nine faces of 2026-11-14 (`desktop-art/rgbee/sheet-20261114.png`, the
+  drawing his desktop pet and page already show) laid on the hub's grey. Nothing was generated or billed. Step 1 (an app
+  copy in `apps/`) and step 4 (frames copied into the rgbee repo) no longer apply: his page is the pet program page, and
+  every picture stays in the hub (one art source).
+- `scripts/generate-pets.mjs`: a line describing that drawing, for a `--match` redo only.
+- `npm run build`: his frames, the roster, README table and stages chart. Record:
+  `changes/register-rgbee-and-sugarcube-20261203.md`.

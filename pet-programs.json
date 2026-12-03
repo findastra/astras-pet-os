@@ -292,7 +292,7 @@
       "assigned": true,
       "icon": "Spoonfed Sugarcube",
       "idea": null,
-      "stage": "pipeline",
+      "stage": "registered",
       "repo": "spoonfed",
       "repo_exists": true,
       "mini_descriptor": {
@@ -322,7 +322,7 @@
       "assigned": true,
       "icon": "RGBee",
       "idea": "Light Hive",
-      "stage": "pipeline",
+      "stage": "registered",
       "repo": "rgbee",
       "repo_exists": true,
       "mini_descriptor": {

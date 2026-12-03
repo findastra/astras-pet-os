@@ -2,7 +2,7 @@
 
 *The running list of every registered pet. Generated from [pets.json](pets.json) by `npm run build`; edit `pets.json`, not this file.*
 
-**24 pet apps so far, drawn as 24 characters (24 app pets, 0 companions, 0 mascots). 24 of the 24 pet apps have a repo on GitHub.**
+**26 pet apps so far, drawn as 26 characters (26 app pets, 0 companions, 0 mascots). 26 of the 26 pet apps have a repo on GitHub.**
 
 Whether each of those repos carries its `pet.json` and the `pet-app` topic is not recorded here. Run `npm run check -- --online` to ask GitHub.
 
@@ -10,7 +10,7 @@ Last updated 2026-10-19. Drawings below are **drafts** unless their notes record
 
 ![Every character in every mood](art/roster.png)
 
-Sheet order: rows are Friendly Farmer, GitHub Goldfish, Data Chip, API Fairy, Unity Unicorn, Python Panther, Astra Wisp, Health Hummy, Finance Finch, Mommy's Mommies, Paper Patty, File Master, Discord Damsel, Portfolio Puffer, Drum Dog, VSCode Angel, Gone Ghost, Project Parrot, Voicemeeter Bug, Platform Platypus, Log Lynx, Packet Piranha, Forensic Ferret, Role Fairy; columns are idle, blink, happy, curious, worried, sad, sick, alarmed, sleep.
+Sheet order: rows are Friendly Farmer, GitHub Goldfish, Data Chip, API Fairy, Unity Unicorn, Python Panther, Astra Wisp, Health Hummy, Finance Finch, Mommy's Mommies, Paper Patty, File Master, Discord Damsel, Portfolio Puffer, Drum Dog, VSCode Angel, Gone Ghost, Project Parrot, Voicemeeter Bug, Platform Platypus, Log Lynx, Packet Piranha, Forensic Ferret, Role Fairy, RGBee, Spoonfed Sugarcube; columns are idle, blink, happy, curious, worried, sad, sick, alarmed, sleep.
 
 ## Pet apps
 
@@ -40,6 +40,8 @@ Sheet order: rows are Friendly Farmer, GitHub Goldfish, Data Chip, API Fairy, Un
 | 22 | **Packet Piranha** | pet | hatching | private repo | Network: packet loss, DNS, latency, routing. | <img src="art/frames/packet-piranha/idle-20261019.png" width="48" height="48" alt="packet-piranha idle"> |
 | 23 | **Forensic Ferret** | pet | hatching | private repo | Incident timelines and log analysis. | <img src="art/frames/forensic-ferret/idle-20261019.png" width="48" height="48" alt="forensic-ferret idle"> |
 | 24 | **Role Fairy** | pet | hatching | private repo | Runs The Fairy Court: every Discord bot Astra uses, each with its own bot panel. Sets up and looks after a bot for each server (Mommy’s Mommies and Press Plai): role pickers, help bots that answer members’ questions from what Astra posts or authorizes and walk them through their commands, and a feedback bot that reads Astra’s chat about Astra’s PetOS, looks what people say up in its docs, asks them questions and gives them prompts for their own AI; assigns or changes members’ roles when asked; and keeps each bot’s commands, permissions, servers and health in one place, only where she has been granted. Discord Damsel keeps Astra’s own presence. | <img src="art/frames/role-fairy/idle-20261112.png" width="48" height="48" alt="role-fairy idle"> |
+| 25 | **RGBee** | pet | hatching | private repo | Sends one scene, theme, music show or Dead by Daylight’s lights to every light in the room: through OpenRGB where it reaches, and through our own drivers where it doesn’t (the Razer headset, mic and mouse pad through Razer’s Chroma library, the Corsair keyboard through iCUE’s SDK, the Govee lights on the home network, Bluetooth or Govee’s cloud, the APC64’s pads). MSI’s board stays with MSI Center. | <img src="art/frames/rgbee/idle-20261114.png" width="48" height="48" alt="rgbee idle"> |
+| 26 | **Spoonfed Sugarcube** | pet | hatching | private repo | Helps choose where to eat by spinning restaurant choices while respecting locked preferences and keeping favorite spots. | <img src="art/frames/spoonfed-sugarcube/idle-20261114.png" width="48" height="48" alt="spoonfed-sugarcube idle"> |
 
 ## Every mood
 
@@ -234,6 +236,22 @@ Sheet order: rows are Friendly Farmer, GitHub Goldfish, Data Chip, API Fairy, Un
 | idle | blink | happy | curious | worried | sad | sick | alarmed | sleep |
 |:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
 | <img src="art/frames/role-fairy/idle-20261112.png" width="56" height="56" alt="role-fairy idle"> | <img src="art/frames/role-fairy/blink-20261112.png" width="56" height="56" alt="role-fairy blink"> | <img src="art/frames/role-fairy/happy-20261112.png" width="56" height="56" alt="role-fairy happy"> | <img src="art/frames/role-fairy/curious-20261112.png" width="56" height="56" alt="role-fairy curious"> | <img src="art/frames/role-fairy/worried-20261112.png" width="56" height="56" alt="role-fairy worried"> | <img src="art/frames/role-fairy/sad-20261112.png" width="56" height="56" alt="role-fairy sad"> | <img src="art/frames/role-fairy/sick-20261112.png" width="56" height="56" alt="role-fairy sick"> | <img src="art/frames/role-fairy/alarmed-20261112.png" width="56" height="56" alt="role-fairy alarmed"> | <img src="art/frames/role-fairy/sleep-20261112.png" width="56" height="56" alt="role-fairy sleep"> |
+
+### RGBee
+
+*Card 004. Registered 2026-12-03 with the drawing it has, GPT-6-Astra’s nine faces of 2026-11-14 (Astra’s answer 9 to the 2026-12-01 deck: register RGBee, Fuzzboi Friend and Sugarcube; Mail Snail waits).*
+
+| idle | blink | happy | curious | worried | sad | sick | alarmed | sleep |
+|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
+| <img src="art/frames/rgbee/idle-20261114.png" width="56" height="56" alt="rgbee idle"> | <img src="art/frames/rgbee/blink-20261114.png" width="56" height="56" alt="rgbee blink"> | <img src="art/frames/rgbee/happy-20261114.png" width="56" height="56" alt="rgbee happy"> | <img src="art/frames/rgbee/curious-20261114.png" width="56" height="56" alt="rgbee curious"> | <img src="art/frames/rgbee/worried-20261114.png" width="56" height="56" alt="rgbee worried"> | <img src="art/frames/rgbee/sad-20261114.png" width="56" height="56" alt="rgbee sad"> | <img src="art/frames/rgbee/sick-20261114.png" width="56" height="56" alt="rgbee sick"> | <img src="art/frames/rgbee/alarmed-20261114.png" width="56" height="56" alt="rgbee alarmed"> | <img src="art/frames/rgbee/sleep-20261114.png" width="56" height="56" alt="rgbee sleep"> |
+
+### Spoonfed Sugarcube
+
+*Card 009. Registered 2026-12-03 with the drawing it has, GPT-6-Astra’s nine faces of 2026-11-14 (Astra’s answer 9 to the 2026-12-01 deck: register RGBee, Fuzzboi Friend and Sugarcube; Mail Snail waits).*
+
+| idle | blink | happy | curious | worried | sad | sick | alarmed | sleep |
+|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
+| <img src="art/frames/spoonfed-sugarcube/idle-20261114.png" width="56" height="56" alt="spoonfed-sugarcube idle"> | <img src="art/frames/spoonfed-sugarcube/blink-20261114.png" width="56" height="56" alt="spoonfed-sugarcube blink"> | <img src="art/frames/spoonfed-sugarcube/happy-20261114.png" width="56" height="56" alt="spoonfed-sugarcube happy"> | <img src="art/frames/spoonfed-sugarcube/curious-20261114.png" width="56" height="56" alt="spoonfed-sugarcube curious"> | <img src="art/frames/spoonfed-sugarcube/worried-20261114.png" width="56" height="56" alt="spoonfed-sugarcube worried"> | <img src="art/frames/spoonfed-sugarcube/sad-20261114.png" width="56" height="56" alt="spoonfed-sugarcube sad"> | <img src="art/frames/spoonfed-sugarcube/sick-20261114.png" width="56" height="56" alt="spoonfed-sugarcube sick"> | <img src="art/frames/spoonfed-sugarcube/alarmed-20261114.png" width="56" height="56" alt="spoonfed-sugarcube alarmed"> | <img src="art/frames/spoonfed-sugarcube/sleep-20261114.png" width="56" height="56" alt="spoonfed-sugarcube sleep"> |
 
 ## Candidates (not counted until Astra says yes)
 

@@ -236,7 +236,7 @@ test('A59 hub fixes keep pets.json, pet-programs.json and system-map.json in the
     const diff = (f) => { const a = read(f).split('\n'), b = readFileSync(join(dir, f), 'utf8').split('\n'); return b.filter((l) => !a.includes(l)); };
     assert.deepEqual(diff('pets.json').map((l) => l.trim()), [`"interface_live_url": "${pagesOf('rgbee')}",`, `"interface_url": "${pagesOf('rgbee')}",`], 'pets.json: only the two new lines');
     const reg = JSON.parse(readFileSync(join(dir, 'pets.json'), 'utf8'));
-    assert.equal(reg.pipeline.find((p) => p.repo === 'rgbee').interface_url, pagesOf('rgbee'));
+    assert.equal([...reg.pets, ...reg.pipeline].find((p) => p.repo === 'rgbee').interface_url, pagesOf('rgbee'));
     const progs = JSON.parse(readFileSync(join(dir, 'pet-programs.json'), 'utf8')).programs;
     assert.deepEqual(progs.at(-1), fixes[1].entry);
     assert.ok(JSON.parse(readFileSync(join(dir, 'system-map.json'), 'utf8')).links.some((l) => l.from === 'rgbee' && l.to === 'program-22' && l.carries === 'opens'));
