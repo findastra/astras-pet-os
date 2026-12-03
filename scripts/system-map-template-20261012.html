@@ -337,7 +337,7 @@ DATA.nodes = DATA.nodes.filter(n=>!PART[n.id]);
 DATA.links = DATA.links.map(l=>{ const a=PART[l.from], b=PART[l.to]; return a||b ? {...l, from:a?a.of:l.from, to:b?b.of:l.to, via:(a||b).name} : l; }).filter(l=>l.from!==l.to);
 const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 const TYPE = {
-  host:{color:css('--host'),r:.95,shape:'sphere'}, pet:{color:css('--pet'),r:.6,shape:'sphere'},
+  orchestrator:{color:css('--host'),r:.95,shape:'sphere'}, pet:{color:css('--pet'),r:.6,shape:'sphere'},
   pipeline:{color:css('--pipe'),r:.48,shape:'sphere'}, seed:{color:css('--seed'),r:.4,shape:'sphere'},
   roadmap:{color:css('--road'),r:.34,shape:'sphere'}, infrastructure:{color:css('--infra'),r:.7,shape:'gem'},
   harness:{color:css('--l5'),r:.45,shape:'sphere'}, model:{color:css('--model'),r:.8,shape:'octa'}, program:{color:css('--program'),r:.42,shape:'satellite'}, 'own-program':{color:css('--own'),r:.45,shape:'box'}, tool:{color:css('--tool'),r:.5,shape:'hammer'},
@@ -354,7 +354,7 @@ if(TOUCH) document.body.classList.add('touch');
 // Pets view (Astra, 2026-10-27): the registered pets, the Farmer and each one's pet program. ?view=pets opens it; inside a
 // frame it is the default (her portfolio's Polaroid), and ?view=all keeps the whole map there.
 const PET_NODE = new Set();
-DATA.nodes.forEach(n=>{ if(['host','pet','pipeline'].includes(n.type) && !n.private){ PET_NODE.add(n.id); if(n.home&&n.home.node) PET_NODE.add(n.home.node); } });
+DATA.nodes.forEach(n=>{ if(['orchestrator','pet','pipeline'].includes(n.type) && !n.private){ PET_NODE.add(n.id); if(n.home&&n.home.node) PET_NODE.add(n.home.node); } });
 const VIEW = new URLSearchParams(location.search).get('view');
 // Inside a frame (her portfolio's Polaroid, Astra 2026-10-29): the sphere, even on a touch screen, filling most of the square.
 const IN_FRAME = window.self!==window.top;
@@ -413,7 +413,7 @@ let netOn = false;
 const HATS = { white:{name:'White hat',what:'a trusted pet on your farm',color:'#f4f4f4'}, blue:{name:'Blue hat',what:'defends the farm (blue team)',color:'#4aa3ff'},
   red:{name:'Red hat',what:'attacks your own farm, only in the sandbox and with your OK (red team)',color:'#e8384f'}, purple:{name:'Purple hat',what:'checks both sides: the checker agent and security tests',color:'#a77bff'},
   grey:{name:'Grey hat',what:'not verified yet: a community pet waiting at the gate',color:'#9aa0b5'}, black:{name:'Black hat',what:'an intruder: shown only when the Police Station catches one',color:'#141414',glow:'#ff2a2a'} };
-const PET_TYPES = ['host','pet','pipeline','seed','roadmap'];
+const PET_TYPES = ['orchestrator','pet','pipeline','seed','roadmap'];
 const hatOf = n => (DATA.hats||{})[n.id] || 'white';
 let hatsOn = false;
 const LANG_COLOR = {'HTML':'#e34c26','JavaScript':'#f1e05a','TypeScript':'#3178c6','C#':'#178600','Python':'#3572a5','PowerShell':'#5391fe','Batchfile':'#c1f12e','CSS':'#663399','Shell':'#89e051','SQL':'#e38c00'};
@@ -662,7 +662,7 @@ function makeIcon(n){
 }
 const meshes = [], icons = [], labelEls = {};
 const labelsBox = document.getElementById('labels');
-const BIG = ['host','you','model','infrastructure','assistant'];
+const BIG = ['orchestrator','you','model','infrastructure','assistant'];
 DATA.nodes.forEach(n=>{
   const m = makeAvatar(n); m.position.copy(pos[n.id]); m.userData.node = n; scene.add(m); meshes.push(m); n.mesh=m;
   if(n.group){ m.geometry.dispose(); m.geometry=new THREE.SphereGeometry(1.6,12,8); m.material.visible=false; } // a group is its members: an invisible, clickable centre
@@ -817,7 +817,7 @@ const SHAPES=[
   ['<path d="M9 1.5 16.5 15.5H1.5Z"/>','Pyramid','an adviser outside with no access (ChatGPT, ring 7)'],
 ];
 // Which node types each shape stands for; hiding a shape hides all of them.
-const SHAPE_TYPES = {Sphere:['host','pet','pipeline','seed','roadmap','you'], 'Pink cube':['own-program'], 'Glass sphere':['harness'], 'Planet ring':['@apps'], Diamond:['model'], Satellite:['program'], Cylinder:['host-machine'], Gem:['infrastructure'], Pyramid:['assistant']};
+const SHAPE_TYPES = {Sphere:['orchestrator','pet','pipeline','seed','roadmap','you'], 'Pink cube':['own-program'], 'Glass sphere':['harness'], 'Planet ring':['@apps'], Diamond:['model'], Satellite:['program'], Cylinder:['host-machine'], Gem:['infrastructure'], Pyramid:['assistant']};
 const sk=document.getElementById('shapeKey');
 SHAPES.forEach(([svg,name,what,colour])=>{ const types=SHAPE_TYPES[name]||[]; const ink=colour?css(colour):css('--fg');
   const b=keyButton(sk, `Hide or show every ${name.toLowerCase()}`, b=>{
@@ -1053,7 +1053,7 @@ function selectNode(n, full){
   side.appendChild(accessBlock(n));
   if(PET_TYPES.includes(n.type)){ const h=HATS[hatOf(n)]; const hp=el('p','meta'); hp.innerHTML=`<span style="color:${h.color==='#141414'?'#ff4d5e':h.color}">\u{1F3A9}</span> <b>${h.name}</b>: ${h.what}`; side.appendChild(hp); }
   if(EXAMPLES[n.id]){ const p=el('p','meta'); p.append(el('b','','\u{1F3F7}\u{FE0F} EXAMPLE'), document.createTextNode(': Astra’s own, included to show how a farm works. Remove it whenever you like. If the programs it looks after are not on your PC, it simply sleeps: no errors, and it sends nothing.')); side.appendChild(p); }
-  if(n.type!=='host' && n.type!=='you' && (PET_TYPES.includes(n.type) || EXAMPLES[n.id])){
+  if(n.type!=='orchestrator' && n.type!=='you' && (PET_TYPES.includes(n.type) || EXAMPLES[n.id])){
     const gone=removed.has(n.id), b=el('button','btn', gone?'Put it back on my map':'Remove from my map');
     b.onclick=()=>{ gone?removed.delete(n.id):removed.add(n.id); saveRemoved(); syncRemoved(); apply(); selectNode(n); };
     const repo=EXAMPLES[n.id]||n.repo||'astras-pet-os', note=el('p','why');
@@ -1291,7 +1291,7 @@ if(TOUCH){
 // Each frame, names are placed in order of importance (what you point at and its neighbours, then you, the Farmer,
 // the core and the farmhands, then pets, programs and devices) and a name that would overlap one already placed
 // waits until you zoom in. That keeps every visible name readable at any distance.
-const BASE_P = {you:60,host:60,infrastructure:52,model:50,assistant:46,pet:40,pipeline:36,'own-program':30,seed:24,tool:22,program:20,'host-machine':18,roadmap:14,harness:0};
+const BASE_P = {you:60,orchestrator:60,infrastructure:52,model:50,assistant:46,pet:40,pipeline:36,'own-program':30,seed:24,tool:22,program:20,'host-machine':18,roadmap:14,harness:0};
 const v=new THREE.Vector3(), placed=[];
 function placeLabels(){
   const W=innerWidth, H=innerHeight, focusOn=!!(selected||hovered||selectedPair||matches), items=[];

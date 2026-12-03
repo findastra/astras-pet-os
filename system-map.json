@@ -8,7 +8,7 @@
     "suggested": "Missing: needs planning"
   },
   "types": {
-    "host": "Friendly Farmer: organizes the pets (intelligent apps)",
+    "orchestrator": "Friendly Farmer: organizes the pets (intelligent apps)",
     "you": "You",
     "pet": "Registered Intelligent App (Pet)",
     "pipeline": "Pipeline Intelligent App (Pet): repo, no art yet",
@@ -10623,7 +10623,7 @@
     ],
     "by_type": {
       "infrastructure": "0",
-      "host": "1",
+      "orchestrator": "1",
       "pet": "2",
       "pipeline": "2",
       "seed": "2",
@@ -10760,7 +10760,7 @@
         "who": "The Friendly Farmer's daily round",
         "level": ["L2"],
         "subjects": [
-          "type:host"
+          "type:orchestrator"
         ],
         "on": "the core (rings 0 and 1)",
         "resources": [
@@ -10801,7 +10801,7 @@
         "who": "The Farm's own tools (the build and the pet program spawner, the Flash Audit's auditor and helper, click-check, Startup Star)",
         "level": ["L1"],
         "subjects": [
-          "type:host"
+          "type:orchestrator"
         ],
         "on": "its own folder (the hub's copy on this PC) and its data folders (Astra's PetOS Data\\astras-pet-os, %LOCALAPPDATA%\\astras-pet-os)",
         "resources": [
@@ -10844,7 +10844,7 @@
           "id:codex",
           "type:pet",
           "type:pipeline",
-          "type:host"
+          "type:orchestrator"
         ],
         "on": "farmhands (ring 4)",
         "resources": [
@@ -10895,7 +10895,7 @@
         ],
         "on": "the farm notebook in Astra's PetOS Data\\memory: a farm page and one page per pet",
         "resources": [
-          "type:host"
+          "type:orchestrator"
         ],
         "r": "yes",
         "w": "yes",
@@ -11335,7 +11335,7 @@
   },
   "type_layers": {
     "you": 1,
-    "host": 3,
+    "orchestrator": 3,
     "pet": 4,
     "pipeline": 4,
     "seed": 4,

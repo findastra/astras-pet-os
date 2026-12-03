@@ -57,7 +57,7 @@ test('The Model Pet Program uses placeholder names only, never a real pet\'s thi
   const placeholder = /^(?:(?:tool|trick)-(?:one|two|three|four|five|six|seven|eight)|(?:3rd party program|Native program|Shared program|Headset|Device) (?:one|two|three)|Approve the update of tool-three to v1\.1\?|self-audit|play-with|care-for|weekly-suggestions|seat|(?:one|two|three) clicks?)$/;
   assert.ok(names.length > 20);
   for (const n of names) assert.match(n, placeholder);
-  for (const p of [...src.registry.pets, ...src.registry.pipeline].filter((x) => x.role !== 'host')) assert.ok(!html.includes(`>${p.pet}<`), `${p.pet} is a real pet`);
+  for (const p of [...src.registry.pets, ...src.registry.pipeline].filter((x) => x.role !== 'orchestrator')) assert.ok(!html.includes(`>${p.pet}<`), `${p.pet} is a real pet`);
 });
 
 test('the spawner writes the Model Pet Program, its example tool and its nine drawings, and lists it; it is never an animal', () => {

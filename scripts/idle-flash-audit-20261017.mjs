@@ -66,7 +66,7 @@ const profile = profileMd ? parseProfileHomes(profileMd) : null;
 if (!profile) console.error('Profile README not readable: A59 skips the profile links.');
 let mapData = null;
 try { mapData = systemMapData(registry, systemMap, catalog); } catch (e) { console.error(`System Map not built (${e.message}): A59 skips the map.`); }
-const MAP_PETS = ['host', 'pet', 'pipeline', 'seed', 'roadmap'];
+const MAP_PETS = ['orchestrator', 'pet', 'pipeline', 'seed', 'roadmap'];
 function mapFor(prog) {
   if (!mapData) return null;
   const node = mapData.nodes.find((n) => MAP_PETS.includes(n.type) && ((n.repo && n.repo === prog.repo) || n.name === prog.icon));

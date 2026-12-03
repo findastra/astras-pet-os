@@ -22,14 +22,14 @@ test('every System Map link has known ends, kind and state', () => {
 
 test('the Farmer reaches every pet, and every seed and roadmap pet is his to hatch', () => {
   const data = systemMapData(registry, extra, programs);
-  const host = data.nodes.find((n) => n.type === 'host').id;
+  const host = data.nodes.find((n) => n.type === 'orchestrator').id;
   for (const n of data.nodes.filter((x) => ['pet', 'pipeline', 'seed', 'roadmap'].includes(x.type)))
     assert.ok(data.links.some((l) => (l.from === host && l.to === n.id) || (l.to === host && l.from === n.id)), `${n.name} is not linked to the Farmer`);
 });
 
 test('private pets send nothing but their own registry entry to the Farmer', () => {
   const data = systemMapData(registry, extra, programs);
-  const host = data.nodes.find((n) => n.type === 'host').id;
+  const host = data.nodes.find((n) => n.type === 'orchestrator').id;
   for (const p of registry.relations.private)
     for (const l of data.links.filter((x) => x.from === p))
       assert.ok(l.to === host && l.carries === 'registry', `${p} is private but sends ${l.carries} to ${l.to}`);
@@ -53,7 +53,7 @@ test('every node sits on one of the six architecture layers, and every link has 
 
 test('every pet with a repo has a measured code list with a reason for each language', () => {
   const data = systemMapData(registry, extra, programs);
-  for (const n of data.nodes.filter((x) => ['host', 'pet', 'pipeline'].includes(x.type))) {
+  for (const n of data.nodes.filter((x) => ['orchestrator', 'pet', 'pipeline'].includes(x.type))) {
     assert.ok(n.code, `${n.name} has no code list`);
     for (const l of n.code.languages) assert.ok(l.why && l.why.length > 20, `${n.name}: no reason for ${l.language}`);
   }
@@ -71,7 +71,7 @@ test('every node lives on a known ring, and only registered pets, their programs
   assert.equal(by('claude-code').ring, '4', 'Claude Code is a ring around its AI, with the farmhands');
   assert.equal(by('kennel').ring, '5', 'the Kennel is outside the harness');
   for (const n of data.nodes.filter((x) => ['seed', 'roadmap'].includes(x.type))) assert.ok(!n.animal, `${n.name} is not an animal until Astra registers it`);
-  for (const n of data.nodes.filter((x) => ['pet', 'pipeline', 'host'].includes(x.type))) assert.ok(n.animal, `${n.name} is a registered animal`);
+  for (const n of data.nodes.filter((x) => ['pet', 'pipeline', 'orchestrator'].includes(x.type))) assert.ok(n.animal, `${n.name} is a registered animal`);
   for (const n of data.nodes.filter((x) => !['0', '1', '2', '3'].includes(x.ring))) assert.ok(!n.animal, `${n.name} is outside the harness`);
 });
 
@@ -220,7 +220,7 @@ test('TOOLS-AND-TRICKS.md holds the whole registry as one table, up to date (run
 test('every pet on the map links its pet program page, and its pet program card links it too', () => {
   const data = systemMapData(registry, extra, programs);
   const regs = [...registry.pets, ...registry.pipeline];
-  for (const n of data.nodes.filter((x) => ['host', 'pet', 'pipeline'].includes(x.type))) {
+  for (const n of data.nodes.filter((x) => ['orchestrator', 'pet', 'pipeline'].includes(x.type))) {
     assert.equal(n.page, regs.find((p) => p.repo === n.repo).interface_url, `${n.id}: the map links pets.json interface_url`);
     assert.match(n.page, /^apps\/pet-programs\/[a-z0-9-]+\.html$/, `${n.id}: its pet program page`);
     assert.ok(existsSync(root + n.page), `${n.id}: ${n.page} is missing`);

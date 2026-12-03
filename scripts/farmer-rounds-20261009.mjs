@@ -156,7 +156,7 @@ export function auditPet(registry, pet, snap, last = null) {
 export function auditFarmer(registry, ctx) {
   const findings = [], needs = [];
   for (const p of ctx.validateProblems || []) findings.push({ sev: 'error', msg: p });
-  if ((ctx.unreadable || []).length) needs.push(`${registry.pets.find((p) => p.role === 'host').audit.needs} (${ctx.unreadable.length} private: ${ctx.unreadable.join(', ')})`);
+  if ((ctx.unreadable || []).length) needs.push(`${registry.pets.find((p) => p.role === 'orchestrator').audit.needs} (${ctx.unreadable.length} private: ${ctx.unreadable.join(', ')})`);
   const waiting = (registry.pipeline || []).length;
   if (waiting) findings.push({ sev: 'warn', msg: `${waiting} pet${waiting === 1 ? '' : 's'} on GitHub wait to be registered.` });
   for (const m of ctx.missing || []) findings.push({ sev: 'warn', msg: `${m} is in the registry but not on GitHub.` });
@@ -371,7 +371,7 @@ export async function runRound({ registry, status, token, ownerToken, validatePr
   }
 
   // 4. The Farmer, daily.
-  const host = registry.pets.find((p) => p.role === 'host');
+  const host = registry.pets.find((p) => p.role === 'orchestrator');
   report.unreadable = [...new Set(report.unreadable)];
   status.pets[host.repo] = { pet: host.pet, ...auditFarmer(registry, { validateProblems, unreadable: report.unreadable, missing: report.missing }), checked: now.toISOString() };
   status.updated = now.toISOString();
