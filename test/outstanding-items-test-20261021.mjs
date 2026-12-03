@@ -2,11 +2,13 @@
 // the outstanding items on GitHub?", then all recommended in findastra/github-goldfish card 006). The list is sorted by
 // the merge-order rank, says who acts on each item, never changes GitHub, and stays on Astra's PC: the panel and the
 // Pets Board read one fixed file there and show made-up examples anywhere else. Claude Opus 5.5, 2026-10-21.
+// A card named after its pull request is read by that pull request's state, not its wording (finding A4 in AI
+// Dashund's agent workflow list, card 511 P3): Claude Opus 5.5, 2026-12-02.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { analyze, cardNeed, cardTitles, graphql, pageData, prState, toMarkdown, GROUPS, LABEL, PAGE_DATA_PATH, SCHEMA, STALE_DAYS } from '../scripts/outstanding-items-20261021.mjs';
+import { analyze, cardNeed, cardTitles, collect, graphql, pageData, prState, toMarkdown, GROUPS, LABEL, PAGE_DATA_PATH, SCHEMA, STALE_DAYS } from '../scripts/outstanding-items-20261021.mjs';
 import { readSpawnerSources, spawnerFiles, spawnerPages, pagePath, DIR, ASSETS, PET_BOXES, OUTSTANDING_EXAMPLES, OUTSTANDING_GROUPS, OUTSTANDING_TOOL_IDS, OUTSTANDING_BOARD } from '../scripts/pet-program-pages-20261018.mjs';
 import { systemMapData } from '../scripts/system-map-20261012.mjs';
 
@@ -79,6 +81,121 @@ test('cards: only an open card that waits on the owner, with its own words as da
   assert.equal(items[0].group, 'you');
   assert.equal(items[0].title, '066: Unity Stable notes');
   assert.equal(items[0].url, 'https://github.com/o/r/blob/main/handoffs/066-any-notes-20261021.md');
+});
+
+// Finding A4 (card 511 P3, 2026-12-02): the list took cards at their word, so cards whose pull request merged weeks ago
+// still showed as asks, and cards that say "waiting for Astra" (cards 273-287) never showed.
+test('cards that say "waiting for Astra" wait on her too, and "Astra\'s merge" needs "merge"', () => {
+  assert.equal(cardNeed('status: open (waiting for Astra: a name for the tool)\nfor: any')?.need, 'a name for the tool');
+  assert.equal(cardNeed('status: open, waits for Astra\nfor: any')?.need, '');
+  assert.equal(cardNeed('status: open (waiting for L4: an OK)\nfor: any')?.need, 'an OK');
+  assert.equal(cardNeed('status: open (hub part waits on Astra\'s merge, rgbee part not started)\nfor: any')?.need, 'merge, rgbee part not started');
+  assert.equal(cardNeed('status: done 2026-11-06 (waiting for Astra earlier)\nfor: any'), null, 'done is done');
+  assert.equal(cardNeed('status: open: waiting for a chat\nfor: any'), null);
+});
+
+const MERGED_460 = { number: 460, state: 'MERGED', merged: true, mergedAt: '2026-11-29T03:10:00Z', url: 'https://github.com/o/r/pull/460', addedCard: true };
+const CARD_460 = { name: '460-any-light-hive-server-20261128.md', text: 'status: open (hub part waits on Astra\'s merge)\nfor: any', pr: MERGED_460 };
+
+test('a card named after its pull request goes to Close? once that pull request merged, saying when', () => {
+  const result = analyze({ owner: 'o', repos: [repo({ cards: [CARD_460] })] }, { now: NOW });
+  assert.deepEqual(result.counts, { broken: 0, you: 0, chat: 0, close: 1, info: 0 });
+  const [card] = result.items;
+  assert.equal(card.kind, 'card');
+  assert.equal(card.group, 'close');
+  assert.equal(card.rank, 5, 'with the stale pull requests, last');
+  // 03:10 UTC on the 29th is the evening of the 28th in Denver.
+  assert.equal(card.does, 'Close? Its pull request #460 merged on 2026-11-28: close the card or say what is left');
+  assert.equal(card.note, 'merge', 'the card\'s own words stay beside it, as data');
+  assert.deepEqual(card.pr, { number: 460, url: 'https://github.com/o/r/pull/460', mergedAt: '2026-11-29T03:10:00Z' });
+  assert.ok(!('number' in card), 'the page and the Pets Board put "#number" only before a pull request\'s title');
+  assert.equal(card.url, 'https://github.com/o/r/blob/main/handoffs/460-any-light-hive-server-20261128.md');
+  const md = toMarkdown(result, { owner: 'o', checked: '2026-12-02T09:00:00Z', repoCount: 1, privateCount: 0 });
+  assert.match(md, /## Waiting on you \(0\)/);
+  assert.match(md, /## Close\? \(1\)\n\n\| # \| Do this \| What \| Repo \| Since \| Link \|\n\|--:\|---\|---\|---\|---\|---\|\n\| 1 \| Close\? Its pull request #460 merged on 2026-11-28: close the card or say what is left \| 460 any light hive server \(merge\) \| r \| 2026-11-28 \| https:\/\/github\.com\/o\/r\/blob\/main\/handoffs\/460-any-light-hive-server-20261128\.md \|/);
+  const js = pageData(result, { owner: 'o', checked: '2026-12-02T09:00:00Z', repoCount: 1, privateCount: 0 }, []);
+  assert.equal(JSON.parse(js.slice(js.indexOf('= ') + 2).replace(/;\n$/, '')).items[0].pr.number, 460);
+});
+
+test('only the merged pull request that added the card closes it; older cards keep the wording rule', () => {
+  const ask = 'status: open (waiting on Astra: a decision)\nfor: any';
+  const group = (name, pr) => analyze({ owner: 'o', repos: [repo({ cards: [{ name, text: ask, pr }] })] }, { now: NOW }).items[0].group;
+  assert.equal(group('460-any-x-20261128.md', MERGED_460), 'close');
+  assert.equal(group('460-any-x-20261128.md', undefined), 'you', 'nothing read from GitHub: its words');
+  assert.equal(group('066-any-x-20261021.md', { ...MERGED_460, number: 66 }), 'you', 'dated before 2026-10-22: numbered before the rule');
+  assert.equal(group('004-farmer-register-rgbee.md', { ...MERGED_460, number: 4 }), 'you', 'no date in the name');
+  assert.equal(group('460-any-x-20261128.md', { ...MERGED_460, addedCard: false }), 'you', 'a pet repo that numbers its cards 001, 002, ...: #N is some other pull request');
+  assert.equal(group('460-any-x-20261128.md', { ...MERGED_460, addedCard: null }), 'you', 'too many files to tell');
+  assert.equal(group('460-any-x-20261128.md', { ...MERGED_460, number: 459 }), 'you', 'another pull request');
+  assert.equal(group('460-any-x-20261128.md', { ...MERGED_460, state: 'OPEN', merged: false, mergedAt: null }), 'you', 'still open: it waits on her merge');
+  assert.equal(group('460-any-x-20261128.md', { ...MERGED_460, state: 'CLOSED', merged: false, mergedAt: null }), 'you');
+  assert.equal(analyze({ owner: 'o', repos: [repo({ cards: [{ name: '460-any-x-20261128.md', text: 'status: done 2026-11-29\nfor: any', pr: MERGED_460 }] })] }, { now: NOW }).items.length, 0, 'a done card is not listed');
+});
+
+/** A pretend GitHub for collect(): repo "hub" with cards of every kind, repo "pet" with one undated card, and pull
+ *  requests by number. Records every query; `down` answers the card query with a gateway's HTML page. */
+function fakeGitHub({ prs = {}, down = false } = {}) {
+  const queries = [];
+  const reply = (body) => ({ ok: true, status: 200, json: async () => body });
+  const cards = (list) => ({ entries: list.map(([name, text]) => ({ name, type: 'blob', object: { text } })) });
+  const repoData = (name, list) => ({ name, isPrivate: false, pushedAt: '2026-12-01T00:00:00Z', defaultBranchRef: { name: 'main', target: { committedDate: '2026-12-01T00:00:00Z' } },
+    pullRequests: { totalCount: 0, nodes: [] }, refs: { totalCount: 0, nodes: [] }, cards: cards(list) });
+  const fetchFn = async (url, init) => {
+    assert.equal(url, 'https://api.github.com/graphql');
+    const { query } = JSON.parse(init.body);
+    assert.doesNotMatch(query, /\bmutation\b/);
+    queries.push(query);
+    if (/pullRequest\(number:/.test(query)) {
+      if (down) return { ok: false, status: 502, json: async () => { throw new SyntaxError('Unexpected token \'<\', "<html>" is not valid JSON'); } };
+      return reply({ data: { repository: Object.fromEntries([...query.matchAll(/(k\d+): pullRequest\(number: (\d+)\)/g)].map(([, k, n]) => [k, prs[n] || null])) } });
+    }
+    return reply({ data: {
+      r0: repoData('hub', [
+        ['460-any-light-hive-server-20261128.md', 'status: open (hub part waits on Astra\'s merge)\nfor: any'],
+        ['319-any-mcp-assessment-20261109.md', 'status: open (waiting on Astra: a question, on the 2026-12-01 deck)\nfor: any'],
+        ['511-any-agent-workflow-fixes-20261201.md', 'status: taken by a chat\nfor: any'],
+        ['060-any-developer-mode-20261019.md', 'status: open (waiting on Astra: a release)\nfor: any'],
+        ['386-any-key-name-20261119.md', 'status: done 2026-12-01\nfor: any'],
+        ['README.md', '# Handoffs'],
+      ]),
+      r1: repoData('pet', [['001-any-decide-the-job.md', 'status: open (waiting on Astra: the job)\nfor: any']]),
+    } });
+  };
+  return { fetchFn, queries };
+}
+const REPOS = [{ owner: 'o', name: 'hub' }, { owner: 'o', name: 'pet' }];
+const NO_WAIT = { branches: false, jobs: false, wait: async () => {} };
+
+test('collect asks GitHub once per repo with such cards how each card\'s pull request went, and which files it changed', async () => {
+  const files = (n, card) => ({ totalCount: n, nodes: [...Array.from({ length: Math.min(n, 100) - (card ? 1 : 0) }, (_, i) => ({ path: `apps/page-${i}.html` })), ...(card ? [{ path: `handoffs/${card}` }] : [])] });
+  const gh = fakeGitHub({ prs: {
+    460: { number: 460, state: 'MERGED', merged: true, mergedAt: '2026-11-29T03:10:00Z', url: 'https://github.com/o/hub/pull/460', files: files(6, '460-any-light-hive-server-20261128.md') },
+    319: { number: 319, state: 'MERGED', merged: true, mergedAt: '2026-11-10T18:00:00Z', url: 'https://github.com/o/hub/pull/319', files: files(150, null) },
+  } });
+  const got = await collect('t', REPOS, { ...NO_WAIT, fetchFn: gh.fetchFn });
+  assert.equal(gh.queries.length, 2, 'the repos, then one query for the hub\'s cards; none for the pet repo, whose card has no date');
+  const asked = [...gh.queries[1].matchAll(/pullRequest\(number: (\d+)\)/g)].map((m) => Number(m[1])).sort((a, b) => a - b);
+  assert.deepEqual(asked, [319, 460], 'only cards that still wait on the owner and are dated 2026-10-22 or later');
+  assert.match(gh.queries[1], /repository\(owner: "o", name: "hub"\)/);
+  assert.match(gh.queries[1], /files\(first: 100\) \{ totalCount nodes \{ path \} \}/);
+  const hub = got.repos.find((r) => r.name === 'hub');
+  const card = (name) => hub.cards.find((c) => c.name.startsWith(name));
+  assert.deepEqual(card('460').pr, { number: 460, state: 'MERGED', merged: true, mergedAt: '2026-11-29T03:10:00Z', url: 'https://github.com/o/hub/pull/460', addedCard: true });
+  assert.equal(card('319').pr.addedCard, null, 'the card was not among the first 100 of 150 files');
+  assert.match(got.notes.join('\n'), /hub: card 319-any-mcp-assessment-20261109\.md was read by its words only: its pull request #319 changed more files than GitHub listed/);
+  for (const c of ['511', '060', '386']) assert.equal(card(c).pr, undefined, `card ${c} is not asked about`);
+  assert.equal(got.repos.find((r) => r.name === 'pet').cards[0].pr, undefined);
+  const items = analyze({ owner: 'o', ...got }, { now: NOW }).items.filter((i) => i.kind === 'card');
+  assert.deepEqual(items.map((i) => [i.repo, i.title.slice(0, 3), i.group]).sort(), [['hub', '060', 'you'], ['hub', '319', 'you'], ['hub', '460', 'close'], ['pet', '001', 'you']]);
+});
+
+test('when GitHub does not answer about the cards, they keep the wording rule and the list says why', async () => {
+  const gh = fakeGitHub({ down: true });
+  const got = await collect('t', REPOS, { ...NO_WAIT, fetchFn: gh.fetchFn });
+  assert.equal(gh.queries.length, 2);
+  assert.match(got.notes.join('\n'), /^hub: GitHub did not say how the pull requests behind its handoff cards went \(.*\), so its cards were read by their words only\.$/m);
+  const items = analyze({ owner: 'o', ...got }, { now: NOW }).items;
+  assert.deepEqual(items.filter((i) => i.kind === 'card').map((i) => i.group), ['you', 'you', 'you', 'you']);
 });
 
 test('branches: work with no pull request, never a publishing branch, an open pull request or a merged branch', () => {

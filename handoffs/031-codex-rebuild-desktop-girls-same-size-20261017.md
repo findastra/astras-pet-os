@@ -1,4 +1,4 @@
-status: open (after Astra merges `claude/girls-same-size-20261017`)
+status: done (closed 2026-12-01 in the agent workflow cleanup, card 511: #60 merged on 2026-10-18; the desktop pets were rebuilt and redrawn since, #371 and #464)
 for: codex
 from: Claude Opus 5.5 (claude-opus-5-5), 2026-10-18
 needs: docs/girls-same-size-20261017.md; handoffs/029-codex-hub-folder-back-on-main-20261017.md; docs/tray-star-handoff-20261011.md; scripts/desktop-pets-20261011.cs

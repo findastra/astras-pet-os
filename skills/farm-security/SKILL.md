@@ -59,6 +59,20 @@ The whole `astras-pet-os` repo is the core: every change to it merges only with 
 
 ## 3. Separate farms
 - Every farm is one user's. **Farms never connect to each other.** GitHub is the only shared place, and only for public code.
+- **One farm, many hosts** (Astra, 2026-11-27): all of one user's devices are one farm, never one farm each, and every
+  pet exists once in it (ASTRAS_PET_OS.md, amendment of 2026-11-27). A device joins only with L4's approval. Hosts
+  talk only through the farm's typed, allowlisted actions (ASTRAS_PET_OS.md, section 5.2), never through a remote shell
+  a pet opens. SSH between the owner's own devices is the setup cable for L4 and the seated chat, not a pet channel.
+  Status: the placement is recorded (`pets.json` `hosts`, and a `host` on each `server`, checked by
+  `test/pet-hosts-test-20261127.mjs`). On Windows it is **enforced** for the servers: Startup Star starts only the ones
+  placed on its own device, named in that computer's own `farm-host-20261128.json` (never committed), or the farm's
+  only device when it has no file (card 451, step 2; proof: the star's `--self-test`). Still **planned**: the Linux
+  package following it (step 3) and a lease (step 4). Until then two computers that name the same device both start
+  its servers. The other programs the star starts are placed too, in `pets.json` `helpers` (2026-11-30): each on
+  one device, or on `every-device` for one that each device runs about itself only (Live Sync). The Farm's page
+  shows it all in its where-it-runs box. A device joins `hosts` (L4's
+  approval) and gets its own farm-host file before Startup Star is installed there. Never install the Linux package
+  on another of the owner's devices yet. Hosts are named by their System Map node, by kind only (known gap 12).
 - Teams and person-to-person features wait until a professional security engineer maintains the design.
 - Sharing a farm online ("flexing") is one-way publishing to GitHub Pages: never private pets, never personal data.
 - A pet from someone else (the sick cow) never runs on a farm until it is signed, checked, quarantined (read-only)

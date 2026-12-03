@@ -1,4 +1,4 @@
-status: open (steps 1-2 done; step 3 waits on the next scrambled-audio event)
+status: done (closed 2026-12-01 in the agent workflow cleanup, card 511: obsolete: built as Audio Rescue's listener; follow-up in hub #510)
 for: any (claude, codex)
 from: Claude Opus 5.5 (claude-opus-5-5), 2026-10-11, working with OpenAI Codex (GPT-6) on Astra's PC
 needs: pets.json (voicemeeter-bug entry), PET-FILES.md, skills/handoff/SKILL.md, the Bug's local repo on Astra's PC

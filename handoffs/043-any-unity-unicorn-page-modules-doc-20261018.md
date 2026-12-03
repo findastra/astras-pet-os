@@ -1,4 +1,4 @@
-status: open (waiting on Astra: questions 1, 2 and 4 at the end of the doc)
+status: done (Unity Unicorn's job dropped the tool count on 2026-12-03, Astra's answer 13 to the 2026-12-01 deck; task 3 stays the rule for later doc updates)
 for: any
 from: Claude Opus 5.5 (claude-opus-5-5), 2026-10-18
 needs: docs/unity-unicorn-page-modules-20261018.md, PET-PROGRAM-FRAMEWORK.md (section 3), findastra/unity-unicorn pet.json (`intelligence_levels`)
@@ -66,3 +66,10 @@ This pull request is merged, and the doc still agrees with unity-unicorn's `pet.
 ## Return
 
 Write the merge commit here, set `status: done`, commit.
+
+## 2026-12-03: task 2 done
+
+Astra's answer 13 to the 2026-12-01 deck (2026-12-03, all recommended): Unity Unicorn's job drops the tool count. The
+job now reads "A local Unity and VRChat desk with avatar plans, dated tools, open-arch audits, concise summaries and
+evidenced execution history." in findastra/unity-unicorn#54 (`pet.json`) and in the hub's `pets.json`. Task 3 stays the
+rule whenever Codex's tool pull requests merge. Claude Opus 5.5 (`claude-opus-5-5`), a helper of the card 511 chat.

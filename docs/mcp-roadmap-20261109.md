@@ -27,12 +27,30 @@ flowchart LR
 | **Connected** | Set up in each seat that uses it: Claude Code (a Claude connector or its settings) and Codex (`config.toml`). |
 | **On the map: now** | A new chat listed it and one read-only call answered; its System Map node and its pill go from `planned` to `now`. |
 
+## One connector (Astra, 2026-11-28)
+
+Astra, looking at Claude's list of connectors: "These shouldn't be connectors. Only [PetOS] should be a connector. REA
+is supposed to be a tool of [White Hat Lab]." Then "All recommended" on the deck "One Connector Questions":
+
+1. **The Farm's server (row 1) is the one door.** It carries the other pets' MCP tools itself, one switch per pet in
+   `mcp/pet-tools-20261128.json`: `rea_` White Hat Lab's REA, `light_hive_` the Light Hive server (RGBee), `unity_`
+   Unity Stable's MCP for Unity (row 2). Their separate `rea`, `light-hive` and `UnityMCP` entries leave Claude's
+   settings once that merges ([docs/astras-pet-os-mcp-20261026.md](astras-pet-os-mcp-20261026.md), "One connector").
+2. **Those switches are on** for the three pets whose tools Claude already had; the farm's own six tools still only
+   read, and a new pet's tools start off until Astra says yes.
+3. **The Desktop Commander plugin goes off in the Claude app.** No pet has it, and its shell and file tools skip the
+   seat's own approvals (the reason row 22 was left out). The iPad route, Desktop Commander Remote, is its own program
+   and its own web connector, and stays.
+
+The web connectors that sign in to Astra's accounts at claude.ai (rows 4, 6, 7 and 17, and the others she added) stay
+in the list: a program on the PC cannot carry them. Only she removes one, under Manage connectors.
+
 ## Now and next: approved
 
 | # | MCP server | Keeper → users | Stage | Next step |
 |---|---|---|---|---|
-| 1 | The Farm's own read-only server (`astras-pet-os-mcp`, #254) | Friendly Farmer → every pet's chats | On the map: now (2026-11-11) | Registered in Claude Code and Codex by its script, run outside the Claude app. `claude mcp list`: Connected; Codex lists it enabled; one `get_pet` call answered. New chats get it. |
-| 2 | MCP for Unity (Coplay) | Unity Unicorn → Astra Wisp, Dubstep Gunsmith, Pole Puff, Piranesi Nessi, Door Dormouse, Reactor Raccoon | Connected | Card 306's first check with Unity open; Liminal Doors is on the D: drive, which was not plugged in on 2026-11-11 |
+| 1 | The Farm's own server (`astras-pet-os-mcp`, #254), the one connector since 1.1 | Friendly Farmer → every pet's chats | On the map: now (2026-11-11) | Registered in Claude Code and Codex by its script, run outside the Claude app. `claude mcp list`: Connected; Codex lists it enabled; one `get_pet` call answered. New chats get it. 1.1 (2026-11-28) carries REA, the Light Hive server and MCP for Unity (One connector, above); its six own tools still only read |
+| 2 | MCP for Unity (Coplay) | Unity Unicorn → Astra Wisp, Dubstep Gunsmith, Pole Puff, Piranesi Nessi, Door Dormouse, Reactor Raccoon | Connected | Card 306's first check with Unity open; Liminal Doors is on the D: drive, which was not plugged in on 2026-11-11. In Claude, carried by row 1 as `unity_` since 2026-11-28 |
 | 3 | Context7 (library docs) | AI Dashund → every coding chat | On the map: now | Codex has none (a new decision) |
 | 4 | Microsoft Learn (Windows, PowerShell, C#) | PC Master → every chat writing Windows code | On the map: now (2026-11-12) | Astra connected it in Claude; one docs search answered. In Codex's `config.toml` too; not yet called from a Codex chat |
 | 5 | MCP Inspector (the checker, run, never connected) | White Hat Weasel → every new server | On the map: now | Used for rows 4, 6 and 7 on 2026-11-09 |
@@ -71,6 +89,7 @@ flowchart LR
 | 28 | OBS, Spotify, Stream Deck, Meshtastic, RGB, ffmpeg | No pet needs it, or the shell does it |
 | 29 | Kali, Wireshark, Tailscale, Sentry, memory | Open shells, stale, or the command line covers it |
 | 30 | Serena (Oraios AI's coding tool) | "Keep it off" (Astra, 2026-11-09); taken out of #255 |
+| 31 | Desktop Commander's plugin server in Claude | Turned off (Astra, 2026-11-28, One connector, above): no pet has it and it skips the seat's approvals, like row 22. Desktop Commander Remote for the iPad stays |
 
 The ten plugin servers that wait for a sign-in (Asana, Atlassian, Datadog, Linear, Notion, PagerDuty, Slack, Figma,
 Intercom, GitHub) are **left as they are** (Astra, 2026-11-11: "Can you just do all this stuff for me?", which took the

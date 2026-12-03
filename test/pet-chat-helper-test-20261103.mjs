@@ -44,10 +44,21 @@ function startHelper(confirm) {
   };
   const env = { ...process.env, CLAUDECODE: '1', CLAUDE_CODE_OAUTH_TOKEN: 'not-a-token', ANTHROPIC_API_KEY: 'not-a-key', OPENAI_API_KEY: 'not-a-key',
     GIT_AUTHOR_NAME: 'Pet chat test', GIT_AUTHOR_EMAIL: 'pet-chat@example.invalid', GIT_COMMITTER_NAME: 'Pet chat test', GIT_COMMITTER_EMAIL: 'pet-chat@example.invalid' };
-  helper = spawn(exe, ['--test', '--confirm', confirm, '--agent', `claude-code=${shim('claude')}`, '--agent', `codex=${shim('codex')}`, '--agent', 'gemini=none', '--agent', 'copilot=none',
-    '--hub', root, '--pets', pets, '--data', data, '--menu', path.join(dir, 'menu')], { env, stdio: 'ignore' });
+  // Every seat is pinned, so what the test sees never depends on the PC: Gemini CLI, Copilot CLI and the local model seat
+  // are left out (local=none asks no Ollama or LM Studio server; 2026-12-03, card 511).
+  helper = spawn(process.env.ComSpec || 'cmd.exe', inUtf8Console(exe, ['--test', '--confirm', confirm, '--agent', `claude-code=${shim('claude')}`, '--agent', `codex=${shim('codex')}`,
+    '--agent', 'gemini=none', '--agent', 'local=none', '--agent', 'copilot=none', '--hub', root, '--pets', pets, '--data', data, '--menu', path.join(dir, 'menu')]),
+  { env, stdio: 'ignore', windowsHide: true, windowsVerbatimArguments: true });
   return waitFor(() => pageData().on === true && pageData().time > (startHelper.last || ''), 'the helper to start').then(() => { startHelper.last = pageData().time; });
 }
+// The helper runs in a hidden console of its own set to UTF-8 (code page 65001): the console where .NET Framework put a
+// byte-order mark in front of her message on stdin (2026-11-19). So every Windows run checks that case, whichever console
+// runs the tests, and the code page of that console never changes (a hidden console is not shared with its parent).
+function inUtf8Console(file, args) {
+  return [`/d /s /c "chcp 65001 >nul & ${[file, ...args].map((a) => `"${a}"`).join(' ')}"`];
+}
+// cmd.exe holds the helper: stopping it by force takes the helper with it.
+const stopHelperHard = () => spawnSync('taskkill', ['/pid', String(helper.pid), '/t', '/f'], { stdio: 'ignore' });
 async function quitHelper() {
   const done = new Promise((r) => helper.once('exit', r));
   await post('quit', {});
@@ -80,7 +91,7 @@ before(async () => {
 });
 after(async () => {
   if (skip) return;
-  try { if (helper && helper.exitCode === null) await quitHelper(); } catch { helper.kill(); }
+  try { if (helper && helper.exitCode === null) await quitHelper(); } catch { stopHelperHard(); }
   fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5 });
 });
 
@@ -96,8 +107,9 @@ test('it writes where it listens (this PC only), its code, who it found in the f
   assert.equal(d.tool, 'the-farm-v1.0-pet-chat-helper-v1.0');
   assert.match(d.url, /^http:\/\/127\.0\.0\.1:\d+\/$/);
   assert.match(d.code, /^[0-9a-f]{48}$/);
-  assert.deepEqual(d.agents.map((a) => a.id), ['claude-code', 'codex', 'gemini', 'copilot'], 'Claude Code first, then Codex (Astra, 2026-11-03)');
-  assert.deepEqual(d.agents.map((a) => a.ready), [true, true, false, false]);
+  assert.deepEqual(d.agents.map((a) => a.id), ['claude-code', 'codex', 'gemini', 'local', 'copilot'],
+    'Claude Code first, then Codex (Astra, 2026-11-03), then Gemini CLI and a local model (2026-11-20); Copilot named, not seated');
+  assert.deepEqual(d.agents.map((a) => a.ready), [true, true, false, false, false]);
   const menu = JSON.parse(fs.readFileSync(path.join(dir, 'menu', 'menu-20261021.json'), 'utf8'));
   assert.equal(menu.schema, 'astras-pet-os-menu-v1');
   assert.deepEqual(menu.items[0], { text: 'Stop pet chat', args: ['--quit'] });

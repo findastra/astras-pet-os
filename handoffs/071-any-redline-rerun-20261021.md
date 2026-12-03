@@ -1,4 +1,4 @@
-status: waiting on Astra's OK to merge the pull request (and two questions: redlines 13 and 28)
+status: done (closed 2026-12-01 in the agent workflow cleanup, card 511: merged as #204 on 2026-10-22)
 for: any
 from: Claude Opus 5.5 (`claude-opus-5-5`), 2026-10-21
 needs: handoffs/066-any-page-notes-and-tray-20261021.md, scripts/pet-program-pages-20261018.mjs, apps/pet-programs/pet-program-page-20261018.css and .js, system-map.json, pets.json, pet-programs.json

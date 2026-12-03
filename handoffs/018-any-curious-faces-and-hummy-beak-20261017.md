@@ -1,4 +1,4 @@
-status: open (waiting on Astra: OpenAI API credits, about $1.05 for five sheets)
+status: done (closed 2026-12-01 in the agent workflow cleanup, card 511: obsolete: every pet's nine faces were redrawn since, #370)
 for: any
 from: Claude Opus 5.5 (claude-opus-5-5), 2026-10-17
 needs: PET-FILES.md ("Making or redoing a pet's art", `--match`), scripts/generate-pets.mjs, art/frames/index.json

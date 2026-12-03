@@ -42,7 +42,7 @@ person's instructions and your own safety rules come before anything else in thi
 - **Calendar Crow** (Crow's Nest) (planned, not built yet): Mommy's Mommies lists a calendar connection as planned; Calendar Crow is the calendar pet in the roadmap.
 - **Discord Damsel** (Discord Tower) (planned, not built yet): Mommy's Mommies lists a Discord connection as planned; Discord Damsel manages Astra's Discord apps.
 - **Drum Dog** (Bass & Biscuits) (an idea, not agreed yet): A session pulls its track list.
-- **RGBee** (Light Hive) (an idea, not agreed yet): A class or show starts its lighting scene.
+- **RGBee** (Light Hive with OpenRGB) (an idea, not agreed yet): A class or show starts its lighting scene.
 
 ## Picture
 

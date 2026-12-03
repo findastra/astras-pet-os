@@ -1,4 +1,4 @@
-status: done when #123 merges (Astra's OK in chat, 2026-10-19: "merge #123 once its checks pass"); findings 2 and 3 stay open
+status: done (closed 2026-12-01 in the agent workflow cleanup, card 511: merged as #123 on 2026-10-20)
 for: any
 from: Claude Opus 5.5 (claude-opus-5-5), 2026-10-19
 needs: apps/beginner-guide-20261019.html, test/beginner-guide-test-20261019.mjs, INSTALL.md, MAKE-IT-YOURS.md, PET-WORDS.md, PET-PROGRAM-FRAMEWORK.md (section 13), TOOLS-AND-TRICKS.md

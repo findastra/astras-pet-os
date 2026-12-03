@@ -1,4 +1,4 @@
-status: open (waiting on Astra: the Pocket Message Board on her iPad, and what "and update the" meant; the three pull requests merged with her OK in chat, 2026-10-19)
+status: done (closed 2026-12-01, card 511; left for Astra to try: the Pocket Message Board on her iPad)
 for: any (Platform Platypus's own work is its card 001 in findastra/platform-platypus)
 from: Claude Opus 5.5 (claude-opus-5-5), 2026-10-19
 needs: TOOLS-AND-TRICKS.md, system-map.json (`program-36`), skills/new-pet-or-tool, findastra/platform-platypus tools/README.md and handoffs/001-platypus-fit-any-screen-tools-20261019.md

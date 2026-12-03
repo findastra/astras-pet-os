@@ -4,7 +4,7 @@
 
 Every pet uses the same meanings, so a face reads the same everywhere. `{subject}` is what the pet checks; `{needs}` is what it asks Astra for when it is curious. The meanings are Astra's sketch of 2026-10-18 ([PET-PROGRAM-FRAMEWORK.md](PET-PROGRAM-FRAMEWORK.md), section 3), most urgent first: when several apply, the first one shows.
 
-**One mood, the same everywhere** (Astra, 2026-11-14: "I want all of the pets everywhere to have the same status"). On Astra's PC, The Farm's pet-moods ([scripts/pet-moods-20261114.mjs](scripts/pet-moods-20261114.mjs), started by Startup Star) works out each pet's mood every five seconds from what its own program says, a key request waiting on her (curious) and the Farmer's round from the past week. The desktop pets and every pet program page (the pet at the top, its emotions panel and its friends) show that mood with its sticker; the Stream Deck keys will too, once Deck Duck's plugin reads it. Alarmed, sick, curious, worried, happy and sad show everywhere; idle, awake and sleepy are calm, so each place keeps its own.
+**One mood, the same everywhere** (Astra, 2026-11-14: "I want all of the pets everywhere to have the same status"). On Astra's PC, The Farm's pet-moods ([scripts/pet-moods-20261114.mjs](scripts/pet-moods-20261114.mjs), started by Startup Star) works out each pet's mood every five seconds from what its own program says, a key request waiting on her (curious) and the Farmer's round from the past week. The desktop pets and every pet program page (the pet at the top, its emotions panel and its friends) show that mood with its sticker; Deck Duck's Stream Deck keys do too (since 2026-11-26, findastra/deck-duck). Alarmed, sick, curious, worried, happy and sad show everywhere; idle, awake and sleepy are calm, so each place keeps its own.
 
 | Mood | Means |
 |---|---|
@@ -48,9 +48,9 @@ A pet changes its own lines by submitting `moods` (and `audit`) in `hub.submit` 
 | **Packet Piranha** | the network: loss, latency, DNS and routes | weekly, Sunday | a host to trace |
 | **Forensic Ferret** | cases and their chains of custody | weekly, Monday | what you saw at a moment with no crash record |
 | **Role Fairy** | every Discord bot: its servers, roles, permissions and health | weekly, Tuesday | a bot's access to its server, or your OK for a new bot |
-| **Spoonfed Sugarcube** * | Spoonfed’s restaurant discovery, saved spots, and sample-data labels | weekly, Wednesday | review of Spoonfed Sugarcube draft artwork and a live restaurant provider before real recommendations |
-| **Claude Bot** * | the Claude Bot plan and build | weekly, Thursday | a decision on the plan |
-| **RGBee** * | your RGB lights and scenes | weekly, Friday | the brand and model of each light |
+| **RGBee** | your RGB lights and scenes | weekly, Wednesday | whether iCUE should start with the star at sign-in (the keyboard needs it), and the MSI board (it ignores OpenRGB; MSI Center keeps it, rgbee card 002) |
+| **Spoonfed Sugarcube** | Spoonfed’s restaurant discovery, saved spots, and sample-data labels | weekly, Thursday | review of Spoonfed Sugarcube draft artwork and a live restaurant provider before real recommendations |
+| **Claude Bot** * | the Claude Bot plan and build | weekly, Friday | a decision on the plan |
 | **Mine Mole** * | the crypto mining research | weekly, Saturday | your power price and graphics card model |
 | **Mail Snail** * | your mail: bills not paid yet, and what could be sorted or cleaned up | weekly, Sunday | which mail I may read (no mail account is connected yet) |
 | **Patch Cat** * | the security patches Windows, your drivers and your apps are still missing | weekly, Monday | a job: what should Patch Cat do |

@@ -1,4 +1,4 @@
-status: open (waits on Astra: merge the hub pull request, then the 82 pet repo pull requests)
+status: open (waiting on Astra: OK to change the 14 repo descriptions that still say "a pet app by Astra"; triaged 2026-12-01, card 511)
 for: any
 from: Claude Opus 5.5 (claude-opus-5-5), 2026-10-20
 needs: PET-FILES.md (README row), docs/flash-audit-20261014.md (A15), scripts/farmer-rounds-20261009.mjs, scripts/idle-flash-audit-20261017.mjs, scripts/idle-flash-fix-20261017.mjs, scripts/idle-flash-new-repos-20261017.mjs, scripts/idle-flash-refresh-20261018.mjs, scripts/pet-program-link-20261018.mjs, apps/github-goldfish-20261008.html, test/credit-line-readme-only-test-20261019.mjs

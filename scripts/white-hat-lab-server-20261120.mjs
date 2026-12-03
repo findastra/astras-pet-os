@@ -38,6 +38,8 @@ import { appendFileSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync
 import { homedir } from 'node:os';
 import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+// The Ghost In The Walls watch rides along (2026-11-26): every third look (30 minutes), once the router login is set.
+import { once as ghostWallsOnce, ready as ghostWallsReady } from './ghost-walls-watch-20261126.mjs';
 
 /** This server's own file name (white-hat-lab-server-YYYYMMDD.mjs); its lock is named after it. */
 export const SERVER = basename(fileURLToPath(import.meta.url));
@@ -75,12 +77,33 @@ const PETOS = [
   ['ipo-countdown', 'IPO Countdown', 'Discord Damsel'],
   ['flash-audit-helper', 'Flash Audit helper', 'The Farm'],
   ['pet-chat-helper', 'Pet chat helper (the chat window in pet pages)', 'The Farm'],
-  ['light-hive-helper', 'Light Hive helper', 'RGBee'],
+  ['light-hive-server', 'Light Hive server', 'RGBee'],
+  ['light-hive-helper', 'Light Hive helper (light-hive-server before 2026-11-20)', 'RGBee'],
   ['rift-rabbit', 'Rift Rabbit launcher', 'Rift Rabbit'],
   ['benchmark-rock', 'Benchmark Rock GPU watch', 'Inference Iguana'],
   ['papermon-server', 'Papermon server', 'Papermon Pet'],
   ['chat-rat', 'Chat Rat', 'Chat Rat'],
 ];
+// Our own servers by the file name written once as `server` in pets.json (Flash Audit A72, 2026-11-21): a renamed
+// server needs no change here. Checked before PETOS, which keeps the helpers with no `server` line yet and older names.
+/** [file name, label, pet] for each pet that names its server in pets.json. Pure: the test calls it. */
+export function serversFrom(pets, programs = []) {
+  const out = [];
+  for (const p of [...((pets && pets.pets) || []), ...((pets && pets.pipeline) || [])]) {
+    if (!p || typeof p.server !== 'string' || !p.server) continue;
+    const program = programs.find((x) => x && x.repo === p.repo);
+    out.push([p.server.split('/').pop().toLowerCase(), `${program ? program.program : p.repo}'s server`, p.pet || null]);
+  }
+  return out;
+}
+let named = null;
+/** This hub's named servers, read once. */
+function ourServers() {
+  if (!named) {
+    try { named = serversFrom(JSON.parse(readFileSync(join(ROOT, 'pets.json'), 'utf8')), JSON.parse(readFileSync(join(ROOT, 'pet-programs.json'), 'utf8')).programs || []); } catch { named = []; }
+  }
+  return named;
+}
 // Programs made by others, by process name.
 const APPS = {
   'everything.exe': 'Everything search', 'discord.exe': 'Discord (how the presence cards talk to it)', 'discordcanary.exe': 'Discord Canary',
@@ -111,7 +134,7 @@ export function classify(name, cmd) {
   const n = String(name || '').toLowerCase(), c = String(cmd || '').toLowerCase();
   if (c.includes('editorial-preview-tool')) return { kind: 'preview', label: 'A chat’s working-copy preview (editorial preview tool)', pet: 'Luna’s Log' };
   if (/http\.server|\\temp\\claude\\|scratchpad|audit-server/.test(c)) return { kind: 'preview', label: 'A chat’s temporary page server', pet: null };
-  for (const [marker, label, pet] of PETOS) if (c.includes(marker) || n.includes(marker)) return { kind: 'petos', label, pet };
+  for (const [marker, label, pet] of [...ourServers(), ...PETOS]) if (c.includes(marker) || n.includes(marker)) return { kind: 'petos', label, pet };
   if (c.includes("astra's petos") && (n === 'node.exe' || n.endsWith('.exe'))) return { kind: 'petos', label: 'A PetOS program', pet: null };
   if (WINDOWS.has(n)) return { kind: 'windows', label: 'Windows itself', pet: null };
   if (APPS[n]) return { kind: 'app', label: APPS[n], pet: null };
@@ -187,7 +210,10 @@ export function build(raw, state = {}, now = Date.now(), home = homedir()) {
     seen.sort((a, b) => Date.parse(b.last) - Date.parse(a.last));
     peers[e.port] = seen.slice(0, PEERS_KEPT);
     const age = e.started ? now - Date.parse(e.started) : null;
-    const leftover = c.kind === 'preview' && age != null && age > LEFTOVER_MS;
+    // Only a left-over that something besides this PC can reach is the Weasel's to raise; one only this PC can reach
+    // is Kernel Grove's leftover-watch to clean up (Astra, 2026-11-27, Flash Audit round 67 deck, answer 8: "all
+    // recommended"), so she is not asked twice about the same server.
+    const leftover = c.kind === 'preview' && age != null && age > LEFTOVER_MS && widest.reach !== 'this-pc';
     list.push({
       port: e.port, pid: e.pid, program: e.program, command: e.command, started: e.started,
       kind: c.kind, label: c.label, pet: c.pet, addresses: e.addresses, reach: widest.reach, reach_words: widest.words,
@@ -222,7 +248,7 @@ export function menu(list, todays, watching = false) {
   if (own.length) { items.push({ separator: true }); items.push({ text: 'Our own servers (close only if you mean to)' }); }
   for (const p of own) items.push({ text: `Close ${name(p)}`, args: ['--close', String(p.port)] });
   items.push({ separator: true }, { text: 'Look at the ports now', args: ['--once'] });
-  if (watching) items.push({ text: 'Quit the port watch', args: ['--quit'] });
+  if (watching) items.push({ text: "Quit White Hat Lab's server", args: ['--quit'] }); // it stops both watches (A57, 2026-11-27)
   return { schema: MENU_SCHEMA, program: REPO, updated: new Date().toISOString(), items };
 }
 
@@ -323,7 +349,11 @@ if (process.argv[1] && resolve(process.argv[1]).toLowerCase() === resolve(fileUR
     if (other && other !== process.pid) { try { process.kill(other, 0); alive = true; } catch { alive = false; } }
     if (alive) { log(at, `already running (process ${other})`); process.exit(0); }
     mkdirSync(at.menu, { recursive: true }); writeFileSync(lock, String(process.pid));
-    const tick = () => { try { const d = once({ where: at, watching: true }); log(at, `looked: ${d.ports.length} ports${d.ask && d.ask.ports.length ? `, ask ${d.ask.ports.join(' ')}` : ''}`); } catch (e) { log(at, `look failed: ${e.message}`); } };
+    let looks = 0;
+    const tick = () => {
+      try { const d = once({ where: at, watching: true }); log(at, `looked: ${d.ports.length} ports${d.ask && d.ask.ports.length ? `, ask ${d.ask.ports.join(' ')}` : ''}`); } catch (e) { log(at, `look failed: ${e.message}`); }
+      if (looks++ % 3 === 0) { try { if (ghostWallsReady()) { const g = ghostWallsOnce({ out: at.out }); log(at, `ghost walls: ${g.last === 'ok' ? `${g.guests_now} guests now` : g.last}`); } } catch (e) { log(at, `ghost walls failed: ${e.message}`); } }
+    };
     tick(); setInterval(tick, EVERY_MS);
   } else {
     const d = once({ where: at, watching: watching(at) > 0 });

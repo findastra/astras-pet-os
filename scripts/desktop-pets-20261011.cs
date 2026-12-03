@@ -42,7 +42,10 @@ namespace AstraDesktopPets {
       string hub=SafePath(DraftsList);return File.Exists(hub)?hub:Path.Combine(Path.GetDirectoryName(StateFile),"desktop-drafts-20261011.json"); } }
     internal static string Exe { get { return Path.Combine(Root,"bin","desktop-pets-20261008.exe"); } }
     internal static string StartupCommand { get { return "\"" + Exe + "\" \"" + Root + "\" --startup"; } }
-    internal static string BugExe { get { return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),"ChatGPT","Voicemeeter Bug","voicemeeter-bug-20261008.exe"); } }
+    // Voicemeeter Bug's folder, and in it Audio Rescue's server, named in pets.json (Flash Audit A72, 2026-11-27); a farm whose
+    // pets.json has no line for it starts the program under its old name.
+    internal static string BugDir { get { return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),"ChatGPT","Voicemeeter Bug"); } }
+    internal static string BugExe { get { return BackgroundPets.ServerIn("voicemeeter-bug",BugDir,Path.Combine(BugDir,"voicemeeter-bug-20261008.exe")); } }
     internal static Dictionary<string,object> Read(string relative) { return Json.Deserialize<Dictionary<string,object>>(File.ReadAllText(SafePath(relative))); }
     internal static string SafePath(string relative) {
       if(String.IsNullOrWhiteSpace(relative)||Path.IsPathRooted(relative))throw new InvalidDataException("Expected a relative pet asset path.");
@@ -370,14 +373,114 @@ namespace AstraDesktopPets {
       if(!DesktopArt&&!Layered)for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++)if(x!=0||y!=0) {
         var edge=to;edge.Offset(x*inkPixel,y*inkPixel);g.DrawImage(mask,edge,crop,GraphicsUnit.Pixel);
       }
-      g.DrawImage(Frame(blink),to,crop,GraphicsUnit.Pixel);
-      var bands=Bands(blink);
-      if(Rainbow&&bands!=null) {
-        using(var colors=new ImageAttributes()) {
-          colors.SetColorMatrix(RgbCycle(Environment.TickCount & Int32.MaxValue));
-          g.DrawImage(bands,new PointF[]{new PointF(to.Left,to.Top),new PointF(to.Right,to.Top),new PointF(to.Left,to.Bottom)},crop,GraphicsUnit.Pixel,colors);
+      // A drawing with no added ink is shrunk evenly (below); a legacy sprite's ink above is drawn the old way, so its
+      // picture is too, to stay lined up with it.
+      var frame=Frame(blink);var bands=Rainbow?Bands(blink):null;Rectangle dest;
+      if((DesktopArt||Layered)&&ShrinkTarget(g,crop,to,out dest)) {
+        var even=ShrunkPictures(frame,bands,crop,dest.Size,!Layered);
+        DrawPixels(g,even.Picture,dest,null);
+        if(even.Bands!=null)using(var colors=RainbowColors())DrawPixels(g,even.Bands,dest,colors);
+        return;
+      }
+      g.DrawImage(frame,to,crop,GraphicsUnit.Pixel);
+      if(bands!=null)using(var colors=RainbowColors())g.DrawImage(bands,new PointF[]{new PointF(to.Left,to.Top),new PointF(to.Right,to.Top),new PointF(to.Left,to.Bottom)},crop,GraphicsUnit.Pixel,colors);
+    }
+    static ImageAttributes RainbowColors() { var colors=new ImageAttributes();colors.SetColorMatrix(RgbCycle(Environment.TickCount & Int32.MaxValue));return colors; }
+    // Even shrinking (Astra, 2026-11-27: "the drum dog's eyes look kind of weird"; Claude Opus 5.5). Drawn straight from
+    // the 256-pixel drawing with nearest-neighbour scaling, a pet about 2.2 times smaller on the screen kept some source
+    // pixels and dropped others, so two equal eyes came out different shapes. Now each picture is shrunk once to its exact
+    // size on the screen, every screen pixel the average of the source pixels it covers (area averaging, a box filter;
+    // colour weighted by alpha, so the clear background never tints an edge), kept until the size or picture changes, and
+    // drawn pixel for pixel. A colour-keyed window shows no partial alpha (CrispTransparency), so there a pixel is solid
+    // from half covered up; a layered window keeps the averaged alpha. Drawn at or above its own size, nothing changes.
+    // A rainbow pet's body and bands are shrunk together, so they share each screen pixel instead of each leaving it
+    // half clear (Shrink, the layers).
+    sealed class ShrunkEntry { internal Bitmap Source,BandsSource,Picture,Bands;internal Rectangle Crop;internal Size Size;internal bool Crisp; }
+    readonly List<ShrunkEntry> shrunk=new List<ShrunkEntry>();
+    ShrunkEntry ShrunkPictures(Bitmap source,Bitmap bands,Rectangle crop,Size size,bool crisp) {
+      foreach(var s in shrunk)if(ReferenceEquals(s.Source,source)&&ReferenceEquals(s.BandsSource,bands)&&s.Crop==crop&&s.Size==size&&s.Crisp==crisp)return s;
+      if(shrunk.Count>=16)ClearShrunk(); // a new display scale, or many moods: start again
+      var layers=Shrink(bands==null?new[]{source}:new[]{source,bands},crop,size.Width,size.Height,crisp);
+      var entry=new ShrunkEntry{Source=source,BandsSource=bands,Picture=layers[0],Bands=bands==null?null:layers[1],Crop=crop,Size=size,Crisp=crisp};
+      shrunk.Add(entry);return entry;
+    }
+    void ClearShrunk() { foreach(var s in shrunk){s.Picture.Dispose();if(s.Bands!=null)s.Bands.Dispose();}shrunk.Clear(); }
+    // Where `to` (in the graphics' own units) lands in whole screen pixels. False when the picture is not being shrunk
+    // there (drawn at or above its own size, or under a rotation), and it is drawn as before.
+    static bool ShrinkTarget(Graphics g,Rectangle crop,RectangleF to,out Rectangle dest) {
+      float[] m;using(var transform=g.Transform)m=transform.Elements;dest=Rectangle.Empty;
+      if(m[1]!=0||m[2]!=0)return false;
+      int x0=(int)Math.Round(to.Left*m[0]+m[4]),x1=(int)Math.Round(to.Right*m[0]+m[4]),y0=(int)Math.Round(to.Top*m[3]+m[5]),y1=(int)Math.Round(to.Bottom*m[3]+m[5]);
+      if(x1-x0<1||y1-y0<1||x1-x0>=crop.Width||y1-y0>=crop.Height)return false;
+      dest=new Rectangle(x0,y0,x1-x0,y1-y0);return true;
+    }
+    static void DrawPixels(Graphics g,Bitmap small,Rectangle dest,ImageAttributes colors) {
+      var state=g.Save();
+      try {
+        g.ResetTransform();g.InterpolationMode=InterpolationMode.NearestNeighbor;g.PixelOffsetMode=PixelOffsetMode.Half;
+        if(colors==null)g.DrawImage(small,dest,0,0,dest.Width,dest.Height,GraphicsUnit.Pixel);else g.DrawImage(small,dest,0,0,dest.Width,dest.Height,GraphicsUnit.Pixel,colors);
+      }finally{g.Restore(state);}
+    }
+    // A rainbow pet's body and bands are two pictures that fill opposite pixels (ApplyEffects). Shrunk evenly, together
+    // they must still cover a solid area completely: no see-through seam where they meet (read-only review, 2026-11-27).
+    internal static void RainbowSeamTest() {
+      var body=new Bitmap(190,40,PixelFormat.Format32bppArgb);var bands=new Bitmap(190,40,PixelFormat.Format32bppArgb);
+      for(int y=0;y<40;y++)for(int x=0;x<190;x++){if((x/7)%2==0)body.SetPixel(x,y,Color.White);else bands.SetPixel(x,y,Color.Red);}
+      var pet=new PetSprite{Id="rgbee",Name="Rainbow seam test",DesktopArt=true};pet.Idle=body;pet.Blink=new Bitmap(body);pet.idleBands=bands;pet.blinkBands=new Bitmap(bands);pet.Crop=new Rectangle(0,0,190,40);
+      try {
+        using(var shot=new Bitmap(88,19,PixelFormat.Format32bppArgb)) {
+          using(var g=Graphics.FromImage(shot)){g.Clear(Color.Transparent);g.ScaleTransform(1.5f,1.5f);g.InterpolationMode=InterpolationMode.NearestNeighbor;g.PixelOffsetMode=PixelOffsetMode.Half;pet.Draw(g,false,new RectangleF(0,0,88/1.5f,19/1.5f));}
+          for(int y=0;y<shot.Height;y++)for(int x=0;x<shot.Width;x++){int a=shot.GetPixel(x,y).A;if(a<254)throw new Exception("A rainbow pet's body and bands must leave no see-through seam: alpha "+a+" at "+x+","+y+".");}
+        }
+      }finally{pet.Dispose();}
+    }
+    // `crop` of `layers` (drawn bottom to top, all the same size) shrunk to width by height by area averaging (above), one
+    // picture per layer. Each screen pixel is covered as much as all the layers together cover it, and that cover is
+    // shared by how much of it each layer fills: the top layer takes its share, each layer under it fills its share of
+    // what shows through, so drawn one over the other they add up with no seam. Crisp: every pixel clear or solid, and a
+    // solid pixel goes whole to the layer that fills most of it.
+    internal static Bitmap[] Shrink(Bitmap[] layers,Rectangle crop,int width,int height,bool crisp) {
+      int n=layers.Length,sw=layers[0].Width,sh=layers[0].Height;var src=new int[n][];var dst=new int[n][];
+      for(int i=0;i<n;i++) {
+        if(layers[i].Width!=sw||layers[i].Height!=sh)throw new ArgumentException("Pet picture layers must be the same size.");
+        src[i]=new int[sw*sh];dst[i]=new int[width*height];
+        var from=layers[i].LockBits(new Rectangle(0,0,sw,sh),ImageLockMode.ReadOnly,PixelFormat.Format32bppArgb);
+        try{for(int y=0;y<sh;y++)Marshal.Copy(IntPtr.Add(from.Scan0,y*from.Stride),src[i],y*sw,sw);}finally{layers[i].UnlockBits(from);}
+      }
+      double fx=crop.Width/(double)width,fy=crop.Height/(double)height;var a=new double[n];var r=new double[n];var gr=new double[n];var b=new double[n];
+      for(int ty=0;ty<height;ty++) {
+        double y0=crop.Y+ty*fy,y1=y0+fy;
+        for(int tx=0;tx<width;tx++) {
+          double x0=crop.X+tx*fx,x1=x0+fx,cover=0,total=0;
+          for(int i=0;i<n;i++)a[i]=r[i]=gr[i]=b[i]=0;
+          for(int sy=Math.Max(0,(int)y0);sy<y1&&sy<sh;sy++) {
+            double wy=Math.Min(y1,sy+1)-Math.Max(y0,sy);if(wy<=0)continue;
+            for(int sx=Math.Max(0,(int)x0);sx<x1&&sx<sw;sx++) {
+              double wx=Math.Min(x1,sx+1)-Math.Max(x0,sx);if(wx<=0)continue;
+              double part=wx*wy;cover+=part;
+              for(int i=0;i<n;i++){int p=src[i][sy*sw+sx];double pa=((p>>24)&255)*part;a[i]+=pa;r[i]+=((p>>16)&255)*pa;gr[i]+=((p>>8)&255)*pa;b[i]+=(p&255)*pa;}
+            }
+          }
+          for(int i=0;i<n;i++)total+=a[i];
+          if(cover<=0||total<=0)continue;
+          double whole=Math.Min(1,total/cover/255),through=1;int most=0;for(int i=1;i<n;i++)if(a[i]>a[most])most=i;
+          if(crisp&&whole<.5)continue;
+          for(int i=n-1;i>=0;i--) {
+            if(a[i]<=0)continue;
+            double share=crisp?(i==most?1:0):whole*a[i]/total,alpha=through>0?Math.Min(1,share/through):0;through*=1-alpha;
+            int A=(int)Math.Round(alpha*255);if(A==0)continue;
+            int R=Math.Min(255,(int)Math.Round(r[i]/a[i])),G=Math.Min(255,(int)Math.Round(gr[i]/a[i])),B=Math.Min(255,(int)Math.Round(b[i]/a[i]));
+            dst[i][ty*width+tx]=(A<<24)|(R<<16)|(G<<8)|B;
+          }
         }
       }
+      var result=new Bitmap[n];
+      for(int i=0;i<n;i++) {
+        result[i]=new Bitmap(width,height,PixelFormat.Format32bppArgb);
+        var to=result[i].LockBits(new Rectangle(0,0,width,height),ImageLockMode.WriteOnly,PixelFormat.Format32bppArgb);
+        try{for(int y=0;y<height;y++)Marshal.Copy(dst[i],y*width,IntPtr.Add(to.Scan0,y*to.Stride),width);}finally{result[i].UnlockBits(to);}
+      }
+      return result;
     }
     internal static ColorMatrix RgbCycle(long milliseconds) {
       double phase=(milliseconds%6000)/2000.0;int step=(int)phase;float blend=(float)(phase-step);
@@ -403,7 +506,7 @@ namespace AstraDesktopPets {
       if(x1<x0)throw new InvalidDataException("A pet frame is empty.");return Rectangle.FromLTRB(x0,y0,x1+1,y1+1);
     }
     public void Dispose() { if(Idle!=null)Idle.Dispose();if(Blink!=null)Blink.Dispose();if(idleInk!=null)idleInk.Dispose();if(blinkInk!=null)blinkInk.Dispose();if(idleBands!=null)idleBands.Dispose();if(blinkBands!=null)blinkBands.Dispose();
-      foreach(var set in new[]{moodFrames,moodInks,moodBands}){foreach(var b in set.Values)if(b!=null)b.Dispose();set.Clear();}moodCrops.Clear(); }
+      foreach(var set in new[]{moodFrames,moodInks,moodBands}){foreach(var b in set.Values)if(b!=null)b.Dispose();set.Clear();}moodCrops.Clear();ClearShrunk(); }
   }
 
   // Uses mouse-down times and Windows' configured interval/rectangle. Nothing is
@@ -616,7 +719,8 @@ namespace AstraDesktopPets {
     // A helper run by a shared program (node.exe, powershell.exe, wscript.exe) is told apart by Marker, a piece of its
     // command line, since its program's name is not its own.
     // Host: the background pet whose program runs this one's watch (Astra, 2026-11-08, one crash watch instead of three:
-    // "All recommended"). The star never starts it by itself; its Start runs the host's program with --startup.
+    // "All recommended"). The star never starts it by itself; its Start runs the host's program with --startup. Not a
+    // device: the device a server runs on is its `host` in pets.json (PlacedOn, card 451).
     // MenuPrefix: the words put before a menu item's own (a script run by node needs its script's path first).
     internal sealed class Entry { internal string Repo,Pet,Exe,Folder,Marker,Needs,Host;internal string[] StartArgs,MenuPrefix; }
     internal const string MenuFile="menu-20261021.json",MoodFile="mood-20261021.json";
@@ -630,26 +734,71 @@ namespace AstraDesktopPets {
     // one place: "all recommended"; Flash Audit A72): the path of its program inside the pet's own folder. The star
     // starts and adopts that program. A path with a drive, "..", a quote or another name is never used.
     internal static readonly System.Text.RegularExpressions.Regex SafeServer=new System.Text.RegularExpressions.Regex("^([a-z0-9][a-z0-9-]*/)*[a-z0-9][a-z0-9-]*-server-[0-9]{8}\\.(exe|mjs|js|ps1)$");
-    static Dictionary<string,string> servers;static string serversFile;static DateTime serversStamp;
-    internal static Dictionary<string,string> Servers() {
+    // What the star reads from pets.json, kept as one piece so the take-over pass (another thread) never sees half of it.
+    sealed class PetsJson { internal Dictionary<string,string> Servers,Placements;internal List<string> Hosts,Everywhere;internal string File;internal DateTime Stamp; }
+    static PetsJson loaded;
+    // A helper every device runs for itself, about itself only (Live Sync keeps each computer's own copy current).
+    internal const string EveryDevice="every-device";
+    static PetsJson Load() {
       string file=PetFiles.SafePath("pets.json");DateTime stamp=File.Exists(file)?File.GetLastWriteTimeUtc(file):DateTime.MinValue;
-      if(servers!=null&&file==serversFile&&stamp==serversStamp)return servers;
-      var found=new Dictionary<string,string>(StringComparer.OrdinalIgnoreCase);
+      var known=loaded;if(known!=null&&file==known.File&&stamp==known.Stamp)return known;
+      var found=new Dictionary<string,string>(StringComparer.OrdinalIgnoreCase);var placed=new Dictionary<string,string>(StringComparer.OrdinalIgnoreCase);var devices=new List<string>();var everywhere=new List<string>();
       try {
         var registry=PetFiles.Read("pets.json");
         foreach(string key in new[]{"pets","pipeline"}) {
           object raw;if(!registry.TryGetValue(key,out raw)||!(raw is ArrayList))continue;
-          foreach(object item in (ArrayList)raw) { var pet=item as Dictionary<string,object>;if(pet==null)continue;string repo=PetFiles.Text(pet,"repo"),server=PetFiles.Text(pet,"server");if(repo!=""&&SafeServer.IsMatch(server))found[repo]=server; }
+          foreach(object item in (ArrayList)raw) { var pet=item as Dictionary<string,object>;if(pet==null)continue;string repo=PetFiles.Text(pet,"repo"),server=PetFiles.Text(pet,"server"),host=PetFiles.Text(pet,"host");if(repo!=""&&SafeServer.IsMatch(server)){found[repo]=server;if(host!="")placed[repo]=host;} }
         }
+        object list;if(registry.TryGetValue("hosts",out list)&&list is Dictionary<string,object>)foreach(var device in (Dictionary<string,object>)list)if(device.Value is Dictionary<string,object>)devices.Add(device.Key);
+        // The other programs the star starts (Astra, 2026-11-30: "I need visibility somehow of where helpers are"):
+        // `helpers` in pets.json places each on one device, or on every device. A pet's own server line wins.
+        object helpers;if(registry.TryGetValue("helpers",out helpers)&&helpers is Dictionary<string,object>)
+          foreach(var helper in (Dictionary<string,object>)helpers) {
+            var h=helper.Value as Dictionary<string,object>;if(h==null||found.ContainsKey(helper.Key))continue;string host=PetFiles.Text(h,"host");
+            if(host==EveryDevice)everywhere.Add(helper.Key);else if(host!="")placed[helper.Key]=host;
+          }
       } catch(Exception error) { if(!(error is IOException||error is UnauthorizedAccessException||error is InvalidDataException||error is ArgumentException||error is InvalidOperationException))throw; }
-      servers=found;serversFile=file;serversStamp=stamp;return found;
+      known=new PetsJson{Servers=found,Placements=placed,Hosts=devices,Everywhere=everywhere,File=file,Stamp=stamp};loaded=known;return known;
+    }
+    internal static List<string> Everywhere() { return Load().Everywhere; }
+    internal static Dictionary<string,string> Servers() { return Load().Servers; }
+    // One farm across all of Astra's devices, every pet once (Astra, 2026-11-27; card 451, step 2, "Yes, start step 2",
+    // 2026-11-28): each server's `host` in pets.json is the one device it runs on, one of the devices in `hosts`. A
+    // server with no `host` (a farm whose pets.json is older than hosts) starts as before.
+    internal static Dictionary<string,string> Placements() { return Load().Placements; }
+    internal static List<string> Hosts() { return Load().Hosts; }
+    // This computer's device: the `host` in farm-host-20261128.json in the farm's own folder, written on this computer
+    // and never committed (like the farm lock), and only a device in `hosts`. Without that file a farm with one device
+    // is on it, as every farm was until now; with two or more devices this computer has not joined, and the star starts
+    // none of the servers placed on a device. A file that names no device in `hosts` joins nothing.
+    internal const string HostFile="farm-host-20261128.json",HostSchema="astras-pet-os-farm-host-v1";
+    internal static string HostFrom(string text,List<string> devices) {
+      if(text==null)return devices.Count==1?devices[0]:null;
+      try { var file=PetFiles.Json.Deserialize<Dictionary<string,object>>(text);string host=file!=null&&PetFiles.Text(file,"schema")==HostSchema?PetFiles.Text(file,"host"):"";return host!=""&&devices.Contains(host)?host:null; }
+      catch(Exception error) { if(error is ArgumentException||error is InvalidOperationException)return null;throw; }
+    }
+    static string HostText() {
+      try { string path=Path.Combine(PetFiles.Root,HostFile);return File.Exists(path)?File.ReadAllText(path):null; }
+      catch(Exception error) { if(error is IOException||error is UnauthorizedAccessException)return "";throw; }
+    }
+    internal static string ThisHost() { return HostFrom(HostText(),Hosts()); }
+    internal static bool PlacedOn(string repo,Dictionary<string,string> placed,string me) { string host;return !placed.TryGetValue(repo,out host)||(me!=null&&String.Equals(host,me,StringComparison.Ordinal)); }
+    internal static bool PlacedHere(string repo) { return PlacedOn(repo,Placements(),ThisHost()); }
+    // The line in the star's menu that says which device this is, so a star that starts no server says why.
+    internal static string HostLine() {
+      string text=HostText(),me=HostFrom(text,Hosts());
+      if(me!=null)return "This computer in the farm: "+me+(text==null?" (the farm's only device)":"");
+      if(Placements().Count==0)return "This computer runs every pet server it has";
+      return text==null?"This computer has not joined the farm: no pet server starts here":"This computer's "+HostFile+" names no device in pets.json: no pet server starts here";
     }
     // The pet's server inside its folder, or, for a farm whose pets.json has no `server` for it, the program named here.
     internal static string ServerIn(string repo,string folder,string otherwise) { string server;return Servers().TryGetValue(repo,out server)?Path.Combine(folder,server.Replace('/',Path.DirectorySeparatorChar)):otherwise; }
     internal static List<Entry> All() {
       var list=new List<Entry>();string parent=Path.GetDirectoryName(PetFiles.Root);
+      // Log Den's server runs all three crash watches (2026-11-08); each pet's own server is named in pets.json (2026-11-26).
+      // Without that line, its program keeps its old name.
       foreach(var p in new[]{new[]{"log-den","Log Lynx"},new[]{"packet-river","Packet Piranha"},new[]{"evidence-locker","Forensic Ferret"}})
-        list.Add(new Entry{Repo=p[0],Pet=p[1],Exe=Path.Combine(parent,p[0],"bin",p[0]+"-20261018.exe"),Folder=Path.Combine(DataRoot,p[0]),StartArgs=new[]{"--startup"},Host=p[0]=="log-den"?null:"log-den"});
+        list.Add(new Entry{Repo=p[0],Pet=p[1],Exe=ServerIn(p[0],Path.Combine(parent,p[0]),Path.Combine(parent,p[0],"bin",p[0]+"-20261018.exe")),Folder=Path.Combine(DataRoot,p[0]),StartArgs=new[]{"--startup"},Host=p[0]=="log-den"?null:"log-den"});
       // Kernel Koala's leftover-watch (Astra, 2026-10-21: "monitoring unnecessary applications"); no desktop pet yet. Its
       // server is named in pets.json (2026-11-20); without that line, its window program keeps watch the same way.
       list.Add(new Entry{Repo="kernel-grove",Pet="Kernel Koala",Exe=ServerIn("kernel-grove",Path.Combine(parent,"kernel-grove"),Path.Combine(parent,"kernel-grove","bin","kernel-grove-20261021.exe")),Folder=Path.Combine(DataRoot,"kernel-grove"),StartArgs=new[]{"--startup"}});
@@ -658,8 +807,10 @@ namespace AstraDesktopPets {
       list.Add(new Entry{Repo="benchmark-rock",Pet="Inference Iguana",Exe=ServerIn("benchmark-rock",Path.Combine(parent,"benchmark-rock"),Path.Combine(parent,"benchmark-rock","bin","benchmark-rock-20261023.exe")),Folder=Path.Combine(DataRoot,"benchmark-rock"),StartArgs=new[]{"--startup"}});
       // Rift Rabbit's launcher, behind the Launch buttons on its page (rift-rabbit#8, card 239's step 4). It runs from
       // Documents\Astra's PetOS Data\rift-rabbit\program, not the repo, and starts at sign-in: with it off, every Launch
-      // button is dead (2026-11-01, after a restart).
-      list.Add(new Entry{Repo="rift-rabbit",Pet="Rift Rabbit",Exe=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),"Astra's PetOS Data","rift-rabbit","program","rift-rabbit-20261024.exe"),Folder=Path.Combine(DataRoot,"rift-rabbit"),StartArgs=new[]{"--startup"}});
+      // button is dead (2026-11-01, after a restart). It is Wonderland Launchpad's server, named in pets.json (2026-11-21,
+      // A72) as a file in that program folder, where it is installed; without that line, the launcher's old name there.
+      string rabbitDir=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),"Astra's PetOS Data","rift-rabbit","program");
+      list.Add(new Entry{Repo="rift-rabbit",Pet="Rift Rabbit",Exe=ServerIn("rift-rabbit",rabbitDir,Path.Combine(rabbitDir,"rift-rabbit-20261024.exe")),Folder=Path.Combine(DataRoot,"rift-rabbit"),StartArgs=new[]{"--startup"}});
       // The pet chat helper, the seat behind every pet program page's chat window (card 283; Astra, 2026-11-03: "it
       // should be Claude Code answering first and then Codex"). The Farm's own tool, built next to the star; it starts at
       // sign-in, and its menu here says Stop pet chat.
@@ -671,10 +822,12 @@ namespace AstraDesktopPets {
       list.Add(new Entry{Repo="live-sync",Pet="Live Sync",Exe=Path.Combine(system,"WindowsPowerShell","v1.0","powershell.exe"),Marker="live-sync-20261017.ps1",
         Needs=Path.Combine(parent,"startup-star","scripts","live-sync-20261017.ps1")});
       list[list.Count-1].StartArgs=new[]{"-NoProfile","-WindowStyle","Hidden","-ExecutionPolicy","Bypass","-File",Quote(list[list.Count-1].Needs)};
-      foreach(var p in new[]{new[]{"openai-discord-presence","OpenAI Discord Presence",Path.Combine(parent,"ai-discord-presence","openai-discord-presence","src","launch.js")},
-                             new[]{"anthropic-discord-presence","Anthropic Discord Presence",Path.Combine(parent,"ai-discord-presence","anthropic-discord-presence","src","launch.js")},
-                             new[]{"ableton-live-discord-presence","Ableton Live Discord Presence",Path.Combine(parent,"ableton-live-discord-presence","src","launch-20261102.js")}})
-        list.Add(new Entry{Repo=p[0],Pet=p[1],Exe=node,Marker=p[0],Needs=p[2],StartArgs=new[]{Quote(p[2]),"--background"}});
+      // Discord Tower's server (A72; Astra, 2026-11-30: "Yes, Discord Tower"): one process runs Discord Damsel's presence
+      // controls and the OpenAI, Anthropic and Ableton Live presences, which the star started one by one until then. Run
+      // by node from the pet's own folder; its file is named once, as `server` in pets.json, and without that line it is
+      // not started. It leaves alone any part that already runs, so a copy started again changes nothing and exits.
+      string tower=ServerIn("discord-tower",Path.Combine(parent,"discord-tower"),null);
+      if(tower!=null)list.Add(new Entry{Repo="discord-tower",Pet="Discord Damsel",Exe=node,Marker=Path.GetFileName(tower),Needs=tower,StartArgs=new[]{Quote(tower)}});
       // Desktop Commander Remote (the iPad's way in): its own script finds it in npm's cache and skips a second copy.
       list.Add(new Entry{Repo="desktop-commander",Pet="Desktop Commander",Exe=Path.Combine(system,"wscript.exe"),Marker="desktop-commander",
         Needs=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),".desktop-commander-device","desktop-commander-remote-autostart-20261101.vbs")});
@@ -719,6 +872,13 @@ namespace AstraDesktopPets {
       // started. Its menu here says what runs and offers Quit (it writes that menu itself).
       string whirlpool=ServerIn("workflow-whirlpool",Path.Combine(parent,"workflow-whirlpool"),null);
       if(whirlpool!=null)list.Add(new Entry{Repo="workflow-whirlpool",Pet="Workflow Whale",Exe=node,Marker=Path.GetFileName(whirlpool),Folder=Path.Combine(DataRoot,"workflow-whirlpool"),Needs=whirlpool,StartArgs=new[]{Quote(whirlpool)},MenuPrefix=new[]{Quote(whirlpool)}});
+      // Light Hive's server (RGBee's program), behind every Light Hive page and the light-hive connector: it sends her
+      // colours, themes and spotify-sync to the Razer, Corsair, Govee and APC64 lights. On 2026-11-28 the star restarted
+      // at 13:17 without it, so nothing answered and Astra said "its not working". It is installed in Astra's PetOS Data
+      // (rgbee's build script puts it there, never in the repo); its file is named once, as `server` in pets.json, and
+      // without that line it is not started. Starting it sends nothing to the lights by itself.
+      string lightHive=ServerIn("rgbee",Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),"Astra's PetOS Data","rgbee","server"),null);
+      if(lightHive!=null)list.Add(new Entry{Repo="rgbee",Pet="RGBee",Exe=lightHive,Folder=Path.Combine(DataRoot,"rgbee"),StartArgs=new[]{"--startup"}});
       // Voicemeeter Bug (Astra, 2026-10-21, "4. A"): his menu moves here too; the star already hosts him.
       list.Add(new Entry{Repo="voicemeeter-bug",Pet="Voicemeeter Bug",Exe=PetFiles.BugExe,Folder=Path.GetDirectoryName(PetFiles.BugExe)==null?null:Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"findastra","voicemeeter-bug"),StartArgs=new[]{"--hosted"}});
       return list;
@@ -730,11 +890,15 @@ namespace AstraDesktopPets {
     // start too, with no alarmed face (card 061, answer 4: at sign-in, quietly). Since 2026-11-08 so do Inference Iguana's
     // watch (the 3rd party lights on the pet pages need it: benchmark-rock#10), Live Sync, the three Discord presences
     // and Desktop Commander, which had their own Startup entries (Astra: "Yes, simplify it"), and the Flash Audit helper
-    // behind the Run buttons on The Farm's flash-audit checks.
-    static readonly string[] AlsoAtSignIn={"rift-rabbit","pet-chat","benchmark-rock","live-sync","openai-discord-presence","anthropic-discord-presence","ableton-live-discord-presence","desktop-commander","flash-audit","pet-moods","white-hat-lab","chat-rat","pc-master-race","the-pilot-plant","workflow-whirlpool"};
+    // behind the Run buttons on The Farm's flash-audit checks. Since 2026-11-30 the presences run inside Discord Tower's
+    // server. Since 2026-11-28 Light Hive's server too, so her lights
+    // answer after every sign-in and every star restart (it was started by hand until then).
+    static readonly string[] AlsoAtSignIn={"rift-rabbit","pet-chat","benchmark-rock","live-sync","discord-tower","desktop-commander","flash-audit","pet-moods","white-hat-lab","chat-rat","pc-master-race","the-pilot-plant","workflow-whirlpool","rgbee"};
     // Since 2026-11-08 Log Den's program runs Packet Piranha's and Forensic Ferret's watches too (log-den 0.3.0), so the
-    // star starts one crash watch, not three.
-    internal static List<Entry> AtSignIn() { return All().FindAll(e=>e.Host==null&&(Watches(e.Repo)||Array.IndexOf(AlsoAtSignIn,e.Repo)>=0)); }
+    // star starts one crash watch, not three. Since 2026-11-28 (card 451, step 2) only the servers placed on this
+    // computer's device, and the helpers placed here or on every device (`helpers` in pets.json, 2026-11-30).
+    internal static List<Entry> AtSignIn() { return AtSignIn(ThisHost()); }
+    internal static List<Entry> AtSignIn(string me) { var placed=Placements();return All().FindAll(e=>e.Host==null&&(Watches(e.Repo)||Array.IndexOf(AlsoAtSignIn,e.Repo)>=0)&&PlacedOn(e.Repo,placed,me)); }
     // A hosted watch has no process of its own: it runs while its single-copy name is held (log-den's Hosted, and each
     // program's MutexName: "Local\astras-pet-os-<repo>-" and the first 12 hex of the SHA-256 of the data folder, lower case).
     internal static string MutexName(string repo,string dataRoot) {
@@ -772,14 +936,23 @@ namespace AstraDesktopPets {
       var mine=all.FindAll(p=>IsCopy(e,p));
       return mine.FindAll(p=>p.Parent!=star&&!mine.Exists(q=>q.Id==p.Parent)&&!all.Exists(q=>q.Id==p.Parent));
     }
-    // Helpers that detach on purpose are never taken over: Desktop Commander's script hands it to npx, and each Discord
-    // presence's launch script starts its server and exits, so a copy started again would fall out of the star's row too.
-    static readonly string[] NeverAdopted={"desktop-commander","openai-discord-presence","anthropic-discord-presence","ableton-live-discord-presence"};
+    // Helpers that detach on purpose are never taken over: Desktop Commander's script hands it to npx, so a copy started
+    // again would fall out of the star's row too. Discord Tower's server is never stopped to be taken over either
+    // (2026-11-30): it holds Astra's Discord cards, and stopping it clears all three from her profile. One an older star
+    // started keeps running; a new copy finds every part running and exits.
+    static readonly string[] NeverAdopted={"desktop-commander","discord-tower"};
     // A job that runs once at sign-in and exits (Astra, 2026-11-20: The Pilot Plant looks once at sign-in, never on a
     // timer). It is never taken over either: one still looking when a new star starts finishes by itself.
     static readonly string[] RunOnce={"the-pilot-plant"};
     internal static bool RunsOnce(string repo) { return repo!=null&&Array.IndexOf(RunOnce,repo)>=0; }
-    internal static bool Adoptable(Entry e) { return e.Host==null&&Array.IndexOf(NeverAdopted,e.Repo)<0&&!RunsOnce(e.Repo); }
+    // A server that holds Astra's lights is never stopped to be taken over (2026-11-28). Stopping Light Hive's server
+    // lets go of the Razer and Corsair lights, and they jump to Synapse's and iCUE's own looks at full brightness; Astra
+    // sleeps with them at the lowest ("stop turning the lights all the way on we are trying to sleep", rgbee card 002),
+    // and the star restarts whenever main changes, at night too. One an older star started keeps running, in its own
+    // Task Manager row, until the next sign-in; the star still starts it whenever it is not running.
+    static readonly string[] HoldsTheLights={"rgbee"};
+    internal static bool HoldsLights(string repo) { return repo!=null&&Array.IndexOf(HoldsTheLights,repo)>=0; }
+    internal static bool Adoptable(Entry e) { return e.Host==null&&Array.IndexOf(NeverAdopted,e.Repo)<0&&!RunsOnce(e.Repo)&&!HoldsLights(e.Repo); }
     // A copy and everything it started, children first.
     internal static List<int> Tree(int root,List<Proc> all) {
       var order=new List<int>();var seen=new HashSet<int>();
@@ -952,14 +1125,17 @@ namespace AstraDesktopPets {
       menu.Items.Add("Line up on the floor",null,delegate { LineUp(); });
       menu.Items.Add("Let the pets roam",null,delegate { LinedUp=false;ShowPets(); });
       menu.Items.Add("Open the Farmer's desk",null,delegate { if(!test)PetFiles.Open("apps/astras-pet-os-20261008.html"); }); // the old pets page was removed (Astra, 2026-10-18)
-      // The pets in the background, each with its own menu (no tray icon of their own since 2026-10-21).
+      // The pets in the background, each with its own menu (no tray icon of their own since 2026-10-21). Above them, which
+      // device of the farm this computer is (card 451, step 2); a server placed on another device is not listed here.
       menu.Items.Add(new ToolStripSeparator());
+      var device=new ToolStripMenuItem("…") { Enabled=false };menu.Items.Add(device);
+      menu.Opening+=delegate { device.Text=BackgroundPets.HostLine(); };
       foreach(var entry in BackgroundPets.All()) {
         var e=entry;var item=new ToolStripMenuItem(e.Pet) { Tag=e };item.DropDownItems.Add(new ToolStripMenuItem("…") { Enabled=false });
         item.DropDownOpening+=delegate { BackgroundPets.Fill(item,e,RunBackground,test||BackgroundPets.Running(e)); };
         background.Add(item);menu.Items.Add(item);
       }
-      menu.Opening+=delegate { foreach(var item in background)item.Visible=test||File.Exists(((BackgroundPets.Entry)item.Tag).Exe); };
+      menu.Opening+=delegate { var placed=BackgroundPets.Placements();string me=BackgroundPets.ThisHost();foreach(var item in background){var e=(BackgroundPets.Entry)item.Tag;item.Visible=test||(File.Exists(e.Exe)&&BackgroundPets.PlacedOn(e.Repo,placed,me));} };
       menu.Items.Add(new ToolStripSeparator());
       var startup=new ToolStripMenuItem("Start desktop pets when I sign in") { Checked=PetFiles.StartupEnabled(),CheckOnClick=true };
       startup.Click+=delegate { if(!test)PetFiles.Startup(startup.Checked);WriteStatus(); };menu.Items.Add(startup);
@@ -979,7 +1155,7 @@ namespace AstraDesktopPets {
       clickTimer.Tick+=delegate { clicks.Advance(clickClock.ElapsedMilliseconds);if(!clicks.Pending)clickTimer.Stop(); };
       MouseDown+=Press;MouseMove+=TrackPointer;MouseUp+=Release;
       MouseLeave+=delegate { hover=null;hoverStar=false;tooltip.SetToolTip(this,null);Cursor=Cursors.Default; };
-      Shown+=delegate { started=true;ApplyDpi();PositionInitial();CreatePetWindows(Screen.FromRectangle(Bounds).WorkingArea);if(!test){CreateTray();repaintTimer.Start();PetFiles.StartBug("--hosted");StartBackgroundPets();StartAdopting();tracker=new PetDockTracker(QueueDock);tracker.Start();}SyncVisible();WriteStatus(); };
+      Shown+=delegate { started=true;ApplyDpi();PositionInitial();CreatePetWindows(Screen.FromRectangle(Bounds).WorkingArea);if(!test){CreateTray();repaintTimer.Start();if(BackgroundPets.PlacedHere("voicemeeter-bug"))PetFiles.StartBug("--hosted");StartBackgroundPets();StartAdopting();tracker=new PetDockTracker(QueueDock);tracker.Start();}SyncVisible();WriteStatus(); };
       FormClosed+=delegate { if(!test){SystemEvents.SessionSwitch-=SystemRepaint;SystemEvents.DisplaySettingsChanged-=SystemRepaint;SystemEvents.PowerModeChanged-=SystemRepaint;}repaintTimer.Stop();if(adoptTimer!=null)adoptTimer.Dispose();if(tray!=null)tray.Visible=false;timer.Stop();clickTimer.Stop();CancelClicks();if(tracker!=null)tracker.Dispose();ClosePetWindows();SavePosition();WriteStatus(false); };
       RefreshStarIcon();LayoutPets();
     }
@@ -1008,7 +1184,7 @@ namespace AstraDesktopPets {
     int adopting;
     void StartAdopting() { adoptTimer=new System.Threading.Timer(delegate { AdoptLeftovers(); },null,20000,120000); }
     internal List<BackgroundPets.Entry> Adoptable() {
-      var list=BackgroundPets.AtSignIn();var bug=BackgroundPets.Find("voicemeeter-bug");if(bug!=null)list.Add(bug);
+      var list=BackgroundPets.AtSignIn();var bug=BackgroundPets.Find("voicemeeter-bug");if(bug!=null&&BackgroundPets.PlacedHere(bug.Repo))list.Add(bug);
       return list.FindAll(BackgroundPets.Adoptable);
     }
     void AdoptLeftovers() {
@@ -1118,7 +1294,7 @@ namespace AstraDesktopPets {
       // Every pet stands the same height; wide art is fitted without distortion.
       foreach(var pet in pets) { float h=pet.Id=="voicemeeter-bug"?BugHeight:NormalHeight;float w=h*pet.Crop.Width/pet.Crop.Height;if(w>MaxPetWidth){h*=MaxPetWidth/w;w=MaxPetWidth;}float size=1;
         if(Array.IndexOf(SameSize,pet.Id)>=0) { pet.Crop=Rectangle.FromLTRB(pet.Crop.Left,pet.Crop.Bottom-SameSizeCrop(pet.Id),pet.Crop.Right,pet.Crop.Bottom);h=NormalHeight;w=h*pet.Crop.Width/pet.Crop.Height; }
-        switch(pet.Id) { case "wifi-butterfly":size=0.7f;break;case "fuzzboi-friend":size=0.75f;break;case "paper-girl":h=NormalHeight;w=h*pet.Crop.Width/pet.Crop.Height;size=0.72f;break;case "claude-bot":h=NormalHeight;w=h*pet.Crop.Width/pet.Crop.Height;size=1.5f;break;case "rift-rabbit":size=0.9f;break;case "chat-rat":size=0.8f;break;case "meme-fiend":case "raspberry-berry":size=0.8f;break;case "rgbee":size=0.7f;break;case "mesh-moth":size=0.64f;break;case "spoonfed-sugarcube":size=0.7f;break;case "health-hummy":size=0.7776f;break;case "voicemeeter-bug":case "mail-snail":case "portfolio-puffer":case "ghost-protocol":size=0.8f;break;case "finance-finch":case "backup-beaver":case "patch-cat":size=0.85f;break;case "file-master":h=NormalHeight;w=h*pet.Crop.Width/pet.Crop.Height;size=0.72f;break; }
+        switch(pet.Id) { case "linux-penguin":case "cluster-crab":case "door-dormouse":case "journal-jellyfish":case "osc-sealion":case "inference-iguana":case "piranesi-nessi":case "kernel-koala":case "proxy-axolotl":case "deck-duck":case "workflow-whale":case "packet-piranha":case "pole-puff":size=0.8f;break;case "wifi-butterfly":size=0.7f;break;case "fuzzboi-friend":size=0.75f;break;case "paper-girl":h=NormalHeight;w=h*pet.Crop.Width/pet.Crop.Height;size=0.72f;break;case "claude-bot":h=NormalHeight;w=h*pet.Crop.Width/pet.Crop.Height;size=1.5f;break;case "rift-rabbit":size=0.9f;break;case "chat-rat":size=0.8f;break;case "meme-fiend":case "raspberry-berry":size=0.8f;break;case "rgbee":size=0.7f;break;case "mesh-moth":size=0.64f;break;case "spoonfed-sugarcube":size=0.7f;break;case "health-hummy":size=0.7776f;break;case "voicemeeter-bug":case "mail-snail":case "portfolio-puffer":case "ghost-protocol":size=0.8f;break;case "finance-finch":case "backup-beaver":case "patch-cat":size=0.85f;break;case "file-master":h=NormalHeight;w=h*pet.Crop.Width/pet.Crop.Height;size=0.72f;break; }
         pet.Hit=new RectangleF(0,0,w*size,h*size); }
       float fh=NormalHeight*0.9f,fw=fh*farmer.Crop.Width/farmer.Crop.Height;farmer.Hit=new RectangleF(0,0,fw,fh);
     }
@@ -1372,6 +1548,29 @@ namespace AstraDesktopPets {
       int sparkleCount=0;foreach(var pet in roaming)sparkleCount+=pet.SparkleCount;
       PetFiles.WriteStatus(new { running,test_mode=test,process_id=Process.GetCurrentProcess().Id,window_title=Text,visible=running&&Visible,desktop_star_visible=running&&launcherVisible,tray_visible=running&&tray!=null&&tray.Visible,star_icon_pixels=starBitmap.Width,desktop_star_pixels=starBitmap.Width,pets_out=petsOut,lined_up=LinedUp,compact=Compact,roaming_pet_count=roaming.Count,roaming_pet_visible_count=roaming.FindAll(p=>p.Visible).Count,pending_clicks=clicks.Pending,last_action=testActions.Count>0?testActions[testActions.Count-1]:null,actions=test?testActions.ToArray():null,pet_count=pets.Count+1,hidden_pets=HiddenIds(),farmer_roaming=roaming.Exists(p=>p.Pet==farmer),dock_sample_interval_ms=16,bug_present=pets.Exists(p=>p.Id=="voicemeeter-bug"),bug_height=PetHit("voicemeeter-bug",false),normal_height=NormalHeight,paper_girl_height=PetHit("paper-girl",false),paper_girl_width=PetHit("paper-girl",true),file_master_height=PetHit("file-master",false),file_master_width=PetHit("file-master",true),pet_pair=PairStatus(),desktop_art_pets=roaming.FindAll(p=>p.Pet.DesktopArt).ConvertAll(p=>p.Pet.Id).ToArray(),sparkle_pet_ids=roaming.FindAll(p=>p.HasSparkles).ConvertAll(p=>p.Pet.Id).ToArray(),draft_errors=draftErrors.ToArray(),sparkle_count=sparkleCount,sparkle_lifetime_ms=0,sparkle_padding=0,sparkles_allowed=false,translucent_pet_ids=pets.FindAll(p=>p.Layered).ConvertAll(p=>p.Id).ToArray(),fuzzboi_variant=pets.Find(p=>p.Id=="fuzzboi-friend")==null?null:pets.Find(p=>p.Id=="fuzzboi-friend").Name,animation_interval_ms=timer.Interval,animation_running=running&&timer.Enabled,startup_enabled=PetFiles.StartupEnabled(),dpi_scale=scale,width=Width,height=Height,docked=dockBounds.HasValue,dock_has_room=!spaceConstrained,dock_required_width_px=needed,dock_available_width_px=area.Right-expandedLocation.X,dock_star_left_must_be_at_or_before_px=area.Right-needed,on_screen=Screen.FromRectangle(Bounds).WorkingArea.IntersectsWith(Bounds),updated_utc=DateTime.UtcNow.ToString("o")},test);
     }
+    // Even shrinking (Astra, 2026-11-27: "the drum dog's eyes look kind of weird"; Claude Opus 5.5). A white body on a
+    // clear background with two equal black marks, 5 by 6 pixels, at different places on the grid: drawn the way a pet
+    // window draws it at 150%, 190 pixels shrink to 88, and both marks must keep the same ink (within 2%), where keeping
+    // some pixels and dropping others gave one mark three columns and the other two. A colour-keyed window still gets
+    // only clear or solid pixels.
+    static void EvenShrinkTest() {
+      var art=new Bitmap(190,40,PixelFormat.Format32bppArgb);
+      for(int y=4;y<36;y++)for(int x=10;x<180;x++)art.SetPixel(x,y,Color.White);
+      for(int y=10;y<16;y++)for(int x=0;x<5;x++){art.SetPixel(44+x,y,Color.Black);art.SetPixel(101+x,y,Color.Black);}
+      var marks=new PetSprite{Id="even-shrink-test",Name="Even shrink test",DesktopArt=true};marks.Idle=art;marks.Blink=new Bitmap(art);marks.Crop=new Rectangle(0,0,190,40);
+      try {
+        using(var shot=new Bitmap(88,19,PixelFormat.Format32bppArgb)) {
+          using(var g=Graphics.FromImage(shot)){g.Clear(Color.Transparent);g.ScaleTransform(1.5f,1.5f);g.InterpolationMode=InterpolationMode.NearestNeighbor;g.PixelOffsetMode=PixelOffsetMode.Half;marks.Draw(g,false,new RectangleF(0,0,88/1.5f,19/1.5f));}
+          double left=0,right=0;
+          for(int y=0;y<shot.Height;y++)for(int x=0;x<shot.Width;x++) {
+            var c=shot.GetPixel(x,y);if(c.A!=0&&c.A!=255)throw new Exception("A colour-keyed pet window gets only clear or solid pixels.");
+            double ink=(255-c.R)*c.A/255.0;if(x<36)left+=ink;else right+=ink;
+          }
+          if(left<1||Math.Abs(left-right)>Math.Max(left,right)*.02)throw new Exception("Two equal marks must shrink equally (the eyes): "+Math.Round(left)+" vs "+Math.Round(right));
+        }
+      }finally{marks.Dispose();}
+      PetSprite.RainbowSeamTest();
+    }
     internal void SelfTest() {
       if(pets.Count<1||farmer==null)throw new Exception("Roster test failed.");
       foreach(var pet in pets)pet.ValidateEffects();
@@ -1387,6 +1586,7 @@ namespace AstraDesktopPets {
       if(Math.Abs(paper.Hit.Height-NormalHeight*.72f)>.01f||Math.Abs(files.Hit.Height-NormalHeight*.72f)>.01f)throw new Exception("Paper Girl or File Master resize failed.");
       foreach(string id in SameSize) { var girl=pets.Find(p=>p.Id==id);if(girl==null)continue;var art=Rectangle.Union(PetSprite.AlphaBounds(girl.Idle),PetSprite.AlphaBounds(girl.Blink));
         if(girl.Crop.Top<0||girl.Crop.Height!=SameSizeCrop(id)||girl.Crop.Bottom!=art.Bottom||art.Top<girl.Crop.Top||Math.Abs(girl.Hit.Height-NormalHeight)>.01f)throw new Exception("Group 3 same-size scale failed: "+girl.Name); }
+      EvenShrinkTest();
 
       Rectangle left=new Rectangle(-1920,0,1920,1080);Size size=new Size(690,172);
       if(Clamp(new Point(9999,9999),size,left)!=new Point(-690,908))throw new Exception("Screen clamp failed.");
@@ -1497,10 +1697,10 @@ namespace AstraDesktopPets {
       int signIn=testActions.Count;StartBackgroundPets();
       var started=new List<string>();bool quiet=true;
       foreach(var a in testActions.GetRange(signIn,testActions.Count-signIn)){started.Add(a.Split(':')[1]);if(started.Count<=4&&!a.EndsWith(":--startup"))quiet=false;}
-      if(String.Join(",",started.ToArray())!="log-den,benchmark-rock,rift-rabbit,pet-chat,live-sync,openai-discord-presence,anthropic-discord-presence,ableton-live-discord-presence,desktop-commander,flash-audit,pet-moods,white-hat-lab,chat-rat,pc-master-race,the-pilot-plant,workflow-whirlpool"||!quiet)throw new Exception("The star must start the one crash watch (Log Den's program), Inference Iguana's watch, Rift Rabbit's launcher, the pet chat helper, Live Sync, the three Discord presences, Desktop Commander, the Flash Audit helper, pet-moods, the port watch, Chat Rat's server, PC Master's server, Flowsheet Flamingo's look and Workflow Whirlpool's server quietly, and only them.");
+      if(String.Join(",",started.ToArray())!="log-den,benchmark-rock,rift-rabbit,pet-chat,live-sync,discord-tower,desktop-commander,flash-audit,pet-moods,white-hat-lab,chat-rat,pc-master-race,the-pilot-plant,workflow-whirlpool,rgbee"||!quiet)throw new Exception("The star must start the one crash watch (Log Den's program), Inference Iguana's watch, Rift Rabbit's launcher, the pet chat helper, Live Sync, Discord Tower's server, Desktop Commander, the Flash Audit helper, pet-moods, the port watch, Chat Rat's server, PC Master's server, Flowsheet Flamingo's look, Workflow Whirlpool's server and Light Hive's server quietly, and only them.");
       int helpers=0;
       foreach(var x in BackgroundPets.AtSignIn()){if(x.Marker==null)continue;helpers++;if(x.Needs==null||Array.IndexOf(x.StartArgs,BackgroundPets.Quote(x.Needs))<0)throw new Exception("Each helper run by node, PowerShell or wscript starts its own script.");}
-      if(helpers!=12)throw new Exception("Twelve helpers are found by their command line.");
+      if(helpers!=10)throw new Exception("Ten helpers are found by their command line (the three Discord presences run inside Discord Tower's server since 2026-11-30).");
       // PC Master's server (2026-11-20) is the node script named in pets.json, in its pet's folder, and is taken over like
       // the other helpers; Flowsheet Flamingo's look runs once with --look and is never taken over.
       {
@@ -1523,14 +1723,14 @@ namespace AstraDesktopPets {
       // Only Startup Star in Task Manager (2026-11-19): a helper an older star started is found and started again by this
       // star; its own sub-copies go with it, but nothing else it opened (Voicemeeter stays up); a Temp test copy is left alone.
       {
-        var dc=BackgroundPets.Find("desktop-commander");var bugEntry=BackgroundPets.Find("voicemeeter-bug");var chat=BackgroundPets.Find("chat-rat");
+        var dc=BackgroundPets.Find("desktop-commander");var bugEntry=BackgroundPets.Find("voicemeeter-bug");var chat=BackgroundPets.Find("chat-rat");string bugName=Path.GetFileName(bugEntry.Exe);
         if(chat==null||chat.Pet!="Chat Rat"||chat.StartArgs[chat.StartArgs.Length-1]!="serve"||!chat.Needs.EndsWith(Path.Combine("chat-rat","chat-rat-20261016.mjs")))throw new Exception("Chat Rat's server must start with the star from its own folder.");
         var procs=new List<BackgroundPets.Proc>{
           new BackgroundPets.Proc{Id=10,Parent=1,Name="desktop-pets-20261008.exe",Line="star"},
           new BackgroundPets.Proc{Id=20,Parent=999,Name="node.exe",Line="node C:\\x\\npm-cache\\desktop-commander\\index.js remote"},
           new BackgroundPets.Proc{Id=21,Parent=20,Name="node.exe",Line="node C:\\x\\npm-cache\\desktop-commander\\dist\\index.js"},
-          new BackgroundPets.Proc{Id=30,Parent=10,Name="voicemeeter-bug-20261008.exe",Line="\"voicemeeter-bug-20261008.exe\" --hosted"},
-          new BackgroundPets.Proc{Id=31,Parent=999,Name="voicemeeter-bug-20261008.exe",Line="\"voicemeeter-bug-20261008.exe\" --hosted"},
+          new BackgroundPets.Proc{Id=30,Parent=10,Name=bugName,Line="\""+bugName+"\" --hosted"},
+          new BackgroundPets.Proc{Id=31,Parent=999,Name=bugName,Line="\""+bugName+"\" --hosted"},
           new BackgroundPets.Proc{Id=32,Parent=31,Name="voicemeeter8.exe",Line="voicemeeter8.exe"},
           new BackgroundPets.Proc{Id=40,Parent=999,Name="node.exe",Line="node chat-rat-20261016.mjs serve"},
           new BackgroundPets.Proc{Id=41,Parent=999,Name="node.exe",Line="node E:\\Temp\\claude\\s\\chat-rat-20261016.mjs serve"},
@@ -1542,7 +1742,7 @@ namespace AstraDesktopPets {
         if(dcLeft.Count!=1||dcLeft[0].Id!=20)throw new Exception("A helper an older star started must be found once, at its top copy; a chat's own Desktop Commander server never.");
         var dcTree=BackgroundPets.Tree(20,procs).FindAll(i=>i==20||procs.Exists(q=>q.Id==i&&BackgroundPets.IsCopy(dc,q)));
         if(String.Join(",",dcTree.ConvertAll(i=>i.ToString()).ToArray())!="21,20")throw new Exception("A helper's own sub-copies stop with it, children first.");
-        if(Adoptable().Exists(x=>x.Repo=="desktop-commander"||x.Repo.EndsWith("discord-presence")))throw new Exception("Desktop Commander and the Discord presences detach on purpose and are never taken over.");
+        if(Adoptable().Exists(x=>x.Repo=="desktop-commander"||x.Repo=="discord-tower"))throw new Exception("Desktop Commander detaches on purpose and Discord Tower's server holds her Discord cards: neither is ever taken over.");
         var bugLeft=BackgroundPets.Leftovers(bugEntry,procs,10);
         if(bugLeft.Count!=1||bugLeft[0].Id!=31)throw new Exception("Only the Bug this star did not start is a leftover.");
         var bugTree=BackgroundPets.Tree(31,procs).FindAll(i=>i==31||procs.Exists(q=>q.Id==i&&BackgroundPets.IsCopy(bugEntry,q)));
@@ -1551,20 +1751,71 @@ namespace AstraDesktopPets {
         if(chatLeft.Count!=1||chatLeft[0].Id!=40)throw new Exception("Chat Rat's own server is a leftover; another chat's Temp test copy is not.");
         if(Adoptable().Find(x=>x.Repo=="voicemeeter-bug")==null||Adoptable().Exists(x=>x.Host!=null))throw new Exception("The Bug is adopted too; a watch hosted in Log Den is not.");
       }
-      var rabbit=BackgroundPets.Find("rift-rabbit");
-      if(rabbit==null||!rabbit.Exe.EndsWith(Path.Combine("rift-rabbit","program","rift-rabbit-20261024.exe"))||BackgroundPets.Watches("rift-rabbit"))throw new Exception("Rift Rabbit's launcher must start from its program folder, with no alarmed face.");
+      // Light Hive's server (2026-11-28): the program named in pets.json, in its install folder in Astra's PetOS Data,
+      // started at sign-in, and never stopped to be taken over: stopping it puts Synapse's and iCUE's full-brightness
+      // looks on her lights while she sleeps. A copy an older star left behind is found as a leftover, and left alone.
+      {
+        var lights=BackgroundPets.Find("rgbee");string lightServer;
+        if(lights==null||lights.Pet!="RGBee"||!BackgroundPets.Servers().TryGetValue("rgbee",out lightServer)||!System.Text.RegularExpressions.Regex.IsMatch(lightServer,"^light-hive-server-[0-9]{8}\\.exe$")
+          ||lights.Exe!=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),"Astra's PetOS Data","rgbee","server",lightServer)||lights.Marker!=null||lights.Host!=null
+          ||lights.Folder!=Path.Combine(BackgroundPets.DataRoot,"rgbee")||BackgroundPets.Watches("rgbee")||BackgroundPets.AtSignIn().Find(x=>x.Repo=="rgbee")==null)
+          throw new Exception("Light Hive's server must be the program named in pets.json, started at sign-in from its folder in Astra's PetOS Data, with no alarmed face.");
+        var lightProcs=new List<BackgroundPets.Proc>{
+          new BackgroundPets.Proc{Id=10,Parent=1,Name="desktop-pets-20261008.exe",Line="star"},
+          new BackgroundPets.Proc{Id=60,Parent=999,Name=lightServer,Line="\""+lights.Exe+"\" --startup"}};
+        if(BackgroundPets.Leftovers(lights,lightProcs,10).Count!=1)throw new Exception("A light server an older star started is still found as one of its copies.");
+        if(Adoptable().Exists(x=>x.Repo=="rgbee")||!BackgroundPets.HoldsLights("rgbee")||BackgroundPets.HoldsLights("benchmark-rock"))throw new Exception("Light Hive's server is never stopped to be taken over; the other servers still are.");
+      }
+      // One farm across all of Astra's devices, every pet once (card 451, step 2, 2026-11-28): the star starts only the
+      // servers placed on its own device. Its device comes from its own farm-host file, and only a one-device farm goes
+      // without one; a server with no `host` (an older farm's pets.json) starts as before. Since 2026-11-30 every helper
+      // is placed too, in pets.json's `helpers`: on one device, or on every device (Live Sync).
+      {
+        var one=new List<string>{"windows-pc"};var two=new List<string>{"windows-pc","home-server"};
+        string joined="{\"schema\":\""+BackgroundPets.HostSchema+"\",\"host\":\"home-server\"}";
+        if(BackgroundPets.HostFrom(null,one)!="windows-pc"||BackgroundPets.HostFrom(null,two)!=null||BackgroundPets.HostFrom(null,new List<string>())!=null
+          ||BackgroundPets.HostFrom(joined,two)!="home-server"||BackgroundPets.HostFrom(joined,one)!=null||BackgroundPets.HostFrom(joined.Replace("home-server","Home-Server"),two)!=null
+          ||BackgroundPets.HostFrom("{\"host\":\"home-server\"}",two)!=null||BackgroundPets.HostFrom("not json",two)!=null||BackgroundPets.HostFrom("",one)!=null)
+          throw new Exception("This computer's device must come from its own farm-host file, one of pets.json's hosts; only a one-device farm goes without the file.");
+        var placed=new Dictionary<string,string>{{"log-den","windows-pc"}};
+        if(!BackgroundPets.PlacedOn("log-den",placed,"windows-pc")||BackgroundPets.PlacedOn("log-den",placed,"home-server")||BackgroundPets.PlacedOn("log-den",placed,null)||!BackgroundPets.PlacedOn("chat-rat",placed,null))
+          throw new Exception("A server placed on a device starts only there; one with no host starts as before.");
+        foreach(string repo in BackgroundPets.Servers().Keys)if(!BackgroundPets.Placements().ContainsKey(repo))throw new Exception(repo+"'s server must name its host in pets.json, and the star must read it.");
+        if(BackgroundPets.Hosts().Count<1||BackgroundPets.AtSignIn(BackgroundPets.Hosts()[0]).Find(x=>x.Repo=="log-den")==null)throw new Exception("The servers placed on a device start there.");
+        var elsewhere=BackgroundPets.AtSignIn("another-device");var nowhere=BackgroundPets.AtSignIn(null);
+        if(elsewhere.Exists(x=>BackgroundPets.Placements().ContainsKey(x.Repo))||nowhere.Exists(x=>BackgroundPets.Placements().ContainsKey(x.Repo)))throw new Exception("A computer that is not a server's device never starts it.");
+        foreach(var x in BackgroundPets.AtSignIn(BackgroundPets.Hosts()[0]))if(!BackgroundPets.Placements().ContainsKey(x.Repo)&&!BackgroundPets.Everywhere().Contains(x.Repo))throw new Exception(x.Pet+" must be placed in pets.json: its server's host, or its device in helpers.");
+        if(elsewhere.Find(x=>x.Repo=="live-sync")==null||!BackgroundPets.Everywhere().Contains("live-sync")||elsewhere.Exists(x=>!BackgroundPets.Everywhere().Contains(x.Repo))||elsewhere.Exists(x=>x.Repo=="pet-chat"||x.Repo=="chat-rat"))
+          throw new Exception("On a computer that is not their device only the helpers placed on every device start (Live Sync), never Chat Rat's server or the pet chat helper.");
+        if(BackgroundPets.HostFile!="farm-host-20261128.json"||BackgroundPets.HostLine()==null)throw new Exception("The farm-host file has one name, and the star's menu says which device this is.");
+      }
+      var rabbit=BackgroundPets.Find("rift-rabbit");string rabbitServer;
+      if(rabbit==null||!BackgroundPets.Servers().TryGetValue("rift-rabbit",out rabbitServer)||!System.Text.RegularExpressions.Regex.IsMatch(rabbitServer,"^wonderland-launchpad-server-[0-9]{8}\\.exe$")
+        ||rabbit.Exe!=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),"Astra's PetOS Data","rift-rabbit","program",rabbitServer)||BackgroundPets.Watches("rift-rabbit"))
+        throw new Exception("Rift Rabbit's launcher must be Wonderland Launchpad's server, named in pets.json, started from its program folder, with no alarmed face.");
+      // Audio Rescue's server (2026-11-27): the Bug's program, named in pets.json, in his own folder; his menu, his start at
+      // sign-in (--hosted) and his three-click repair all use it.
+      var bugPet=BackgroundPets.Find("voicemeeter-bug");string bugServer;
+      if(bugPet==null||!BackgroundPets.Servers().TryGetValue("voicemeeter-bug",out bugServer)||!System.Text.RegularExpressions.Regex.IsMatch(bugServer,"^audio-rescue-server-[0-9]{8}\\.exe$")
+        ||bugPet.Exe!=Path.Combine(PetFiles.BugDir,bugServer)||PetFiles.BugExe!=bugPet.Exe)
+        throw new Exception("The Bug's program must be Audio Rescue's server, named in pets.json, in his own folder.");
       var petChat=BackgroundPets.Find("pet-chat");
       if(petChat==null||petChat.Pet!="Pet chat"||petChat.Exe!=Path.Combine(PetFiles.Root,"bin","pet-chat-helper-20261103.exe")||BackgroundPets.Watches("pet-chat"))throw new Exception("The pet chat helper must start from the farm's bin, under Pet chat in the menu, with no alarmed face.");
       testActions.RemoveRange(signIn,testActions.Count-signIn);
       // One crash watch (2026-11-08): Packet Piranha's and Forensic Ferret's watches run in Log Den's program.
       foreach(var repo in new[]{"packet-river","evidence-locker"}) {
         var hosted=BackgroundPets.Find(repo);
-        if(hosted==null||hosted.Host!="log-den"||!BackgroundPets.Watches(repo)||!hosted.Exe.EndsWith(repo+"-20261018.exe"))throw new Exception(repo+"'s watch must run in Log Den's program, with its own menu and alarmed face.");
+        if(hosted==null||hosted.Host!="log-den"||!BackgroundPets.Watches(repo))throw new Exception(repo+"'s watch must run in Log Den's program, with its own menu and alarmed face.");
         var item=new ToolStripMenuItem(hosted.Pet);BackgroundPets.Fill(item,hosted,RunBackground,false);
         ((ToolStripMenuItem)item.DropDownItems[1]).PerformClick();
         if(testActions[testActions.Count-1]!="background:log-den:--startup")throw new Exception("Start "+hosted.Pet+" must run Log Den's program with --startup.");
       }
       if(BackgroundPets.Find("log-den").Host!=null)throw new Exception("Log Lynx's watch is the host.");
+      // Their own servers (A72, 2026-11-26): each named once in pets.json, in its own repo's bin folder.
+      foreach(var repo in new[]{"log-den","packet-river","evidence-locker"}) {
+        var e=BackgroundPets.Find(repo);string name=Path.GetFileName(e.Exe);
+        if(!System.Text.RegularExpressions.Regex.IsMatch(name,"^"+repo+"-server-[0-9]{8}\\.exe$")||e.Exe!=Path.Combine(Path.GetDirectoryName(PetFiles.Root),repo,"bin",name))throw new Exception(repo+"'s server must be the one named in pets.json, in its repo's bin folder: "+e.Exe);
+      }
       if(BackgroundPets.MutexName("packet-river","C:\\Example\\astras-pet-os")!="Local\\astras-pet-os-packet-river-932e39dc287c")throw new Exception("A hosted watch is found by its program's own single-copy name.");
       string held=BackgroundPets.MutexName("evidence-locker",Path.Combine(Path.GetTempPath(),"star-hosted-test-"+Guid.NewGuid().ToString("N")));
       if(BackgroundPets.Held(held))throw new Exception("A watch that is not running must not look running.");

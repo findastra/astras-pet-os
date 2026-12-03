@@ -196,7 +196,7 @@ Play never changes a pet's mood: moods report the app's state (below), not the g
 
 Saving goes upward: the pet's repo first, then the Farmer, then everything generated ([RELATIONS.md](RELATIONS.md) has the picture).
 
-1. **In the new pet's repo:** `pet.json` (with an `audit` block, below), the `pet-app` topic, README, AGENTS.md and CLAUDE.md. AGENTS.md links this repo (`findastra/astras-pet-os`) and says changes are submitted to the Farmer.
+1. **In the new pet's repo:** `pet.json` (with an `audit` block, below), README, AGENTS.md and CLAUDE.md. AGENTS.md links this repo (`findastra/astras-pet-os`) and says changes are submitted to the Farmer. Never add the GitHub topic `pet-app`: it is retired (Astra, 2026-12-02, removed it from every repo), and the checks flag a repo that carries it.
 2. **The Farmer's daily round finds it** and adds it to `pipeline` in pets.json, so the hub, the Farmer's desk and Astra's profile know about it the next morning. To do it straight away, add the `pipeline` entry yourself and leave a card `NNN-farmer-register-<repo>.md`.
 3. **Registering it** (moving it from `pipeline` to `pets`) needs its art. Add its prompt to `PETS` in `scripts/generate-pets.mjs`, then ask Astra first: generating costs money. With `asset_date: "20261009"`, its sheet is `art/sheets/<art>-20261009.png` and its frames are `art/frames/<art>/idle-20261009.png`, etc. The entry needs `repo`, `pet`, `role: "pet"`, `kind` (how it moves), `status`, `job`, `art`, `published`, `added` and `audit`.
 4. `npm run build`, `npm run check`, `npm test`.
@@ -208,7 +208,7 @@ Every pet checks itself on a schedule and reports in the same nine moods, so Ast
 
 **The daily round:**
 
-1. Finds pet repos on GitHub the hub does not know (a `pet.json` or the `pet-app` topic) and adds them to `pipeline`.
+1. Finds pet repos on GitHub the hub does not know (a `pet.json`) and adds them to `pipeline`.
 2. Takes each pet's **submission** (below).
 3. Runs the **self-audits** that are due. Each pet runs on its `audit.cadence`: `weekly` pets on their own day of the week (spread across the week, listed in [MOOD-KEY.md](MOOD-KEY.md)); the Farmer every day.
 4. Writes `status/pets-status.json`: each pet's mood, a one-line bubble, and what it needs from Astra. The old pets page rests each pet in that mood and shows the bubble when clicked; the Farmer's desk lists everyone who **Needs you**.
@@ -220,7 +220,7 @@ another stage), he updates its `stage` in `pet-programs.json`, adds or moves its
 animal, runs `npm run build` (which rewrites the README's [Pet stages](README.md#pet-stages) chart and the pet program
 pages), and opens a pull request. Moving into the pipeline goes through the gate, so Astra merges it.
 
-**What a self-audit checks:** the pet files above (pet.json, the README credit "By Astra.", "how to run it" and "Limits", AGENTS.md pointing at the hub, CLAUDE.md, LICENSE and the `pet-app` topic for public repos), plus anything only Astra can answer.
+**What a self-audit checks:** the pet files above (pet.json, the README credit "By Astra.", "how to run it" and "Limits", AGENTS.md pointing at the hub, CLAUDE.md, LICENSE for public repos, and no retired `pet-app` topic), plus anything only Astra can answer.
 
 **How the round chooses the mood, the same way for every pet** (Astra's sketch, 2026-10-18; most urgent first). The
 round only sees GitHub, so it never sets `alarmed`, `sad`, `idle` or `blink`: those come from the Police Station and

@@ -20,7 +20,8 @@ per-seed prompts are in [scripts/generate-seeds-20261012.mjs](../../scripts/gene
 the art on 2026-10-12. Skill Scout is an original character in the Mommies' design (Astra's own characters): a sailor-style
 outfit and long braids, with no copied elements from any existing character.
 
-Pole Puff's approved art is on the branch `claude/pole-puff-draft-20261012` (`drafts/pole-puff/`).
+Pole Puff's stand-in art of 2026-10-11 (approved by Astra on 2026-10-12) was in `drafts/pole-puff/` until that draft left
+the hub on 2026-12-03 (card 024); it stays in the hub's history. His drawing now is in `desktop-art/pole-puff/`.
 
 The small icons in [art/icons/](../icons/) are made from these sheets (their calm top-left cell) and from the pipeline
 pets' own repos by [scripts/make-icons-20261012.mjs](../../scripts/make-icons-20261012.mjs).

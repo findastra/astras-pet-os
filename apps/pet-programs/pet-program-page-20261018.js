@@ -99,14 +99,19 @@
   function power(k, planned) { if (planned) return 'off'; var s = lights[k] || {}; return s.power || (s.off ? 'off' : 'on'); }
   // The second light (Astra, 2026-10-24: "the gray should be 'not created' ... they need to all be checked if they work
   // or not by you"; "yellow is 'report issues'"; an update found by the update audit is orange until L4 approves it):
+  // The colours as the page's key shows them (Astra, 2026-11-27: "you should have shown blue because you thought it
+  // worked but once i checked and it had issues, i was supposed to be able to click it from blue to orange. yellow is
+  // rare it means you found it needs an update"; the stylesheet paints is-fix with --update and is-update with --fix):
   //   none   grey    not created: not built yet, or the check found it is not on this PC
-  //   fix    yellow  report issues: you reported one (click), the check found one, or it has not been checked yet
-  //   update orange  an update is waiting for your approval (Steam, or the update audit on GitHub)
+  //   fix    orange  report issues: you reported one (click), the check found one, or it has not been checked yet
+  //   update yellow  an update is waiting for your approval (Steam, or the update audit on GitHub)
   //   ok     blue    checked, and it works
   // A check is the hub's record (pets.json `checks`): data-check on the light, with its note and date.
   function care(b) {
     var k = b.dataset.item, s = lights[k] || {}, c = b.dataset.check || '';
-    if (c === 'missing' || (!c && b.dataset.planned && !b.dataset.unseen)) return 'none';
+    // A 3rd party program not set up on the farm at all (data-unmade) is grey too; one she has, and a device, stay orange
+    // until checked (Astra, 2026-11-27, Flash Audit round 67 deck, answer 10).
+    if (c === 'missing' || (!c && b.dataset.planned && (!b.dataset.unseen || b.dataset.unmade))) return 'none';
     if (s.health === 'fix' || s.fix) return 'fix';
     if (isProgram(b) && update(b) === 'fix') return 'update';
     if (c === 'update') return 'update';
@@ -276,6 +281,16 @@
         if (x.status === 200 && x.a && x.a.ok === true) watchClosely();
       }, function () { watchLink = null; sayAt(b, name + ': ' + SAYS.noAnswer); });
   }
+  // A tool's Open it that opens a program (System Map `opens: "program:<id>"`, Astra 2026-11-30: "these Open It should
+  // open the actual app, not the GitHub repo"): asked of program-watch exactly like that program's red light.
+  document.addEventListener('click', function (e) {
+    var o = e.target.closest && e.target.closest('button[data-open-program]');
+    if (!o) return;
+    e.preventDefault();
+    if (!askHere) { sayAt(o, o.dataset.name + ': open this page on your PC to start it.'); return; }
+    if (!watchLink) { sayAt(o, o.dataset.name + ': ' + SAYS.noAnswer); return; }
+    ask(o, 'open', 'Opening ' + o.dataset.name + '…');
+  });
   document.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('button.light[data-item]');
     if (!b) return;
@@ -359,9 +374,21 @@
       }
       running = now; updates = ups; installed = have; kinds = kind; watchLink = to;
       paint();
+      openWithPage();
     };
     script.onerror = function () { script.remove(); running = {}; installed = {}; watchLink = null; paint(); };
     document.head.appendChild(script);
+  }
+  // Programs the pet opens with its page (Astra, 2026-11-30: "make sure the ableton is starting when drum dog opens"):
+  // once per page load, as soon as program-watch answers, each marked light that is not running asks to open, like a
+  // press. Closing the program later is hers; it opens again only when the page is opened again.
+  var openedWithPage = false;
+  function openWithPage() {
+    if (openedWithPage || !askHere || !watchLink) return;
+    openedWithPage = true;
+    Array.prototype.forEach.call(document.querySelectorAll('button.light.onoff[data-opens-with-page]'), function (b) {
+      if (!seen(b) && !b.dataset.planned) ask(b, 'open', 'Opening ' + b.dataset.name + ' with this page…');
+    });
   }
   if (document.querySelector('button.light[data-unseen]') && watchHere) {
     watching = true;
@@ -397,7 +424,8 @@
   var quiet, blinker;
   // ---- The same mood everywhere (Astra, 2026-11-14: "I want all of the pets everywhere to have the same status. Like
   // if they're questioning or if they're alert"). The Farm's pet-moods (scripts/pet-moods-20261114.mjs) works out every
-  // pet's mood on this PC and writes it to one file; the desktop pets read the same file (the Stream Deck next). When it
+  // pet's mood on this PC and writes it to one file; the desktop pets and Deck Duck's Stream Deck keys read the same file
+  // (the keys since 2026-11-26, deck-duck#12). When it
   // says a pet has something to tell Astra (`show`: alarmed, sick, curious, worried, happy or sad), that mood wins here
   // too: on the pet at the top, in the emotions panel, and on every picture of that pet on this page (its friends at the
   // bottom, the System Map box, the pets it talks to). Otherwise the page keeps its own idle, awake and sad. The file is
@@ -593,7 +621,9 @@
   var WHO = {
     'claude-code': { name: 'Claude Code', seat: true, says: 'Claude Code' + SEAT_SAYS },
     codex: { name: 'Codex', seat: true, says: 'Codex' + SEAT_SAYS },
-    'other-ai': { name: 'another AI on this PC', seat: true, says: 'Another AI the pet chat helper finds on this PC. It names what it found; only Claude Code and Codex can be seated so far.' },
+    gemini: { name: 'Gemini CLI', seat: true, says: 'Gemini CLI' + SEAT_SAYS },
+    local: { name: 'a local model', seat: true, says: 'A local model (Ollama, LM Studio or llama.cpp on this PC or your home network) answers as ' + config.pet + ' with the farm notebook in mind. It answers only: it reads and changes no files, and says what Claude Code, Codex or Gemini CLI could change.' },
+    'other-ai': { name: 'another AI on this PC', seat: true, says: 'Another AI the pet chat helper finds on this PC. It names what it found; Claude Code, Codex, Gemini CLI and a local model can be seated so far.' },
     claude: { name: 'your Claude', url: 'https://claude.ai/new?q=',
       says: 'Opens your Claude (claude.ai) in a new tab with your message and ' + config.home + '\'s name typed in. Nothing is sent from this page.' },
     chatgpt: { name: 'your ChatGPT', url: 'https://chatgpt.com/?q=',
@@ -617,7 +647,7 @@
     if (!petOk) return petWhy || 'No agent can be seated for ' + config.pet + ' here.';
     if (k === 'other-ai') {
       var others = order.filter(function (id) { var a = agentOf(id); return a && a.found && !a.seatable; }).map(function (id) { return agentOf(id).name; });
-      return others.length ? 'Found on this PC: ' + others.join(', ') + '. The pet chat cannot seat ' + (others.length === 1 ? 'it' : 'them') + ' yet; Claude Code and Codex can.' : 'The pet chat helper found no other AI on this PC.';
+      return others.length ? 'Found on this PC: ' + others.join(', ') + '. The pet chat cannot seat ' + (others.length === 1 ? 'it' : 'them') + ' yet; Claude Code, Codex, Gemini CLI and a local model can.' : 'The pet chat helper found no other AI on this PC.';
     }
     var a = agentOf(k);
     return !a ? 'The pet chat helper does not know ' + WHO[k].name + '.' : a.ready ? '' : a.name + ': ' + a.why + '.';
@@ -638,7 +668,7 @@
     }
     var why = WHO[chosen].seat ? whyNot(chosen) : '';
     if (chatSays) chatSays.textContent = WHO[chosen].says + (why ? ' ' + why : '');
-    if (chatNow) chatNow.textContent = WHO[chosen].name.replace(/^your /, 'My ').replace(/^another/, 'Another');
+    if (chatNow) chatNow.textContent = WHO[chosen].name.replace(/^your /, 'My ').replace(/^another/, 'Another').replace(/^a local/, 'A local');
     if (chatSeat) chatSeat.textContent = !WHO[chosen].seat ? 'Seat: empty' : checking ? 'Seat: checking…' : ready(chosen) ? 'Seat: ' + WHO[chosen].name + ' · ready' : 'Seat: empty · ' + WHO[chosen].name + ' answers once seated';
   }
   function askHelper(path, extra) {
@@ -647,7 +677,7 @@
     return link.ask(path, body);
   }
   // When the chat opens: who the helper found and whether this pet can have a seat. With nothing chosen yet, the first
-  // ready one in the farm's order answers (Claude Code, then Codex).
+  // ready one in the farm's order answers (Claude Code, then Codex, then Gemini CLI, then a local model).
   function hello() {
     if (!link) { choose(chosen); return; }
     checking = true; choose(chosen);
@@ -1119,6 +1149,74 @@
   }
   })();
 
+  // ---- The Stream Deck's second knob (Astra, 2026-11-14: "when I scroll through it, it highlights those tools as if I
+  // was selecting it with my mouse"; 2026-11-26: "I want to be able to see which ones are highlighted on the pet
+  // program"). Deck Duck's plugin writes the pet and the tool its second knob is on to one fixed file on this PC. A page
+  // opened here reads it twice a second while it is in front, gives that tool's pill the look the mouse gives it, and
+  // scrolls it into view; a pill inside a folded panel lights the folded panel instead. When the knob was pressed on a
+  // tool whose page was already open (`go`: the deck brought this tab to the front instead of opening the page again,
+  // 2026-11-26: "I also dont want it to ever open duplicates"), the page unfolds around the tool and goes to it once. A
+  // pick older than a minute lights nothing. Only the pet's repo and the tool's data-item are read from the file, and
+  // they are only compared with this page's own, never put into the page. ----
+  (function () {
+  var lights = document.querySelectorAll('button.light[data-item]');
+  if (!watchHere || !lights.length || !config.repo) return;
+  var LOCAL_PICK = "../../../../Astra's PetOS Data/deck-duck/deck-pick-page-data.js";
+  var calm = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  var lit = null, lastItem = null, lastGo = null;
+  var pillOf = function (item) {
+    for (var i = 0; i < lights.length; i++) if (lights[i].dataset.item === item) return lights[i].closest('li.pill');
+    return null;
+  };
+  var folded = function (n) { return (n.tagName === 'DETAILS' && !n.open) || n.classList.contains('is-folded'); };
+  // The outermost folded panel or tool box around the pill: the one whose name shows.
+  var foldAround = function (pill) {
+    var box = null;
+    for (var n = pill.parentElement; n && n !== document.body; n = n.parentElement) if (folded(n)) box = n;
+    return box;
+  };
+  var unfold = function (pill) {
+    for (var n = pill.parentElement; n && n !== document.body; n = n.parentElement) {
+      if (n.tagName === 'DETAILS' && !n.open) n.open = true;
+      if (n.classList.contains('is-folded')) {
+        n.classList.remove('is-folded');
+        var b = n.querySelector(':scope > .toolbox-head .toolbox-fold, :scope > .launch-head .launch-fold, :scope > legend .launch-fold');
+        if (b) b.setAttribute('aria-expanded', 'true');
+      }
+    }
+  };
+  var light = function (item, go) {
+    var pill = item ? pillOf(item) : null;
+    if (pill && go) unfold(pill);
+    var target = pill ? foldAround(pill) || pill : null;
+    if (target !== lit) {
+      if (lit) lit.classList.remove('deck-pick');
+      if (target) target.classList.add('deck-pick');
+      lit = target;
+    }
+    if (target && (go || item !== lastItem)) target.scrollIntoView({ block: go ? 'center' : 'nearest', behavior: calm ? 'auto' : 'smooth' });
+  };
+  var readPick = function (p) {
+    var fresh = !!(p && p.schema === 'deck-duck-pick-v1' && p.pet === config.repo && typeof p.item === 'string' &&
+      Date.now() - Date.parse(p.time) < 60000);
+    var go = fresh && typeof p.go === 'string' && p.go !== lastGo && Date.now() - Date.parse(p.go) < 15000;
+    if (go) lastGo = p.go;
+    var item = fresh ? p.item : null;
+    light(item, go);
+    lastItem = item;
+  };
+  var loadPick = function () {
+    var script = document.createElement('script');
+    script.setAttribute('src', LOCAL_PICK + '?t=' + Date.now());
+    script.onload = function () { script.remove(); readPick(window.deckDuckPick); };
+    script.onerror = function () { script.remove(); readPick(null); };
+    document.head.appendChild(script);
+  };
+  loadPick();
+  setInterval(function () { if (!document.hidden) loadPick(); }, 500);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) loadPick(); });
+  })();
+
   // ---- A folded tool opens when it is clicked anywhere, like a pill (Astra, 2026-11-02: "all you have to do is click on
   // the tool itself to open it"); open, it folds again from its name line, so clicks inside it stay its own. Its lights,
   // links, buttons and fields keep their own clicks, and selecting text in it does nothing. ----
@@ -1377,6 +1475,10 @@
   // its panel fits it (Astra's Window Star, 2026-10-20). Only the tool page in that panel is listened to, from the site
   // its panel opened (on any farm, whoever's site that is), and only for a height. ----
   function originOf(src) { try { return new URL(src, location.href).origin; } catch (e) { return null; } }
+  // A page opened from its file (file:///...): Chrome calls a file's origin "null" in URLs but "file://" in messages, so
+  // the tool box never heard its tool's height, scrolled inside, and after its scroll bar went (dbd-sync, 2026-11-30) cut
+  // the last rows off. Files are matched as files; the frame's own window is checked above either way.
+  function sameSite(from, src) { var o = originOf(src); return from === o || (o === 'null' && (from === 'null' || from === 'file://')); }
   window.addEventListener('message', function (e) {
     var msg = e.data;
     if (!msg || msg.type !== 'tool-panel-height') return;
@@ -1384,7 +1486,7 @@
     for (var i = 0; i < frames.length; i++) {
       // A wide tool in its own tool box (Bass & Biscuits' APC64 board, kits and lessons) may be long: its box grows to
       // fit it, with no scroll bar inside (Astra, 2026-11-02: "get rid of like the scroll bar on it").
-      if (frames[i].contentWindow === e.source && e.origin === originOf(frames[i].getAttribute('src'))) frames[i].style.height = Math.min(frames[i].classList.contains('wide') ? 12000 : 1400, Math.max(200, Number(msg.height) || 0)) + 'px';
+      if (frames[i].contentWindow === e.source && sameSite(e.origin, frames[i].getAttribute('src'))) frames[i].style.height = Math.min(frames[i].classList.contains('wide') ? 12000 : 1400, Math.max(200, Number(msg.height) || 0)) + 'px';
     }
   });
 })();

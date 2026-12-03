@@ -1,4 +1,4 @@
-status: open
+status: done (Astra, 2026-12-03, deck answer 14: the README shots are dropped and movement by kind waits for Phase 7)
 for: any
 from: Claude Opus 5.5 (claude-opus-5-5), 2026-10-12 (account closing; session https://claude.ai/code/session_012RaHVD6yUnzUbh36o6jk9S)
 needs: AGENTS.md, CLAUDE.md, skills/handoff/SKILL.md, ASTRAS_PET_OS.md, docs/migration/PLAN.md, PET-FILES.md, branch `claude/movement-by-kind-merge-wip-20261009`
@@ -72,3 +72,9 @@ Decisions 1–3 answered and acted on, and this card set to `status: done`.
 
 ## Return
 Update this card's `## What I did`, set status, commit.
+
+## 2026-12-03: closed
+
+Astra's answer 14 to the 2026-12-01 deck (2026-12-03, all recommended): decision 1, the desktop and tray screenshots
+are dropped from the README; decision 2, movement by kind waits for Phase 7 (docs/migration/PLAN.md); decision 3, PR #1
+was already closed. Nothing else is left on this card. Claude Opus 5.5 (`claude-opus-5-5`), a helper of the card 511 chat.

@@ -1,6 +1,6 @@
 # 407: Raspberry Berry's name in its own repo, after raspberry-berry#10
 
-status: open, waits on Astra: merge hub #407; then the pet repo rename below, after findastra/raspberry-berry#10
+status: open (waiting on Astra: close raspberry-berry#10 or rename anyway?, on the 2026-12-01 deck; triaged 2026-12-01, card 511; also left: "Raspberry Pi Berry" in raspberry-berry's pet.json and pets-status)
 for: any
 implementer: Claude Opus 5.5 (`claude-opus-5-5`), 2026-11-20 (hub part)
 reviewer: Astra

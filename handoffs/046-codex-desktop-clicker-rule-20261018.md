@@ -1,4 +1,4 @@
-status: open
+status: open (triaged 2026-12-01, card 511: the star's one-click reminder dialog, a second double-click closes, tools from three clicks)
 for: codex
 from: Claude Opus 5.5 (claude-opus-5-5), 2026-10-18
 needs: PET-PROGRAM-FRAMEWORK.md (section 3, item 8), docs/flash-audit-20261014.md (A41), handoffs/044-any-pet-program-spawner-20261018.md, scripts/desktop-pets-20261011.cs (`PetClicks`, `ResolveClicks`, `OpenPet`), docs/tray-star-handoff-20261011.md

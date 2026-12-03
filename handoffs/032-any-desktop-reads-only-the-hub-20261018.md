@@ -1,4 +1,4 @@
-status: open, after Astra merges #60 and #58
+status: done (closed 2026-12-01 in the agent workflow cleanup, card 511: #60 and #58 merged on 2026-10-18; the one art source move finished since)
 for: any (step 2 is Astra's own)
 from: Claude Opus 5.5 (`claude-opus-5-5`), 2026-10-18
 needs: docs/one-art-source-20261017.md, PET-FILES.md ("Where the pictures live"), handoffs/031-codex-rebuild-desktop-girls-same-size-20261017.md, docs/tray-star-handoff-20261011.md

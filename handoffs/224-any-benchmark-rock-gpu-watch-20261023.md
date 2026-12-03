@@ -1,4 +1,4 @@
-status: open (benchmark-rock#4 and #224 merged with Astra's OK, 2026-10-23; #3 and #221 to be rebuilt on top; then the local build and Startup Star)
+status: done (closed 2026-12-01, card 511; left for Astra to try: the Benchmark Rock window)
 for: any
 from: Claude Opus 5.5 (`claude-opus-5-5`), 2026-10-23
 needs: findastra/benchmark-rock (README.md, AGENTS.md, benchmark-rock-20261023.cs), log-den's contracts/background-pet-20261021.cs, handoffs/067-any-kernel-grove-process-sweep-20261021.md, PET-PROGRAM-FRAMEWORK.md section 4 (no tray icon)

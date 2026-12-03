@@ -79,7 +79,7 @@ export const SYSTEM_MAP_LABEL = 'system-map-panel';
 // in <head> before anything is drawn, so the editorial status panel never flashes there: it shows only on a working
 // copy (Astra, 2026-11-02).
 export const LIVE_CHECK = '<script src="../live-site-20261102.js"></script>';
-export const PANELS = ['editorial-status-panel', 'cyberhome-panel', 'quick-summary-panel', 'system-map-panel', 'intelligence-levels-panel', 'L1-control-panel', 'L2-control-panel', 'L3-control-panel', 'L4-control-panel', 'rwx-panel', 'session-notes-panel', 'emotions-panel', 'clicker-training-panel', 'friends-list-panel', 'unified-footer-panel', 'chat-panel'];
+export const PANELS = ['editorial-status-panel', 'cyberhome-panel', 'quick-summary-panel', 'system-map-panel', 'intelligence-levels-panel', 'L1-control-panel', 'L2-control-panel', 'L3-control-panel', 'L4-control-panel', 'rwx-panel', 'session-notes-panel', 'clicker-training-panel', 'emotions-panel', 'friends-list-panel', 'unified-footer-panel', 'chat-panel'];
 
 const MOODS = ['idle', 'blink', 'happy', 'curious', 'worried', 'sad', 'sick', 'alarmed', 'sleep'];
 // The faces every picture of a pet carries, idle first and shown (Astra, 2026-11-14: "I want all of the pets everywhere
@@ -239,6 +239,12 @@ function lastRound(status, reg) {
 /** Everything one page needs, worked out from the sources. */
 export function pageData({ reg, prog, registry, map, frameIndex, drafts, status, exists, list, measure = () => null }) {
   const nodes = new Map(map.nodes.map((n) => [n.id, n]));
+  for (const n of map.nodes) if (n.type === 'host-machine' && /^VR /.test(n.category || '')) VR_DEVICES.add(n.id);
+  // Startup Star can show the pet only with registered frames or a desktop draft (PetSprite.Load); without one, its
+  // clicks have nothing to click yet (Flash Audit round 67, A41: White Hat Weasel's "two clicks" said works today).
+  const framed = reg.art && frameIndex?.pets?.[reg.art];
+  // A private draft counts: the star shows Claude Bot's private BSOD copy (checked against its status file, 2026-11-27).
+  const onDesktop = !!((framed && !framed.placeholder) || (drafts?.pets || []).some((x) => x.repo === reg.repo || x.id === reg.repo || x.name === reg.pet));
   const petNode = nodes.get(reg.repo);
   const homeNode = petNode?.home?.node ? nodes.get(petNode.home.node) : null;
   const mine = new Set([reg.repo, homeNode?.id].filter(Boolean));
@@ -263,7 +269,7 @@ export function pageData({ reg, prog, registry, map, frameIndex, drafts, status,
   // built yet" (Astra, 2026-11-07, "all recommended"), and Benchmark Rock's table leaves it out too.
   const watched = new Map(map.links.filter((l) => l.from === PROGRAM_WATCH && l.carries === 'manages' && built(nodes.get(l.to)?.state))
     .map((l) => [l.to, WATCH_KINDS.includes(nodes.get(l.to)?.watch) ? nodes.get(l.to).watch : 'window']));
-  const item = (n, l) => ({ id: n.id, name: n.name, watch: watched.get(n.id) || null, site: isSite(n.site) ? n.site : null, state: l?.state || n.state || 'now', why: l?.why || n.job || '', desc: n.does || brief(n.job), url: isUrl(n.url) ? n.url : null, picture: isUrl(n.picture) ? n.picture : null, embed: isUrl(n.embed) ? hubRelative(n.embed) : null, frame: n.frame === 'wide' ? 'wide' : null, inL1: n.in_l1 === true, inPill: n.in_pill === true || isUrl(n.embed), pillOpen: (n.in_pill === true || isUrl(n.embed)) && n.start_closed !== true, startClosed: n.start_closed === true, panel: n.panel || null, sharedWith: n.shared_with || null, cadence: n.cadence || null, serial: n.serial || null, group: n.in || null, groupName: (n.in && nodes.get(n.in)?.name) || null });
+  const item = (n, l) => ({ id: n.id, name: n.name, watch: watched.get(n.id) || null, site: isSite(n.site) ? n.site : null, state: l?.state || n.state || 'now', unmade: !!n.state && n.state !== 'now', opensWithPage: from.some((x) => x.to === n.id && x.opens_with_page === true), why: l?.why || n.job || '', desc: n.does || brief(n.job), url: isUrl(n.url) ? n.url : null, opens: OPENS.test(n.opens || '') ? n.opens : null, picture: isUrl(n.picture) ? n.picture : null, embed: isUrl(n.embed) ? hubRelative(n.embed) : null, frame: ['wide', 'square'].includes(n.frame) ? n.frame : null, inL1: n.in_l1 === true, inPill: n.in_pill === true || isUrl(n.embed), pillOpen: (n.in_pill === true || isUrl(n.embed)) && n.start_closed !== true, startClosed: n.start_closed === true, panel: n.panel || null, sharedWith: n.shared_with || null, cadence: n.cadence || null, serial: n.serial || null, group: n.in || null, groupName: (n.in && nodes.get(n.in)?.name) || null });
   const uniq = (arr) => [...new Map(arr.map((x) => [x.id, x])).values()];
   const ofType = (types, links = from) => uniq(links.filter((l) => types.includes(nodes.get(l.to)?.type)).map((l) => item(nodes.get(l.to), l)));
   // A tool node may say which side it is on, avatar or world (Astra, 2026-10-19, for Unity Stable: "separate the page by
@@ -374,7 +380,10 @@ export function pageData({ reg, prog, registry, map, frameIndex, drafts, status,
   // Today's app (app_url, 2026-10-19): interface_url now opens this page itself, so the button never uses it. An app on
   // the hub's site opens from the hub's own copy, beside this page. An app inside a private repo, or on its Pages site,
   // opens for nobody else, so the button says so instead of leading to "not found" (click-check, 2026-10-20).
-  const app = reg.interface_live_url || reg.app_url || null;
+  // A pet whose program lives in the hub has this very page as its app and live address (White Hat Lab: Astra,
+  // 2026-11-27, Flash Audit round 67 deck, answers 1 and 2): the Pet ID says so, never "the app it had before" to itself.
+  const appIsPage = (reg.interface_live_url || reg.app_url || null) === `${PAGES}/${DIR}/${reg.repo}-${DATE}.html`;
+  const app = appIsPage ? null : reg.interface_live_url || reg.app_url || null;
   const appPrivate = app && isUrl(app) && !app.startsWith(`${PAGES}/apps/`) ? privateTarget(registry, app) : null;
   const appHref = !app || appPrivate ? null : app.startsWith(`${PAGES}/apps/`) ? `../${app.slice(`${PAGES}/apps/`.length)}` : isUrl(app) ? app : `../${app.replace(/^apps\//, '')}`;
   const art = petFrames(reg, { frameIndex, drafts, exists, list });
@@ -392,7 +401,7 @@ export function pageData({ reg, prog, registry, map, frameIndex, drafts, status,
     repo: reg.repo, pet: reg.pet, petSlug, home, homeSlug, number: prog.number, assigned: !!prog.assigned, stage: prog.stage,
     summary: prog.mini_descriptor?.text || reg.job || '', job: reg.job || '', status: reg.status || null, added: reg.added || null, version: versionOf(reg),
     visibility: reg.visibility || null, isPrivate, publicRepo, host: reg.role === 'host',
-    owner, repoUrl: `https://github.com/${owner}/${reg.repo}`, appHref, appPrivate, vetClinicPrivate, mapNode: homeNode && !homeNode.private ? homeNode.id : reg.repo,
+    owner, repoUrl: `https://github.com/${owner}/${reg.repo}`, appHref, appPrivate, appIsPage, vetClinicPrivate, mapNode: homeNode && !homeNode.private ? homeNode.id : reg.repo,
     ring: (homeNode && !homeNode.private ? homeNode : petNode)?.ring || null,
     // A colour behind the pet's own pictures, for a pet that is hard to see on the blueprint (Astra, 2026-11-12, Gone
     // Ghost: "give like a background color for the ghosts. Maybe it's like spooky green"). `backdrop` in pets.json, a
@@ -407,7 +416,7 @@ export function pageData({ reg, prog, registry, map, frameIndex, drafts, status,
     connections: [...talks.values()], related, plays_with: chosen,
     access: { on: grantRows([...(petNode?.access?.on || []), ...(homeNode?.access?.on || [])]), by: grantRows(petNode?.access?.by || []),
       statuses: map.access.statuses, values: map.access.values },
-    languages: code?.languages || [], languageNote: code?.note || null, clicks: reg.clicks || {}, editorial: reg.editorial || null, checks: reg.checks || {},
+    languages: code?.languages || [], languageNote: code?.note || null, clicks: reg.clicks || {}, onDesktop, editorial: reg.editorial || null, checks: reg.checks || {},
   };
 }
 
@@ -433,9 +442,13 @@ const checkAttrs = (key) => {
   const note = [c.note, c.on ? `(checked ${c.on})` : ''].filter(Boolean).join(' ');
   return ` data-check="${esc(c.result)}"${note ? ` data-check-note="${esc(note)}"` : ''}`;
 };
-const careOf = (key, planned, unseen) => {
+const careOf = (key, planned, unseen, unmade = false) => {
   const r = CHECKS[key]?.result;
-  return r === 'missing' || (planned && !unseen && !r) ? ['is-unset', 'not created'] : r === 'works' ? ['', 'checked, works']
+  // Not built yet is grey. A 3rd party program is grey only when it is not set up on the farm at all (its own System Map
+  // node is planned) or a check says it is missing; a program she has whose use by this pet is only planned, and a device
+  // she owns, stay orange until checked (Astra, 2026-11-27, Flash Audit round 67 deck, answer 10, "programs grey,
+  // devices wait for a check": greying every planned link would have called Discord and her Quest Pro "not created").
+  return r === 'missing' || (planned && !r && (!unseen || unmade)) ? ['is-unset', 'not created'] : r === 'works' ? ['', 'checked, works']
     : r === 'update' ? ['is-update', 'update waiting for your approval'] : ['is-fix', 'report issues'];
 };
 // What the ON/OFF light does today, said on the light itself (Astra, 2026-11-08, deck "The Farm: art and lights", answer
@@ -452,11 +465,15 @@ const isSite = (u) => typeof u === 'string' && /^https:\/\/[^\s"'<>\\]+$/.test(u
 // A device's light (Astra, 2026-11-12): a VR device is green while SteamVR has it on. A USB device is green while
 // Windows has it plugged in; which devices are USB is each pet's own to say (Drum Dog's parts file, Astra 2026-11-13),
 // so the page learns it from the watch's file ("how": "usb") and says "plugged in" then.
-const deviceTip = () => 'ON/OFF: green while SteamVR has it on, or while it is plugged in';
-const lights = (key, name, { planned = false, unseen = false, presence = false, watch = null, site = null } = {}) => {
-  const p = (planned ? ' data-planned="1"' : '') + (unseen ? ' data-unseen="1"' : '');
-  const button = (watch ? ` data-watch="${esc(watch)}"` : '') + (site ? ` data-site="${esc(site)}"` : '');
-  const [careClass, careSays] = careOf(key, planned, unseen);
+// SteamVR is named only on VR devices, the System Map's "VR ..." categories (Flash Audit round 67, A48: the Flipper
+// Zero's light talked about SteamVR); pageData fills the list from the map.
+const VR_DEVICES = new Set();
+const deviceTip = (key) => (VR_DEVICES.has(String(key).replace(/^device:/, '')) ? 'ON/OFF: green while SteamVR has it on' : 'ON/OFF: green while it is plugged in');
+const lights = (key, name, { planned = false, unseen = false, presence = false, watch = null, site = null, opens = false, unmade = false } = {}) => {
+  const p = (planned ? ' data-planned="1"' : '') + (unseen ? ' data-unseen="1"' : '') + (planned && unmade ? ' data-unmade="1"' : '');
+  // A window program the pet opens with its page (Drum Dog and Ableton Live, Astra 2026-11-30).
+  const button = (watch ? ` data-watch="${esc(watch)}"` : '') + (site ? ` data-site="${esc(site)}"` : '') + (opens && watch === 'window' && !planned ? ' data-opens-with-page="1"' : '');
+  const [careClass, careSays] = careOf(key, planned, unseen, unmade);
   return `<span class="lights"><button type="button" class="light onoff${planned || unseen || presence ? ' is-off' : ''}" data-item="${esc(key)}" data-name="${esc(name)}"${p}${presence ? ' data-presence-managed="1"' : ''} aria-label="${esc(name)}: ${watch === 'tool' || watch === 'driver' ? 'not found' : presence || unseen ? 'not seen running' : planned ? 'off, not built yet' : 'on'}" title="${presence ? 'Live Discord sharing: use the presence controls above' : watch === 'window' ? 'Red: press to open it. Green: press to close it, after you say yes' : watch ? 'Green while it is installed: press to see what it is' : site ? 'A website: press to open it in a new tab' : /^device:/.test(key) ? deviceTip(key) : ONOFF_SAYS}"${button}></button><button type="button" class="light care${careClass ? ` ${careClass}` : ''}" data-item="${esc(key)}" data-name="${esc(name)}"${p}${checkAttrs(key)} aria-label="${esc(name)}: ${careSays}" title="Checked and works, report issues, update waiting, or not created: click to report an issue"></button></span>`;
 };
 
@@ -522,7 +539,7 @@ const showPicture = (i) => !!i.picture && !i.embed;
 
 // A tool that works right on the page: its own tool panel inside L1, labelled with its name on the map. A `frame: "wide"`
 // tool fills the panel's width (Bass & Biscuits' APC64 deck, Astra 2026-11-02: "build that right on the base and
-// biscuit"); `allow="midi"` lets it hear a controller plugged into this PC after the browser asks.
+// biscuit"); `allow="midi"` and `allow="hid"` let it hear a controller plugged into this PC after the browser asks (`hid`: the Stream Deck +, 2026-11-02).
 // `in_l1: true` puts it inside the L1 control panel with the other tools instead of above the levels (Astra, 2026-11-02,
 // of the APC64 deck: "remember this is a tool... its not above it"; tools "under L1").
 // `in_pill: true` goes further: no panel at all, the tool works inside its own rounded tool box in L1, which starts open
@@ -540,6 +557,7 @@ const showPicture = (i) => !!i.picture && !i.embed;
 // on every tool: "etc."), and the pill says in one line what the item does, without opening it (her screenshot:
 // "summarize what each program does in here", and a tool panel's "tool description"). Since 2026-10-23 there is no
 // dropdown arrow: clicking the pill shows or hides the rest, and an Open it button inside goes to the item itself.
+const OPENS = /^(?:(?:presence|program|local):[a-z0-9-]{1,60}|not-built)$/;
 function itemList(items, prefix, empty) {
   if (!items.length) return `<p class="empty">${esc(empty)}</p>`;
   return `<ul class="items">${items.map((i) => {
@@ -551,18 +569,34 @@ function itemList(items, prefix, empty) {
     // drop down. I like how Halo List has it for the info expansion, just clicking the bubble opens it"), so its own
     // page or panel is a button inside.
     const inPanel = i.embed && !i.inPill;
-    const href = inPanel ? `#${i.id}-tool-panel` : i.url;
-    const open = href ? `\n<p><a class="button" href="${esc(href)}"${i.inPill ? ' target="_blank" rel="noopener"' : ''}>${esc(inPanel ? 'Use it below' : i.inPill ? 'Open it full screen' : 'Open it')}</a></p>` : '';
-    const tool = i.inPill && i.embed ? `\n<div class="pill-tool" id="${esc(i.id)}"><iframe class="tool-frame${i.frame ? ` ${i.frame}` : ''}" src="${esc(i.embed)}" title="${esc(i.name)}" allow="midi; autoplay; fullscreen"${i.pillOpen ? "" : " loading=\"lazy\""}></iframe></div>` : '';
+    // A tool that works inside its own tool box has no button to its own page (Astra, 2026-11-30: "get rid of the open
+    // it full screen option"): the tool already works right there, and the button opened a second copy in a new tab.
+    const inBox = i.inPill && i.embed;
+    // `opens` (System Map): Open it starts the real program on this PC instead of going to its source (Astra,
+    // 2026-11-30: "these Open It should open the actual app, not the GitHub repo"). presence:<app> starts it through
+    // Discord Damsel's presence controls and opens its control page, the same as her Start and open; program:<id> asks
+    // Inference Iguana's program-watch to open that program (Sticker Manager lives inside Discord); local:<name> opens
+    // its control page from this PC's own list of local addresses; not-built: there is nothing to open yet.
+    const [opensKind, opensWhat] = (i.opens || '').split(':');
+    // Nothing on a pet program page opens another page (Astra, 2026-11-30: "you should not be able to open anything on
+    // another page, so get rid of all of that too"): no Open it to GitHub, a website or a device's page, and no new
+    // tab. The only plain link left is "Use it below", to the tool's own panel on this same page.
+    const href = opensKind ? null : inPanel ? `#${i.id}-tool-panel` : null;
+    const open = opensKind === 'presence' ? `\n<p><a class="button" href="#discord-damsel-presence-control" data-presence-open="${esc(opensWhat)}">Open it</a></p>`
+      : opensKind === 'program' ? `\n<p><button type="button" class="button" data-open-program="${esc(opensWhat)}" data-item="third-party:${esc(opensWhat)}" data-name="${esc(i.name)}">Open it</button></p>`
+      : opensKind === 'local' ? `\n<p><button type="button" class="button" data-open-local="${esc(opensWhat)}" data-name="${esc(i.name)}">Open it</button></p>`
+      : opensKind === 'not-built' ? '\n<p class="small">Not built yet, so there is nothing to open.</p>'
+      : href && !inBox ? `\n<p><a class="button" href="${esc(href)}">Use it below</a></p>` : '';
+    const tool = inBox ? `\n<div class="pill-tool" id="${esc(i.id)}"><iframe class="tool-frame${i.frame ? ` ${i.frame}` : ''}" src="${esc(i.embed)}" title="${esc(i.name)}" allow="midi; autoplay; fullscreen; hid"${i.pillOpen ? "" : " loading=\"lazy\""}></iframe></div>` : '';
     const more = i.more != null ? `<p class="small">${esc(i.more)}</p>` : `${i.why && i.why !== i.desc ? `<p>${esc(i.why)}</p>` : ''}
-<p class="small">${esc(STATE[i.state] || i.state || STATE.now)}${href ? '' : ' · its own page is not linked on the System Map yet'}</p>${showPicture(i) ? `
+<p class="small">${esc(STATE[i.state] || i.state || STATE.now)}${href || opensKind || i.url ? '' : ' · its own page is not linked on the System Map yet'}</p>${showPicture(i) ? `
 <p class="pill-picture"><img src="${esc(i.picture)}" alt="${esc(`${i.name}, as it is live now`)}" width="160" loading="lazy"></p>` : ''}${tool}${open}`;
     const name = `<span class="item-name">${esc(i.name)}</span>`;
     // Something waiting for your OK (what L3 asks you) has one light, the legend's orange "update waiting for your OK",
     // and no switch: it is a question, not a tool you turn on or off.
     const pillLights = i.waiting
       ? `<span class="lights"><span class="light care is-update" role="img" aria-label="${esc(i.name)}: waiting for your OK" title="Waiting for your OK"></span></span>`
-      : lights(`${prefix}:${i.id}`, i.name, { planned: !built(i.state), unseen: prefix === 'third-party' || prefix === 'device', watch: prefix === 'third-party' ? i.watch : null, site: prefix === 'third-party' ? i.site : null, presence: prefix === 'program' && ['openai-discord-presence', 'anthropic-discord-presence'].includes(i.id) });
+      : lights(`${prefix}:${i.id}`, i.name, { planned: !built(i.state), unseen: prefix === 'third-party' || prefix === 'device', watch: prefix === 'third-party' ? i.watch : null, site: prefix === 'third-party' ? i.site : null, opens: prefix === 'third-party' && i.opensWithPage, unmade: prefix === 'third-party' && !!i.unmade, presence: prefix === 'program' && ['openai-discord-presence', 'anthropic-discord-presence', 'ableton-live-discord-presence', 'anthropic-ipo-countdown', 'openai-ipo-countdown'].includes(i.id) });
     // Its state ("planned" and so on) shows only once it is opened, in the line above (Astra, 2026-10-23: "the
     // "planned" should only show up upon expansion").
     return `<li class="pill">${pillLights}${name}${i.cadence ? ` <span class="tag cadence" title="How often it runs">${esc(i.cadence)}</span>` : ''}${desc}${i.label ? `<code class="label">${esc(i.label)}</code>` : ''}<details class="pill-more"${showPicture(i) || i.pillOpen ? ' open' : ''}><summary aria-label="More about ${esc(i.name)}"></summary><div class="pill-body">${more}</div></details></li>`;
@@ -854,9 +888,46 @@ export function flashAuditBody(d) {
   return `<p class="small">The Flash Audit’s ${fa.matrix.length} checks, most important first: ⚪ grey ones are fixed without you, 🔵 blue ones wait for your answer. The page checks follow ${template}, one check per part, top to bottom, and compare every pet program page with it each time the pages are built. ${run ? `The others show the last run over every pet program (<span data-flash-run-shown>${esc(run)}</span>); ` : ''}Run asks the Flash Audit helper on this PC to check every pet program again, which takes about ${RUN_MINUTES} minutes. <a href="${FLASH_DOC}">The checklist</a>.</p>
 <ul class="items flash-checks" data-flash-run-date="${esc(run || '')}" data-flash-run-minutes="${RUN_MINUTES}">${fa.matrix.map(pill).join('')}</ul>`;
 }
+// Where each pet server and helper runs (Astra, 2026-11-30: "I need visibility somehow of where helpers are"; card
+// 451): one square per device in pets.json's `hosts`, its pet servers (`host` next to `server`) and its helpers
+// (`helpers`), then the helpers every device runs for itself. Built from pets.json, the same record Startup Star
+// follows; whether each one is running right now is in the star's menu.
+export const EVERY_DEVICE = 'every-device';
+export function whereItRunsData(registry, nodes, programs) {
+  const regs = [...(registry.pets || []), ...(registry.pipeline || [])];
+  const programOf = (repo) => programs.find((p) => p.repo === repo)?.program || repo;
+  const servers = regs.filter((r) => r.server).map((r) => ({ host: r.host || null, pet: r.pet, program: programOf(r.repo), file: String(r.server).split('/').pop() }));
+  const helpers = Object.entries(registry.helpers || {}).filter(([, h]) => h && typeof h === 'object')
+    .map(([id, h]) => ({ id, host: h.host, name: h.name || id, owner: programOf(h.owner), kind: h.kind || 'helper', job: h.job || '' }));
+  const hosts = Object.entries(registry.hosts || {}).filter(([, h]) => h && typeof h === 'object').map(([id, h]) => ({
+    id, name: nodes.find((n) => n.id === id)?.name || id, os: h.os || '', agent: h.agent || '', job: h.job || '',
+    servers: servers.filter((s) => s.host === id), helpers: helpers.filter((x) => x.host === id),
+  }));
+  return { hosts, every: helpers.filter((x) => x.host === EVERY_DEVICE), unplaced: [...servers.filter((s) => !s.host), ...helpers.filter((x) => !x.host)] };
+}
+function whereItRunsBody(d) {
+  const w = d.whereItRuns;
+  if (!w || !w.hosts.length) return '';
+  const helperItem = (x) => `<li><b>${esc(x.name)}</b> <span class="where-what">${esc(x.owner)}’s ${esc(x.kind)}</span><span class="where-job">${esc(x.job)}</span></li>`;
+  const square = (h) => `<fieldset class="where-host" data-host="${esc(h.id)}"><legend>${esc(h.name)} · ${esc(h.id)}</legend>
+<p class="small">${esc(h.job)}</p>
+<p class="where-head">Pet servers (${h.servers.length})</p>
+<ul class="where-list">${h.servers.map((s) => `<li><b>${esc(s.pet)}</b> <span class="where-what">${esc(s.program)} · ${esc(s.file)}</span></li>`).join('') || '<li class="where-none">None placed here.</li>'}</ul>
+<p class="where-head">Helpers (${h.helpers.length})</p>
+<ul class="where-list">${h.helpers.map(helperItem).join('') || '<li class="where-none">None placed here.</li>'}</ul></fieldset>`;
+  const every = w.every.length ? `<fieldset class="where-host every" data-host="${EVERY_DEVICE}"><legend>Every device</legend>
+<p class="small">Each device runs its own copy, about itself only.</p>
+<ul class="where-list">${w.every.map(helperItem).join('')}</ul></fieldset>` : '';
+  const unplaced = w.unplaced.length ? `<p class="small where-unplaced">Not placed yet, so started on every computer: ${w.unplaced.map((x) => esc(x.pet || x.name)).join(', ')}.</p>` : '';
+  return `<p class="small">Which device runs each pet server and helper, from pets.json: <code>hosts</code>, the <code>host</code> next to each <code>server</code>, and <code>helpers</code>. Startup Star starts only what is placed on its own computer (card 451); whether each one is running right now is in Startup Star’s menu.</p>
+<div class="where-hosts">${w.hosts.map(square).join('\n')}${every}</div>${unplaced}
+<p class="small">A device joins the farm only with your OK: it goes into <code>hosts</code>, by its kind only, and gets its own farm-host file on that computer.</p>`;
+}
+
 export const PET_BOXES = {
-  // Folded to its name until clicked: the checks are long (deck "The Farm: art and lights", answer 3: A).
-  'astras-pet-os': [{ tool: 'flash-audit', body: flashAuditBody, open: false }],
+  // Folded to its name until clicked: the checks are long (deck "The Farm: art and lights", answer 3: A). Where it runs
+  // stays open: it is short, and it is what Astra asked to see.
+  'astras-pet-os': [{ tool: 'flash-audit', body: flashAuditBody, open: false }, { name: 'where-it-runs', body: whereItRunsBody }],
   'api-fairy': [{ tool: 'key-requests', body: keyRequestsBody }],
   'portfolio-puffer': [{ name: 'social-row', body: () => socialRowBody() }],
   'discord-tower': [{ name: 'presence-control', body: presenceBody }, { name: 'dm-archive', body: dmArchiveBody }],
@@ -871,9 +942,11 @@ function petBoxes(d) {
 }
 
 // Who answers in a pet's chat, in this order unless the farm's owner picks another (Astra, 2026-11-03): the AI seated in
-// the pet's harness on this PC (Claude Code, then Codex, then another AI the pet chat helper finds), then your own
-// Claude or ChatGPT in a new tab, or a note to the backlog. [key, name, where it answers].
-export const CHAT_SEATS = [['claude-code', 'Claude Code', 'on this PC'], ['codex', 'Codex', 'on this PC'], ['other-ai', 'Another AI', 'on this PC'],
+// the pet's harness on this PC (Claude Code, then Codex, then Gemini CLI, then a local model that answers only, since
+// 2026-11-20, then another AI the pet chat helper finds), then your own Claude or ChatGPT in a new tab, or a note to
+// the backlog. [key, name, where it answers].
+export const CHAT_SEATS = [['claude-code', 'Claude Code', 'on this PC'], ['codex', 'Codex', 'on this PC'], ['gemini', 'Gemini CLI', 'on this PC'],
+  ['local', 'Local model', 'on this PC'], ['other-ai', 'Another AI', 'on this PC'],
   ['claude', 'My Claude', 'new tab'], ['chatgpt', 'My ChatGPT', 'new tab'], ['note', 'Just leave a note', 'backlog']];
 
 // The chat's circle-arrow button (the sketch): a drawn arrow, centred in its circle, that turns down while the chat is
@@ -1007,7 +1080,7 @@ ${about({
 ${panel(`${d.homeSlug}-quick-summary-panel`, `<p>${esc(d.summary)}</p>`, { cls: 'summary', fold: false })}</div>`;
   // No buttons under the title (Astra, 2026-10-21: an X over "Open today's app" and one over "Repo" on her screenshot,
   // then "1. A" in her slides): the app and the repo are linked in the footer and in L4's Pet ID.
-  const appLink = d.appHref ? `<a href="${esc(d.appHref)}">the app it had before</a>` : d.appPrivate ? `its app (private: ${esc(d.appPrivate)})` : 'no app wired up yet';
+  const appLink = d.appIsPage ? 'this page: its program lives in the hub' : d.appHref ? `<a href="${esc(d.appHref)}">the app it had before</a>` : d.appPrivate ? `its app (private: ${esc(d.appPrivate)})` : 'no app wired up yet';
 
   // The way back to the System Map, top right, opposite the cyberhome (Astra, 2026-10-19: "There's always going to be
   // a system map link back"; Flash Audit A60). It opens the map on this pet program's own node.
@@ -1171,7 +1244,7 @@ ${about({
     return `<figure class="mood" data-mood="${esc(mood)}"><fieldset class="mood-bubble"><legend>${esc(name)}</legend><ul>${bullets.map((b) => `<li>${esc(b)}</li>`).join('')}</ul><q>${esc(d.lines[mood] || '')}</q></fieldset>${d.backdrop ? `<span class="pet-backdrop">${picture}</span>` : picture}</figure>`;
   }).join('')}</div>
 ${about({
-    how: `The nine moods, three to a row. The mood ${esc(d.pet)} is in now lights up, and the pet at the top shows it. When ${esc(d.pet)} has something to tell you (alarmed, sick, curious, worried, happy, sad), it shows that mood here, on the desktop and on every page it is a friend on (the Stream Deck next); otherwise this page is idle, awake while you use it, or sad after two weeks away. Each picture carries its mood’s sticker, the same on every pet, and awake always shows its own drawing.`,
+    how: `The nine moods, three to a row. The mood ${esc(d.pet)} is in now lights up, and the pet at the top shows it. When ${esc(d.pet)} has something to tell you (alarmed, sick, curious, worried, happy, sad), it shows that mood here, on the desktop, on its Stream Deck keys and on every page it is a friend on; otherwise this page is idle, awake while you use it, or sad after two weeks away. Each picture carries its mood’s sticker, the same on every pet, and awake always shows its own drawing.`,
     from: `The hub’s pictures of ${esc(d.pet)} (art/moods, or its desktop drawings), with the shared stickers stamped on by the build; the lines from the mood key in pets.json. The mood itself: The Farm’s pet-moods, on this PC (its program’s own mood, a key request waiting on you, the Farmer’s round from the past week).`,
     rules: yourRules(7, '2026-10-18: these meanings only, most urgent first; 2026-10-24: nine stickers, the same on every pet, and nothing moves; 2026-11-03: awake shows its own drawing with the twinkles; 2026-11-14: the same mood everywhere'),
     notYet: `Moods from the Police Station; the live site shows no shared mood (it is on this PC only). An awake drawing with open eyes for every real pet waits for your OK on new art. Drawings are drafts unless you approved them.`,
@@ -1185,9 +1258,9 @@ ${about({
   // tools").
   const clickItems = [
     { id: 'one-click', name: 'one click', state: 'planned', desc: 'Show the current reminder in a dialog box, like BSOD’s blurb.' },
-    { id: 'two-clicks', name: 'two clicks', state: 'now', desc: `Open or close ${d.home}, this page.` },
+    { id: 'two-clicks', name: 'two clicks', state: d.onDesktop === false ? 'planned' : 'now', desc: d.onDesktop === false ? `Open or close ${d.home}, this page, once ${d.pet} is on the desktop (not yet: no desktop pet).` : `Open or close ${d.home}, this page.` },
     ...(bound.length
-      ? bound.map(([n, c]) => ({ id: `${counts[n - 3] || n}-clicks`, name: `${counts[n - 3] || n} clicks`, state: 'now', desc: c.what || c.tool, label: c.label || null }))
+      ? bound.map(([n, c]) => ({ id: `${counts[n - 3] || n}-clicks`, name: `${counts[n - 3] || n} clicks`, state: d.onDesktop === false ? 'planned' : 'now', desc: c.what || c.tool, label: c.label || null }))
       : [{ id: 'three-clicks', name: 'three clicks', state: 'unassigned', desc: 'A tool you assign: none assigned yet.' }]),
   ];
   const clicker = panel(`${d.petSlug}-clicker-training-panel`, `${itemList(clickItems, `click:${d.petSlug}`, '')}
@@ -1299,8 +1372,8 @@ ${CYBERHOMES[d.repo] ? `<link rel="stylesheet" href="${CYBERHOMES[d.repo].css}">
 ${editorial}
 <header class="top">${cyberhome}${title}${systemMap}</header>
 ${levels}
-<div class="side-by-side">${rwx}${notes}</div>
-<div class="pair">${emotions}${clicker}</div>
+<div class="side-by-side">${rwx}<div class="notes-column">${notes}${clicker}</div></div>
+${emotions}
 ${related}
 ${footer}
 </main>
@@ -1401,7 +1474,7 @@ export function modelProgramData(src) {
   const map = systemMapData(src.registry, src.extra, src.programs);
   const frames = Object.fromEntries(MOODS.map((m) => [m, `${MODEL_PROGRAM.art}/${m}-${MODEL_PROGRAM.date}.svg`]));
   // Its 3rd party programs are placeholders, so program-watch knows neither (`watch`) and neither is a website (`site`).
-  const item = (id, name, desc, more = {}) => ({ id: `model-${id}`, name, watch: null, site: null, state: 'now', why: '', desc, url: null, picture: null, embed: null, frame: null,
+  const item = (id, name, desc, more = {}) => ({ id: `model-${id}`, name, watch: null, site: null, state: 'now', unmade: false, opensWithPage: false, why: '', desc, url: null, opens: null, picture: null, embed: null, frame: null,
     inL1: false, inPill: false, pillOpen: false, startClosed: false, panel: null, sharedWith: null, cadence: null, serial: null, group: null, groupName: null, ...more });
   const guide = `https://github.com/${OWNER}/${HUB}/blob/main/PET-PROGRAM-FRAMEWORK.md`;
   const tool = (n, desc, more) => ({ ...item(`tool-${n}`, `tool-${n}`, desc, more), label: `pet-program-name-v1.0-tool-${n}-v1.0`, side: null });
@@ -1414,12 +1487,12 @@ export function modelProgramData(src) {
     summary: 'The model pet program: every tool panel, every kind of item and every light, with placeholder names. One or two sentences on what the pet program does go here.',
     job: 'What Pet Name does, in one sentence.', status: 'hatching', added: 'YYYY-MM-DD', version: { core: '0.0.0', full: '0.0.0', assigned: false },
     visibility: 'private', isPrivate: false, publicRepo: false, host: false, owner: OWNER, repoUrl: `https://github.com/${OWNER}/${reg.repo}`,
-    appHref: null, appPrivate: null, vetClinicPrivate: true, mapNode: 'astras-pet-os', ring: '3',
+    appHref: null, appPrivate: null, appIsPage: false, vetClinicPrivate: true, mapNode: 'astras-pet-os', ring: '3',
     art: { frames, plain: frames, source: 'model-pet-program' }, petFit: modelFit(MOODS), flashAudit: null, lines: moodKey(src.registry, reg), audit: reg.audit,
     round: { checked: '2026-11-02T08:00:00.000Z', says: 'Example: what the Farmer\'s round found.' },
     needs: ['Example: a decision only you can make.'], needsFrom: [], needsFromRound: true,
     asks: ['Approve the update of tool-three to v1.1? Example: the update audit found a newer version; nothing is installed until you say yes.'],
-    statusUpdated: '2026-11-02T08:00:00.000Z', backdrop: null,
+    statusUpdated: '2026-11-02T08:00:00.000Z', backdrop: null, whereItRuns: null,
     thirdParty: [item('third-party-one', '3rd party program one', 'A program made by someone else that Pet Name runs. Its light turns green while it is open on this PC.'),
       item('third-party-two', '3rd party program two', 'Another program made by someone else, planned.', { state: 'planned' })],
     programs: [item('native-program-one', 'Native program one', 'A program Astra made that Pet Name looks after, opened on its own.', { url: guide }),
@@ -1434,7 +1507,7 @@ export function modelProgramData(src) {
       tool('three', 'A tool with an update waiting for your OK: its second light is yellow, and L3 asks you.'),
       tool('four', 'A tool that is not built yet: off (red), and its second light grey.', { state: 'planned' }),
       tool('five', 'A tool that runs on its own every day and has not been checked yet: report issues until someone checks it.', { cadence: 'daily' }),
-      tool('six', 'A tool that works right here, inside its own tool box: its own page, with Open it full screen below.', { embed: toolPage('six'), url: toolPage('six'), inL1: true, inPill: true, pillOpen: true }),
+      tool('six', 'A tool that works right here, inside its own tool box, with no button to open it anywhere else.', { embed: toolPage('six'), url: toolPage('six'), inL1: true, inPill: true, pillOpen: true }),
       // A toolset: tools that name it with `in` (`group` here) sit inside its rounded box.
       { ...item('toolset-one', 'toolset-one', 'A toolset: one rounded box that holds several tools, each with its own lights; it folds to its name.'), label: 'pet-program-name-v1.0-toolset-one-v1.0', side: null },
       tool('seven', 'A tool inside toolset-one.', { group: 'model-toolset-one', groupName: 'toolset-one' }),
@@ -1445,6 +1518,7 @@ export function modelProgramData(src) {
     related: [{ id: 'model-pet-two', pet: 'Pet Two', home: 'Pet Program Two', state: 'now', why: 'Why they play together: a link that works today.', links: 2, page: 'pet-program-spawner-20261018.html', idle: `${MODEL_PROGRAM.art}/pet-two-idle-${MODEL_PROGRAM.date}.svg`, frames: { idle: `${MODEL_PROGRAM.art}/pet-two-idle-${MODEL_PROGRAM.date}.svg` }, fit: modelFit(['idle']) },
       { id: 'model-pet-three', pet: 'Pet Three', home: null, state: 'planned', why: 'A pet whose program is not named yet: planned.', links: 1, page: null, idle: `${MODEL_PROGRAM.art}/pet-three-idle-${MODEL_PROGRAM.date}.svg`, frames: { idle: `${MODEL_PROGRAM.art}/pet-three-idle-${MODEL_PROGRAM.date}.svg` }, fit: modelFit(['idle']) }],
     plays_with: [],
+    onDesktop: true,
     access: { statuses: map.access.statuses, values: map.access.values,
       on: [grant('owner', 'Astra (you, L4)', ['L4'], ['yes', 'yes', 'yes'], 'enforced', false, 'Example: the verified human may do everything; in code.', { evidence: proof }),
         grant('l3-own', 'The seated agent (L3)', ['L3'], ['yes', 'pr', 'no'], 'written', true, 'Example: reads its own folder and changes it only on a branch Astra merges; a written rule.'),
@@ -1544,6 +1618,8 @@ export function spawnerPages(src) {
     const d = pageData({ reg, prog, registry: src.registry, map, ...src });
     // Only The Farm's page has the Flash Audit's checks (its flash-audit tool box); every other page has none.
     d.flashAudit = d.repo === HUB ? src.flashAudit : null;
+    // And only The Farm's page shows where each pet server and helper runs (2026-11-30).
+    d.whereItRuns = d.repo === HUB ? whereItRunsData(src.registry, src.extra.nodes || [], src.programs) : null;
     out.push(d);
   }
   for (const r of regs) if (!animals.some((p) => p.repo === r.repo)) throw new Error(`${r.repo} is in pets.json but has no registered or pipeline pet program in pet-programs.json.`);

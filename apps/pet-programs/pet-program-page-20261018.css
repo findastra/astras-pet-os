@@ -48,16 +48,18 @@
 :root[data-pet="pc-master"] .footer-group::before, :root[data-pet="pc-master"] .footer-sparkle { color: #9dff3a; }
 /* White Hat Lab's own colours (Astra, 2026-11-17: "lets give white hat lab a white background of all things ..... and
    black boxes... on the page"): a white page with black panels, white lines and lettering inside them, neon green
-   links like a terminal's. --page-ink is for the title and anything else set straight on the white page. */
+   links like a terminal's. --page-ink is for the title and anything else set straight on the page.
+   Since 2026-11-25 (Astra: "I want the white hat weasel to actually be all black background and the borders white"):
+   the page is black too, with white borders and lettering everywhere; the green links stay. */
 :root[data-pet="white-hat-weasel"] {
-  --slate: #ffffff; --slate-2: #f1f1f1; --chalk: #ffffff; --chalk-dim: #bdbdbd; --line: #ffffff; --line-dim: #6a6a6a;
-  --box: #000000; --surface: #000000; --page-ink: #000000; --page-ink-dim: #3c3c3c; --accent: #39ff88;
+  --slate: #000000; --slate-2: #0b0b0b; --chalk: #ffffff; --chalk-dim: #bdbdbd; --line: #ffffff; --line-dim: #6a6a6a;
+  --box: #000000; --surface: #000000; --page-ink: #ffffff; --page-ink-dim: #bdbdbd; --accent: #39ff88;
   --editorial: #39ff88; --editorial-ink: #d9ffe9; --editorial-glow: rgba(57, 255, 136, .22); --grid: none; --editorial-by: #9dffc6; --serial: #39ff88;
   --link: #39ff88; --connection: #9dffc6;
   --tool-bg: rgba(255, 255, 255, .06); --tool-bg-hover: rgba(57, 255, 136, .1);
 }
 :root[data-pet="white-hat-weasel"] .panel { border-radius: 10px; }
-:root[data-pet="white-hat-weasel"] .footer-group::before, :root[data-pet="white-hat-weasel"] .footer-sparkle { color: #000000; }
+:root[data-pet="white-hat-weasel"] .footer-group::before, :root[data-pet="white-hat-weasel"] .footer-sparkle { color: #ffffff; }
 /* Chat Stack’s own colours, Chat Rat’s (Astra, 2026-11-08: "some kind of gray and pink. Like, I want these to kind of
    match the colors of the animal so that we can make the star on the GitHub profile the same color"): a graphite page,
    panel lines in his fur gray (#c1c0c0, sampled from his picture), and his ear pink (#fc8086) for links, marks and the
@@ -117,6 +119,18 @@
   --tool-bg: rgba(255, 255, 255, .08); --tool-bg-hover: rgba(200, 240, 255, .16);
 }
 :root[data-pet="vscode-angel"] .footer-group::before, :root[data-pet="vscode-angel"] .footer-sparkle { color: #ffe08a; }
+/* Workflow Whirlpool's own colours, Workflow Whale's (Astra, 2026-11-26: "assign a background color"): a deep-sea page
+   from his body blue (#2878f8) taken down to the dark, his belly mint (#e6fbf2) for lettering, his fin's light blue
+   (#50c0f8) for the panel lines and connections, and his cheek pink (#fcacbf) for links, marks, the working-copy box and
+   the footer's sparkles. Sampled from art/moods/workflow-whale/idle.png. */
+:root[data-pet="workflow-whale"] {
+  --slate: #0b2650; --slate-2: #081b3a; --chalk: #e6fbf2; --chalk-dim: #a9cbd6; --line: #50c0f8; --line-dim: #2a6a9a;
+  --box: transparent; --surface: var(--slate); --page-ink: var(--chalk); --page-ink-dim: var(--chalk-dim); --accent: #fcacbf;
+  --editorial: #fcacbf; --editorial-ink: #ffe3ea; --editorial-glow: rgba(252, 172, 191, .22); --grid: none; --editorial-by: #ffc9d6; --serial: #fcacbf;
+  --link: #fcacbf; --connection: #9fdcfb;
+  --tool-bg: rgba(80, 192, 248, .06); --tool-bg-hover: rgba(252, 172, 191, .1);
+}
+:root[data-pet="workflow-whale"] .footer-group::before, :root[data-pet="workflow-whale"] .footer-sparkle { color: #fcacbf; }
 /* The Threshold's own colours, Door Dormouse's (Astra, 2026-11-11: "I like that color of his tail. Can we make the
    background of the pet program that color?"): the page is his tail tip's indigo (#31316f, sampled from his desktop
    drawing), with the deeper indigo inside his ears for the darker parts, his belly cream for lettering, his orange fur
@@ -130,6 +144,20 @@
   --tool-bg: rgba(255, 244, 232, .05); --tool-bg-hover: rgba(253, 166, 116, .09);
 }
 :root[data-pet="door-dormouse"] .footer-group::before, :root[data-pet="door-dormouse"] .footer-sparkle { color: #fd8891; }
+/* Crypto Burrow's own colours, Mine Mole's (Astra, 2026-11-26: "make it the color of his claws", then "make it
+   wayyyyy darker but i like the shade of pink"): the page is his claw pink's own hue (344°, from #fb5582 sampled from
+   art/moods/mine-mole/idle.png) taken down to a very dark rose (#360814). Lettering is a pale pink (#ffd6e2), never
+   white (she dislikes white screens); the claw pink itself draws the panel lines, links and marks, and his helmet's
+   teal (#3fd0e6) the working-copy box. */
+:root[data-pet="mine-mole"] {
+  --slate: #360814; --slate-2: #24050d; --chalk: #ffd6e2; --chalk-dim: #e8a3b8; --line: #fb5582; --line-dim: #8a2a4c;
+  --box: transparent; --surface: var(--slate); --page-ink: var(--chalk); --page-ink-dim: var(--chalk-dim); --accent: #fb5582;
+  --editorial: #3fd0e6; --editorial-ink: #c9f4fa; --editorial-glow: rgba(63, 208, 230, .18); --grid: none; --editorial-by: #8fe3f0; --serial: #fb5582;
+  --link: #ff8fb0; --connection: #ffb3c9;
+  --tool-bg: transparent; --tool-bg-hover: transparent;
+  color-scheme: dark;
+}
+:root[data-pet="mine-mole"] .footer-group::before, :root[data-pet="mine-mole"] .footer-sparkle { color: #fb5582; }
 /* Mirror Pool's own colours, Platform Platypus's (Astra, 2026-11-11: "Pick like a dark purple color for the background
    that matches him"): a dark plum page from his fur, panel lines a lighter violet from the same fur, his banana-yellow
    bill for links, marks and pill edges, and his cyan phone for L3's note. */
@@ -220,6 +248,18 @@
   --tool-bg: rgba(240, 144, 0, .06); --tool-bg-hover: rgba(240, 144, 0, .11);
 }
 :root[data-pet="file-master"] .footer-group::before, :root[data-pet="file-master"] .footer-sparkle { color: #f0d848; }
+/* Deck Pond's own colours, Deck Duck's (Astra, 2026-11-17: "give a yellow background to the program too", then, of
+   the bright yellow: "yellow is terrible on the eyes use dark yellow gray ish"): a dark khaki gray page with cream
+   lettering, panel lines in his body yellow (#fcd31c, sampled from his newest drawing), his beak orange (#ffa25c, a
+   lighter cut of #fa6a1a) for links and marks, his yellow for the working-copy box and his cheek pink for connections. */
+:root[data-pet="deck-duck"] {
+  --slate: #4a4430; --slate-2: #3a3524; --chalk: #fbf4dc; --chalk-dim: #cfc6a4; --line: #fcd31c; --line-dim: #8a7a3a;
+  --box: transparent; --surface: var(--slate); --page-ink: var(--chalk); --page-ink-dim: var(--chalk-dim); --accent: #ffa25c;
+  --editorial: #fcd31c; --editorial-ink: #fff3c4; --editorial-glow: rgba(252, 211, 28, .2); --grid: none; --editorial-by: #ffe58a; --serial: #fcd31c;
+  --link: #ffa25c; --connection: #ffb3c9;
+  --tool-bg: rgba(252, 211, 28, .06); --tool-bg-hover: rgba(252, 211, 28, .11);
+}
+:root[data-pet="deck-duck"] .footer-group::before, :root[data-pet="deck-duck"] .footer-sparkle { color: #fcd31c; }
 * { box-sizing: border-box; }
 /* Anything hidden stays hidden, whatever display its own style gives it (Astra, 2026-10-26: "The X button to close the
    tracker choice menu still doesnt work"). */
@@ -486,6 +526,13 @@ img.fit, .den img.pet, .den img.pet.fit, .mood img, .mood img.fit {
 .items li.pill:has(> .pill-more[open]) { padding-bottom: 9px; }
 .pill > .item-name, .pill > .pill-more:not([open]) { grid-row: 1; }
 .items li.pill:hover .item-name, .items li.pill:has(> .pill-more[open]) .item-name { text-decoration: underline; text-underline-offset: 3px; }
+/* The tool the Stream Deck's second knob is on (Deck Duck, 2026-11-26: "I want to be able to see which ones are
+   highlighted on the pet program"): the look the mouse gives a pill, set by the page script, since a script cannot
+   hover. A pill inside a folded panel or tool box lights that panel's name or that box instead. */
+.items li.pill.deck-pick { border-color: var(--line); background: var(--tool-bg-hover); }
+.items li.pill.deck-pick .item-name { text-decoration: underline; text-underline-offset: 3px; }
+.toolbox.deck-pick, .launch-headset.deck-pick, .launch-mode.deck-pick { border-color: var(--line); background: var(--tool-bg-hover); }
+.panel.deck-pick > summary .legend { text-decoration: underline; text-underline-offset: 3px; color: var(--line); }
 .pill > .item-desc, .pill > .label, .pill > .pill-more { justify-self: stretch; min-width: 0; }
 /* A device's serial, first when it is opened (Astra, 2026-10-24: "I need the first thing I see to be the tracker
    serial #"). */
@@ -514,6 +561,7 @@ img.fit, .den img.pet, .den img.pet.fit, .mood img, .mood img.fit {
 .tool-frame { display: block; width: 100%; max-width: 480px; height: 600px; margin: 0 auto; border: 0; background: transparent; }
 /* A wide tool fills the panel (Bass & Biscuits' APC64 deck): about the deck's own shape plus its two short rows. */
 .tool-frame.wide { max-width: none; height: auto; aspect-ratio: 1370 / 1150; min-height: 420px; }
+.tool-frame.square { max-width: 760px; height: auto; aspect-ratio: 1060 / 1100; min-height: 420px; }
 /* A tool that works inside its own rounded tool box (`in_pill`) takes the whole row, and its tool fills the box. */
 .items li.pill:has(> .pill-more[open] .pill-tool) { grid-column: 1 / -1; }   /* a tool that works in its pill sits in the columns like the rest, and takes the whole row only once it is opened (Astra, 2026-11-03: "I like the width that they are under third party. And then if you expand them, they can take up the whole page, but not until you do that") */
 .pill-tool { margin: 8px 0 4px; }
@@ -597,6 +645,9 @@ th { font-weight: 600; color: var(--chalk-dim); }
 
 /* The R W X panel and the session notes side by side. */
 .side-by-side { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 0 28px; align-items: start; }
+/* Clicker training sits under the session notes, beside the R W X panel, and the emotions get the full width (Astra,
+   2026-10-24: "put this section over here", pointing at the space under the session notes). */
+.notes-column { display: grid; gap: 0; align-content: start; min-width: 0; }
 /* No empty band at the top of a panel ("weird gap here"). */
 .rwx-panel > p:first-of-type, .session-notes .notes { margin-top: 0; }
 .may-use > summary { cursor: pointer; margin: 4px 0 6px; }
@@ -985,6 +1036,19 @@ input[type="checkbox"] { accent-color: var(--line); }
 .example-tag { border-style: dashed; }
 .request-count { margin: 0 0 2px; }
 .request-problems { margin: 4px 0 0; }
+/* The Farm's where-it-runs box (Astra, 2026-11-30: "I need visibility somehow of where helpers are"; card 451): one
+   square per device, then the helpers every device runs for itself, dashed. */
+.where-hosts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 16px; margin: 6px 0; }
+.where-host { border: 1px solid var(--line); padding: 4px 12px 10px; margin: 0; min-width: 0; }
+.where-host legend { font: 13px var(--label); padding: 0 6px; }
+.where-host.every { border-style: dashed; }
+.where-head { font: 13px var(--label); margin: 10px 0 2px; color: var(--chalk-dim); }
+.where-list { list-style: none; margin: 0; padding: 0; }
+.where-list li { border-top: 1px solid var(--line-dim); padding: 5px 0; overflow-wrap: anywhere; }
+.where-list li:first-child { border-top: 0; }
+.where-what { color: var(--chalk-dim); font-size: 13px; }
+.where-job { display: block; font-size: 12.5px; color: var(--chalk-dim); }
+.where-none { color: var(--chalk-dim); }
 /* GitHub Aquarium's outstanding items (Astra, 2026-10-21), tools in its L1 control panel since 2026-10-29: broken on
    main and waiting on you, the two she acts on, keep their colours. */
 .outstanding-tools > .toolboxes { margin: 6px 0 12px; }

@@ -1,4 +1,4 @@
-status: open (Parts 1 to 4 and 5a merged; Part 5b, pet packs onto a farm, built and waiting on Astra's OK to merge; waiting on Astra: the hub's old history, task 6)
+status: done (Astra, 2026-12-03, deck answer 14: no rewrite of the hub's public history)
 for: any
 from: Claude Opus 5.5 (claude-opus-5-5), 2026-10-19 to 2026-10-21
 needs: docs/farm-owner-and-single-pets-20261019.md, docs/farm-lock-20261021.md, scripts/animal-guard-20261013.mjs, scripts/pet-privatizer-20261018.mjs, test/pet-privatizer-test-20261018.mjs, skills/farm-security/SKILL.md, MAKE-IT-YOURS.md, apps/beginner-guide-20261019.html, handoffs/051-any-beginner-guide-20261019.md (finding 3)
@@ -372,3 +372,10 @@ Astra has answered, Parts 1 and 2 are merged with her OK, and Parts 3 and 4 have
 
 Update `## What I did` with each answer, pull request and merge commit; set `status: done` when Part 2 is merged and the
 rest has its own cards.
+
+## 2026-12-03: closed
+
+Astra's answer 14 to the 2026-12-01 deck (2026-12-03, all recommended): **no rewrite** of the hub's public history to
+take out the old personal folder paths. The files on `main` are clean; a rewrite would break every copy on every device
+and every open pull request, and old copies live on anyway (her 2026-11-12 answer for the map: "leave the git history,
+hide from now on"). Task 6 is answered; 5b was merged with #217 on 2026-10-22. Claude Opus 5.5 (`claude-opus-5-5`), a helper of the card 511 chat.

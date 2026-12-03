@@ -1,4 +1,4 @@
-status: open (waiting on Astra: build and try it on her PC, then her OK to merge benchmark-rock#11, then this #313)
+status: open (triaged 2026-12-01, card 511: security: keep program-watch's link code from other sites, by fixing the local server or moving the code)
 for: any
 from: Claude Opus 5.5, 2026-11-07 (chat closed at Astra's word, 2026-11-08: "push this and close chat")
 needs: AGENTS.md, findastra/benchmark-rock AGENTS.md and README.md, changes/program-buttons-20261107.md in both repos

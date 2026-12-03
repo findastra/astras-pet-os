@@ -222,8 +222,12 @@ for (const prog of catalog) {
   // A53 is checked on the PC separately (folder icons and shortcuts).
 
   // A09 interface and A10 route.
+  // A pet whose program lives in the hub names the hub's own page as its entry (White Hat Lab: Astra, 2026-11-27, Flash
+  // Audit round 67 deck, answer 1: "Is the hub page White Hat Lab's app?" yes).
+  const hubEntry = pet?.entry === `https://${OWNER}.github.io/astras-pet-os/apps/pet-programs/${meta.name}-20261018.html`;
+  rec.entryHub = hubEntry;
   if (!pet?.entry) add('A09', 'Missing', 'pet.json declares no entry (the program page).');
-  else if (!entryPath) add('A09', 'Missing', `Entry ${pet.entry} is not in the repo.`);
+  else if (!entryPath && !hubEntry) add('A09', 'Missing', `Entry ${pet.entry} is not in the repo.`);
   const routes = [...new Set([reg?.interface_live_url, meta.homepage, !meta.private ? pagesUrl(meta.name) : null].filter((u) => u && /^https?:/.test(u)))];
   rec.routes = [];
   for (const u of routes) {
@@ -247,8 +251,8 @@ for (const prog of catalog) {
 
   // A54 third-party programs.
   const madeByOthers = stripTags((levelRows[prog.repo]?.program || '').split('**Made by others:**')[1] || '').trim();
-  rec.thirdParty = { levels: madeByOthers || null, pet: pet?.third_party_programs || pet?.third_party || null, page: /Third Party Programs/i.test(entry) };
-  if (madeByOthers && !/Third Party Programs/i.test(entry) && entryPath) add('A54', 'Missing', `INTELLIGENCE-LEVELS lists programs made by others (${madeByOthers.slice(0, 120)}) but the page has no Third Party Programs row.`);
+  rec.thirdParty = { levels: madeByOthers || null, pet: pet?.third_party_programs || pet?.third_party || null, page: /Third Party Programs|3rd party programs/i.test(entry) };
+  if (madeByOthers && !/Third Party Programs|3rd party programs/i.test(entry) && entryPath) add('A54', 'Missing', `INTELLIGENCE-LEVELS lists programs made by others (${madeByOthers.slice(0, 120)}) but the page has no Third Party Programs row.`);
 
   // ---- 2. Where the work lives
   const pre = inspectSnapshot({ files: t, metadata: pet, entry });
@@ -257,7 +261,9 @@ for (const prog of catalog) {
   for (const r of pre) if (r.status !== 'Pass' && !PREFLIGHT_LEFT_OUT.includes(r.check)) add(r.check, r.status, r.detail, { source: 'goldfish preflight' });
   const required = ['LICENSE', 'AGENTS.md', 'CLAUDE.md'].filter((f) => !t.includes(f));
   if (required.length) rec.fixes.push({ type: 'add-files', files: required });
-  if (!meta.private && !(meta.topics || []).includes('pet-app')) add('A14', 'Missing', 'Public pet repo without the pet-app topic.', { fix: { type: 'topic' } });
+  // The GitHub topic pet-app is retired (Astra, 2026-12-02: removed from every repo; it kept coming back while this
+  // check asked for it). Carrying it is the finding now, on any repo, private ones too.
+  if ((meta.topics || []).includes('pet-app')) add('A14', 'Incorrect', 'Carries the retired pet-app topic. No repo carries it (Astra, 2026-12-02): remove it, never add it.', { fix: { type: 'remove-topic' } });
 
   // A15 README.
   const h1 = (readme.match(/^#\s+(.+)$/m) || [])[1];

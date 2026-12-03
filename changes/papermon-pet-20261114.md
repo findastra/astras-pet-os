@@ -110,3 +110,14 @@ Claude Opus 5.5 (`claude-opus-5-5`), 2026-11-20.
   `npm run check`: "Pets OK: 24 pet apps, 0 mascot(s), 24 characters drawn at 256px."
 
 Claude Opus 5.5 (`claude-opus-5-5`), 2026-11-21.
+
+## Rebuilt on main and merged, 2026-12-03
+
+Astra's answer 22 to the 2026-12-01 question deck (2026-12-03, all recommended): accept the bat pup's drawings, rebuild
+#366 on today's main, merge. On `claude/papermon-pet-on-main-20261203` (from #366's branch, so its commits and credit
+stay), today's `main` was merged in: only generated files conflicted, and they were taken from `main` and rebuilt with
+`npm run build`. Since he is accepted, his `pets.json` note no longer says DRAFT, his desktop manifest
+(`desktop-art/paper-girl/desktop-pet-20261114.json`) says `approved`, and `scripts/adopt-mood-sheets-20261114.mjs`
+says his drawings are the bat pup's. Startup Star already shows the newest drawing in his folder, so after its next
+start the desktop shows the bat pup (at his 0.72 size beside File Master), not Paper Patty's nine faces, which stay in
+`art/drafts/paper-patty-nine-faces-20261114/`. Claude Opus 5.5 (`claude-opus-5-5`), a helper of the card 511 chat.

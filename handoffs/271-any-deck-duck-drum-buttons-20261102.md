@@ -1,4 +1,4 @@
-status: open (for whoever is building Deck Duck's program)
+status: open (triaged 2026-12-01, card 511: Deck Duck's Drums and Surprise kit keys, in deck-duck)
 for: any
 from: Claude Opus 5.5 (claude-opus-5-5), 2026-11-02
 needs: Deck Duck's program (Deck Pond, #32) as it is being made now; Bass & Biscuits' APC64 deck and kit tool (this PR, #271)
@@ -18,7 +18,7 @@ open. Please add these two buttons wherever Deck Pond keeps its Stream Deck butt
 | **Surprise kit** | Website | the same address plus `?kit=surprise` (the deck picks one of Astra's drum kits at random) |
 
 Bass & Biscuits' page also shows the deck at
-`https://findastra.github.io/astras-pet-os/apps/pet-programs/drum-dog-20261018.html#use-my-apc64-tool`. The
+`https://findastra.github.io/astras-pet-os/apps/pet-programs/drum-dog-20261018.html#preview-my-apc64-tool`. The
 deck page on its own opens faster and fills the window, so it is the better target for a button.
 
 ## Ownership and state

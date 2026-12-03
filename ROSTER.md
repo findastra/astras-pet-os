@@ -2,7 +2,7 @@
 
 *The running list of every registered pet. Generated from [pets.json](pets.json) by `npm run build`; edit `pets.json`, not this file.*
 
-**24 pet apps so far, drawn as 24 characters (24 app pets, 0 companions, 0 mascots). 24 of the 24 pet apps have a repo on GitHub.**
+**26 pet apps so far, drawn as 26 characters (26 app pets, 0 companions, 0 mascots). 26 of the 26 pet apps have a repo on GitHub.**
 
 Whether each of those repos carries its `pet.json` and the `pet-app` topic is not recorded here. Run `npm run check -- --online` to ask GitHub.
 
@@ -10,7 +10,7 @@ Last updated 2026-10-19. Drawings below are **drafts** unless their notes record
 
 ![Every character in every mood](art/roster.png)
 
-Sheet order: rows are Friendly Farmer, GitHub Goldfish, Data Chip, API Fairy, Unity Unicorn, Python Panther, Astra Wisp, Health Hummy, Finance Finch, Mommy's Mommies, Papermon Pet, File Master, Discord Damsel, Portfolio Puffer, Drum Dog, VSCode Angel, Gone Ghost, Project Parrot, Voicemeeter Bug, Platform Platypus, Log Lynx, Packet Piranha, Forensic Ferret, Role Fairy; columns are idle, blink, happy, curious, worried, sad, sick, alarmed, sleep.
+Sheet order: rows are Friendly Farmer, GitHub Goldfish, Data Chip, API Fairy, Unity Unicorn, Python Panther, Astra Wisp, Health Hummy, Finance Finch, Mommy's Mommies, Papermon Pet, File Master, Discord Damsel, Portfolio Puffer, Drum Dog, VSCode Angel, Gone Ghost, Project Parrot, Voicemeeter Bug, Platform Platypus, Log Lynx, Packet Piranha, Forensic Ferret, Role Fairy, RGBee, Spoonfed Sugarcube; columns are idle, blink, happy, curious, worried, sad, sick, alarmed, sleep.
 
 ## Pet apps
 
@@ -20,7 +20,7 @@ Sheet order: rows are Friendly Farmer, GitHub Goldfish, Data Chip, API Fairy, Un
 | 2 | **GitHub Goldfish** | pet | growing | private repo | Swims through every public word on a GitHub account and flags document-control, blatant, organizational and systemic errors. | <img src="art/frames/goldfish/idle.png" width="48" height="48" alt="goldfish idle"> |
 | 3 | **Data Chip** | pet | hatching | private repo | Reports the health of Data Dealer, Astra’s large and important data project: its site, data, services and open work, so she sees at a glance what needs her. | <img src="art/frames/chip/idle-20261008.png" width="48" height="48" alt="chip idle"> |
 | 4 | **API Fairy** | pet | growing | private repo | Keeps notes about your API keys, never the keys themselves: where each lives and what uses it, which keys have gone stale, and which new keys to get. Lives in the corner of the Windows desktop. | <img src="art/frames/api-fairy/idle.png" width="48" height="48" alt="api-fairy idle"> |
-| 5 | **Unity Unicorn** | pet | hatching | [unity-unicorn](https://github.com/findastra/unity-unicorn) | A local Unity and VRChat desk with avatar plans, 26 dated tools, open-arch audits, concise summaries and evidenced execution history. | <img src="art/frames/unity-unicorn/idle.png" width="48" height="48" alt="unity-unicorn idle"> |
+| 5 | **Unity Unicorn** | pet | hatching | [unity-unicorn](https://github.com/findastra/unity-unicorn) | A local Unity and VRChat desk with avatar plans, dated tools, open-arch audits, concise summaries and evidenced execution history. | <img src="art/frames/unity-unicorn/idle.png" width="48" height="48" alt="unity-unicorn idle"> |
 | 6 | **Python Panther** | pet | hatching | private repo | A Python practice desk with short output exercises, answer checks and saved progress alongside the original lessons. | <img src="art/frames/python-panther/idle.png" width="48" height="48" alt="python-panther idle"> |
 | 7 | **Astra Wisp** | pet | hatching | private repo | Watches the health of AI Astra, both while she runs and while she is being worked on offline, so problems show up before a session. | <img src="art/frames/astra-wisp/idle.png" width="48" height="48" alt="astra-wisp idle"> |
 | 8 | **Health Hummy** | pet | hatching | private repo | Personal health tracker: weight lifting by body group and sets, cardio, and pole plans. Your data stays on your PC and is never committed. | <img src="art/frames/health-hummy/idle.png" width="48" height="48" alt="health-hummy idle"> |
@@ -29,7 +29,7 @@ Sheet order: rows are Friendly Farmer, GitHub Goldfish, Data Chip, API Fairy, Un
 | 11 | **Papermon Pet** | pet | growing | private repo | Runs Papermon, a free science trading card game where every card is a real research article: real science, one card at a time. | <img src="art/frames/paper-girl/idle.png" width="48" height="48" alt="paper-girl idle"> |
 | 12 | **File Master** | pet | growing | private repo | Organizes your files and finds systemic errors. Shows every mass change before making it, with undo. Opens or edits programs only after Test Tortoise tests the change and Gatekeeper Goddess and Astra approve it (planned). | <img src="art/frames/file-master/idle.png" width="48" height="48" alt="file-master idle"> |
 | 13 | **Discord Damsel** | pet | hatching | private repo | Puts Astra's live AI work on her Discord profile: the OpenAI and Anthropic Discord Presence tools show the model in use and every active project, taking turns every 6 seconds. | <img src="art/frames/discord-damsel/idle.png" width="48" height="48" alt="discord-damsel idle"> |
-| 14 | **Portfolio Puffer** | pet | hatching | private repo | Drafts and tracks portfolio updates locally. GitHub and LinkedIn connections are planned; publishing is manual. | <img src="art/frames/portfolio-puffer/idle.png" width="48" height="48" alt="portfolio-puffer idle"> |
+| 14 | **Portfolio Puffer** | pet | hatching | private repo | Drafts and tracks portfolio updates locally. The Weekly Digest (what Astra worked on each week) and the GitHub and LinkedIn connections are planned; publishing is manual. | <img src="art/frames/portfolio-puffer/idle.png" width="48" height="48" alt="portfolio-puffer idle"> |
 | 15 | **Drum Dog** | pet | hatching | private repo | Saves and samples music found online for Ableton Live, and plans releases: the first album, DJ mixes and where each one is hosted. Ableton Live connections are planned. | <img src="art/frames/drum-dog/idle.png" width="48" height="48" alt="drum-dog idle"> |
 | 16 | **VSCode Angel** | pet | hatching | private repo | Records code-review findings and next steps, then exports a Markdown worklist. Editor connections are planned. | <img src="art/frames/vscode-angel/idle.png" width="48" height="48" alt="vscode-angel idle"> |
 | 17 | **Gone Ghost** | pet | hatching | [ghost-protocol](https://github.com/findastra/ghost-protocol) | Watches the public Ghost Protocol website and checks Astra’s own security against its research: a personal cybersecurity checklist and the steps she has completed. | <img src="art/frames/ghost-protocol/idle-20261008.png" width="48" height="48" alt="ghost-protocol idle"> |
@@ -39,7 +39,9 @@ Sheet order: rows are Friendly Farmer, GitHub Goldfish, Data Chip, API Fairy, Un
 | 21 | **Log Lynx** | pet | hatching | private repo | Observability: correlates logs, traces, health and failures. | <img src="art/frames/log-lynx/idle-20261019.png" width="48" height="48" alt="log-lynx idle"> |
 | 22 | **Packet Piranha** | pet | hatching | private repo | Network: packet loss, DNS, latency, routing. | <img src="art/frames/packet-piranha/idle-20261019.png" width="48" height="48" alt="packet-piranha idle"> |
 | 23 | **Forensic Ferret** | pet | hatching | private repo | Incident timelines and log analysis. | <img src="art/frames/forensic-ferret/idle-20261019.png" width="48" height="48" alt="forensic-ferret idle"> |
-| 24 | **Role Fairy** | pet | hatching | private repo | Runs The Fairy Court: every Discord bot Astra uses, each with its own bot panel. Sets up and looks after a bot for each server (Mommy’s Mommies and Press Plai): role pickers, and help bots that answer members’ questions from what Astra posts or authorizes and walk them through their commands; assigns or  | <img src="art/frames/role-fairy/idle-20261112.png" width="48" height="48" alt="role-fairy idle"> |
+| 24 | **Role Fairy** | pet | hatching | private repo | Runs The Fairy Court: every Discord bot Astra uses, each with its own bot panel. Sets up and looks after a bot for each server (Mommy’s Mommies and Press Plai): role pickers, help bots that answer members’ questions from what Astra posts or authorizes and walk them through their commands, and a feedback bot that reads Astra’s chat about Astra’s PetOS, looks what people say up in its docs, asks them questions and gives them prompts for their own AI; assigns or changes members’ roles when asked; and keeps each bot’s commands, permissions, servers and health in one place, only where she has been granted. Discord Damsel keeps Astra’s own presence. | <img src="art/frames/role-fairy/idle-20261112.png" width="48" height="48" alt="role-fairy idle"> |
+| 25 | **RGBee** | pet | hatching | private repo | Sends one scene, theme, music show or Dead by Daylight’s lights to every light in the room: through OpenRGB where it reaches, and through our own drivers where it doesn’t (the Razer headset, mic and mouse pad through Razer’s Chroma library, the Corsair keyboard through iCUE’s SDK, the Govee lights on the home network, Bluetooth or Govee’s cloud, the APC64’s pads). MSI’s board stays with MSI Center. | <img src="art/frames/rgbee/idle-20261114.png" width="48" height="48" alt="rgbee idle"> |
+| 26 | **Spoonfed Sugarcube** | pet | hatching | private repo | Helps choose where to eat by spinning restaurant choices while respecting locked preferences and keeping favorite spots. | <img src="art/frames/spoonfed-sugarcube/idle-20261114.png" width="48" height="48" alt="spoonfed-sugarcube idle"> |
 
 ## Every mood
 
@@ -125,7 +127,7 @@ Sheet order: rows are Friendly Farmer, GitHub Goldfish, Data Chip, API Fairy, Un
 
 ### Papermon Pet
 
-*DRAFT. Papermon Pet, a baby sac-winged bat pup (the Babbling Sac-winged Pup), drawn on 2026-11-14 from his Papermon card art; Paper Patty, the newspaper girl, retired that day (Astra: "Papermon Pet is its name for now"). The art id stays paper-girl until the repo is renamed papermon.*
+*Papermon Pet, a baby sac-winged bat pup (the Babbling Sac-winged Pup), drawn on 2026-11-14 from his Papermon card art; Paper Patty, the newspaper girl, retired that day (Astra: "Papermon Pet is its name for now"). Astra accepted his drawings on 2026-12-03 (her answer 22 to the 2026-12-01 deck). The art id stays paper-girl until the repo and art folders are renamed papermon.*
 
 | idle | blink | happy | curious | worried | sad | sick | alarmed | sleep |
 |:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
@@ -234,6 +236,22 @@ Sheet order: rows are Friendly Farmer, GitHub Goldfish, Data Chip, API Fairy, Un
 | idle | blink | happy | curious | worried | sad | sick | alarmed | sleep |
 |:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
 | <img src="art/frames/role-fairy/idle-20261112.png" width="56" height="56" alt="role-fairy idle"> | <img src="art/frames/role-fairy/blink-20261112.png" width="56" height="56" alt="role-fairy blink"> | <img src="art/frames/role-fairy/happy-20261112.png" width="56" height="56" alt="role-fairy happy"> | <img src="art/frames/role-fairy/curious-20261112.png" width="56" height="56" alt="role-fairy curious"> | <img src="art/frames/role-fairy/worried-20261112.png" width="56" height="56" alt="role-fairy worried"> | <img src="art/frames/role-fairy/sad-20261112.png" width="56" height="56" alt="role-fairy sad"> | <img src="art/frames/role-fairy/sick-20261112.png" width="56" height="56" alt="role-fairy sick"> | <img src="art/frames/role-fairy/alarmed-20261112.png" width="56" height="56" alt="role-fairy alarmed"> | <img src="art/frames/role-fairy/sleep-20261112.png" width="56" height="56" alt="role-fairy sleep"> |
+
+### RGBee
+
+*Card 004. Registered 2026-12-03 with the drawing it has, GPT-6-Astra’s nine faces of 2026-11-14 (Astra’s answer 9 to the 2026-12-01 deck: register RGBee, Fuzzboi Friend and Sugarcube; Mail Snail waits).*
+
+| idle | blink | happy | curious | worried | sad | sick | alarmed | sleep |
+|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
+| <img src="art/frames/rgbee/idle-20261114.png" width="56" height="56" alt="rgbee idle"> | <img src="art/frames/rgbee/blink-20261114.png" width="56" height="56" alt="rgbee blink"> | <img src="art/frames/rgbee/happy-20261114.png" width="56" height="56" alt="rgbee happy"> | <img src="art/frames/rgbee/curious-20261114.png" width="56" height="56" alt="rgbee curious"> | <img src="art/frames/rgbee/worried-20261114.png" width="56" height="56" alt="rgbee worried"> | <img src="art/frames/rgbee/sad-20261114.png" width="56" height="56" alt="rgbee sad"> | <img src="art/frames/rgbee/sick-20261114.png" width="56" height="56" alt="rgbee sick"> | <img src="art/frames/rgbee/alarmed-20261114.png" width="56" height="56" alt="rgbee alarmed"> | <img src="art/frames/rgbee/sleep-20261114.png" width="56" height="56" alt="rgbee sleep"> |
+
+### Spoonfed Sugarcube
+
+*Card 009. Registered 2026-12-03 with the drawing it has, GPT-6-Astra’s nine faces of 2026-11-14 (Astra’s answer 9 to the 2026-12-01 deck: register RGBee, Fuzzboi Friend and Sugarcube; Mail Snail waits).*
+
+| idle | blink | happy | curious | worried | sad | sick | alarmed | sleep |
+|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
+| <img src="art/frames/spoonfed-sugarcube/idle-20261114.png" width="56" height="56" alt="spoonfed-sugarcube idle"> | <img src="art/frames/spoonfed-sugarcube/blink-20261114.png" width="56" height="56" alt="spoonfed-sugarcube blink"> | <img src="art/frames/spoonfed-sugarcube/happy-20261114.png" width="56" height="56" alt="spoonfed-sugarcube happy"> | <img src="art/frames/spoonfed-sugarcube/curious-20261114.png" width="56" height="56" alt="spoonfed-sugarcube curious"> | <img src="art/frames/spoonfed-sugarcube/worried-20261114.png" width="56" height="56" alt="spoonfed-sugarcube worried"> | <img src="art/frames/spoonfed-sugarcube/sad-20261114.png" width="56" height="56" alt="spoonfed-sugarcube sad"> | <img src="art/frames/spoonfed-sugarcube/sick-20261114.png" width="56" height="56" alt="spoonfed-sugarcube sick"> | <img src="art/frames/spoonfed-sugarcube/alarmed-20261114.png" width="56" height="56" alt="spoonfed-sugarcube alarmed"> | <img src="art/frames/spoonfed-sugarcube/sleep-20261114.png" width="56" height="56" alt="spoonfed-sugarcube sleep"> |
 
 ## Candidates (not counted until Astra says yes)
 

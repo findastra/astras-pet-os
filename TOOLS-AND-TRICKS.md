@@ -127,18 +127,19 @@ runs, by pet program number. Generated from `system-map.json` and `pet-programs.
 data, never this table. Private pets (Health Hummy, Finance Finch) and private repos are left out.
 
 <!-- registry:start (generated from system-map.json by scripts/system-map-20261012.mjs; do not edit by hand) -->
-461 rows: 23 native programs, 190 native tools, 34 native tricks, 214 third-party programs. A pet program itself is listed in [PET-PROGRAMS.md](PET-PROGRAMS.md); a third-party program is listed once for each pet program that runs it.
+500 rows: 25 native programs, 213 native tools, 36 native tricks, 226 third-party programs. A pet program itself is listed in [PET-PROGRAMS.md](PET-PROGRAMS.md); a third-party program is listed once for each pet program that runs it.
 
 | # | Pet | Pet program | Kind | Name | Label | State |
 |---|---|---|---|---|---|---|
 | 1 | Friendly Farmer | The Farm | native program | Astra’s PetOS System Map | `the-farm-v1.0-astras-pet-os-system-map-v1.0` | Works today |
 | 1 | Friendly Farmer | The Farm | native program | How to Take Care of Your Farm! | `the-farm-v1.0-beginner-guide-v1.0` | Works today |
 | 1 | Friendly Farmer | The Farm | native program | Startup Star | `the-farm-v1.0-startup-star-v1.0` | Works today |
-| 1 | Friendly Farmer | The Farm | native tool | astras-pet-os-mcp | `the-farm-v1.0-astras-pet-os-mcp-v1.0` | Works today |
+| 1 | Friendly Farmer | The Farm | native tool | astras-pet-os-mcp | `the-farm-v1.0-astras-pet-os-mcp-v1.1` | Works today |
 | 1 | Friendly Farmer | The Farm | native tool | click-check | `the-farm-v1.0-click-check-v1.0` | Works today |
 | 1 | Friendly Farmer | The Farm | native tool | daily-rounds | `the-farm-v1.0-daily-rounds-v1.0` | Works today |
 | 1 | Friendly Farmer | The Farm | native tool | farm-pets | `the-farm-v1.0-farm-pets-v1.0` | Works today |
 | 1 | Friendly Farmer | The Farm | native tool | flash-audit | `the-farm-v1.0-flash-audit-v1.0` | Works today |
+| 1 | Friendly Farmer | The Farm | native tool | flash-audit-walk-tool | `the-farm-v1.0-flash-audit-walk-tool-v1.0` | Works today |
 | 1 | Friendly Farmer | The Farm | native tool | make-it-yours | `the-farm-v1.0-make-it-yours-v1.0` | Works today |
 | 1 | Friendly Farmer | The Farm | native tool | markdown-pets | `the-farm-v1.0-markdown-pets-v1.0` | Works today |
 | 1 | Friendly Farmer | The Farm | native tool | pet-chat-helper | `the-farm-v1.0-pet-chat-helper-v1.0` | Works today |
@@ -147,6 +148,7 @@ data, never this table. Private pets (Health Hummy, Finance Finch) and private r
 | 1 | Friendly Farmer | The Farm | native tool | pet-packs | `the-farm-v1.0-pet-packs-v1.0` | Works today |
 | 1 | Friendly Farmer | The Farm | native tool | pet-privatizer | `the-farm-v1.0-pet-privatizer-v1.0` | Works today |
 | 1 | Friendly Farmer | The Farm | native tool | pet-program-spawner | `the-farm-v1.0-pet-program-spawner-v1.0` | Works today |
+| 1 | Friendly Farmer | The Farm | native tool | pet-teams | `the-farm-v1.0-pet-teams-v1.0` | Works today |
 | 1 | Friendly Farmer | The Farm | native tool | profile-round | `the-farm-v1.0-profile-round-v1.0` | Works today |
 | 1 | Friendly Farmer | The Farm | native tool | retire-check | `the-farm-v1.0-retire-check-v1.0` | Works today |
 | 1 | Friendly Farmer | The Farm | native tool | broken-tools-on-the-farm | `the-farm-v1.0-broken-tools-on-the-farm-v1.0` | Planned |
@@ -162,10 +164,12 @@ data, never this table. Private pets (Health Hummy, Finance Finch) and private r
 | 1 | Friendly Farmer | The Farm | third-party program | GitHub |  | Works today |
 | 1 | Friendly Farmer | The Farm | third-party program | Google Fonts |  | Works today |
 | 1 | Friendly Farmer | The Farm | third-party program | Node.js |  | Works today |
+| 1 | Friendly Farmer | The Farm | third-party program | REA |  | Works today |
 | 1 | Friendly Farmer | The Farm | third-party program | three.js r128 |  | Works today |
 | 1 | Friendly Farmer | The Farm | third-party program | Web browser (WebGL) |  | Works today |
 | 1 | Friendly Farmer | The Farm | third-party program | Canva |  | Missing: needs planning |
 | 1 | Friendly Farmer | The Farm | third-party program | Epic Games Launcher |  | Missing: needs planning |
+| 1 | Friendly Farmer | The Farm | third-party program | MCP for Unity 10.3.0 |  | Planned |
 | 1 | Friendly Farmer | The Farm | third-party program | OBS Studio |  | Missing: needs planning |
 | 1 | Friendly Farmer | The Farm | third-party program | Overwolf |  | Missing: needs planning |
 | 1 | Friendly Farmer | The Farm | third-party program | Steam |  | Missing: needs planning |
@@ -197,6 +201,7 @@ data, never this table. Private pets (Health Hummy, Finance Finch) and private r
 | 2 | GitHub Goldfish | GitHub Aquarium | third-party program | Node.js |  | Works today |
 | 4 | API Fairy | API Fairy Ring | native program | API Fairy app | `api-fairy-ring-v1.0-api-fairy-app-v0.1.0` | Works today |
 | 4 | API Fairy | API Fairy Ring | native tool | desktop-signal | `api-fairy-ring-v1.0-desktop-signal-v1.0` | Works today |
+| 4 | API Fairy | API Fairy Ring | native tool | key-check | `api-fairy-ring-v1.0-key-check-v1.0` | Works today |
 | 4 | API Fairy | API Fairy Ring | native tool | key-notebook | `api-fairy-ring-v1.0-key-notebook-v1.0` | Works today |
 | 4 | API Fairy | API Fairy Ring | native tool | key-requests | `api-fairy-ring-v1.0-key-requests-v1.0` | Works today |
 | 4 | API Fairy | API Fairy Ring | native tool | key-watch | `api-fairy-ring-v1.0-key-watch-v1.0` | Works today |
@@ -331,22 +336,24 @@ data, never this table. Private pets (Health Hummy, Finance Finch) and private r
 | 14 | Portfolio Puffer | Iced Out Iceberg | native program | findastra.github.io |  | Works today |
 | 14 | Portfolio Puffer | Iced Out Iceberg | native program | GitHub profile |  | Works today |
 | 14 | Portfolio Puffer | Iced Out Iceberg | native program | Portfolio Review Desk |  | Works today |
+| 14 | Portfolio Puffer | Iced Out Iceberg | native program | Weekly Digest | `iced-out-iceberg-v1.0-weekly-digest-v1.0` | Works today |
 | 14 | Portfolio Puffer | Iced Out Iceberg | native tool | Astra's Window Star | `iced-out-iceberg-v1.0-astras-star-window-v1.0` | Works today |
 | 14 | Portfolio Puffer | Iced Out Iceberg | native tool | github-stats-refresh | `iced-out-iceberg-v1.0-github-stats-refresh-v1.0` | Works today |
 | 14 | Portfolio Puffer | Iced Out Iceberg | native tool | seo-toolkit | `iced-out-iceberg-v1.0-seo-toolkit-v1.0` | Works today |
 | 14 | Portfolio Puffer | Iced Out Iceberg | native trick | portfolio-pictures-refresh | `iced-out-iceberg-v1.0-portfolio-pictures-refresh-trick-v1.0` | Planned |
 | 14 | Portfolio Puffer | Iced Out Iceberg | native trick | portfolio-update-round | `iced-out-iceberg-v1.0-portfolio-update-round-trick-v1.0` | Planned |
 | 14 | Portfolio Puffer | Iced Out Iceberg | native trick | seo-fix-round | `iced-out-iceberg-v1.0-seo-fix-round-trick-v1.0` | Planned |
+| 14 | Portfolio Puffer | Iced Out Iceberg | native trick | weekly-digest-edition | `iced-out-iceberg-v1.0-weekly-digest-edition-trick-v1.0` | Planned |
 | 14 | Portfolio Puffer | Iced Out Iceberg | third-party program | GitHub |  | Works today |
 | 14 | Portfolio Puffer | Iced Out Iceberg | third-party program | LinkedIn |  | Planned |
 | 15 | Drum Dog | Bass & Biscuits | native tool | apc64-drum-kit-tool | `bass-biscuits-v1.0-apc64-drum-kit-tool-v1.0` | Works today |
 | 15 | Drum Dog | Bass & Biscuits | native tool | learn-apc64-tool | `bass-biscuits-v1.0-learn-apc64-tool-v1.0` | Works today |
-| 15 | Drum Dog | Bass & Biscuits | native tool | use-my-apc64-tool | `bass-biscuits-v1.0-use-my-apc64-tool-v1.0` | Works today |
+| 15 | Drum Dog | Bass & Biscuits | native tool | preview-my-apc64-tool | `bass-biscuits-v1.0-preview-my-apc64-tool-v1.0` | Works today |
+| 15 | Drum Dog | Bass & Biscuits | third-party program | Ableton Live |  | Works today |
 | 15 | Drum Dog | Bass & Biscuits | third-party program | Ableton USB Audio Driver |  | Works today |
 | 15 | Drum Dog | Bass & Biscuits | third-party program | Razer Synapse |  | Works today |
 | 15 | Drum Dog | Bass & Biscuits | third-party program | Voicemeeter |  | Works today |
 | 15 | Drum Dog | Bass & Biscuits | third-party program | Web browser (WebGL) |  | Works today |
-| 15 | Drum Dog | Bass & Biscuits | third-party program | Ableton Live |  | Planned |
 | 15 | Drum Dog | Bass & Biscuits | third-party program | Spotify |  | Idea |
 | 16 | VSCode Angel | Halo List | third-party program | Visual Studio Community 2022 |  | Idea |
 | 17 | Gone Ghost | Am I a Ghost? | native program | Ghost Protocol |  | Works today |
@@ -359,14 +366,31 @@ data, never this table. Private pets (Health Hummy, Finance Finch) and private r
 | 19 | Voicemeeter Bug | Audio Rescue | third-party program | Steam Streaming audio |  | Works today |
 | 19 | Voicemeeter Bug | Audio Rescue | third-party program | Voicemeeter |  | Works today |
 | 20 | Spoonfed Sugarcube | Spoonfed | third-party program | Yelp |  | Planned |
-| 22 | RGBee | Light Hive | native program | light-hive-helper | `light-hive-v1.0-light-hive-helper-v1.0` | Works today |
-| 22 | RGBee | Light Hive | native tool | rainforest-storm-tool | `light-hive-v1.0-rainforest-storm-tool-v1.0` | Works today |
-| 22 | RGBee | Light Hive | native tool | sync-my-lights-tool | `light-hive-v1.0-sync-my-lights-tool-v1.0` | Works today |
-| 22 | RGBee | Light Hive | third-party program | Razer Chroma App |  | Works today |
-| 22 | RGBee | Light Hive | third-party program | Corsair iCUE |  | Planned |
-| 22 | RGBee | Light Hive | third-party program | Logitech G HUB |  | Planned |
-| 22 | RGBee | Light Hive | third-party program | MSI Center |  | Planned |
-| 22 | RGBee | Light Hive | third-party program | Razer Synapse |  | Planned |
+| 22 | RGBee | Light Hive with OpenRGB | native program | light-hive-server | `light-hive-v1.0-light-hive-server-v1.0` | Works today |
+| 22 | RGBee | Light Hive with OpenRGB | native program | light-hive-with-openrgb-server | `light-hive-v1.0-light-hive-with-openrgb-server-v1.0` | Works today |
+| 22 | RGBee | Light Hive with OpenRGB | native tool | apc64-light-player-tool | `light-hive-v1.0-apc64-light-player-tool-v1.0` | Works today |
+| 22 | RGBee | Light Hive with OpenRGB | native tool | dbd-survivor-led-sync | `light-hive-v1.0-dbd-sync-tool-v1.0` | Works today |
+| 22 | RGBee | Light Hive with OpenRGB | native tool | dbd-survivor-led-sync-with-open-rgb | `light-hive-v1.0-dbd-sync-openrgb-tool-v1.0` | Works today |
+| 22 | RGBee | Light Hive with OpenRGB | native tool | guest-sleeper-tool | `light-hive-v1.0-guest-sleeper-tool-v1.0` | Works today |
+| 22 | RGBee | Light Hive with OpenRGB | native tool | openrgb-hookup-tool | `light-hive-v1.0-openrgb-hookup-tool-v1.0` | Works today |
+| 22 | RGBee | Light Hive with OpenRGB | native tool | rainforest-storm-tool | `light-hive-v1.0-rainforest-storm-tool-v1.0` | Works today |
+| 22 | RGBee | Light Hive with OpenRGB | native tool | rgb-experimenter | `light-hive-v1.0-rgb-experimenter-tool-v1.0` | Works today |
+| 22 | RGBee | Light Hive with OpenRGB | native tool | rgbee-color-corrector | `light-hive-v1.0-rgbee-color-corrector-v1.0` | Works today |
+| 22 | RGBee | Light Hive with OpenRGB | native tool | spotify-sync | `light-hive-v1.0-spotify-sync-tool-v1.0` | Works today |
+| 22 | RGBee | Light Hive with OpenRGB | native tool | sync-my-lights-tool | `light-hive-v1.0-sync-my-lights-tool-v1.0` | Works today |
+| 22 | RGBee | Light Hive with OpenRGB | third-party program | Corsair iCUE |  | Works today |
+| 22 | RGBee | Light Hive with OpenRGB | third-party program | OpenRGB |  | Works today |
+| 22 | RGBee | Light Hive with OpenRGB | third-party program | Razer Chroma App |  | Works today |
+| 22 | RGBee | Light Hive with OpenRGB | third-party program | Razer Synapse |  | Works today |
+| 22 | RGBee | Light Hive with OpenRGB | third-party program | Voicemeeter |  | Works today |
+| 22 | RGBee | Light Hive with OpenRGB | third-party program | Logitech G HUB |  | Idea |
+| 22 | RGBee | Light Hive with OpenRGB | third-party program | MSI Center |  | Planned |
+| 23 | Mine Mole | Crypto Burrow | native tool | hash-lab-tool | `crypto-burrow-v1.0-hash-lab-tool-v1.0` | Works today |
+| 23 | Mine Mole | Crypto Burrow | native tool | learn-mining-tool | `crypto-burrow-v1.0-learn-mining-tool-v1.0` | Works today |
+| 23 | Mine Mole | Crypto Burrow | native tool | mining-ledger-tool | `crypto-burrow-v1.0-mining-ledger-tool-v1.0` | Works today |
+| 23 | Mine Mole | Crypto Burrow | native tool | mining-operation-tool | `crypto-burrow-v1.0-mining-operation-tool-v1.0` | Works today |
+| 23 | Mine Mole | Crypto Burrow | native tool | worth-the-power-tool | `crypto-burrow-v1.0-worth-the-power-tool-v1.0` | Works today |
+| 27 | Gif Giraffe | Astra's GIF Maker | native tool | gif-maker-tool | `astras-gif-maker-v1.0-gif-maker-tool-v1.0` | Works today |
 | 27 | Gif Giraffe | Astra's GIF Maker | third-party program | CapCut |  | Idea |
 | 27 | Gif Giraffe | Astra's GIF Maker | third-party program | ShareX |  | Idea |
 | 29 | Rift Rabbit | Wonderland Launchpad | native tool | update-audit | `wonderland-launchpad-v0.1-update-audit-v1.0` | Works today |
@@ -398,7 +422,11 @@ data, never this table. Private pets (Health Hummy, Finance Finch) and private r
 | 29 | Rift Rabbit | Wonderland Launchpad | third-party program | VR Pole Overlay |  | Planned |
 | 30 | Fuzzboi Friend | Fuzzboi Factory | native program | Fuzzbois |  | Works today |
 | 30 | Fuzzboi Friend | Fuzzboi Factory | third-party program | GitHub |  | Works today |
-| 32 | Deck Duck | Deck Pond | third-party program | Elgato Stream Deck |  | Planned |
+| 32 | Deck Duck | Deck Pond | native tool | art-link-tool | `deck-pond-v1.0-art-link-tool-v1.0` | Works today |
+| 32 | Deck Duck | Deck Pond | native tool | use-my-stream-deck-tool | `deck-pond-v1.0-use-my-stream-deck-tool-v1.0` | Works today |
+| 32 | Deck Duck | Deck Pond | third-party program | Elgato Stream Deck |  | Works today |
+| 32 | Deck Duck | Deck Pond | third-party program | GitHub |  | Works today |
+| 32 | Deck Duck | Deck Pond | third-party program | Web browser (WebGL) |  | Works today |
 | 34 | Raspberry Berry | Raspberry Pi Maker | native tool | pi-display-guide-tool | `raspberry-pi-maker-v1.0-pi-display-guide-tool-v1.0` | Works today |
 | 34 | Raspberry Berry | Raspberry Pi Maker | native tool | pi-pin-map-tool | `raspberry-pi-maker-v1.0-pi-pin-map-tool-v1.0` | Works today |
 | 35 | Chat Rat | Chat Stack | native tool | model-folders-tool | `chat-stack-v0.1.0-model-folders-tool-v0.1.0` | Works today |
@@ -411,6 +439,7 @@ data, never this table. Private pets (Health Hummy, Finance Finch) and private r
 | 35 | Chat Rat | Chat Stack | third-party program | Claude app |  | Works today |
 | 35 | Chat Rat | Chat Stack | third-party program | Claude website |  | Works today |
 | 35 | Chat Rat | Chat Stack | third-party program | Codex app |  | Works today |
+| 35 | Chat Rat | Chat Stack | third-party program | Orrery |  | Idea |
 | 36 | Platform Platypus | Mirror Pool | native tool | device-shots | `mirror-pool-v1.0-device-shots-v1.0` | Works today |
 | 36 | Platform Platypus | Mirror Pool | native tool | fit-any-screen | `mirror-pool-v1.0-fit-any-screen-v1.0` | Works today |
 | 36 | Platform Platypus | Mirror Pool | native tool | fit-check | `mirror-pool-v1.0-fit-check-v1.0` | Works today |
@@ -425,6 +454,8 @@ data, never this table. Private pets (Health Hummy, Finance Finch) and private r
 | 40 | Skill Scout | Luna's Log | native tool | public-snapshot | `lunas-log-v0.1-public-snapshot-v0.1` | Works today |
 | 40 | Skill Scout | Luna's Log | native tool | skill-census | `lunas-log-v0.1-skill-census-v0.1` | Works today |
 | 40 | Skill Scout | Luna's Log | native tool | skill-diff | `lunas-log-v0.1-skill-diff-v0.1` | Works today |
+| 40 | Skill Scout | Luna's Log | native tool | skill-files-tool | `lunas-log-v0.1-skill-files-tool-v0.1` | Works today |
+| 40 | Skill Scout | Luna's Log | native tool | skill-install-tool | `lunas-log-v0.1-skill-install-tool-v0.1` | Works today |
 | 40 | Skill Scout | Luna's Log | native tool | skill-lint | `lunas-log-v0.1-skill-lint-v0.1` | Works today |
 | 40 | Skill Scout | Luna's Log | native trick | skill-census | `lunas-log-v0.1-skill-census-trick-v0.1` | Works today |
 | 40 | Skill Scout | Luna's Log | native trick | skill-fix | `lunas-log-v0.1-skill-fix-trick-v0.1` | Works today |
@@ -436,6 +467,7 @@ data, never this table. Private pets (Health Hummy, Finance Finch) and private r
 | 41 | OSC Sealion | OSC Sonar | third-party program | VRCFaceTracking |  | Planned |
 | 42 | Piranesi Nessi | Nessi's Ocean | native program | Piranesi House (world) |  | Works today |
 | 42 | Piranesi Nessi | Nessi's Ocean | third-party program | VRChat |  | Planned |
+| 46 | Gatekeeper Goddess | Iron Gates | third-party program | Yubico Authenticator |  | Works today |
 | 48 | Log Lynx | Log Den | native tool | Crash catcher | `log-den-v1.0-crash-catcher-v1.0` | Works today |
 | 48 | Log Lynx | Log Den | native tool | Farm event log | `log-den-v1.0-farm-event-log-v1.0` | Works today |
 | 48 | Log Lynx | Log Den | native tool | Heartbeat checker | `log-den-v1.0-heartbeat-checker-v1.0` | Works today |
@@ -455,11 +487,17 @@ data, never this table. Private pets (Health Hummy, Finance Finch) and private r
 | 63 | Kernel Koala | Kernel Grove | native tool | Process sweep | `kernel-grove-v1.0-process-sweep-v1.0` | Works today |
 | 63 | Kernel Koala | Kernel Grove | native tool | Service Host explainer | `kernel-grove-v1.0-service-host-explainer-v1.0` | Works today |
 | 63 | Kernel Koala | Kernel Grove | native tool | Startup switch | `kernel-grove-v1.0-startup-switch-v1.0` | Works today |
+| 67 | White Hat Weasel | White Hat Lab | native tool | ghost-in-the-walls-tool | `white-hat-lab-v1.0-ghost-in-the-walls-tool-v1.0` | Works today |
 | 67 | White Hat Weasel | White Hat Lab | native tool | port-check-tool | `white-hat-lab-v1.0-port-check-tool-v1.0` | Works today |
 | 67 | White Hat Weasel | White Hat Lab | native tool | port-watch-tool | `white-hat-lab-v1.0-port-watch-tool-v1.0` | Works today |
+| 67 | White Hat Weasel | White Hat Lab | native tool | TP-Link | `white-hat-lab-v1.0-tp-link-tool-v1.0` | Works today |
+| 67 | White Hat Weasel | White Hat Lab | native trick | reverse-engineer-anything | `white-hat-lab-v1.0-reverse-engineer-anything-trick-v1.0` | Works today |
+| 67 | White Hat Weasel | White Hat Lab | third-party program | REA |  | Works today |
+| 67 | White Hat Weasel | White Hat Lab | third-party program | tplinkrouterc6u |  | Works today |
 | 67 | White Hat Weasel | White Hat Lab | third-party program | Wireshark |  | Works today |
 | 67 | White Hat Weasel | White Hat Lab | third-party program | MacAttack |  | Idea |
 | 67 | White Hat Weasel | White Hat Lab | third-party program | MCP Inspector |  | Planned |
+| 67 | White Hat Weasel | White Hat Lab | third-party program | ShadowBroker |  | Planned |
 | 70 | Forensic Ferret | Evidence Locker | native tool | Case opener | `evidence-locker-v1.0-case-opener-v1.0` | Works today |
 | 70 | Forensic Ferret | Evidence Locker | native tool | Custody log | `evidence-locker-v1.0-custody-log-v1.0` | Works today |
 | 70 | Forensic Ferret | Evidence Locker | native tool | Evidence collector | `evidence-locker-v1.0-evidence-collector-v1.0` | Works today |
@@ -482,6 +520,7 @@ data, never this table. Private pets (Health Hummy, Finance Finch) and private r
 | 72 | Inference Iguana | Benchmark Rock | third-party program | CPU-Z |  | Planned |
 | 72 | Inference Iguana | Benchmark Rock | third-party program | CrystalDiskInfo |  | Planned |
 | 72 | Inference Iguana | Benchmark Rock | third-party program | Discord |  | Planned |
+| 72 | Inference Iguana | Benchmark Rock | third-party program | Discord Canary |  | Planned |
 | 72 | Inference Iguana | Benchmark Rock | third-party program | DoubleHip DoubleChest Tracker |  | Planned |
 | 72 | Inference Iguana | Benchmark Rock | third-party program | Epic Games Launcher |  | Planned |
 | 72 | Inference Iguana | Benchmark Rock | third-party program | ES (Everything’s command line) |  | Planned |

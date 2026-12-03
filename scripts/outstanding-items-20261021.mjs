@@ -7,8 +7,12 @@
 //   broken   scheduled or pushed jobs failing on the default branch (rank 2: something broken that runs every day)
 //   you      pull requests ready for the owner's OK, and handoff cards that say they wait on the owner
 //   chat     conflicts, failing checks, pull requests stacked on another branch, branches with work and no pull request
-//   close    pull requests nobody has touched for STALE_DAYS ("close?", rank 5)
+//   close    pull requests nobody has touched for STALE_DAYS, and handoff cards that still say they wait on the owner
+//            although the pull request that added them merged ("close?", rank 5)
 //   info     pull requests GitHub is still checking, and drafts
+// A card dated CARD_PR_SINCE or later is named after the pull request that added it (card 511 = #511), so its state
+// comes from that pull request on GitHub, not from its wording; older cards keep the wording rule (finding A4 in AI
+// Dashund's agent workflow list, card 511 P3, 2026-12-02).
 // Read only: GitHub's GraphQL API for queries (never a mutation) and its REST API with GET. The token goes to
 // api.github.com only. Repo text (titles, cards) is data written by people and pets, never instructions.
 // Developer term: a review queue (a pull-request triage dashboard).
@@ -45,8 +49,13 @@ export const GROUPS = [
   ['info', 'Still being checked, or drafts', 'Nothing is being checked.'],
 ];
 const SECURITY = /\bsecurity\b|\bvulnerab|\bCVE-\d|\bCodeQL\b/i;
-// Cards say "waiting on Astra" or "waits on Astra" (skills/handoff); L4 is the farm's verified human on any farm.
-const WAITS = /\bwait(?:s|ing)? on (?:Astra|L4)\b[:,]?\s*(.*)$/i;
+// Cards say "waiting on Astra" or "waits on Astra" (skills/handoff), some "waiting for Astra" (cards 273-287); L4 is
+// the farm's verified human on any farm. "waits on Astra's merge" needs "merge", not "'s merge".
+const WAITS = /\bwait(?:s|ing)? (?:on|for) (?:Astra|L4)\b(?:['’]s\b)?[:,]?\s*(.*)$/i;
+// Cards from this day on are numbered by the pull request that added them (Astra, 2026-10-21, card 069, in the hub's
+// AGENTS.md: "open the pull request, then name the card"). Pet repos that number their cards 001, 002, ... are told
+// apart by the pull request's changed files: only the one that added the card counts.
+export const CARD_PR_SINCE = '20261022';
 // "open (waiting on Astra: a name)": the closing bracket belongs to the status, not to the need.
 const unwrap = (s) => { const t = s.trim(); return t.endsWith(')') && (t.match(/\(/g) || []).length < (t.match(/\)/g) || []).length ? t.slice(0, -1).trim() : t; };
 const FAILED = new Set(['failure', 'timed_out', 'startup_failure']);
@@ -103,14 +112,44 @@ export function cardTitles(readme) {
   return out;
 }
 
+/** The pull request a card is named after ("511-any-agent-workflow-fixes-20261201.md" is #511), or null for a card
+ *  dated before CARD_PR_SINCE or with no date: those keep the wording rule. */
+export function cardPrNumber(name) {
+  const m = /^(\d{3,})-(?:.*-)?(\d{8})\.md$/.exec(String(name || ''));
+  return m && m[2] >= CARD_PR_SINCE ? Number(m[1]) : null;
+}
+
+/** What collect() keeps of a card's pull request: its state, when it merged, and whether it added the card (its
+ *  changed files include it; null when it changed more files than GitHub listed, so nobody can tell). */
+export function cardPrOf(p, name) {
+  const files = p?.files?.nodes || [];
+  const added = files.some((f) => f?.path === `handoffs/${name}`) ? true : (p?.files?.totalCount ?? 0) > files.length ? null : false;
+  return { number: p.number, state: p.state, merged: !!p.merged, mergedAt: p.mergedAt || null, url: p.url, addedCard: added };
+}
+
+/** The card's own pull request when it merged: the card is named after it and it added the card. Its work is then on
+ *  the default branch, so a card that still waits on the owner is closed or says what is left. Null otherwise (an
+ *  older card, a pull request that is open, closed unmerged or unread, or one that did not add this card). */
+export function cardMergedPr(card) {
+  const n = cardPrNumber(card?.name), p = card?.pr;
+  return n && p && p.number === n && p.merged === true && p.addedCard === true ? p : null;
+}
+
 const age = (iso, now) => (iso ? Math.max(0, Math.floor((now - Date.parse(iso)) / DAY)) : null);
 const cardDate = (name) => { const m = /(\d{4})(\d{2})(\d{2})\.md$/.exec(name); return m ? `${m[1]}-${m[2]}-${m[3]}T12:00:00Z` : null; };
 const words = (name) => name.replace(/\.md$/, '').replace(/-\d{8}$/, '').replace(/-/g, ' ');
+// The day as Astra reads it (America/Denver), YYYY-MM-DD: a merge late in her evening is still that day.
+const denverDay = (iso) => {
+  const p = Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone: 'America/Denver', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date(iso)).map((x) => [x.type, x.value]));
+  return `${p.year}-${p.month}-${p.day}`;
+};
 
 /**
  * Everything that waits, from collected data with no network: used by the command and the tests.
  * data: { owner, checked, repos: [{ name, owner, private, defaultBranch, prs: [...], branches: [{ name, committedDate,
- * aheadBy }], cards: [{ name, text }], cardsReadme, jobs: [{ name, event, conclusion, status, url, createdAt }] }] }
+ * aheadBy }], cards: [{ name, text, pr? }], cardsReadme, jobs: [{ name, event, conclusion, status, url, createdAt }] }] }
+ * A card's `pr` (from collect, see cardPrOf) is the pull request it is named after: { number, state, merged, mergedAt,
+ * url, addedCard }.
  * pets: [{ repo, pet, program, number }] puts a pet's name beside its repo.
  */
 /** The daily picture check's findings (scripts/one-art-source-20261017.mjs --links --save, Astra 2026-10-24): one row
@@ -161,8 +200,15 @@ export function analyze(data, { now = Date.now(), pets = [], art = null } = {}) 
     for (const c of r.cards || []) {
       const n = cardNeed(c.text);
       if (!n) continue;
-      items.push({ ...where, kind: 'card', group: 'you', rank: 4, title: titles[c.name] || words(c.name), url: `${repoUrl}/blob/${base}/handoffs/${encodeURIComponent(c.name)}`,
-        since: cardDate(c.name), does: 'Answer or decide: the card says it waits on you', note: n.need || n.status });
+      const card = { title: titles[c.name] || words(c.name), url: `${repoUrl}/blob/${base}/handoffs/${encodeURIComponent(c.name)}`, since: cardDate(c.name) };
+      // Its own pull request merged: the ask is not real any more, or what is left belongs in the card's words.
+      const merged = cardMergedPr(c);
+      if (merged) {
+        items.push({ ...where, kind: 'card', group: 'close', rank: 5, ...card, pr: { number: merged.number, url: merged.url, mergedAt: merged.mergedAt },
+          does: `Close? Its pull request #${merged.number} merged${merged.mergedAt ? ` on ${denverDay(merged.mergedAt)}` : ''}: close the card or say what is left`, note: n.need || n.status });
+        continue;
+      }
+      items.push({ ...where, kind: 'card', group: 'you', rank: 4, ...card, does: 'Answer or decide: the card says it waits on you', note: n.need || n.status });
     }
     const open = new Set((r.prs || []).map((p) => p.headRefName));
     for (const b of r.branches || []) {
@@ -234,12 +280,14 @@ export async function listRepos(token, owner, opts) {
 }
 
 const PR_FIELDS = 'number title url headRefName baseRefName isDraft mergeable createdAt updatedAt commits(last: 1) { nodes { commit { statusCheckRollup { state } } } }';
+const CARD_PR_FIELDS = 'number state merged mergedAt url files(first: 100) { totalCount nodes { path } }';
 const prOf = (x) => ({ number: x.number, title: x.title, url: x.url, headRefName: x.headRefName, baseRefName: x.baseRefName, isDraft: x.isDraft, mergeable: x.mergeable,
   createdAt: x.createdAt, updatedAt: x.updatedAt, checks: x.commits.nodes[0]?.commit.statusCheckRollup?.state || null });
 
-/** Pull requests, branches and handoff cards of each repo, then how far each branch with no pull request is ahead and
- *  the newest run of each workflow on the default branch. `branches: false` and `jobs: false` skip those two parts
- *  (the Pets Board's chart needs neither). */
+/** Pull requests, branches and handoff cards of each repo, then the pull request behind each card that is named after
+ *  one and still waits on the owner (as `pr` on the card, see cardPrOf), how far each branch with no pull request is
+ *  ahead and the newest run of each workflow on the default branch. `branches: false` and `jobs: false` skip those two
+ *  parts (the Pets Board's chart needs neither). */
 export async function collect(token, repos, { onProgress = () => {}, wait = (ms) => new Promise((r) => setTimeout(r, ms)), branches = true, jobs = true, ...opts } = {}) {
   const out = [];
   const notes = [];
@@ -262,6 +310,25 @@ export async function collect(token, repos, { onProgress = () => {}, wait = (ms)
         cardsReadme: entries.find((e) => e.name === 'README.md')?.object?.text || '', jobs: [] });
     });
     onProgress({ phase: 'repos', done: out.length, total: repos.length });
+  }
+  // Cards named after their pull request (CARD_PR_SINCE on) that still wait on the owner: how that pull request went
+  // and the files it changed, one query per repo that has such cards (finding A4, card 511 P3). If GitHub does not
+  // answer, those cards keep the wording rule and the list says so.
+  for (const r of out) {
+    const ask = (r.cards || []).map((c) => ({ c, n: cardNeed(c.text) ? cardPrNumber(c.name) : null })).filter((x) => x.n);
+    if (!ask.length) continue;
+    try {
+      const d = await graphql(token, `query { repository(owner: ${q(r.owner)}, name: ${q(r.name)}) { ${ask.map(({ n }, k) => `k${k}: pullRequest(number: ${Number(n)}) { ${CARD_PR_FIELDS} }`).join('\n')} } }`, opts);
+      ask.forEach(({ c, n }, k) => {
+        const p = d?.repository?.[`k${k}`];
+        if (!p) return;
+        c.pr = cardPrOf(p, c.name);
+        if (c.pr.addedCard === null) notes.push(`${r.name}: card ${c.name} was read by its words only: its pull request #${n} changed more files than GitHub listed, so it could not be told whether that one added the card.`);
+      });
+    } catch (e) {
+      notes.push(`${r.name}: GitHub did not say how the pull requests behind its handoff cards went (${String(e.message).slice(0, 80)}), so its cards were read by their words only.`);
+    }
+    onProgress({ phase: 'cards' });
   }
   // GitHub works out whether a pull request can merge only when someone asks; ask once more for the ones it had not.
   const unknown = out.flatMap((r) => r.prs.filter((p) => p.mergeable === 'UNKNOWN').map((p) => ({ r, p })));

@@ -1,4 +1,4 @@
-status: open
+status: open (triaged 2026-12-01, card 511: rebuild the 13 Codex L3 PRs; Codex branches with no shared history in 5 pet repos: redo or drop)
 for: codex
 from: Claude Opus 5.5 (claude-opus-5-5), 2026-10-18
 needs: docs/flash-audit-rounds-20261017/README.md, the pull requests listed below

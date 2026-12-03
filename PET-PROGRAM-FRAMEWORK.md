@@ -82,9 +82,9 @@ and gives you the switches (the paired lights, short lists, buttons, a note box)
 we should try our hardest to put it on the actual page." Where the rule above would make a tool its own website, try
 first to make it work **inside its own tool box** in L1 (`in_pill: true` on its System Map node, with `frame: "wide"`).
 The rounded box takes the whole row and holds the working tool. The box grows to fit the tool, so there is no scroll
-bar inside: the tool page sends its height, as `apps/drum-dog-in-tool-20261102.js` does. The tool's own page stays
-only as an "Open it full screen" button. A box can start closed (`start_closed: true`) when the page holds several.
-Bass & Biscuits is the first: use-my-apc64-tool (starts open), apc64-drum-kit-tool and learn-apc64-tool. A real
+bar inside: the tool page sends its height, as `apps/drum-dog-in-tool-20261102.js` does. The box has no
+button to the tool's own page (Astra, 2026-11-30: "get rid of the open it full screen option"). A box can start closed (`start_closed: true`) when the page holds several.
+Bass & Biscuits is the first: preview-my-apc64-tool (starts open), apc64-drum-kit-tool and learn-apc64-tool. A real
 breakout, its own website with only a summary tool panel, needs Astra's OK.
 
 **No special panels** (Astra, 2026-11-02: "No special panels"). Nothing sits between the header and the four levels:
@@ -114,7 +114,7 @@ blueprint color, blue and white and yellow. Like, make it very classical"; raspb
 paper with its faint drafting grid, white lines and lettering, yellow for links, marks and L3's note. The layout never
 changes with the colours (2026-11-03: "the exact same formatting as we've been"): open panels, thin lines, no filled
 boxes. Pages with their own colours keep them (the Farm's green, Wonderland Launchpad's storm, Bass & Biscuits'
-midnight indigo, Spoonfed's pretty gray, The Threshold's Door Dormouse tail indigo, Halo List's bright sky blue, API Fairy's mint from her hair), and a pet gets colours of its own only when Astra asks, shown to her first (2026-11-03, Flash Audit
+midnight indigo, Spoonfed's pretty gray, The Threshold's Door Dormouse tail indigo, Halo List's bright sky blue, API Fairy's mint from her hair, Deck Pond's dark yellow-gray), and a pet gets colours of its own only when Astra asks, shown to her first (2026-11-03, Flash Audit
 deck, answer 6: A); Data Chip's phone on Data Dealer keeps his neon and LCD greens (item 10). Every group is a **tool panel**: a thin bordered box with its label
 set into the top border, in lowercase-with-hyphens, starting with the pet's name (`unity-unicorn-L1-tool-panel`).
 **The page keeps a quiet frame** (Astra, 2026-10-14, brought back 2026-10-19: "what happened to the 1-inch margin thing,
@@ -262,7 +262,7 @@ but to a developer a module is a file of code (every `.mjs` script in this repo 
    Awake always shows its own drawing, the `blink` mood frame with its two yellow twinkles (Astra, 2026-11-03, Flash
    Audit deck, answer 1: A), in this panel and in the cyberhome; nothing blinks (2026-10-24: "just want to see it
    static"). The Model Pet Program's awake drawing has open eyes; a real pet's keeps its own until Astra OKs new art.
-8. **`<pet>-clicker-training`** (beside the emotions): what clicking the desktop pet does. **One and two clicks are the
+8. **`<pet>-clicker-training`** (under the session notes, beside the R W X panel; Astra, 2026-10-24: "put this section over here"): what clicking the desktop pet does. **One and two clicks are the
    same for every pet; from three clicks on, each can be assigned a tool** (Astra, 2026-10-18, which matches Flash Audit
    A41). One click: show the current reminder in a dialog box, a blurb like BSOD's (that dialog is not built yet). Two
    clicks: open or close the pet program, its page above. Three clicks or more: a tool of the pet program, one per
@@ -297,8 +297,10 @@ but to a developer a module is a file of code (every `.mjs` script in this repo 
       that the page answers itself from what it shows, as Data Chip answered from his dashboard, and a message box.
     - **Who answers:** the AI seated in the pet's harness on this PC, found by the **pet chat helper**: **Claude Code
       first, then Codex** (Astra, 2026-11-03: "I pay for a premium subscription to Claude, so it should be Claude Code
-      answering first and then Codex, most likely, unless dictated otherwise"), then any other AI the helper finds (a
-      local model, another harness). On anyone else's farm the helper finds what they have, and they choose which
+      answering first and then Codex, most likely, unless dictated otherwise"), **then Gemini CLI, then a local model**
+      (Astra, 2026-11-20, all recommended: a local model is any OpenAI-style server on this PC, the home network or a
+      tailnet, and it **answers only**: it reads and changes no files until it passes her tests), then any other AI the
+      helper finds. On anyone else's farm the helper finds what they have, and they choose which
       (2026-11-03: "it needs to auto recognize it or give you an option to choose which model to use"). Then your own
       Claude or ChatGPT in a new tab (the message typed in and copied), or a note to the backlog.
     - **What the seated agent may do: supervised** (ASTRAS_PET_OS 8.3; 2026-11-03: "The agents are supposed to be able
@@ -327,7 +329,12 @@ but to a developer a module is a file of code (every `.mjs` script in this repo 
       - the helper commits each answer's changes on the branch itself (hooks off), and the window offers **Push N
         changes for review**: a push happens only after you say yes in the helper's own Windows box, which a page
         cannot click, and never to main; then the window links to the pull request on GitHub;
-      - every answer is written to its log; Start over begins a new conversation and keeps the branch.
+      - every answer is written to its log; Start over begins a new conversation and keeps the branch;
+      - **the farm notebook** (Astra, 2026-11-20): Markdown in `Astra's PetOS Data\memory`, a farm page and one page per
+        pet. Every seat, whichever AI it is, reads the farm page and its pet's page before it answers, as notes and never
+        instructions, and after each answer the helper itself (not the agent) adds one dated note: what was asked, the
+        start of the answer and the files changed. Astra may edit or delete any of it; a private pet never gets a page;
+        File Master keeps it tidy.
       With no helper, or on the public site, a message for the seat waits in the backlog and the pet says why. The page
       keeps no keys, and the chat's own left light switches it off.
 11. **`<pet>-friends-list-panel`** (Astra, 2026-10-19: "at the bottom of every pet app there is a 'related pets' category"),

@@ -37,7 +37,7 @@ test('the pages on disk are exactly what the spawner writes (run npm run build, 
 test('every page has every panel of the sketch, in its order, and every panel collapses', () => {
   for (const d of pages) {
     const html = files[pagePath(d.repo)];
-    const labels = PANELS.map((m) => (['cyberhome-panel', 'system-map-panel', 'intelligence-levels-panel', 'L1-control-panel', 'L2-control-panel', 'L3-control-panel', 'L4-control-panel', 'rwx-panel', 'session-notes-panel', 'emotions-panel', 'clicker-training-panel', 'friends-list-panel', 'unified-footer-panel', 'chat-panel'].includes(m)
+    const labels = PANELS.map((m) => (['cyberhome-panel', 'system-map-panel', 'intelligence-levels-panel', 'L1-control-panel', 'L2-control-panel', 'L3-control-panel', 'L4-control-panel', 'rwx-panel', 'session-notes-panel', 'clicker-training-panel', 'emotions-panel', 'friends-list-panel', 'unified-footer-panel', 'chat-panel'].includes(m)
       ? `${d.petSlug}-${m}` : ['quick-summary-panel', 'editorial-status-panel'].includes(m) ? `${d.homeSlug}-${m}` : m));
     let at = -1;
     for (const label of labels) {
@@ -94,7 +94,8 @@ test('clicker training: one and two clicks are the same for every pet, tools fro
     const pill = (name) => new RegExp(`<li class="pill"><span class="lights">.*?data-item="click:${d.petSlug}:[^"]+" data-name="${name}".*?class="item-name"[^>]*>${name}</(?:a|span)>.*?<span class="item-desc">([^<]*)</span>`);
     assert.match(box, pill('one click'), `${d.repo}: one click`);
     assert.match(box.match(pill('one click'))[1], /^Show the current reminder in a dialog box/);
-    assert.equal(box.match(pill('two clicks'))[1], esc(`Open or close ${d.home}, this page.`), `${d.repo}: two clicks`);
+    // The same two clicks for every pet; a pet with no desktop pet yet says they wait for one (Flash Audit round 67, A41).
+    assert.equal(box.match(pill('two clicks'))[1], esc(d.onDesktop === false ? `Open or close ${d.home}, this page, once ${d.pet} is on the desktop (not yet: no desktop pet).` : `Open or close ${d.home}, this page.`), `${d.repo}: two clicks`);
     const three = d.clicks['3'];
     if (three) assert.equal(box.match(pill('three clicks'))[1], esc(three.what || three.tool), `${d.repo}: three clicks run ${three.tool}`);
     else assert.match(box.match(pill('three clicks'))[1], /^A tool you assign/, `${d.repo}: three clicks`);
@@ -114,7 +115,8 @@ test('one click always points to the pet program page: every pet\'s link is its 
     const html = files[pagePath(r.repo)];
     const today = r.interface_live_url || r.app_url;
     // No button since 2026-10-21 (Astra put an X over "Open today's app"): the Pet ID links it, or says it is private.
-    if (today) assert.match(html, /<dt>App<\/dt><dd>(<a href="[^"]+">the app it had before<\/a>|its app \(private: [^)]+\))<\/dd>/, `${r.repo}: the Pet ID links the app it had`);
+    // A pet whose program lives in the hub has this page as its live address: "this page" (White Hat Lab, 2026-11-27).
+    if (today) assert.match(html, /<dt>App<\/dt><dd>(<a href="[^"]+">the app it had before<\/a>|its app \(private: [^)]+\)|this page: its program lives in the hub)<\/dd>/, `${r.repo}: the Pet ID links the app it had`);
     assert.ok(!html.includes(`href="${r.repo}-20261018.html">the app it had before`), `${r.repo}: the link never opens the page itself`);
   }
 });
@@ -236,7 +238,9 @@ test('a native ON/OFF light says it only keeps the choice in this browser; a pro
   assert.match(farm, /data-item="third-party:github"[^>]*title="A website: press to open it in a new tab"/, 'a website');
   const drums = files[pagePath('drum-dog')];
   // Since 2026-11-13: which devices are USB is Drum Dog's to say (its parts file); the page learns it from the watch.
-  assert.match(drums, /data-item="device:akai-apc64"[^>]*title="ON\/OFF: green while SteamVR has it on, or while it is plugged in"/, 'a device light');
+  // SteamVR is named only on the System Map's VR devices (Flash Audit round 67, A48).
+  assert.match(drums, /data-item="device:akai-apc64"[^>]*title="ON\/OFF: green while it is plugged in"/, 'a device light');
+  assert.match(files[pagePath('rift-rabbit')], /data-item="device:quest-pro"[^>]*title="ON\/OFF: green while SteamVR has it on"/, 'a VR device light');
   assert.doesNotMatch(drums, /data-usb=/, 'no USB list kept in the hub');
   assert.match(drums || '', /data-item="third-party:web-browser"[^>]*data-watch="window"/, 'the web browser opens');
   const js = readFileSync(`${root}/${DIR}/${ASSETS.js}`, 'utf8');
@@ -378,7 +382,7 @@ test('every program, tool and trick is a pill: its two lights on the oval, and a
       assert.match(p, /<span class="item-desc( empty)?">/, `${d.repo}: one line on what it does, on the pill`);
       assert.match(p, /<div class="pill-body">/, `${d.repo}: something to open`);
       // only an item with a live picture starts open, so the page shows it (Astra's Star Window, 2026-10-19), or one that
-      // works inside its own tool box (Astra, 2026-11-02, use-my-apc64-tool: "that board needs to be within a tool")
+      // works inside its own tool box (Astra, 2026-11-02, preview-my-apc64-tool: "that board needs to be within a tool")
       // A tool in its own tool box may start closed (start_closed) so a page with several stays short (2026-11-02).
       const open = p.includes('<details class="pill-more" open>');
       if (p.includes('class="pill-picture"')) assert.ok(open, `${d.repo}: a live picture starts open`);
@@ -395,10 +399,18 @@ test('every program, tool and trick is a pill: its two lights on the oval, and a
   assert.ok(!puffer.includes('astras-star-window-tool-panel'), "no panel of its own");
   assert.match(puffer.slice(at), /^<div class="pill-tool" id="astras-star-window"><iframe class="tool-frame" src="https:\/\/findastra\.github\.io\/astras-star-window\/\?embed"/);
   assert.ok(puffer.slice(puffer.indexOf(">portfolio-puffer-L1-control-panel<"), levelsEnd).includes('<span class="item-name">Astra&#39;s Window Star</span>'), "the tool is still listed in L1");
-  assert.match(puffer, /<a class="button" href="https:\/\/findastra\.github\.io\/astras-star-window\/" target="_blank" rel="noopener">Open it full screen<\/a>/, 'its own page opens full screen');
+  // Astra, 2026-11-30: "get rid of the open it full screen option": a tool that works in its own tool box has no
+  // button to its own page, on any pet program page.
+  assert.ok(!puffer.includes('href="https://findastra.github.io/astras-star-window/"'), 'no button to the star\'s own page');
+  for (const d of pages) assert.ok(!files[pagePath(d.repo)].includes('Open it full screen'), `${d.repo}: no Open it full screen button`);
   const damsel = pages.find((d) => d.repo === 'discord-tower');
   const html = files[pagePath(damsel.repo)];
-  for (const name of ['Sticker Manager', 'CLI Proxy API manager']) assert.match(html, new RegExp(`<span class="item-name">${name}</span>[\\s\\S]*?<a class="button" href="https://github\\.com/findastra/discord-tower/tree/main/tools/[a-z-]+">Open it</a>`), `${name}: its pill links its folder`);
+  // Open it opens the real program, never its GitHub folder (Astra, 2026-11-30: "these Open It should open the actual
+  // app, not the GitHub repo").
+  assert.match(html, /<span class="item-name">Sticker Manager<\/span>[\s\S]*?<button type="button" class="button" data-open-program="discord"/, 'Sticker Manager: Open it opens Discord');
+  assert.match(html, /<span class="item-name">CLI Proxy API manager<\/span>[\s\S]*?<button type="button" class="button" data-open-local="cli-proxy-api-manager"/, 'CLI Proxy API manager: Open it opens its control page');
+  for (const key of ['openai', 'anthropic', 'ableton', 'anthropic-ipo', 'openai-ipo']) assert.match(html, new RegExp(`<a class="button" href="#discord-damsel-presence-control" data-presence-open="${key}">Open it</a>`), `${key}: Open it starts it through Damsel's presence controls`);
+  assert.ok(!/github\.com[^"]*">Open it</.test(html), 'no Open it on her page goes to GitHub');
 });
 
 test('every local picture, stylesheet and script a page uses is in the hub', () => {

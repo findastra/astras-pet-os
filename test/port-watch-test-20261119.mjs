@@ -8,7 +8,7 @@ import { mkdtempSync, mkdirSync, readFileSync, existsSync, writeFileSync } from 
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { classify, reach, where, privacy, build, ask, menu, mood, close, once, quit, watching, lockPid, LEFTOVER_MS, PAGE_DATA, SCHEMA, SERVER, LOCK } from '../scripts/white-hat-lab-server-20261120.mjs';
+import { classify, reach, where, privacy, build, ask, menu, mood, close, once, quit, watching, lockPid, serversFrom, LEFTOVER_MS, PAGE_DATA, SCHEMA, SERVER, LOCK } from '../scripts/white-hat-lab-server-20261120.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const HOME = 'C:\\Users\\example';
@@ -16,7 +16,7 @@ const now = Date.parse('2026-11-19T20:00:00Z');
 const old = new Date(now - LEFTOVER_MS - 60000).toISOString(), fresh = new Date(now - 60000).toISOString();
 const raw = () => ({
   listen: [
-    { LocalAddress: '127.0.0.1', LocalPort: 8813, OwningProcess: 11 },
+    { LocalAddress: '0.0.0.0', LocalPort: 8813, OwningProcess: 11 },
     { LocalAddress: '127.0.0.1', LocalPort: 8886, OwningProcess: 12 },
     { LocalAddress: '127.0.0.1', LocalPort: 38761, OwningProcess: 13 },
     { LocalAddress: '0.0.0.0', LocalPort: 57621, OwningProcess: 14 },
@@ -42,6 +42,26 @@ test('each port gets a kind and a label Astra knows', () => {
   assert.deepEqual(classify('node.exe', 'ai-discord-presence\\openai-discord-presence\\src\\server.js').label, 'OpenAI Discord Presence');
   assert.equal(classify('svchost.exe', '').kind, 'windows');
   assert.equal(classify('Spotify.exe', 'Spotify.exe').label, 'Spotify');
+});
+
+test('our own servers are known by the name written once in pets.json, wherever they run from (A72)', () => {
+  const pets = { pets: [{ repo: 'y', pet: 'Y' }], pipeline: [{ repo: 'rift-rabbit', pet: 'Rift Rabbit', server: 'wonderland-launchpad-server-20261121.exe' }, { repo: 'b', pet: 'B', server: 'bin/b-server-20261120.exe' }] };
+  assert.deepEqual(serversFrom(pets, [{ repo: 'rift-rabbit', program: 'Wonderland Launchpad' }]), [
+    ['wonderland-launchpad-server-20261121.exe', "Wonderland Launchpad's server", 'Rift Rabbit'],
+    ['b-server-20261120.exe', "b's server", 'B'],
+  ]);
+  assert.deepEqual(serversFrom({}), []);
+  // This hub's pets.json: every named server is one of ours, so the Weasel may close it, even from a folder no marker names.
+  const hub = JSON.parse(readFileSync(join(root, 'pets.json'), 'utf8'));
+  const named = [...hub.pets, ...hub.pipeline].filter((p) => p.server);
+  assert.ok(named.some((p) => p.repo === 'rift-rabbit'));
+  for (const p of named) {
+    const file = p.server.split('/').pop();
+    const c = classify(file, `D:\\elsewhere\\${file} --startup`);
+    assert.equal(c.kind, 'petos', file);
+    assert.match(c.label, /'s server$/, file);
+    assert.equal(c.pet, p.pet, file);
+  }
   assert.match(classify('mystery.exe', '').label, /not in the Weasel’s list yet/);
 });
 
@@ -68,7 +88,10 @@ test('the port list: connections now, peers kept, left-over previews', () => {
   const state = {};
   const { ports, peers } = build(raw(), state, now, HOME);
   const by = Object.fromEntries(ports.map((p) => [p.port, p]));
-  assert.equal(by[8813].leftover, true, 'a preview open more than two hours looks left over');
+  assert.equal(by[8813].leftover, true, 'a preview open more than two hours, reachable from the network, looks left over');
+  // Astra, 2026-11-27 (deck answer 8): one only this PC can reach is Kernel Grove's leftover-watch's, not the Weasel's.
+  const local = raw(); local.listen[0].LocalAddress = '127.0.0.1';
+  assert.equal(build(local, {}, now, HOME).ports.find((p) => p.port === 8813).leftover, false, 'an old preview only this PC can reach is not the Weasel\'s to raise');
   assert.equal(by[8886].leftover, false, 'a fresh preview does not');
   assert.equal(by[38761].leftover, false, 'our own helpers are never called left over');
   assert.equal(by[57621].reach, 'network');
@@ -108,7 +131,7 @@ test('the menu only offers our own servers, in words Startup Star accepts', () =
   assert.match(m.items[0].text, /1 port look/);
   assert.ok(!m.items.some((i) => i.args && i.args[0] === '--quit'), 'stopped, the star offers Start instead');
   const on = menu(ports, ask(ports, {}, now), true);
-  assert.deepEqual(on.items[on.items.length - 1], { text: 'Quit the port watch', args: ['--quit'] });
+  assert.deepEqual(on.items[on.items.length - 1], { text: "Quit White Hat Lab's server", args: ['--quit'] });
 });
 
 test('its own Quit stops only the copy that runs this server, then clears the lock', () => {

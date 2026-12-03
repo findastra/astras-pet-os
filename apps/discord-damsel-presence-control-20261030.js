@@ -22,6 +22,7 @@
     if (!s.running) return 'App stopped. Start and open to run it.';
     if (s.mode === 'off') return 'App running; sharing is off.';
     if (s.published && s.connected) return 'Card published to Discord. Discord chooses which activity appears on your profile.';
+    if (s.eligible && s.coordinated) return 'Sharing enabled; waiting for this app’s next display turn.';
     if (s.connected) return 'App running and connected to Discord; no card published yet.';
     return 'App running; no card published. Automatic waits for activity. Open controls for details.';
   }
@@ -33,7 +34,7 @@
       card.querySelector('[data-presence-stop]').disabled = !data || !!busy[key] || !s || !s.running || s.mode === 'off' || !!s.blocked;
     });
     Array.prototype.forEach.call(lights, function (button) {
-      var key = button.dataset.item === 'program:openai-discord-presence' ? 'openai' : 'anthropic';
+      var key = keys.find(function (candidate) { return button.dataset.item === 'program:' + services[candidate]; });
       var s = statuses[key], on = !!(s && s.mode !== 'off' && s.published && s.connected);
       button.classList.toggle('is-off', !on);
       button.setAttribute('aria-pressed', on ? 'true' : 'false');
@@ -97,8 +98,50 @@
       note.textContent = 'Use Start and open or Stop sharing above. These lights show live publishing, and do not save an ON setting.';
     });
   });
+  // A tool's Open it starts the real app (Astra, 2026-11-30: "these Open It should open the actual app, not the GitHub
+  // repo"). A presence or IPO countdown pill does Start and open; until the controls answer, its link goes to the box
+  // above, which says why. Claude Opus 5.5, 2026-11-30.
+  var local = {};
+  Array.prototype.forEach.call(document.querySelectorAll('a[data-presence-open]'), function (a) {
+    a.addEventListener('click', function (e) {
+      var key = a.dataset.presenceOpen;
+      var section = box.closest('details');
+      if (section) section.open = true;
+      if (!data || keys.indexOf(key) < 0) return;
+      e.preventDefault();
+      // Already running: only its page opens. A start would restart it and set it to Automatic.
+      var s = statuses[key];
+      if (s && s.running && controls[key]) { window.open(controls[key], '_blank', 'noopener'); note.textContent = 'Opened its controls in a new tab.'; return; }
+      change(key, true);
+    });
+  });
+  // A local:<name> Open it: its control page from this PC's own list, if something answers there.
+  Array.prototype.forEach.call(document.querySelectorAll('button[data-open-local]'), function (b) {
+    var say = null;
+    b.addEventListener('click', function () {
+      if (!say) {
+        say = document.createElement('p');
+        say.className = 'small';
+        say.setAttribute('aria-live', 'polite');
+        b.parentNode.insertAdjacentElement('afterend', say);
+      }
+      var url = local[b.dataset.openLocal], name = b.dataset.name;
+      if (!url) { say.textContent = name + ' has no address on this PC. Open this page on your PC, from Startup Star.'; return; }
+      var tab = window.open('about:blank', '_blank');
+      if (tab) tab.opener = null;
+      say.textContent = 'Looking for ' + name + '…';
+      fetch(url, { mode: 'no-cors', cache: 'no-store', signal: AbortSignal.timeout(3000) }).then(function () {
+        if (tab) tab.location.replace(url); else window.open(url, '_blank', 'noopener');
+        say.textContent = name + ' opened in a new tab.';
+      }, function () {
+        if (tab) tab.close();
+        say.textContent = name + ' is not running. Start it with ' + (b.dataset.openLocal === 'cli-proxy-api-manager'
+          ? 'tools\\cli-proxy-api\\cli-proxy-api-20261018.cmd in your discord-tower folder' : 'its own start file') + ', then press Open it again.';
+      });
+    });
+  });
   paint();
-  if (location.protocol !== 'file:') {
+  if (location.protocol !== 'file:' && !(location.protocol === 'http:' && location.hostname === '127.0.0.1')) {
     note.textContent = 'Open the installed Discord Damsel desktop pet for Start and open and the local control links.';
     return;
   }
@@ -113,6 +156,10 @@
       var link = box.querySelector('[data-presence-controls="' + key + '"]');
       link.href = controls[key];
       link.removeAttribute('aria-disabled');
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('button[data-open-local]'), function (b) {
+      var url = loopback(known[b.dataset.openLocal]);
+      if (url) local[b.dataset.openLocal] = url;
     });
     presence = loopback(known['discord-damsel-presence-control']);
     if (presence) connect(); else lost(missing);
