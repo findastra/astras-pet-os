@@ -4332,7 +4332,7 @@
       "state": "now",
       "layer": 6,
       "category": "Made by Astra",
-      "job": "The website that generates the Fuzzboi art: a six-digit hex code picks the look (findastra.github.io/fuzzbois). Fuzzboi Friend watches over it.",
+      "job": "The website that generates the Fuzzboi art: a six-digit hex code picks the look (findastra.github.io/fuzzboi-factory, repo findastra/fuzzboi-factory, renamed from fuzzbois). Fuzzboi Friend watches over it.",
       "does": "The website that draws a Fuzzboi from a six-digit hex code."
     },
     {
@@ -12184,7 +12184,7 @@
     "paper-girl-site": "paper-girl",
     "gif-maker": "astras-gif-maker",
     "spoonfed-app": "spoonfed",
-    "fuzzbois-site": "fuzzbois",
+    "fuzzbois-site": "fuzzboi-factory",
     "fuzz-factory": "fuzzboi-friend",
     "dubstep-gunsmith": "astras-pet-os",
     "unity-stable": "unity-unicorn",

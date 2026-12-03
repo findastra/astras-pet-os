@@ -5016,17 +5016,17 @@
     {
       "name": "Piranesi House",
       "repo": "piranesi-house",
-      "why": "Local VRChat world project, not published."
+      "why": "Public on GitHub (findastra/piranesi-house): Astra’s Piranesi-inspired VRChat world (Unity 2022.3, VRChat SDK3, UdonSharp). The seed pet Piranesi Nessi (Nessi’s Ocean, #42) is to manage it."
     },
     {
       "name": "Image Bridge",
       "repo": "image-bridge",
-      "why": "Local tool for the presence card art, not published."
+      "why": "Not a repo of its own: the image bridge is the image-bridge/ folder of the public findastra/ai-discord-presence. It draws the presence card art, and the hub’s paid pet sheets go through it."
     },
     {
       "name": "Fuzzbois",
-      "repo": "fuzzbois",
-      "why": "Local art project, not published."
+      "repo": "fuzzboi-factory",
+      "why": "Public on GitHub as findastra/fuzzboi-factory (renamed from fuzzbois): Astra’s hand-drawn Fuzzbois and the Fuzzboi Forge, live at findastra.github.io/fuzzboi-factory. Fuzzboi Friend watches over it."
     }
   ],
   "retired_pets": [

@@ -258,9 +258,9 @@ Sheet order: rows are Friendly Farmer, GitHub Goldfish, Data Chip, API Fairy, Un
 Public repos or local projects that might be pets. The Goldfish flags none of these, because none has a `pet.json` or the `pet-app` topic yet.
 
 - **Astra's Infinite Pole** (`astras-infinite-pole`): Public Unity world source; maybe the Unity Unicorn's home.
-- **Piranesi House** (`piranesi-house`): Local VRChat world project, not published.
-- **Image Bridge** (`image-bridge`): Local tool for the presence card art, not published.
-- **Fuzzbois** (`fuzzbois`): Local art project, not published.
+- **Piranesi House** (`piranesi-house`): Public on GitHub (findastra/piranesi-house): Astra’s Piranesi-inspired VRChat world (Unity 2022.3, VRChat SDK3, UdonSharp). The seed pet Piranesi Nessi (Nessi’s Ocean, #42) is to manage it.
+- **Image Bridge** (`image-bridge`): Not a repo of its own: the image bridge is the image-bridge/ folder of the public findastra/ai-discord-presence. It draws the presence card art, and the hub’s paid pet sheets go through it.
+- **Fuzzbois** (`fuzzboi-factory`): Public on GitHub as findastra/fuzzboi-factory (renamed from fuzzbois): Astra’s hand-drawn Fuzzbois and the Fuzzboi Forge, live at findastra.github.io/fuzzboi-factory. Fuzzboi Friend watches over it.
 
 ## How a new pet joins
 
