@@ -14,6 +14,10 @@ ring.
 
 **[Open the System Map (3D PFD)](https://findastra.github.io/astras-pet-os/system-map-20261012.html)**: opens in any browser, including iPad and iPhone. On a phone or tablet it lies flat: drag to move, pinch to zoom.
 
+[![Astra's PetOS Gear Diagram: a gold money-engine gear in the center turns GitHub, Finance Finch, the Desktop PC and Claude, and each of those turns the Pets that depend on it in the System Map](docs/images/astras-pet-os-gear-diagram-20261204.png)](https://findastra.github.io/astras-pet-os/gear-diagram-20261204.html)
+
+**[Open Astra's PetOS Gear Diagram](https://findastra.github.io/astras-pet-os/gear-diagram-20261204.html)**: why the farm turns, as one animated gear train. One money engine (Data Chip, Papermon Pet, Stock Fox and Mine Mole) pays for what everything runs on (GitHub, the Desktop PC, Claude) and turns Finance Finch, and the Pets turn from there. Every link comes from the System Map: tap a gear to see it. Opens in any browser, including iPad and iPhone. A summary, not every Pet: the System Map has them all.
+
 **[Pets Board](https://github.com/findastra/astras-pet-os/blob/board/BOARD.md)**: every pet in one chart, rebuilt from GitHub every 30 minutes: mood, what it needs from you, its pull requests, who is working on it, its last change and whether its site is up.
 
 **Pet (Intelligent App)**
