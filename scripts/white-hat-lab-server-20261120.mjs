@@ -81,7 +81,7 @@ const PETOS = [
   ['light-hive-helper', 'Light Hive helper (light-hive-server before 2026-11-20)', 'RGBee'],
   ['rift-rabbit', 'Rift Rabbit launcher', 'Rift Rabbit'],
   ['benchmark-rock', 'Benchmark Rock GPU watch', 'Inference Iguana'],
-  ['papermon-server', 'Papermon server', 'Paper Girl'],
+  ['papermon-server', 'Papermon server', 'Papermon Pet'],
   ['chat-rat', 'Chat Rat', 'Chat Rat'],
 ];
 // Our own servers by the file name written once as `server` in pets.json (Flash Audit A72, 2026-11-21): a renamed
