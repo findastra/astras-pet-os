@@ -80,19 +80,39 @@ them again. Reviewer: unassigned (Astra reviews merges).
   ai-doghouse#17 (67 findings: 10 fixed, 12 in progress, 15 waiting on Astra, 1 to verify, 29 open). A second deck of
   18 new questions went to Astra (2026-12-02).
 
+### 2026-12-03: Astra answered both decks "all recommended"; most answers carried out the same day
+
+- Answers recorded in the triage record (ai-doghouse#18 and #19). The list is ai-doghouse#20: 68 findings, 21 fixed,
+  16 in progress, 7 waiting on Astra; `--check` 4 of 15 pass; open PRs over 30 days old 4 of 30.
+- Disk: both holding batches emptied for good (129 worktrees removed with git first): C: from 93 to 200.6 GB free
+  (21.6%). 125 merged hub branches deleted with an undo log. Group B saved to rescue/ branches and moved; the four
+  "-restored" twins moved with their pointers set aside; 7 of 9 folders without git swapped for clones; row 127 moved.
+- Settings: "test" is a required check on main; merged branches delete themselves in all 125 repos; Pages on for the
+  GIF maker.
+- Privacy: pocket-message-board#7 and unity-unicorn#1 closed, branches deleted, Support request drafted for Astra; the
+  wider search found her legal name in more files (finding K5): the-astral-plane#25 merged, hub #540 and
+  unity-unicorn#53 wait for her OK. The v0.4.0-beta release is ready and waits for #540, so the name never reaches a
+  release asset.
+- Merged in the hub from her answers: #508, #538, #539, #541, #542, #543, #544, #545, #546, #547, #549, #550, #551,
+  #553, #548 (WORKFLOW.md, P4); #519 (the pet-app topic, from the first chat). Held for a sitting with Astra, since
+  they need Startup Star rebuilt: #554 (the Farmer's role becomes "orchestrator") and Fuzzboi Friend's registration.
+- Waiting for her merge OK (code, her answer F1): hub #540, #552, unity-unicorn#53, kernel-grove#13 and the three
+  Cung List rebuilds (data-dealer#21, mommys-mommies#16, the-astral-plane#26).
+
 ## Next (for whichever chat picks this up)
 
 1. Read the list's page (Plan tab) and the triage record; don't redo anything marked done there.
-2. When Astra answers the decks (2026-12-01's, then 2026-12-02's): record each answer, then act (the privacy PRs
-   first, K1).
-3. P2: group B row by row, after her OK per row (push rescue/ branches first). Rows 127, 506 and 670 can go in a later
-   run. Emptying the holding folder and the Recycle Bin is Astra's own step (D13); after it, plan row 941 prunes the
-   quarantined worktrees' records.
-4. P3, then P4, then P5 in the list's order. Still open in P3: E2 (Live Sync's warning), E3 (device lease), E4 (weekly
-   checks), K3, G2, and E6's two remaining false alarms. With Astra there: E1 (the star records the process IDs it
-   starts; needs a rebuild of Startup Star) and Kernel Grove's rebuild for E6. P5 changes the assistants' own rules:
-   claim AGENTS.md, CLAUDE.md, skills/* and the lunas-log global rules on this card before editing them; it also takes
-   the skills rows #402 and #405 wanted (commits b16be955, c8c5a73b, e952a768), lunas-log#33 and hub #256.
+2. When Astra OKs the waiting PRs, merge them; after #540, the release helper's work (scratchpad notes) publishes
+   v0.4.0-beta after one scratch install.
+3. The third deck (2026-12-03): the board's place and who may comment, labels, rule files as "security", the map
+   naming Wisp's account, a sitting for Startup Star (E1, #554, Fuzzboi, Kernel Grove's rebuild, Discord Tower's
+   restart), D14, the two kept folders, row 919's code, piranesi-house's zips, emptying the new holding batches.
+4. P4: once she answers, create the issues after a privacy pass, then set moved cards to "done (moved to #N)" and point
+   outstanding-items and the PetOS connector at the board (A5).
+5. P3 still open: E2 (Live Sync's warning), E3 (device lease), E4 (weekly checks), G2 (meters). P5 last: claim
+   AGENTS.md, CLAUDE.md, skills/* and the lunas-log global rules on this card before editing them; it also takes the
+   skills rows #402 and #405 wanted (commits b16be955, c8c5a73b, e952a768), lunas-log#33, hub #256 and the
+   dev-mindset row for card 047.
 
 ## Done when
 
