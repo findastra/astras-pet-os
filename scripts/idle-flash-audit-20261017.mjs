@@ -6,7 +6,9 @@
 // it lacks, and writes an evidence ledger. Never executes repository code, never writes to a repo.
 // A59 (each pet linked to its one pet program, 2026-10-18) is checked by pet-program-link-20261018.mjs; the list-wide
 // part goes on the Farmer's round card (#1). A row's `dot` marks a finding that is its matrix row's sentence of the
-// other dot; every other row takes its dot from the matrix (flash-matrix-20261018.mjs).
+// other dot; every other row takes its dot from the matrix (flash-matrix-20261018.mjs). The website route, paired lights
+// and link rows also take what click-check's newest report found by clicking each pet program page (Astra, 2026-12-03,
+// card 057; flash-click-check-20261203.mjs): it reads that report and never runs a browser itself.
 import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
@@ -17,6 +19,7 @@ import { GREY, BLUE } from './flash-matrix-20261018.mjs';
 import { PREFLIGHT_LEFT_OUT } from './flash-audit-checks-20261108.mjs';
 import { iconPets, iconSource, staleIcon, MANIFEST as ICON_RECORD } from './make-icons-20261012.mjs';
 import { slug } from './pet-program-pages-20261018.mjs';
+import { newestReport, clickCheckRows } from './flash-click-check-20261203.mjs';
 
 // Goldfish's local preflight (github-goldfish/scripts/flash-audit-local-20261015.mjs) adds the
 // framework checks. Without it those checks are reported Not verified.
@@ -139,6 +142,11 @@ function checkGithubLink(u) {
 
 const pagesUrl = (repo) => `https://findastra.github.io/${repo}/`;
 const ledger = [];
+// What click-check found by clicking each pet program page, for the website route, the paired lights and the pet's
+// links (Astra, 2026-12-03, card 057): its newest report from the last week, or none (flash-click-check-20261203.mjs).
+const clicked = newestReport();
+console.error(clicked ? `click-check: its report of ${clicked.date} adds what its clicks found.` : 'click-check: no report from the last week, so the route, lights and link rows read the files only (npm run click-check).');
+const clickRows = (reg, repo) => (clicked ? clickCheckRows(clicked.report, repo, { app: reg?.app_url || reg?.interface_live_url || null }) : []);
 
 // The Farmer's round card (#1, The Farm) holds A59 for the whole list: pets with no number, two pets on one program.
 if (!ONLY.length || ONLY.includes(1)) {
@@ -169,7 +177,8 @@ for (const prog of catalog) {
   if (!meta) {
     if (prog.stage === 'seed' || prog.stage === 'roadmap') add('A13', 'Missing (planned)', `No repo yet (${prog.stage}).`);
     else add('A13', 'Missing', `Catalog says repo ${prog.repo} but it is not on GitHub.`);
-    rows.push(...a59ForPet({ prog, reg, repo: { exists: false } }));
+    rows.push(...a59ForPet({ prog, reg, repo: { exists: false } }), ...clickRows(reg, prog.repo));
+    rec.clickCheck = clicked?.date || null;
     ledger.push(rec); writeFileSync(`${OUT}/ledger.json`, JSON.stringify(ledger, null, 1));
     console.error(`#${prog.number} ${prog.icon}: no repo`); continue;
   }
@@ -247,7 +256,8 @@ for (const prog of catalog) {
     entryLive = !!r && r.status > 0 && r.status < 400;
   }
   rows.push(...a59ForPet({ prog, reg, tools: registry.profile?.tools?.[prog.repo] || null, repo: { exists: true, private: meta.private, archived: meta.archived, name: meta.name },
-    pet, tree: t, hubTree, readme: readme || null, profile, map: mapFor(prog), entryLive }));
+    pet, tree: t, hubTree, readme: readme || null, profile, map: mapFor(prog), entryLive }), ...clickRows(reg, prog.repo));
+  rec.clickCheck = clicked?.date || null;
 
   // A54 third-party programs.
   const madeByOthers = stripTags((levelRows[prog.repo]?.program || '').split('**Made by others:**')[1] || '').trim();
