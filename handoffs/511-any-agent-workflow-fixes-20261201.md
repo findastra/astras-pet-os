@@ -120,8 +120,11 @@ them on 2026-12-02. Reviewer: unassigned (Astra reviews merges).
   0 fail on each) and pushed. Both mergeable; #552 waits on the third deck's question 4, #554 (draft) on the star
   sitting (question 5).
 - D8: "Automatically delete head branches" was off in two repos made that day; turned on.
+- E8 done: Razer Cortex and Logitech G HUB no longer start at sign-in (Windows' startup list, checked 2026-12-05).
+  iCUE and Razer Synapse, which her answer kept, are off at sign-in too; Synapse (RazerAppEngine) runs anyway. Hers
+  to say whether that is on purpose.
 - The list: ai-doghouse#21 merged (D6 and D14 corrected, notes as of 12-05, the third deck's questions in the triage
-  record). The third deck is still not answered.
+  record), then E8 marked fixed. The third deck is still not answered.
 
 ## Next (for whichever chat picks this up)
 
@@ -132,9 +135,9 @@ them on 2026-12-02. Reviewer: unassigned (Astra reviews merges).
 3. Waiting PRs: the 2026-12-05 merge chart (unity-unicorn#53, kernel-grove#13, the deck, #552, data-dealer#21,
    mommys-mommies#16, the-astral-plane#26). Merge each only on Astra's OK in chat naming it; re-check conflicts
    first. #554 and Fuzzboi Friend wait for the star sitting (question 5).
-5. P4 after deck questions 1 and 2: create the issues after a privacy pass, then set moved cards to "done (moved to
+4. P4 after deck questions 1 and 2: create the issues after a privacy pass, then set moved cards to "done (moved to
    #N)" and point outstanding-items and the PetOS connector at the board (A5).
-6. P3 still open: E2 (Live Sync's warning), E3 (device lease), E4 (weekly checks), G2 (meters). P5 last: claim
+5. P3 still open: E2 (Live Sync's warning), E3 (device lease), E4 (weekly checks), G2 (meters). P5 last: claim
    AGENTS.md, CLAUDE.md, skills/* and the lunas-log global rules on this card before editing them; it also takes the
    skills rows #402 and #405 wanted (commits b16be955, c8c5a73b, e952a768), lunas-log#33, hub #256 and the
    dev-mindset row for card 047.
