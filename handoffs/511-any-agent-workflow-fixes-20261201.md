@@ -107,19 +107,31 @@ them on 2026-12-02. Reviewer: unassigned (Astra reviews merges).
   limit, not 4 (the two 181 MiB props zips differ by checksum); D14 runs the other way (2,869 of the sorted copy's
   2,874 files have a same-size file in the export's media folder; 37.8 GB).
 
+### 2026-12-05: the third chat (Astra: "continue fixes")
+
+- Card received (#561); `--check` 3 of 15 on receipt, 4 of 15 after D8 below.
+- **v0.4.0-beta published as Latest** (Astra's answer 11 on the 2026-12-01 deck; the old chat's 12-03 helper had
+  stopped before publishing): rebuilt from that day's `main` (`a2b0433d`); `npm test` 634 tests, 618 pass, 0 fail; one
+  test install from the zip into scratch folders; every unzipped file scanned for the private words, the Windows user
+  name in a path and iCloud addresses (6,035 files, none); the download from `releases/latest` is byte for byte the
+  upload (531,241,473 bytes). #563 merged: cards 325 and 050 done, card 060 waits only on her review of the developer
+  names, INSTALL.md says about 530 MB.
+- #552 and #554: conflicts fixed (main merged, main's generated files taken, `npm run build`; `npm test` 618 pass,
+  0 fail on each) and pushed. Both mergeable; #552 waits on the third deck's question 4, #554 (draft) on the star
+  sitting (question 5).
+- D8: "Automatically delete head branches" was off in two repos made that day; turned on.
+- The list: ai-doghouse#21 merged (D6 and D14 corrected, notes as of 12-05, the third deck's questions in the triage
+  record). The third deck is still not answered.
+
 ## Next (for whichever chat picks this up)
 
-1. Receipt: read this card, the list's page (Plan tab) and the triage record; record receipt below and set
-   `status: taken by` yourself. Don't redo anything marked done.
-2. The v0.4.0-beta release (Astra's answer on the 2026-12-01 deck): the old chat's release helper started it on
-   2026-12-03 after #540 merged. Check `gh release list` and its pull request (cards 325, 050 and 060, INSTALL.md's
-   size line) before doing anything; never start a second release.
-3. When Astra answers the third deck, carry out each answer, then update the list (statuses, the D6 and D14
-   corrections) and this card, docs tier.
-4. Waiting PRs: give Astra one merge-order chart (unity-unicorn#53, kernel-grove#13, data-dealer#21,
-   mommys-mommies#16, the-astral-plane#26; #552 after deck question 4). Fix #552's and #554's conflicts first (merge
-   main, take main's generated files, `npm run build`, `npm test`). #554 and Fuzzboi Friend wait for the star
-   sitting (question 5).
+1. Done on 2026-12-05: receipt (#561) and the v0.4.0-beta release (#563). Never start a second release.
+2. When Astra answers the third deck, carry out each answer (question 10, emptying the four holding batches, is a
+   permanent deletion: only after her answer to it, and question 8 comes first), then update the list and this card,
+   docs tier.
+3. Waiting PRs: the 2026-12-05 merge chart (unity-unicorn#53, kernel-grove#13, the deck, #552, data-dealer#21,
+   mommys-mommies#16, the-astral-plane#26). Merge each only on Astra's OK in chat naming it; re-check conflicts
+   first. #554 and Fuzzboi Friend wait for the star sitting (question 5).
 5. P4 after deck questions 1 and 2: create the issues after a privacy pass, then set moved cards to "done (moved to
    #N)" and point outstanding-items and the PetOS connector at the board (A5).
 6. P3 still open: E2 (Live Sync's warning), E3 (device lease), E4 (weekly checks), G2 (meters). P5 last: claim
