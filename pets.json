@@ -4807,6 +4807,27 @@
         ],
         "programs": []
       }
+    },
+    {
+      "repo": "peacock-press",
+      "pet": "Publisher Peacock",
+      "visibility": "public",
+      "status": "hatching",
+      "job": "Keeps every book and story Astra writes in one library: where each lives, its rules and canon, and the story-writing tricks that keep chapters consistent.",
+      "added": "2026-12-05",
+      "version": "v0.1.0",
+      "audit": {
+        "cadence": "weekly",
+        "subject": "each book's rules, chapter list and continuity",
+        "needs": "read access to the story repos in library.json"
+      },
+      "note": "Astra, 2026-12-05: \"new pet... pick one for me... it'll just be like the publisher pet\"; she approved a public repo. Built locally; the GitHub repo findastra/peacock-press does not exist yet. No pet art.",
+      "needs": {
+        "os": [],
+        "pets": [],
+        "core": [],
+        "programs": []
+      }
     }
   ],
   "seeds": {

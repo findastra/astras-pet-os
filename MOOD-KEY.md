@@ -80,5 +80,6 @@ A pet changes its own lines by submitting `moods` (and `audit`) in `hub.submit` 
 | **PC Master** * | your PC’s core tools: which are on the PC, signed and up to date | weekly, Thursday | your OK to accept a tool’s license or install one |
 | **Flowsheet Flamingo** * | your engineering, maths and study programs: which are on the PC, signed and up to date | weekly, Friday | your OK to download or update a program |
 | **Server Salamander** * | your home servers: what runs on each, whether it is up, and its health | weekly, Saturday | a server to look after |
+| **Publisher Peacock** * | each book's rules, chapter list and continuity | weekly, Sunday | read access to the story repos in library.json |
 
 \* in the pipeline: on GitHub, not registered yet.

@@ -82,5 +82,6 @@ the pet sleeps. Nothing here reaches your files, accounts or settings.
 | 84 | [Workflow Whale](workflow-whirlpool-20261019.md) | Workflow Whirlpool | Pairs a private PC screen with an iPad for deliberate captures, PencilKit markup, handwritten notes, image return and separately enabled remote scrolling. | [opens in a browser](https://findastra.github.io/astras-pet-os/apps/workflow-whirlpool-20261018.html) |
 | 86 | [PC Master](pc-master-race-20261019.md) | PC Master Race | Your PC’s core tools and how a computer is organized: every tool’s live preview in its own pill, and lessons with your own parts as the example. | no app yet |
 | 87 | [Flowsheet Flamingo](the-pilot-plant-20261019.md) | The Pilot Plant | Your home engineering, maths and study programs in one place: a process simulator, a calculator, notebooks, graphing, a proof game, your paper library and a plot digitizer, each with a live preview in its own pill. | no app yet |
+| 88 | [Publisher Peacock](peacock-press-20261019.md) | Peacock Press | Keeps every book and story Astra writes in one library: where each lives, its writing guide and canon, and the story-writing tricks (Story Skills and Author Toolkit) that keep chapters consistent. | no app yet |
 
-56 pets: the registered and pipeline pets in the registry. Counts come from the registry, never from memory.
+57 pets: the registered and pipeline pets in the registry. Counts come from the registry, never from memory.

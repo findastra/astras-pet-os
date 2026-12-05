@@ -1284,7 +1284,7 @@
       "assigned": true,
       "icon": "Publisher Peacock",
       "idea": null,
-      "stage": "seed",
+      "stage": "pipeline",
       "repo": "peacock-press",
       "repo_exists": false,
       "mini_descriptor": {

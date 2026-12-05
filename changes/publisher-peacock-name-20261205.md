@@ -12,3 +12,10 @@ Checked: `node test/name-list-test-20261016.mjs` (3 pass). The full `npm test` r
 session; not verified here.
 
 Claude Opus 5.5 (`claude-opus-5-5`).
+
+## Later the same day: into the pipeline
+
+Astra: "Make sure you follow the rules for making a new pet program. They're under the friendly farmer." Following
+PET-FILES.md, "Adding a pet to the hub": Peacock Press moved to stage `pipeline` in pet-programs.json, got its
+`pipeline` entry in pets.json (by hand, ahead of the Farmer's round), and `npm run build` generated its framework page
+(`apps/pet-programs/peacock-press-20261018.html`) and Markdown pet. No art: that needs Astra's OK (it costs money).
