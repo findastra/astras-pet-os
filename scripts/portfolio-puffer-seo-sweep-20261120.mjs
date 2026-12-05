@@ -9,6 +9,16 @@
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { join } from 'node:path';
+import { loadPrivateWords, redactPrivate, PRIVATE_WORDS_SHOWN } from './private-words-20261203.mjs';
+
+// The results copy text from Astra's portfolio, the one place her legal name may appear (farm-security, section 5).
+// They are written into this public repo only with every private word replaced, so without the list nothing is
+// written (2026-12-03, finding K5).
+const privateWords = loadPrivateWords();
+if (!privateWords) {
+  console.error(`No private words list at ${PRIVATE_WORDS_SHOWN}: the results are not written without it.`);
+  process.exit(1);
+}
 
 const require = createRequire(import.meta.url);
 const seo = require('../apps/portfolio-puffer-seo-check-20261120.js');
@@ -52,8 +62,9 @@ const data = {
     robots: { status: robots.status, names_sitemap: !!robots.text && /sitemap:/i.test(robots.text) } },
   pages,
 };
-writeFileSync(new URL('apps/portfolio-puffer-seo-results-20261120.js', root),
-  `// Written by scripts/portfolio-puffer-seo-sweep-20261120.mjs; do not edit by hand. Data, not code.\nwindow.SEO_RESULTS = ${JSON.stringify(data, null, 1).replace(/</g, '\\u003c')};\n`);
+writeFileSync(new URL('apps/portfolio-puffer-seo-results-20261120.js', root), redactPrivate(
+  `// Written by scripts/portfolio-puffer-seo-sweep-20261120.mjs; do not edit by hand. Data, not code.\nwindow.SEO_RESULTS = ${JSON.stringify(data, null, 1).replace(/</g, '\\u003c')};\n`,
+  privateWords));
 
 const outAt = process.argv.indexOf('--out');
 if (outAt !== -1 && process.argv[outAt + 1]) {

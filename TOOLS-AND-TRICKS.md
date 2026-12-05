@@ -127,7 +127,7 @@ runs, by pet program number. Generated from `system-map.json` and `pet-programs.
 data, never this table. Private pets (Health Hummy, Finance Finch) and private repos are left out.
 
 <!-- registry:start (generated from system-map.json by scripts/system-map-20261012.mjs; do not edit by hand) -->
-501 rows: 25 native programs, 213 native tools, 36 native tricks, 227 third-party programs. A pet program itself is listed in [PET-PROGRAMS.md](PET-PROGRAMS.md); a third-party program is listed once for each pet program that runs it.
+502 rows: 25 native programs, 213 native tools, 36 native tricks, 228 third-party programs. A pet program itself is listed in [PET-PROGRAMS.md](PET-PROGRAMS.md); a third-party program is listed once for each pet program that runs it.
 
 | # | Pet | Pet program | Kind | Name | Label | State |
 |---|---|---|---|---|---|---|
@@ -290,9 +290,9 @@ data, never this table. Private pets (Health Hummy, Finance Finch) and private r
 | 7 | Astra Wisp | The Astral Plane | native trick | clone-session | `the-astral-plane-v1.0-clone-session-trick-v1.0` | Works today |
 | 7 | Astra Wisp | The Astral Plane | third-party program | Magic Chatbox |  | Idea |
 | 7 | Astra Wisp | The Astral Plane | third-party program | VRChat |  | Planned |
-| 11 | Paper Patty | Paper Girl | third-party program | GitHub |  | Works today |
-| 11 | Paper Patty | Paper Girl | third-party program | alphaXiv |  | Planned |
-| 11 | Paper Patty | Paper Girl | third-party program | PubMed |  | Planned |
+| 11 | Papermon Pet | Papermon | third-party program | GitHub |  | Works today |
+| 11 | Papermon Pet | Papermon | third-party program | alphaXiv |  | Planned |
+| 11 | Papermon Pet | Papermon | third-party program | PubMed |  | Planned |
 | 12 | File Master | File Kingdom | native tool | claude-chat-repointer | `file-kingdom-v1.0-claude-chat-repointer-v1.0` | Works today |
 | 12 | File Master | File Kingdom | native tool | cleanup-plan | `file-kingdom-v1.0-cleanup-plan-v1.0` | Works today |
 | 12 | File Master | File Kingdom | native tool | everything-search | `pet-program-12-v1.0-everything-search-v1.0` | Works today |
@@ -312,6 +312,7 @@ data, never this table. Private pets (Health Hummy, Finance Finch) and private r
 | 12 | File Master | File Kingdom | native tool | where-to-save | `file-kingdom-v1.0-where-to-save-v1.0` | Works today |
 | 12 | File Master | File Kingdom | native tool | mass-delete | `file-master-v1.0-mass-delete-v1.0` | Planned |
 | 12 | File Master | File Kingdom | native trick | weekly-organizing-proposal | `file-kingdom-v1.0-weekly-organizing-proposal-trick-v1.0` | Works today |
+| 12 | File Master | File Kingdom | third-party program | Claude app |  | Works today |
 | 12 | File Master | File Kingdom | third-party program | ES (Everything’s command line) |  | Works today |
 | 12 | File Master | File Kingdom | third-party program | Everything |  | Works today |
 | 12 | File Master | File Kingdom | third-party program | Git for Windows |  | Works today |
