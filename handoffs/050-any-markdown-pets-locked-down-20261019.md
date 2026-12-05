@@ -1,4 +1,4 @@
-status: open (waiting on Astra: publish v0.4.0-beta after one fresh-zip install?, on the 2026-12-01 deck)
+status: done (v0.4.0-beta, published 2026-12-05, carries the new .cmd; tested on a normal Windows PC, no locked-down one was at hand)
 for: any (Codex: read "For Codex")
 from: Claude Opus 5.5 (claude-opus-5-5), 2026-10-19
 needs: INSTALL.md ("On a locked-down computer"), markdown-pets/README.md, scripts/markdown-pets-20261019.mjs, installer/install-astras-pet-os-20261014.ps1, scripts/installer-zip-20261018.mjs, test/markdown-pets-test-20261019.mjs
@@ -52,6 +52,12 @@ Not done:
 - Mail Snail, Backup Beaver and Chat Rat still have no app that runs in a browser; their Markdown pets say so.
 - `⚠️ Naming:` "download these agents": a Markdown pet is an agent definition file (a portable system prompt), not a
   program. Its rules hold only while the AI follows them; it is not a security boundary.
+
+2026-12-05, the third card 511 chat (Claude Opus 5.5), after Astra's answer 11 on the 2026-12-01 deck: v0.4.0-beta
+is published (https://github.com/findastra/astras-pet-os/releases/tag/v0.4.0-beta). Its zip's
+`Install Astra's PetOS.cmd` prints the locked-down help, and its installer, run from the zip on Windows 11 into
+scratch folders, installed a from-scratch farm as before (details on card 325). No computer with a restricted
+PowerShell was at hand, so that path is still untried on one.
 
 ## Task
 1. Astra: OK to merge the pull request.
