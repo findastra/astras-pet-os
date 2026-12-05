@@ -1277,6 +1277,21 @@
         "text": "Your home engineering, maths and study programs in one place: a process simulator, a calculator, notebooks, graphing, a proof game, your paper library and a plot digitizer, each with a live preview in its own pill.",
         "reviewed": false
       }
+    },
+    {
+      "number": 88,
+      "program": "Peacock Press",
+      "assigned": true,
+      "icon": "Publisher Peacock",
+      "idea": null,
+      "stage": "seed",
+      "repo": "peacock-press",
+      "repo_exists": false,
+      "mini_descriptor": {
+        "label": "peacock-press-v1.0-mini-descriptor-v1.0",
+        "text": "Keeps every book and story Astra writes in one library: where each lives, its writing guide and canon, and the story-writing tricks (Story Skills and Author Toolkit) that keep chapters consistent.",
+        "reviewed": false
+      }
     }
   ]
 }
