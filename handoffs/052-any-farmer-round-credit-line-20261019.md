@@ -1,4 +1,4 @@
-status: open (waiting on Astra: a read-only FARMER_TOKEN for the Farmer's round?, on the 2026-12-01 deck)
+status: open (waiting on Astra: make a read-only FARMER_TOKEN and paste it into the hub's Actions secrets herself, deck answer 12, 2026-12-03)
 for: any
 from: Claude Opus 5.5 (claude-opus-5-5), 2026-10-19
 needs: scripts/farmer-rounds-20261009.mjs, test/rounds-test-20261009.mjs, test/credit-line-readme-only-test-20261019.mjs, PET-FILES.md (README row), .github/workflows/farmer-daily-rounds.yml
@@ -214,3 +214,10 @@ Set status: done with the run id, the round's pull request number and `main`'s t
 Task 1 taken, done and merged by Claude Opus 5.5 (side session, 2026-10-20 to 2026-10-21). Not reviewed by another
 assistant. A green round: run 39717690793. Still open: `main` green after a round's merge (round pull requests held
 by Astra, task 4), and task 2.
+
+## 2026-12-03: Astra's answer on the token
+
+Astra's answer 12 to the 2026-12-01 deck (2026-12-03, all recommended): yes, a **read-only** `FARMER_TOKEN` for the
+Farmer's round, so it can see the private repos. **Astra makes it herself** (a fine-grained token that can only read
+her repos) and pastes it into the hub's Actions secrets as `FARMER_TOKEN`; no chat handles the token's value (API
+Fairy's key request, card 056). Until then round pull requests stay held (task 4). Claude Opus 5.5 (`claude-opus-5-5`), a helper of the card 511 chat.

@@ -1133,16 +1133,16 @@
     },
     {
       "repo": "paper-girl",
-      "pet": "Paper Patty",
+      "pet": "Papermon Pet",
       "role": "pet",
       "art": "paper-girl",
       "kind": "human",
       "status": "growing",
       "published": true,
-      "job": "Runs Paper Girl, a free science discovery desk: real research, publisher explanations and fresh articles.",
+      "job": "Runs Papermon, a free science trading card game where every card is a real research article: real science, one card at a time.",
       "added": "2026-10-07",
       "version": "0.1.0-20261008-pets",
-      "note": "DRAFT. Dark mauve and pink from the site, a folded paper hat, a rolled paper.",
+      "note": "Papermon Pet, a baby sac-winged bat pup (the Babbling Sac-winged Pup), drawn on 2026-11-14 from his Papermon card art; Paper Patty, the newspaper girl, retired that day (Astra: \"Papermon Pet is its name for now\"). Astra accepted his drawings on 2026-12-03 (her answer 22 to the 2026-12-01 deck). The art id stays paper-girl until the repo and art folders are renamed papermon.",
       "interface_local_url": "apps/pet-programs/paper-girl-20261018.html",
       "interface_url": "apps/pet-programs/paper-girl-20261018.html",
       "app_url": "https://findastra.github.io/paper-girl/",
@@ -1162,7 +1162,7 @@
           {
             "part": "startup-star",
             "how": "optional",
-            "why": "Startup Star runs it on a farm; Paper Patty works without it."
+            "why": "Startup Star runs it on a farm; Papermon Pet works without it."
           }
         ],
         "programs": [
@@ -1174,12 +1174,12 @@
           {
             "node": "alphaxiv-mcp",
             "how": "optional",
-            "why": "arXiv papers for Paper Girl (hub card 319)."
+            "why": "arXiv papers for Papermon (hub card 319)."
           },
           {
             "node": "pubmed-mcp",
             "how": "optional",
-            "why": "PubMed papers for Paper Girl (hub card 319)."
+            "why": "PubMed papers for Papermon (hub card 319)."
           }
         ]
       }
@@ -1254,6 +1254,11 @@
             "node": "github-cli",
             "how": "optional",
             "why": "temp-copies-check asks GitHub through it whether a commit that is on no remote here is on GitHub anyway. Without it the check says so and skips that question."
+          },
+          {
+            "node": "claude-app",
+            "how": "optional",
+            "why": "claude-chat-repointer points the Claude app’s chats at a project’s new folder by editing the app’s own records, with Claude closed, a backup and an undo (the app does not support this). Every other File Kingdom tool works without it."
           }
         ]
       },
@@ -5016,17 +5021,17 @@
     {
       "name": "Piranesi House",
       "repo": "piranesi-house",
-      "why": "Local VRChat world project, not published."
+      "why": "Public on GitHub (findastra/piranesi-house): Astra’s Piranesi-inspired VRChat world (Unity 2022.3, VRChat SDK3, UdonSharp). The seed pet Piranesi Nessi (Nessi’s Ocean, #42) is to manage it."
     },
     {
       "name": "Image Bridge",
       "repo": "image-bridge",
-      "why": "Local tool for the presence card art, not published."
+      "why": "Not a repo of its own: the image bridge is the image-bridge/ folder of the public findastra/ai-discord-presence. It draws the presence card art, and the hub’s paid pet sheets go through it."
     },
     {
       "name": "Fuzzbois",
-      "repo": "fuzzbois",
-      "why": "Local art project, not published."
+      "repo": "fuzzboi-factory",
+      "why": "Public on GitHub as findastra/fuzzboi-factory (renamed from fuzzbois): Astra’s hand-drawn Fuzzbois and the Fuzzboi Forge, live at findastra.github.io/fuzzboi-factory. Fuzzboi Friend watches over it."
     }
   ],
   "retired_pets": [

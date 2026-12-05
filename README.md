@@ -14,6 +14,10 @@ ring.
 
 **[Open the System Map (3D PFD)](https://findastra.github.io/astras-pet-os/system-map-20261012.html)**: opens in any browser, including iPad and iPhone. On a phone or tablet it lies flat: drag to move, pinch to zoom.
 
+[![Astra's PetOS Gear Diagram: a gold money-engine gear in the center turns GitHub, Finance Finch, the Desktop PC and Claude, and each of those turns the Pets that depend on it in the System Map](docs/images/astras-pet-os-gear-diagram-20261204.png)](https://findastra.github.io/astras-pet-os/gear-diagram-20261204.html)
+
+**[Open Astra's PetOS Gear Diagram](https://findastra.github.io/astras-pet-os/gear-diagram-20261204.html)**: why the farm turns, as one animated gear train. One money engine (Data Chip, Papermon Pet, Stock Fox and Mine Mole) pays for what everything runs on (GitHub, the Desktop PC, Claude) and turns Finance Finch, and the Pets turn from there. Every link comes from the System Map: tap a gear to see it. Opens in any browser, including iPad and iPhone. A summary, not every Pet: the System Map has them all.
+
 **[Pets Board](https://github.com/findastra/astras-pet-os/blob/board/BOARD.md)**: every pet in one chart, rebuilt from GitHub every 30 minutes: mood, what it needs from you, its pull requests, who is working on it, its last change and whether its site is up.
 
 **Pet (Intelligent App)**
@@ -170,7 +174,7 @@ and the ones left out, each with its keeper pet and the reason. The research beh
 | **Health Hummy** | pet | hatching | Personal health tracker: weight lifting by body group and sets, cardio, and pole plans. Your data stays on your PC and is never committed. | [Pet Program](apps/pet-programs/health-hummy-20261018.html) · private repo |
 | **Finance Finch** | pet | hatching | Personal finance tracker across your bank, savings and investment accounts. It reads balances and never moves money. A yellow canary. Your data stays on your PC and is never committed. | [Pet Program](apps/pet-programs/finance-finch-20261018.html) · private repo |
 | **Mommy's Mommies** | pet | hatching | A local planning room for Mommy's classes and events, with session details, readiness and notes. Calendar and Discord connections are planned. | [Pet Program](apps/pet-programs/mommys-mommies-20261018.html) · private repo |
-| **Paper Patty** | pet | growing | Runs Paper Girl, a free science discovery desk: real research, publisher explanations and fresh articles. | [Pet Program](apps/pet-programs/paper-girl-20261018.html) · private repo |
+| **Papermon Pet** | pet | growing | Runs Papermon, a free science trading card game where every card is a real research article: real science, one card at a time. | [Pet Program](apps/pet-programs/paper-girl-20261018.html) · private repo |
 | **File Master** | pet | growing | Organizes your files and finds systemic errors. Shows every mass change before making it, with undo. Opens or edits programs only after Test Tortoise tests the change and Gatekeeper Goddess and Astra approve it (planned). | [Pet Program](apps/pet-programs/file-master-20261018.html) · private repo |
 | **Discord Damsel** | pet | hatching | Puts Astra's live AI work on her Discord profile: the OpenAI and Anthropic Discord Presence tools show the model in use and every active project, taking turns every 6 seconds. | [Pet Program](apps/pet-programs/discord-tower-20261018.html) · private repo |
 | **Portfolio Puffer** | pet | hatching | Drafts and tracks portfolio updates locally. The Weekly Digest (what Astra worked on each week) and the GitHub and LinkedIn connections are planned; publishing is manual. | [Pet Program](apps/pet-programs/portfolio-puffer-20261018.html) · private repo |
@@ -209,7 +213,7 @@ git clone https://github.com/findastra/astras-pet-os
 **Releases:** from v0.3.0-beta on, every release carries the installer zip (`astras-pet-os-installer.zip`, made by `node scripts/installer-zip-20261018.mjs <tag>`). The [repository release ledger](docs/repository-releases-20261008.json) records the older source tags of the pet repos.
 
 **Open a pet program:** double-click a pet or use its **Pet Program** link: one click always points to the pet program
-page (Astra, 2026-10-19). Its Pet ID (L4) links the app the pet had before: Gone Ghost, Paper Patty
+page (Astra, 2026-10-19). Its Pet ID (L4) links the app the pet had before: Gone Ghost, Papermon Pet
 and Platform Platypus open their hosted sites, and the other registered pets their dated web app in `apps/` (the original
 app where it is portable, and a web stand-in where the original is a Windows app or still planned). Local form data stays
 in that browser.

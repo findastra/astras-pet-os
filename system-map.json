@@ -3000,7 +3000,7 @@
       "state": "now",
       "layer": 6,
       "category": "MCP server",
-      "job": "alphaXiv's MCP server for arXiv preprints, from Claude's connector directory. Astra connected it in Claude on 2026-11-12 (with her alphaXiv sign-in), and one paper search answered in a chat. Connected, it offers 23 tools, not the 6 its directory listing showed: 14 read (search, full text, feeds, her library and notes) and 9 that write to her alphaXiv account (library folders, saving and moving papers, private paper notes, following researchers). Paper Patty's grant is read only. Astra, 2026-11-09: \"All recommended\" (hub card 319). Paper Patty keeps it; Flowsheet Flamingo and AI Dashund use it too.",
+      "job": "alphaXiv's MCP server for arXiv preprints, from Claude's connector directory. Astra connected it in Claude on 2026-11-12 (with her alphaXiv sign-in), and one paper search answered in a chat. Connected, it offers 23 tools, not the 6 its directory listing showed: 14 read (search, full text, feeds, her library and notes) and 9 that write to her alphaXiv account (library folders, saving and moving papers, private paper notes, following researchers). Papermon Pet's grant is read only. Astra, 2026-11-09: \"All recommended\" (hub card 319). Papermon Pet (Paper Patty until 2026-11-14) keeps it; Flowsheet Flamingo and AI Dashund use it too.",
       "does": "Lets chats search and read arXiv papers."
     },
     {
@@ -3010,7 +3010,7 @@
       "state": "now",
       "layer": 6,
       "category": "MCP server",
-      "job": "The PubMed MCP server in Claude's connector directory (biomedical and life-science papers). MCP Inspector listed its 7 tools, all read-only, on 2026-11-09. Astra connected it in Claude on 2026-11-12, and one article search answered in a chat. Astra, 2026-11-09: \"All recommended\" (hub card 319). Paper Patty keeps it.",
+      "job": "The PubMed MCP server in Claude's connector directory (biomedical and life-science papers). MCP Inspector listed its 7 tools, all read-only, on 2026-11-09. Astra connected it in Claude on 2026-11-12, and one article search answered in a chat. Astra, 2026-11-09: \"All recommended\" (hub card 319). Papermon Pet (Paper Patty until 2026-11-14) keeps it.",
       "does": "Lets chats search and read PubMed papers."
     },
     {
@@ -3761,14 +3761,14 @@
     },
     {
       "id": "paper-girl-site",
-      "name": "Paper Girl",
+      "name": "Papermon",
       "program": 11,
       "type": "own-program",
       "state": "now",
       "layer": 6,
       "category": "Made by Astra",
-      "job": "The free science discovery website (findastra.github.io/paper-girl), run by Paper Patty.",
-      "does": "A free science discovery website."
+      "job": "The free science trading card game website (findastra.github.io/paper-girl until its repo is renamed papermon), where every card is a real research article, run by Papermon Pet, a baby bat (Astra, 2026-11-14: Paper Patty retired; \"Papermon Pet is its name for now\").",
+      "does": "A free science trading card game: every card is a real research article."
     },
     {
       "id": "am-i-a-ghost",
@@ -4332,7 +4332,7 @@
       "state": "now",
       "layer": 6,
       "category": "Made by Astra",
-      "job": "The website that generates the Fuzzboi art: a six-digit hex code picks the look (findastra.github.io/fuzzbois). Fuzzboi Friend watches over it.",
+      "job": "The website that generates the Fuzzboi art: a six-digit hex code picks the look (findastra.github.io/fuzzboi-factory, repo findastra/fuzzboi-factory, renamed from fuzzbois). Fuzzboi Friend watches over it.",
       "does": "The website that draws a Fuzzboi from a six-digit hex code."
     },
     {
@@ -9011,7 +9011,7 @@
       "to": "alphaxiv-mcp",
       "carries": "manages",
       "state": "planned",
-      "why": "Paper Patty keeps alphaXiv for Paper Girl (Astra, 2026-11-09: \"All recommended\" (hub card 319).)"
+      "why": "Papermon Pet keeps alphaXiv for his Papermon website (Astra, 2026-11-09: \"All recommended\" (hub card 319).)"
     },
     {
       "from": "claude-code",
@@ -9025,7 +9025,7 @@
       "to": "pubmed-mcp",
       "carries": "manages",
       "state": "planned",
-      "why": "Paper Patty keeps PubMed for Paper Girl (Astra, 2026-11-09: \"All recommended\" (hub card 319).)"
+      "why": "Papermon Pet keeps PubMed for his Papermon website (Astra, 2026-11-09: \"All recommended\" (hub card 319).)"
     },
     {
       "from": "claude-code",
@@ -9067,7 +9067,7 @@
       "to": "paper-girl-site",
       "carries": "opens",
       "state": "now",
-      "why": "Paper Girl is this pet’s own program."
+      "why": "Papermon is this pet’s own program."
     },
     {
       "from": "paper-girl-site",
@@ -10091,6 +10091,13 @@
       "carries": "runs-on",
       "state": "now",
       "why": "claude-chat-repointer and its check run with Node 20 or newer, its built-in modules only."
+    },
+    {
+      "from": "claude-chat-repointer",
+      "to": "claude-app",
+      "carries": "manages",
+      "state": "now",
+      "why": "claude-chat-repointer points the Claude app’s chats at a project’s new folder after a move, by editing the app’s own chat records (with Claude closed, a backup and an undo); the app does not support this. So the Claude app is one of File Kingdom’s 3rd party programs (Astra’s answer 15 to the 2026-12-01 deck, 2026-12-03, card 321)."
     },
     {
       "from": "temp-copies-check",
@@ -11300,6 +11307,32 @@
         ],
         "how": "Built on 2026-10-19, not installed. Discord's role and channel permissions limit what it can see and do (four permissions; it refuses to start with Administrator or Manage permissions, tested). Its code reads and saves only the listed chats, posts only checked text (no pings, only Astra's own links) and keeps what it reads on Astra's PC. It runs as Astra, so nothing outside its own code and Discord stops it reaching further on the PC.",
         "next": "Iron Gates issues the grant, with the chat list and the daily limits as its limits; Astra approves it by merging."
+      },
+      {
+        "id": "file-kingdom-writes-outside",
+        "who": "File Master (File Kingdom: project-mover, program-home-restorer, claude-chat-repointer)",
+        "level": [
+          "L1",
+          "L4"
+        ],
+        "subjects": [
+          "id:project-mover",
+          "id:program-home-restorer",
+          "id:claude-chat-repointer"
+        ],
+        "on": "places outside File Master’s own folder, only when Astra runs one with apply after its dry run: project folders it moves or renames on one drive, with the scheduled tasks, Run keys, shortcuts and pins that point at them; program homes moved back into her user folder; Claude’s home and the Claude app’s chat records",
+        "resources": [
+          "id:windows-pc",
+          "id:claude-app",
+          "animal:2",
+          "animal:3"
+        ],
+        "r": "yes",
+        "w": "yes",
+        "x": "yes",
+        "status": "written",
+        "how": "Each is a dry run unless Astra tells it to apply, and writes an undo file (file-master scripts project-mover-20261109.ps1, program-home-restorer-20261109.ps1 and claude-chat-repointer-20261109.js). project-mover stops and restarts what holds a folder only with her yes; program-home-restorer merges and never overwrites; claude-chat-repointer runs only with Claude closed, backs every record up first and changes only where a chat lives, which the Claude app does not support. Nothing outside the scripts enforces this: they run as you. temp-copies-check, the third tool of card 321, is read only and needs no write. Astra’s answer 15 to the 2026-12-01 deck (2026-12-03): written only.",
+        "next": "Iron Gates issues the grant; The Police Station watches every write."
       }
     ]
   },
@@ -12184,7 +12217,7 @@
     "paper-girl-site": "paper-girl",
     "gif-maker": "astras-gif-maker",
     "spoonfed-app": "spoonfed",
-    "fuzzbois-site": "fuzzbois",
+    "fuzzbois-site": "fuzzboi-factory",
     "fuzz-factory": "fuzzboi-friend",
     "dubstep-gunsmith": "astras-pet-os",
     "unity-stable": "unity-unicorn",
