@@ -3,6 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { assertPublic } from '../scripts/public-safety-20261014.mjs';
 import { buildFarmInsights, farmInsightsScript, INSIGHTS_DATA, INSIGHTS_SCHEMA } from '../scripts/farm-insights-20261205.mjs';
 
 const root = new URL('..', import.meta.url).pathname;
@@ -35,7 +36,7 @@ test('farm insights: every order holds every Flash Audit check exactly once; mat
 test('farm insights: every pet in the dependency data has a name, and no private path is published', () => {
   const d = buildFarmInsights(root);
   for (const p of d.deps.impact) assert.ok(d.names[p.repo], p.repo);
-  assert.doesNotMatch(read(INSIGHTS_DATA), /C:\\\\Users\\\\|\/home\/|\/Users\//);
+  assert.doesNotThrow(() => assertPublic(read(INSIGHTS_DATA), INSIGHTS_DATA));
 });
 
 test('farm insights: both pages load the data and stylesheet, and sit on The Farm page as tools', () => {
