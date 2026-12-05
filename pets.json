@@ -639,7 +639,7 @@
     {
       "repo": "astras-pet-os",
       "pet": "Friendly Farmer",
-      "role": "host",
+      "role": "orchestrator",
       "art": "farmer",
       "kind": "human",
       "asset_date": "20261008",

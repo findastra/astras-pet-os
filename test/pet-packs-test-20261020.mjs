@@ -89,10 +89,10 @@ test('the needs never drift from the System Map: every program a pet runs today 
 test('a pet with a desktop pet needs Startup Star, and only those; the host is the core and needs none of it', () => {
   const drafts = src.drafts.pets;
   for (const p of all) {
-    const desktop = p.role !== 'host' && (registry.pets.includes(p) || drafts.some((d) => d.repo === p.repo || d.id === p.repo || d.id === p.art || d.name === p.pet));
+    const desktop = p.role !== 'orchestrator' && (registry.pets.includes(p) || drafts.some((d) => d.repo === p.repo || d.id === p.repo || d.id === p.art || d.name === p.pet));
     assert.equal(p.needs.core.some((c) => c.part === 'startup-star'), desktop, `${p.repo}: Startup Star ${desktop ? 'missing' : 'listed without a desktop pet'}`);
   }
-  assert.deepEqual(all.find((p) => p.role === 'host').needs.core, []);
+  assert.deepEqual(all.find((p) => p.role === 'orchestrator').needs.core, []);
   assert.ok(registry.pets.find((p) => p.repo === 'github-goldfish').needs.core.some((c) => c.part === 'daily-round' && c.how === 'required'));
   const ferret = resolveNeeds(registry, extra, 'evidence-locker');
   assert.deepEqual(ferret.required.map((i) => i.id), ['log-den']);

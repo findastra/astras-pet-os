@@ -12,7 +12,7 @@ const astra = asAstrasFarm(JSON.parse(readFileSync(new URL('../pets.json', impor
 // Dev's farm, as it will look: her hub copy and her own pet on her account, two of Astra's example pets kept as hers.
 const dev = {
   hub: 'devs-pet-os', github_owner: 'XxdevilishxX',
-  pets: [{ repo: 'devs-pet-os', role: 'host' }, { repo: 'meme-fiend', github_owner: 'findastra' }, { repo: 'dev-diary' }],
+  pets: [{ repo: 'devs-pet-os', role: 'orchestrator' }, { repo: 'meme-fiend', github_owner: 'findastra' }, { repo: 'dev-diary' }],
   pipeline: [{ repo: 'api-fairy', github_owner: 'findastra' }],
   candidates: [{ repo: 'new-newt' }],
 };

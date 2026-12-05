@@ -38,7 +38,7 @@ test('the whole farm is every animal: registered and pipeline pets and the hub, 
 });
 
 // A pet that is public today, never one named here: most of Astra's repos went private on 2026-10-20.
-const publicPet = (raw) => { const r = JSON.parse(raw); return [...r.pets, ...r.pipeline].find((p) => p.visibility === 'public' && p.role !== 'host')?.repo; };
+const publicPet = (raw) => { const r = JSON.parse(raw); return [...r.pets, ...r.pipeline].find((p) => p.visibility === 'public' && p.role !== 'orchestrator')?.repo; };
 
 test('pets.json follows with one changed line, and only for a pet that is not private yet', (t) => {
   const raw = read('pets.json');
@@ -49,7 +49,7 @@ test('pets.json follows with one changed line, and only for a pet that is not pr
   assert.deepEqual(changed.map((l) => l.trim()), ['"visibility": "private",']);
   assert.equal(markPrivate(out, pub), out, 'a second run changes nothing');
   assert.equal(markPrivate(raw, 'data-dealer'), raw, 'Data Dealer is private already');
-  assert.equal(JSON.parse(markPrivate(raw, 'astras-pet-os')).pets.find((p) => p.role === 'host').visibility, 'private', 'the hub is the Friendly Farmer entry');
+  assert.equal(JSON.parse(markPrivate(raw, 'astras-pet-os')).pets.find((p) => p.role === 'orchestrator').visibility, 'private', 'the hub is the Friendly Farmer entry');
 });
 
 test('it refuses a repo that is not an animal, and changes GitHub only with --yes', () => {
@@ -70,7 +70,7 @@ test('a farm\'s new repos start private; public is asked for', () => {
 // Both ways, on any farm's own account (Astra, 2026-10-20: "privatize and unprivatize"; card 058).
 const dev = {
   hub: 'devs-pet-os', github_owner: 'XxdevilishxX',
-  pets: [{ repo: 'devs-pet-os', role: 'host' }, { repo: 'meme-fiend', github_owner: 'findastra' }, { repo: 'dev-diary', visibility: 'private' }],
+  pets: [{ repo: 'devs-pet-os', role: 'orchestrator' }, { repo: 'meme-fiend', github_owner: 'findastra' }, { repo: 'dev-diary', visibility: 'private' }],
   pipeline: [],
 };
 

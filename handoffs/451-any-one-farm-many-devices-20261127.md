@@ -1,6 +1,6 @@
 # 451: One farm across all your devices, every pet once
 
-status: open (waiting on Astra: rename the Farmer's role "host" to "orchestrator"?, on the 2026-12-01 deck; triaged 2026-12-01, card 511; also left: step 3, a Linux package joins a farm, and step 4, leases and heartbeats)
+status: open (the rename to "orchestrator" is built, Astra's answer 13, 2026-12-03: it merges with a Startup Star rebuild, in one sitting with Astra; also left: step 3, a Linux package joins a farm, and step 4, leases and heartbeats)
 for: any
 implementer: Claude Opus 5.5 (`claude-opus-5-5`), 2026-11-27
 reviewer: Astra
@@ -77,3 +77,21 @@ Never install the Linux package on the home server or on any other of Astra's de
 Windows device only after that device has joined `hosts` (Astra's OK) and has its own `farm-host-20261128.json`;
 with no lease yet (step 4), never copy one computer's farm-host file to another. Working on the home server over
 SSH (the Astra Wisp setup) installs no pets.
+
+## 2026-12-03: the role "host" becomes "orchestrator" (built, not merged)
+
+Astra's answer 13 to the 2026-12-01 deck (2026-12-03, all recommended): the Farmer's role is renamed "orchestrator" in
+its own pull request. Built by Claude Opus 5.5 (`claude-opus-5-5`), a helper of the card 511 chat, on
+`claude/farmer-role-orchestrator-20261203`: `pets.json`, the registry check (`scripts/lib.mjs` `ROLES`), every script
+that finds the Farmer by his role, the System Map's node type (`system-map.json` types, rings, layers and the four
+`type:host` grants; the map template and builder), the installer, the Farmer's desk, PET-WORDS.md, the gap analysis
+and the tests. Record: `changes/farmer-role-orchestrator-20261203.md`.
+
+**Why it is not merged yet:** Startup Star finds the Farmer by `role` when it starts (`LoadPets` in
+`scripts/desktop-pets-20261011.cs`). The star running now was built from the old code, which looks for "host" only, so
+after this merges it would stop at its next start ("The desktop pets need their Farmer"). The new star code reads both
+names. So it merges in one sitting with Astra: merge, rebuild the star (`build-desktop-pets-20261011.ps1`, its
+self-test) and restart it, as #465 was rolled out on 2026-11-30.
+
+**Left for phase P5 (card 511):** AGENTS.md ("The Farmer is the only `role: "host"`", "Today that is the host, the
+Friendly Farmer") and `skills/dev-mindset/SKILL.md` still say host; those files are P5's.

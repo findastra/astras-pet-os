@@ -26,7 +26,7 @@ export function systemMapData(registry, extra, programs = []) {
   const add = (n) => { if (nodes.has(n.id)) throw new Error(`duplicate node ${n.id}`); nodes.set(n.id, n); };
   for (const p of allPets(registry)) {
     add({ id: p.repo, name: p.pet,
-      type: p.role === 'host' ? 'host' : p.stage === 'pipeline' ? 'pipeline' : 'pet',
+      type: p.role === 'orchestrator' ? 'orchestrator' : p.stage === 'pipeline' ? 'pipeline' : 'pet',
       state: 'now', job: p.job || '', status: p.status || null, repo: p.repo, visibility: p.visibility || null, art: p.art || null,
       // Its pet program page (pets.json interface_url since #110): the map card links it (Astra, 2026-10-19).
       page: p.interface_url || null });
@@ -67,7 +67,7 @@ export function systemMapData(registry, extra, programs = []) {
   }
   // Each pet's own pet program, for its card.
   for (const n of nodes.values()) {
-    if (!['host', 'pet', 'pipeline', 'seed', 'roadmap'].includes(n.type)) continue;
+    if (!['orchestrator', 'pet', 'pipeline', 'seed', 'roadmap'].includes(n.type)) continue;
     const p = programs.find((x) => (n.repo && x.repo === n.repo) || x.icon === n.name);
     if (!p) continue;
     const home = [...nodes.values()].find((m) => m.program === p.number);
@@ -95,9 +95,9 @@ export function systemMapData(registry, extra, programs = []) {
   const stageOf = (n) => programByNumber.get(n.program)?.stage;
   // A tool placed outside the glass (rings.by_id, Astra 2026-10-18: everything-search) is not an animal there.
   const animalOf = (n) => {
-    if (PARTS.includes(n.type)) { const o = nodes.get(n.of); return o.ring === '2' ? ['host', 'pet', 'pipeline'].includes(o.type) : animalOf(o); }
+    if (PARTS.includes(n.type)) { const o = nodes.get(n.of); return o.ring === '2' ? ['orchestrator', 'pet', 'pipeline'].includes(o.type) : animalOf(o); }
     if (n.ring === '0' || n.ring === '1') return true;
-    if (n.ring === '2') return ['host', 'pet', 'pipeline'].includes(n.type);
+    if (n.ring === '2') return ['orchestrator', 'pet', 'pipeline'].includes(n.type);
     if (n.ring === '3') return n.program !== undefined && programs.length ? ['registered', 'pipeline'].includes(stageOf(n)) : n.state === 'now';
     return false;
   };
@@ -139,7 +139,7 @@ export function systemMapData(registry, extra, programs = []) {
     l.layer = (has(0) || l.carries === 'builds' || l.carries === 'art') ? 0
       : has(1) ? 1 : (l.carries === 'registry' || has(2)) ? 2
       : (has(5) || l.carries === 'model') ? 5
-      : ends.some((id) => nodes.get(id).type === 'host') ? 3
+      : ends.some((id) => nodes.get(id).type === 'orchestrator') ? 3
       : (has(6) || ['opens', 'manages', 'runs-on'].includes(l.carries)) ? 6 : 4;
   }
   const carries = { ...registry.relations.carries, ...extra.carries };
@@ -218,7 +218,7 @@ export function petPicture(n) {
 export function buildSystemMap(registry, extra, template, icons = {}, programs = []) {
   const data = systemMapData(registry, extra, programs);
   // A pet's own icon in art/icons/ (its newest look) wins over its older mood frame.
-  for (const n of data.nodes) { if (['host', 'pet', 'pipeline'].includes(n.type)) n.pic = petPicture(n); n.icon = icons['node:' + n.id] || (n.art && icons[n.art]) || null; delete n.art; }
+  for (const n of data.nodes) { if (['orchestrator', 'pet', 'pipeline'].includes(n.type)) n.pic = petPicture(n); n.icon = icons['node:' + n.id] || (n.art && icons[n.art]) || null; delete n.art; }
   return template.replace('__DATA__', () => JSON.stringify(data).replaceAll('<', '\\u003c'));
 }
 
@@ -251,7 +251,7 @@ export const applyAccessDoc = (md, extra) => between(between(md, 'rings', ringsT
 // program, written from the same data as the map (Astra, 2026-10-19: "make sure that the entire tool trick and program
 // registry is a table on github"). A pet program itself is a row of PET-PROGRAMS.md, so it is the group here, not a row.
 const KINDS = [['own-program', 'native program'], ['tool', 'native tool'], ['trick', 'native trick'], ['program', 'third-party program']];
-const PET_TYPES = ['host', 'pet', 'pipeline', 'seed', 'roadmap'];
+const PET_TYPES = ['orchestrator', 'pet', 'pipeline', 'seed', 'roadmap'];
 export function partsRows(registry, extra, programs) {
   const data = systemMapData(registry, extra, programs);
   const nodes = new Map(data.nodes.map((n) => [n.id, n]));

@@ -70,7 +70,7 @@ export function buildRelations(registry) {
   for (const l of rel.links) out.push(`| ${n[l.from] || l.from} | ${n[l.to] || l.to} | \`${l.carries}\` | ${l.state} | ${l.why} |`);
   out.push('');
   out.push(`### Private pets`, '', `${rel.private.map((r) => n[r] || r).join(', ')}. ${rel.private_rule}`, '');
-  const alone = allPets(registry).filter((p) => !used.has(p.repo) && !rel.private.includes(p.repo) && p.role !== 'host');
+  const alone = allPets(registry).filter((p) => !used.has(p.repo) && !rel.private.includes(p.repo) && p.role !== 'orchestrator');
   if (alone.length) out.push('### On their own so far', '', `${alone.map((p) => n[p.repo]).join(', ')}. Every pet still submits to the Farmer and audits itself; these have no links to other pets yet.`, '');
   return out.join('\n');
 }
