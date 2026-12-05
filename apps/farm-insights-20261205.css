@@ -1,0 +1,52 @@
+/* Shared look for The Farm's two read-only insight tools (flash-audit-impact-view, farm-dependency-impact).
+   Graphite with neon, like the Flash Audit walk. Claude Opus 5.5 (claude-opus-5-5), 2026-12-05. */
+:root{
+  --page:#26272b; --card:#303136; --card2:#2b2c31; --line:#45464d; --ink:#f2f3f7; --dim:#a9abb6;
+  --cyan:#3ff3ff; --green:#46ff9a; --pink:#ff97cf; --yellow:#ffe45c; --red:#ff5c7a;
+  --mono:ui-monospace,"Cascadia Mono",Consolas,monospace;
+  font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif; color:var(--ink); background:var(--page);
+}
+*{box-sizing:border-box}
+[hidden]{display:none !important}
+html,body{margin:0;background:var(--page)}
+html.in-tool,html.in-tool body{background:transparent}
+html.in-tool header h1,html.in-tool header .sub{display:none}
+html.in-tool header{padding:0 0 6px;border:0}
+header{padding:14px clamp(12px,3vw,28px) 10px;border-bottom:1px solid var(--line)}
+h1{margin:0;font:700 clamp(1.15rem,3.2vw,1.6rem)/1.2 var(--mono);letter-spacing:.06em;color:var(--cyan);text-shadow:0 0 10px rgba(63,243,255,.35)}
+.sub{margin:2px 0 0;color:var(--dim);font-size:.85rem}
+main{padding:10px clamp(12px,3vw,28px) 18px}
+html.in-tool main{padding:0}
+.hud{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:0 0 12px}
+.meter{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px;min-width:0}
+.k{display:block;font:700 .7rem var(--mono);letter-spacing:.12em;color:var(--dim);text-transform:uppercase}
+.meter b{font:700 1.25rem var(--mono)}
+.meter small{display:block;color:var(--dim);font-size:.78rem;margin-top:2px}
+.modes{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.modes button{font:700 .8rem var(--mono);letter-spacing:.06em;color:var(--dim);background:var(--card2);border:1px solid var(--line);border-radius:999px;padding:6px 12px;cursor:pointer;min-height:32px}
+.modes button[aria-pressed="true"]{color:var(--page);background:var(--cyan);border-color:var(--cyan)}
+.modes button:focus-visible,.row summary:focus-visible,input:focus-visible{outline:2px solid var(--pink);outline-offset:2px}
+.note{color:var(--dim);font-size:.82rem;margin:0 0 12px}
+.note b{color:var(--yellow)}
+section.block{background:var(--card);border:1px solid var(--line);border-radius:12px;margin:0 0 12px;overflow:hidden}
+section.block>h2{margin:0;padding:10px 14px;font:700 .95rem var(--mono);letter-spacing:.04em;color:var(--green);border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+section.block>h2 small{color:var(--dim);font-weight:400}
+.row{border-top:1px solid var(--line)}
+.row:first-of-type{border-top:0}
+.row summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:8px 14px;min-height:40px}
+.row summary::-webkit-details-marker{display:none}
+.row .id{font:700 .8rem var(--mono);color:var(--cyan)}
+.row .t{min-width:0;overflow-wrap:anywhere}
+.row .tags{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.tag{font:700 .7rem var(--mono);padding:2px 7px;border-radius:999px;border:1px solid var(--line);color:var(--dim);white-space:nowrap}
+.tag.bad{color:var(--red);border-color:var(--red)}
+.tag.warn{color:var(--yellow);border-color:var(--yellow)}
+.tag.ok{color:var(--green);border-color:var(--green)}
+.tag.hot{color:var(--pink);border-color:var(--pink)}
+.more{padding:2px 14px 12px 14px;color:var(--dim);font-size:.85rem}
+.more ul{margin:4px 0;padding-left:18px}
+.more code{font-family:var(--mono);color:var(--ink)}
+.search{width:100%;max-width:420px;font:inherit;color:var(--ink);background:var(--card2);border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:0 0 12px;min-height:38px}
+footer{color:var(--dim);font-size:.75rem;padding:8px clamp(12px,3vw,28px) 16px}
+html.in-tool footer{padding:6px 0 0}
+@media (max-width:560px){.row summary{grid-template-columns:auto 1fr}.row .tags{grid-column:1 / -1;justify-content:flex-start}}

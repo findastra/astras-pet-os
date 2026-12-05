@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Who depends on whom · The Farm</title>
+<!-- The Farm's farm-dependency-impact (docs/farmer-agent-operations-20261121.md, item 1; Astra, 2026-12-05: "yes do
+     that after merging"). For every pet: which pets need it, directly and down the line, so one sick pet shows what it
+     takes with it. Only required pet needs carry the blast; optional ones are listed but do not. It reads
+     apps/farm-insights-data-20261205.js, which `npm run build` writes from pets.json needs
+     (scripts/farm-dependency-impact-20261121.mjs). It changes nothing. Self-contained, no dependencies.
+     By Astra; written by Claude Opus 5.5 (claude-opus-5-5), 2026-12-05. -->
+<link rel="stylesheet" href="farm-insights-20261205.css">
+</head>
+<body>
+<header>
+  <h1>WHO DEPENDS ON WHOM</h1>
+  <p class="sub">If this pet gets sick, these pets feel it. From each pet's needs in pets.json.</p>
+</header>
+<main>
+  <div class="hud" id="hud"></div>
+  <div class="modes" role="group" aria-label="Show">
+    <button type="button" data-show="blast" aria-pressed="true">Biggest blast first</button>
+    <button type="button" data-show="all" aria-pressed="false">Every pet A to Z</button>
+    <button type="button" data-show="problems" aria-pressed="false">Problems</button>
+  </div>
+  <input class="search" id="search" type="search" placeholder="Find a pet" aria-label="Find a pet">
+  <div id="list"></div>
+</main>
+<footer>Source: <code>pets.json</code> needs, read by <code>scripts/farm-dependency-impact-20261121.mjs</code>. Optional needs are shown but do not spread. By Astra.</footer>
+<script src="farm-insights-data-20261205.js"></script>
+<script>
+(function () {
+  var D = window.FARM_INSIGHTS, inTool = false;
+  try { inTool = window.self !== window.top; } catch (e) { inTool = true; }
+  if (inTool) document.documentElement.classList.add('in-tool');
+  function tell() { if (inTool) try { window.parent.postMessage({ type: 'tool-panel-height', height: Math.ceil(document.body.getBoundingClientRect().height) }, '*'); } catch (e) {} }
+  if (window.ResizeObserver) new ResizeObserver(tell).observe(document.body);
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  var list = document.getElementById('list');
+  if (!D || !D.deps) { list.textContent = 'No dependency data yet: run npm run build.'; return; }
+  var P = D.deps, names = D.names || {};
+  function nameOf(repo) { return names[repo] || repo; }
+  var KIND = { 'unregistered-pet-dependency': 'Needs a pet that is not on the farm', 'no-needs-record': 'Has no needs written down', 'self-dependency': 'Says it needs itself' };
+  function meter(k, v, small) { var m = el('div', 'meter'); m.appendChild(el('span', 'k', k)); m.appendChild(el('b', null, v)); if (small) m.appendChild(el('small', null, small)); return m; }
+  var hud = document.getElementById('hud');
+  var top = P.impact.slice().sort(function (a, b) { return b.impactCount - a.impactCount; })[0];
+  hud.appendChild(meter('Pets', String(P.totals.pets), P.totals.skippedWithoutRepo ? P.totals.skippedWithoutRepo + ' seeds with no repo yet' : null));
+  hud.appendChild(meter('Links', String(P.totals.edges), 'needs between pets and parts'));
+  hud.appendChild(meter('Biggest blast', top && top.impactCount ? nameOf(top.repo) : 'none', top && top.impactCount ? top.impactCount + ' pets downstream' : null));
+  hud.appendChild(meter('Problems', String(P.cycles.length + P.warnings.length), P.cycles.length + ' loops, ' + P.warnings.length + ' warnings'));
+  function petRow(p) {
+    var d = el('details', 'row'), s = el('summary');
+    s.appendChild(el('span', 'id', nameOf(p.repo)));
+    s.appendChild(el('span', 't', p.repo + (p.stage !== 'pets' ? ' · ' + p.stage : '')));
+    var tags = el('span', 'tags');
+    tags.appendChild(el('span', 'tag ' + (p.impactCount ? 'hot' : 'ok'), p.impactCount ? p.impactCount + ' downstream' : 'nobody needs it'));
+    if (p.directlyRequiredBy.length) tags.appendChild(el('span', 'tag', p.directlyRequiredBy.length + ' direct'));
+    s.appendChild(tags); d.appendChild(s);
+    var more = el('div', 'more');
+    if (p.transitiveDependents.length) {
+      more.appendChild(el('div', null, 'If ' + nameOf(p.repo) + ' is sick, these pets feel it (direct ones first):'));
+      var ul = el('ul');
+      p.directlyRequiredBy.forEach(function (r) { ul.appendChild(el('li', null, nameOf(r) + ' (needs it directly)')); });
+      p.transitiveDependents.filter(function (r) { return p.directlyRequiredBy.indexOf(r) < 0; }).forEach(function (r) { ul.appendChild(el('li', null, nameOf(r) + ' (through another pet)')); });
+      more.appendChild(ul);
+    }
+    if (p.needs.length) {
+      more.appendChild(el('div', null, nameOf(p.repo) + ' needs:'));
+      var un = el('ul');
+      p.needs.forEach(function (n) {
+        var li = el('li'); li.appendChild(el('code', null, n.to)); li.appendChild(document.createTextNode(' · ' + n.type + ', ' + (n.how || 'unknown') + (n.why ? ': ' + n.why : '')));
+        un.appendChild(li);
+      });
+      more.appendChild(un);
+    } else more.appendChild(el('div', null, 'No needs written down.'));
+    d.appendChild(more);
+    return d;
+  }
+  function problems() {
+    var block = el('section', 'block'); block.appendChild(el('h2', null, 'Problems in the needs'));
+    if (!P.cycles.length && !P.warnings.length) { block.appendChild(el('div', 'more', 'None.')); return block; }
+    P.cycles.forEach(function (c) { block.appendChild(el('div', 'more', 'Loop: ' + c.map(nameOf).join(' → '))); });
+    var groups = {};
+    P.warnings.forEach(function (w) { (groups[w.kind] = groups[w.kind] || []).push(w); });
+    Object.keys(groups).forEach(function (k) {
+      var d = el('details', 'row'), s = el('summary');
+      s.appendChild(el('span', 'id', String(groups[k].length))); s.appendChild(el('span', 't', KIND[k] || k));
+      d.appendChild(s);
+      var ul = el('ul'), more = el('div', 'more');
+      groups[k].forEach(function (w) { ul.appendChild(el('li', null, nameOf(w.repo) + (w.target ? ' → ' + w.target : ''))); });
+      more.appendChild(ul); d.appendChild(more); block.appendChild(d);
+    });
+    return block;
+  }
+  var show = 'blast', q = '';
+  function render() {
+    list.textContent = '';
+    if (show === 'problems') { list.appendChild(problems()); tell(); return; }
+    var pets = P.impact.filter(function (p) { return !q || (nameOf(p.repo) + ' ' + p.repo).toLowerCase().indexOf(q) >= 0; });
+    pets.sort(show === 'blast'
+      ? function (a, b) { return b.impactCount - a.impactCount || nameOf(a.repo).localeCompare(nameOf(b.repo)); }
+      : function (a, b) { return nameOf(a.repo).localeCompare(nameOf(b.repo)); });
+    var block = el('section', 'block'), h = el('h2', null, show === 'blast' ? 'Biggest blast first' : 'Every pet');
+    h.appendChild(el('small', null, pets.length + ' pets')); block.appendChild(h);
+    pets.forEach(function (p) { block.appendChild(petRow(p)); });
+    if (!pets.length) block.appendChild(el('div', 'more', 'No pet matches.'));
+    list.appendChild(block); tell();
+  }
+  var buttons = document.querySelectorAll('.modes button');
+  Array.prototype.forEach.call(buttons, function (b) {
+    b.addEventListener('click', function () {
+      Array.prototype.forEach.call(buttons, function (o) { o.setAttribute('aria-pressed', String(o === b)); });
+      show = b.getAttribute('data-show'); render();
+    });
+  });
+  document.getElementById('search').addEventListener('input', function (e) { q = e.target.value.trim().toLowerCase(); render(); });
+  render();
+})();
+</script>
+</body>
+</html>

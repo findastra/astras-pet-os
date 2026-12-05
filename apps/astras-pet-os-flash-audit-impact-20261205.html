@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Flash Audit by impact · The Farm</title>
+<!-- The Farm's flash-audit-impact-view (docs/farmer-agent-operations-20261121.md, item 6; Astra, 2026-12-05: "yes do
+     that after merging"). A derived view of the Flash Audit: the five sections, risk-first, with the matrix order one
+     tap away. It reads apps/farm-insights-data-20261205.js, which `npm run build` writes from the matrix, the sections
+     file and the newest saved run; the orders come from scripts/flash-audit-priority-20261121.mjs, never from this page.
+     It changes nothing. Self-contained, no dependencies. By Astra; written by Claude Opus 5.5 (claude-opus-5-5), 2026-12-05. -->
+<link rel="stylesheet" href="farm-insights-20261205.css">
+</head>
+<body>
+<header>
+  <h1>FLASH AUDIT · BY IMPACT</h1>
+  <p class="sub">The same checks, grouped and ordered by risk. The matrix keeps its numbers and order.</p>
+</header>
+<main>
+  <div class="hud" id="hud"></div>
+  <div class="modes" role="group" aria-label="Order">
+    <button type="button" data-mode="risk" aria-pressed="true">Risk first</button>
+    <button type="button" data-mode="quick" aria-pressed="false">Quick checks first</button>
+    <button type="button" data-mode="canonical" aria-pressed="false">Matrix order</button>
+  </div>
+  <p class="note" id="note"></p>
+  <div id="sections"></div>
+</main>
+<footer>Derived view: <code>docs/flash-audit-20261014.md</code> is the authority. Sections and ratings: <code>docs/flash-audit-sections-20261201.json</code>. By Astra.</footer>
+<script src="farm-insights-data-20261205.js"></script>
+<script>
+(function () {
+  var D = window.FARM_INSIGHTS, inTool = false;
+  try { inTool = window.self !== window.top; } catch (e) { inTool = true; }
+  if (inTool) document.documentElement.classList.add('in-tool');
+  function tell() { if (inTool) try { window.parent.postMessage({ type: 'tool-panel-height', height: Math.ceil(document.body.getBoundingClientRect().height) }, '*'); } catch (e) {} }
+  if (window.ResizeObserver) new ResizeObserver(tell).observe(document.body);
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  var sectionsEl = document.getElementById('sections');
+  if (!D || !D.flash) { sectionsEl.textContent = 'No Flash Audit data yet: run npm run build.'; return; }
+  var F = D.flash, rows = {}, titles = {};
+  F.sections.forEach(function (s) { titles[s.id] = s.title; s.rows.forEach(function (r) { rows[r.id] = r; }); });
+  var failingAny = Object.keys(rows).filter(function (id) { return rows[id].failingPets && rows[id].failingPets.length; }).length;
+  function meter(k, v, small) { var m = el('div', 'meter'); m.appendChild(el('span', 'k', k)); m.appendChild(el('b', null, v)); if (small) m.appendChild(el('small', null, small)); return m; }
+  var hud = document.getElementById('hud');
+  hud.appendChild(meter('Checks', String(F.totals.checks), F.sections.length + ' sections'));
+  hud.appendChild(meter('Rated', F.totals.assessed + ' / ' + F.totals.checks, F.totals.assessed ? null : 'none rated yet'));
+  hud.appendChild(meter('Failing somewhere', String(failingAny), F.ledgerDate ? 'last run ' + F.ledgerDate.replace(/(\d{4})(\d{2})(\d{2})/, '$1-$2-$3') : 'no saved run'));
+  var note = document.getElementById('note');
+  if (!F.totals.assessed) { note.appendChild(el('b', null, 'No ratings yet. ')); note.appendChild(document.createTextNode('Every check is unassessed, so risk order falls back to how many pets fail it, then how many pets depend on those, then the matrix order. Astra rates severity, likelihood and detectability (1 to 5) in the sections file.')); }
+  else note.textContent = 'Score = severity × likelihood × detectability × (1 + pets downstream, capped at ' + F.propagationCap + '). Unrated checks come after rated ones.';
+  function nameOf(repo) { return (D.names && D.names[repo]) || repo; }
+  function render(mode) {
+    sectionsEl.textContent = '';
+    F.orders[mode].forEach(function (sec) {
+      var block = el('section', 'block'), h = el('h2', null, titles[sec.id]);
+      var failing = sec.rows.filter(function (id) { return rows[id].failingPets && rows[id].failingPets.length; }).length;
+      h.appendChild(el('small', null, sec.rows.length + ' checks · ' + failing + ' failing somewhere'));
+      block.appendChild(h);
+      sec.rows.forEach(function (id) {
+        var r = rows[id], d = el('details', 'row'), s = el('summary');
+        s.appendChild(el('span', 'id', r.dot + ' ' + r.id));
+        s.appendChild(el('span', 't', r.title));
+        var tags = el('span', 'tags');
+        var n = r.failingPets === null ? null : r.failingPets.length;
+        tags.appendChild(el('span', 'tag ' + (n === null ? '' : n ? 'bad' : 'ok'), n === null ? 'not run' : n ? n + ' failing' : 'passing'));
+        if (r.downstream) tags.appendChild(el('span', 'tag hot', r.downstream + ' downstream'));
+        tags.appendChild(el('span', 'tag ' + (r.assessed ? 'warn' : ''), r.assessed ? 'score ' + r.score : 'unassessed'));
+        if (r.automated) tags.appendChild(el('span', 'tag', 'automatic'));
+        s.appendChild(tags); d.appendChild(s);
+        var more = el('div', 'more');
+        more.appendChild(el('div', null, 'Matrix position ' + (r.position + 1) + ' of ' + F.totals.checks + '.'));
+        if (n) {
+          more.appendChild(el('div', null, 'Failing in:'));
+          var ul = el('ul'); r.failingPets.forEach(function (p) { ul.appendChild(el('li', null, nameOf(p) + ' (' + p + ')')); }); more.appendChild(ul);
+        }
+        d.appendChild(more); block.appendChild(d);
+      });
+      sectionsEl.appendChild(block);
+    });
+    tell();
+  }
+  var buttons = document.querySelectorAll('.modes button');
+  Array.prototype.forEach.call(buttons, function (b) {
+    b.addEventListener('click', function () {
+      Array.prototype.forEach.call(buttons, function (o) { o.setAttribute('aria-pressed', String(o === b)); });
+      render(b.getAttribute('data-mode'));
+    });
+  });
+  render('risk');
+})();
+</script>
+</body>
+</html>
