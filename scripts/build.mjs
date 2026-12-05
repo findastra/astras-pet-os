@@ -37,6 +37,7 @@ import { redactData, assertPublic } from './public-safety-20261014.mjs';
 import { writePetProgramPages } from './pet-program-pages-20261018.mjs';
 import { writeMarkdownPets } from './markdown-pets-20261019.mjs';
 import { writePetTeams } from './pet-teams-20261120.mjs';
+import { writeFarmInsights } from './farm-insights-20261205.mjs';
 import { writeDeveloperWords } from './developer-words-20261019.mjs';
 import { applyStages } from './pet-stages-20261102.mjs';
 import { writeDraftList } from './prepare-desktop-drafts-20261011.mjs';
@@ -96,6 +97,8 @@ writeDraftList();
 writeMarkdownPets('.');
 // Pet teams: several Markdown pets that work together, in one folder to give someone (Astra, 2026-11-20).
 writePetTeams('.');
+// The Farm's Flash Audit by impact and who-depends-on-whom tools read this (Astra, 2026-12-05).
+writeFarmInsights('.');
 for (const { path, kind } of redacted) console.log(`Public safety: left out a ${kind} at ${path}; keep it on this PC (docs/local-services-20261014.md).`);
 
 const readme = readFileSync('README.md', 'utf8');
