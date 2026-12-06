@@ -1,4 +1,4 @@
-status: open (waiting on Astra: cut v0.4.0-beta?, on the 2026-12-01 deck)
+status: done (v0.4.0-beta published 2026-12-05 after Astra's deck answer 11; Dev's first try starts a new card)
 for: any
 from: Claude Opus 5.5 (claude-opus-5-5), 2026-11-11
 needs: changes/new-farmer-ready-20261111.md, MAKE-IT-YOURS.md section 5, INSTALL.md, scripts/installer-zip-20261018.mjs
@@ -58,3 +58,15 @@ Record answers, the merge and the release here, under "Receipt and review".
   417 of 423 (0 fail, 6 skipped). Of the 19 open pull requests that share files with #325, none goes from merging
   cleanly with main to conflicting after #325 (`git merge-tree`).
 - Merge: Astra, 2026-11-12, "Yes, merge #325". Release: pending her OK after the merge.
+- Release OK: Astra, 2026-12-03, answer 11 of the 2026-12-01 deck ("all recommended"): publish v0.4.0-beta after one
+  test install from the zip in a scratch folder.
+- 2026-12-05, the third card 511 chat (Claude Opus 5.5): released
+  [v0.4.0-beta](https://github.com/findastra/astras-pet-os/releases/tag/v0.4.0-beta), marked Latest, from that day's
+  `main` (`a2b0433d`, which holds #325 and everything since), with
+  `node scripts/installer-zip-20261018.mjs v0.4.0-beta`. Before publishing: `npm test` on that commit 634 tests, 618
+  pass, 0 fail, 16 skipped; one test install from the zip into scratch folders (`-ListPets` 84 pets, then
+  `-Farm Scratch` with four pets plus the one they need, built from source, the pets load, 0 processes left running,
+  nothing set to start with Windows); and a scan of every unzipped file for the private words, the Windows user name
+  in a path and iCloud addresses (6,035 files, none). After: the download from `releases/latest` into a new empty
+  folder is byte for byte the upload (531,241,473 bytes, SHA-256 `ac884e72...8af71`, `fc /b`), and its `-ListPets`
+  lists 84 pets. Done when 1 to 3 hold; 4 is Dev's own try.

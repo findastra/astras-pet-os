@@ -1,4 +1,4 @@
-status: open (waiting on Astra: her review of the 84 developer names, and the v0.4.0-beta release on the 2026-12-01 deck; triaged 2026-12-01, card 511; also left: Linux --developer, a developer set of Markdown pets)
+status: open (waiting on Astra: her review of the 84 developer names; v0.4.0-beta with developer mode published 2026-12-05, card 511; also left: Linux --developer, a developer set of Markdown pets)
 for: any
 from: Claude Opus 5.5 (claude-opus-5-5), 2026-10-19
 needs: installer/install-astras-pet-os-20261014.ps1, developer-words-20261019.json, scripts/developer-words-20261019.mjs, scripts/developer-words-page-20261019.js, INSTALL.md (Developer mode)
@@ -50,6 +50,9 @@ in a clone in Claude's scratchpad, so the hub folder on Astra's PC was not touch
   README.md, a paragraph in PET-WORDS.md, READ ME FIRST and the `.cmd` launchers, the AGENTS.md credit line.
 - **Tests:** `test/developer-mode-test-20261019.mjs`. Results and checks are in the pull request.
 - On Astra's PC: nothing changed.
+- 2026-12-05, the third card 511 chat (Claude Opus 5.5): v0.4.0-beta is published with developer mode in it, after
+  Astra's answer 11 on the 2026-12-01 deck (https://github.com/findastra/astras-pet-os/releases/tag/v0.4.0-beta; the
+  checks are on card 325). The names in `developer-words-20261019.json` still say `reviewed: false`.
 
 ## Task
 

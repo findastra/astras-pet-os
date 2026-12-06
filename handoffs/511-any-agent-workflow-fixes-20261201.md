@@ -1,4 +1,4 @@
-status: open (released 2026-12-03 at Astra's request; the next Claude chat takes it on receipt)
+status: taken by Claude Opus 5.5, the third card 511 chat (2026-12-05)
 for: any (read before editing the files claimed below)
 from: Claude Opus 5.5 (claude-opus-5-5), 2026-12-01
 needs: findastra/ai-doghouse `tools/agent-workflow-audit-tool/` (the list, the plan and the checks; merged as ai-doghouse#10)
@@ -23,10 +23,11 @@ The plan runs P0 to P6 (the page's Plan tab). Until this card says a file is rel
 - **Later (P5), claimed here before editing:** `AGENTS.md`, `CLAUDE.md`, `skills/*/SKILL.md`, the global rules
   masters in findastra/lunas-log. Other chats keep working on everything else as usual.
 
-Implementer: none until the next chat records receipt below. The second chat (Claude Opus 5.5, 2026-12-02 to 12-03)
-released this card, the findings JSON, the triage record and every file claimed above on 2026-12-03 at Astra's
-request ("context check, hand off chat", about 218k tokens in context); it does not edit them again. The first chat
-released them on 2026-12-02. Reviewer: unassigned (Astra reviews merges).
+Implementer: the third card 511 chat (Claude Opus 5.5), from 2026-12-05 (receipt below): the sole writer of this card,
+the findings JSON, the triage record and the P1 files above; the P5 files are claimed here again before they are
+edited. The second chat (Claude Opus 5.5, 2026-12-02 to 12-03) released them on 2026-12-03 at Astra's request
+("context check, hand off chat", about 218k tokens in context); it does not edit them again. The first chat released
+them on 2026-12-02. Reviewer: unassigned (Astra reviews merges).
 
 ## What I did
 
@@ -106,22 +107,64 @@ released them on 2026-12-02. Reviewer: unassigned (Astra reviews merges).
   limit, not 4 (the two 181 MiB props zips differ by checksum); D14 runs the other way (2,869 of the sorted copy's
   2,874 files have a same-size file in the export's media folder; 37.8 GB).
 
+### 2026-12-05: the third chat (Astra: "continue fixes")
+
+- Card received (#561); `--check` 3 of 15 on receipt, 4 of 15 after D8 below.
+- **v0.4.0-beta published as Latest** (Astra's answer 11 on the 2026-12-01 deck; the old chat's 12-03 helper had
+  stopped before publishing): rebuilt from that day's `main` (`a2b0433d`); `npm test` 634 tests, 618 pass, 0 fail; one
+  test install from the zip into scratch folders; every unzipped file scanned for the private words, the Windows user
+  name in a path and iCloud addresses (6,035 files, none); the download from `releases/latest` is byte for byte the
+  upload (531,241,473 bytes). #563 merged: cards 325 and 050 done, card 060 waits only on her review of the developer
+  names, INSTALL.md says about 530 MB.
+- #552 and #554: conflicts fixed (main merged, main's generated files taken, `npm run build`; `npm test` 618 pass,
+  0 fail on each) and pushed. Both mergeable; #552 waits on the third deck's question 4, #554 (draft) on the star
+  sitting (question 5).
+- D8: "Automatically delete head branches" was off in two repos made that day; turned on.
+- E8: Razer Cortex and Logitech G HUB no longer start at sign-in, but their services still start with Windows
+  (Kernel Koala still lists both), so E8 is back to "needs you" (it was marked fixed too soon, ai-doghouse#22):
+  uninstalling Cortex (and G HUB if no Logitech device needs it) is Astra's step. iCUE and Razer Synapse, which her
+  answer kept, are off at sign-in too; Synapse runs anyway. Hers to say whether that is on purpose.
+- The list: ai-doghouse#21 merged (D6 and D14 corrected, notes as of 12-05, the third deck's questions in the triage
+  record). The third deck is still not answered.
+- After Astra's "continue efforts" (relayed by the first card 511 chat; no merge OK in it), the findings that need
+  nothing from her, in phase order (ai-doghouse#23, docs tier): A3 was already done on 12-01 (the handoffs README
+  points to the triage record); A10, AI Doghouse card 001 is backlog work owned by AI Dashund; E5, Kernel Koala's
+  second report (18:38, after two days on: memory 80%, against 59% after a restart) leaves E7 and E8; G2, every tool
+  on the list has a meter of its own by its docs (token-canopy#8), a live look on the PC left (to verify); D8, branch
+  auto-delete turned on for peacock-press, made that evening. Statuses: 24 fixed, 14 in progress, 7 waiting on
+  Astra, 21 open, 2 to verify; `--check` 4 of 15.
+- E4 checked in the scheduled tasks' run history: none of the six weekly Claude tasks finished a run this week. The
+  Flash Audit and the click test (both 12-05) and the branch sweep (11-29) stop at their first Bash prompt; File
+  Master's weekly (11-30) and both Chat Rat tasks (11-29, 12-05) did not start: the app says their folder is missing.
+  The plan is on the list (E4, in progress).
+- #566 merged (this card, docs tier); Astra's hub copy fast-forwarded. Every row of the 12-05 chart re-checked that
+  evening: the seven PRs still open with no conflicts, archiving still "Never", no Actions secrets yet, Codex's
+  sandbox account still owns role-fairy (72 of its 319 items; git now refuses the folder as "dubious ownership"),
+  mommys-world still in the Recycle Bin.
+- E4's first piece, the Flash Audit: #567 (code, waits for Astra's OK). Its 12-05 run read the walk's page data (one
+  line of about 92,000 characters), then called `node -e` to compare about 500 findings with last week's copy, so the
+  walk now keeps a week copy every 7 days and writes a digest after every pet with the comparison done; the task reads
+  only the digest, runs no command and writes no file. `npm test` 637 tests, 621 pass, 0 fail. The three tasks with
+  a missing folder need Documents, as every chat's (Astra, 2026-11-09); only Astra can set a task's folder, on the
+  task's page (the scheduled-tasks tool cannot).
+
 ## Next (for whichever chat picks this up)
 
-1. Receipt: read this card, the list's page (Plan tab) and the triage record; record receipt below and set
-   `status: taken by` yourself. Don't redo anything marked done.
-2. The v0.4.0-beta release (Astra's answer on the 2026-12-01 deck): the old chat's release helper started it on
-   2026-12-03 after #540 merged. Check `gh release list` and its pull request (cards 325, 050 and 060, INSTALL.md's
-   size line) before doing anything; never start a second release.
-3. When Astra answers the third deck, carry out each answer, then update the list (statuses, the D6 and D14
-   corrections) and this card, docs tier.
-4. Waiting PRs: give Astra one merge-order chart (unity-unicorn#53, kernel-grove#13, data-dealer#21,
-   mommys-mommies#16, the-astral-plane#26; #552 after deck question 4). Fix #552's and #554's conflicts first (merge
-   main, take main's generated files, `npm run build`, `npm test`). #554 and Fuzzboi Friend wait for the star
-   sitting (question 5).
-5. P4 after deck questions 1 and 2: create the issues after a privacy pass, then set moved cards to "done (moved to
+1. Done on 2026-12-05: receipt (#561) and the v0.4.0-beta release (#563). Never start a second release.
+2. When Astra answers the third deck, carry out each answer (question 10, emptying the four holding batches, is a
+   permanent deletion: only after her answer to it, and question 8 comes first), then update the list and this card,
+   docs tier.
+3. Waiting PRs: the 2026-12-05 merge chart (unity-unicorn#53, kernel-grove#13, the deck, #552, data-dealer#21,
+   mommys-mommies#16, the-astral-plane#26, #567). Merge each only on Astra's OK in chat naming it; re-check conflicts
+   first. After #567, install `farm-flash-audit-weekly` again with Luna's Log's skill-install-tool (her OK). #554 and
+   Fuzzboi Friend wait for the star sitting (question 5).
+4. P4 after deck questions 1 and 2: create the issues after a privacy pass, then set moved cards to "done (moved to
    #N)" and point outstanding-items and the PetOS connector at the board (A5).
-6. P3 still open: E2 (Live Sync's warning), E3 (device lease), E4 (weekly checks), G2 (meters). P5 last: claim
+5. P3 still open: E1 and E2 (the star stops only what it started; Live Sync's warning: both need a star rebuild, so
+   they go with the star sitting; #554 edits the same star file), E3 (device lease), E4 (weekly checks: the Flash
+   Audit is #567; next the click test, the branch sweep and File Master's weekly the same way, each a script on the
+   star's schedule that the Claude task only reads; the three missing folders are Astra's step); G2 needs a live look
+   at Codex's footer and Copilot CLI's `/context`. P5 last: claim
    AGENTS.md, CLAUDE.md, skills/* and the lunas-log global rules on this card before editing them; it also takes the
    skills rows #402 and #405 wanted (commits b16be955, c8c5a73b, e952a768), lunas-log#33, hub #256 and the
    dev-mindset row for card 047.
@@ -143,4 +186,11 @@ first, the next chat picks up from the list's first open finding in phase order.
   hub worktrees 95, merged hub branches 169); `node --test test/*-test-*.mjs` 19 pass. Accepted scope: the Next list
   above, in phase order; sole writer of this card, the findings JSON and the triage record from now on.
 - Review of the first chat's work: none yet beyond the re-run above (Astra reviews merges).
-- 2026-12-03 evening: released by the second chat (see Ownership and state). Receipt by the next chat: pending.
+- 2026-12-03 evening: released by the second chat (see Ownership and state).
+- 2026-12-05, the third card 511 chat (Claude Opus 5.5), after Astra's "continue fixes" (2026-12-05): received this
+  card at hub `a2b0433d` (#556), the list at ai-doghouse `762c97a` (#20: 68 findings; 21 fixed, 16 in progress, 7
+  waiting on Astra, 23 open, 1 to verify), the triage record and the third deck (10 questions, not answered yet).
+  Re-run on receipt: `--check` 3 of 15 pass (was 4: two repos made on 2026-12-05 keep merged branches); open cards
+  whose pull request merged 44 of 50; open PRs over 30 days old 4 of 31; hub worktrees 21, 5 in Temp; merged hub
+  branches 47. `gh release list`: v0.3.0-beta is still Latest, so v0.4.0-beta was never published. Accepted scope:
+  the Next list above, in order; sole writer of this card, the findings JSON and the triage record from now on.
