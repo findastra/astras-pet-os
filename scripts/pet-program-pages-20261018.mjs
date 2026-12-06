@@ -105,7 +105,7 @@ const RANK = { no: 0, ask: 1, grant: 2, pr: 3, yes: 4 };
 const SURE = { planned: 0, written: 1, enforced: 2 };
 const MARK = { enforced: '✓', written: '⚠︎', planned: '○' };
 const STATE = { now: 'works today', planned: 'planned', idea: 'idea, not agreed yet', suggested: 'suggested', architecture: 'in the architecture' };
-const PET_TYPES = new Set(['host', 'pet', 'pipeline']);
+const PET_TYPES = new Set(['orchestrator', 'pet', 'pipeline']);
 // Plays-with also shows the pets not hatched yet (Astra, 2026-10-23: "those need to show OSC Sealion", a seed).
 const PLAY_TYPES = new Set([...PET_TYPES, 'seed', 'roadmap']);
 
@@ -400,7 +400,7 @@ export function pageData({ reg, prog, registry, map, frameIndex, drafts, status,
   return {
     repo: reg.repo, pet: reg.pet, petSlug, home, homeSlug, number: prog.number, assigned: !!prog.assigned, stage: prog.stage,
     summary: prog.mini_descriptor?.text || reg.job || '', job: reg.job || '', status: reg.status || null, added: reg.added || null, version: versionOf(reg),
-    visibility: reg.visibility || null, isPrivate, publicRepo, host: reg.role === 'host',
+    visibility: reg.visibility || null, isPrivate, publicRepo, host: reg.role === 'orchestrator',
     owner, repoUrl: `https://github.com/${owner}/${reg.repo}`, appHref, appPrivate, appIsPage, vetClinicPrivate, mapNode: homeNode && !homeNode.private ? homeNode.id : reg.repo,
     ring: (homeNode && !homeNode.private ? homeNode : petNode)?.ring || null,
     // A colour behind the pet's own pictures, for a pet that is hard to see on the blueprint (Astra, 2026-11-12, Gone

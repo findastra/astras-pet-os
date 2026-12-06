@@ -190,7 +190,7 @@ test('the Farmer\'s desk generator writes the words, then the swap, in <head>, a
   try {
     const registry = JSON.parse(read('pets.json')), art = JSON.parse(read('art/frames/index.json'));
     cpSync(join(root, 'scripts'), join(dir, 'scripts'), { recursive: true });
-    for (const rel of ['pets.json', 'art/frames/index.json', art.pets[registry.pets.find((p) => p.role === 'host').art].frames.idle]) {
+    for (const rel of ['pets.json', 'art/frames/index.json', art.pets[registry.pets.find((p) => p.role === 'orchestrator').art].frames.idle]) {
       mkdirSync(dirname(join(dir, rel)), { recursive: true });
       copyFileSync(join(root, rel), join(dir, rel));
     }

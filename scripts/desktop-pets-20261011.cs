@@ -1257,7 +1257,8 @@ namespace AstraDesktopPets {
     }
     void LoadPets() {
       var registry=PetFiles.Read("pets.json");var index=(Dictionary<string,object>)PetFiles.Read("art/frames/index.json")["pets"];
-      foreach(var raw in (ArrayList)registry["pets"]) { var sprite=PetSprite.Load((Dictionary<string,object>)raw,index);if(sprite.Role=="host") { if(farmer!=null)throw new InvalidDataException("There must be one Farmer.");farmer=sprite; }else pets.Add(sprite); }
+      foreach(var raw in (ArrayList)registry["pets"]) { var sprite=PetSprite.Load((Dictionary<string,object>)raw,index);// The Farmer's role is "orchestrator" since 2026-12-03 (card 451); "host" is still read, for a pets.json from before.
+      if(sprite.Role=="orchestrator"||sprite.Role=="host") { if(farmer!=null)throw new InvalidDataException("There must be one Farmer.");farmer=sprite; }else pets.Add(sprite); }
       // The draft list (desktop-art/desktop-drafts-20261018.json, written by scripts/prepare-desktop-drafts-20261011.mjs) names the draft pets.
       string drafts=PetFiles.DraftsFile;
       if(File.Exists(drafts))foreach(var raw in (ArrayList)PetFiles.Json.Deserialize<Dictionary<string,object>>(File.ReadAllText(drafts))["pets"]) {

@@ -81,7 +81,7 @@ test('a repo whose visibility changed on GitHub is named in the round\'s report,
 
 test('the desk builder finds the host by role, whatever the repo is called', () => {
   const manager = configs.find((c) => c.type === 'manager');
-  const host = registry.pets.find((p) => p.role === 'host');
+  const host = registry.pets.find((p) => p.role === 'orchestrator');
   assert.equal(petFor(registry, manager), host);
   assert.ok(JSON.parse(read('art/frames/index.json')).pets[host.art].frames.idle, 'the host has an idle frame for the desk');
   const renamed = { pets: [{ ...host, repo: 'some-new-name' }] };

@@ -7,7 +7,7 @@
         1. Set up Your Farm with Astra's Example Pets: every example pet comes along; delete, modify or clone any of them.
         2. Set up Your Farm From Scratch: the core kit only (the core pets, the System Map, the desktop star and the big
            red Stop button), plus any example pets you tick.
-      Core pets are the ones a farm cannot run without; today that is the Friendly Farmer (role "host" in pets.json).
+      Core pets are the ones a farm cannot run without; today that is the Friendly Farmer (role "orchestrator" in pets.json).
       Pass -Farm Example or -Farm Scratch (with -Pets) to choose without the window; -ListPets shows the ids.
     - Developer mode (Astra, 2026-10-19): a switch in the window, or -Developer. The same install in programming words
       (every pet is an agent, every pet program a control hub, The Farm the Agent Control Hub) with nothing on
@@ -84,7 +84,7 @@ function Get-FarmPets([string]$Root) {
     foreach ($p in @(Get-Field $registry 'pets')) {
         $repo = [string](Get-Field $p 'repo'); $name = [string](Get-Field $p 'pet')
         $list.Add([pscustomobject]@{ Id = [string](Get-Field $p 'art'); Name = $name; Repo = $repo
-            Job = [string](Get-Field $p 'job'); Core = ([string](Get-Field $p 'role') -eq 'host'); Draft = $false
+            Job = [string](Get-Field $p 'job'); Core = ([string](Get-Field $p 'role') -eq 'orchestrator'); Draft = $false
             DevName = $(if ($agents[$repo]) { $agents[$repo] } else { $name }) })
     }
     $drafts = Join-Path $Root $draftsList
@@ -109,7 +109,7 @@ function Get-FarmPets([string]$Root) {
 function Set-FarmPets([string]$Dir, [string[]]$Keep) {
     $path = Join-Path $Dir 'pets.json'; $registry = Read-Json $path
     $pets = New-Object System.Collections.Generic.List[object]
-    foreach ($p in $registry['pets']) { if ((Get-Field $p 'role') -eq 'host' -or $Keep -contains (Get-Field $p 'art')) { $pets.Add($p) } }
+    foreach ($p in $registry['pets']) { if ((Get-Field $p 'role') -eq 'orchestrator' -or $Keep -contains (Get-Field $p 'art')) { $pets.Add($p) } }
     $registry['pets'] = $pets.ToArray()
     Write-Json $path $registry
     $path = Join-Path $Dir $draftsList

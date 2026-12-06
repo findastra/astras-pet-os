@@ -44,7 +44,7 @@ export function makeItYours(registry, account) {
   // without a mark is that person's own, and moves with the farm.
   const firstTime = sameAccount(was, astra) && !sameAccount(owner, astra);
   const mark = (list) => (list || []).map((e) => {
-    if (!firstTime || e.role === 'host' || e.github_owner !== undefined || !e.repo) return e;
+    if (!firstTime || e.role === 'orchestrator' || e.github_owner !== undefined || !e.repo) return e;
     kept.push(e.repo);
     return marked(e, astra);
   });

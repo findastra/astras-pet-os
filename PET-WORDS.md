@@ -46,7 +46,7 @@ So: the pet floating on the desktop is the **desktop pet** (an *icon* is the sti
 
 | Call it | Programmer word | Meaning |
 |---|---|---|
-| **host** | host: the coordinator app (`role: "host"`) | The Friendly Farmer. Exactly one. |
+| **orchestrator** | orchestrator: the coordinator app (`role: "orchestrator"`; `host` until 2026-12-03, when a host became a device of the farm) | The Friendly Farmer. Exactly one. |
 | **companion** | secondary character (a second sprite in the same app) | A second character drawn with a pet app (registry `companions`). Only this meaning: what used to be called a desktop companion is a desktop pet, and a browser companion is a web app. |
 | **mascot** | mascot with no app | A character with no app of its own (registry `mascots`). |
 | **guest** | third-party character (someone else's, never copied) | A visitor from outside The Farm, such as BSOD. |

@@ -24,9 +24,9 @@ test("the window offers Astra's two farms in her words, and the core pets cannot
 });
 
 test('the core pets are the host, and there is exactly one', () => {
-  const hosts = JSON.parse(read('pets.json')).pets.filter((p) => p.role === 'host');
+  const hosts = JSON.parse(read('pets.json')).pets.filter((p) => p.role === 'orchestrator');
   assert.deepEqual(hosts.map((p) => p.art), ['farmer']);
-  assert.match(installer, /Core = \(\[string\]\(Get-Field \$p 'role'\) -eq 'host'\)/);
+  assert.match(installer, /Core = \(\[string\]\(Get-Field \$p 'role'\) -eq 'orchestrator'\)/);
 });
 
 test('the installer is plain ASCII, so Windows PowerShell 5.1 reads it the same on every PC', () => {

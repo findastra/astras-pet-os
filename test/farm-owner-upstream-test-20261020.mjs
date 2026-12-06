@@ -208,7 +208,7 @@ test('a fixture farm: pet-finder, the installer\'s farm list and click-check fol
   const dir = mkdtempSync(join(tmpdir(), 'farm-'));
   try {
     mkdirSync(join(dir, 'desktop-art'));
-    writeFileSync(join(dir, 'pets.json'), JSON.stringify({ pets: [{ repo: 'astras-pet-os', art: 'farmer', pet: 'Friendly Farmer', role: 'host' }], pipeline: [{ repo: 'dev-thing', job: 'Its job.' }] }));
+    writeFileSync(join(dir, 'pets.json'), JSON.stringify({ pets: [{ repo: 'astras-pet-os', art: 'farmer', pet: 'Friendly Farmer', role: 'orchestrator' }], pipeline: [{ repo: 'dev-thing', job: 'Its job.' }] }));
     writeFileSync(join(dir, 'desktop-art/desktop-drafts-20261018.json'), JSON.stringify({ pets: [{ id: 'dev-thing', name: 'Dev Thing', interface: `https://github.com/${DEV}/dev-thing` }, { id: 'door-dormouse', name: 'Door Dormouse', interface: 'https://github.com/findastra/the-threshold' }] }));
     const pets = farmPets(dir);
     assert.deepEqual(pets.filter((p) => p.draft).map((p) => [p.repo, p.job]), [['dev-thing', 'Its job.'], ['the-threshold', '']]);
@@ -230,9 +230,9 @@ test('make-it-yours: the farm becomes yours, Astra\'s pets stay hers, and runnin
   assert.equal(JSON.stringify(astra), before, 'the registry it is given is never changed');
   assert.equal(r.registry.github_owner, DEV);
   assert.equal(r.was, 'findastra');
-  const host = r.registry.pets.find((p) => p.role === 'host');
+  const host = r.registry.pets.find((p) => p.role === 'orchestrator');
   assert.ok(!('github_owner' in host), 'the Friendly Farmer (her copy of the hub) is hers');
-  for (const p of [...r.registry.pets, ...r.registry.pipeline, ...r.registry.candidates].filter((x) => x.role !== 'host')) {
+  for (const p of [...r.registry.pets, ...r.registry.pipeline, ...r.registry.candidates].filter((x) => x.role !== 'orchestrator')) {
     assert.equal(p.github_owner, 'findastra', p.repo);
     assert.equal(Object.keys(p)[Object.keys(p).indexOf('repo') + 1], 'github_owner', `${p.repo}: written next to its repo`);
   }

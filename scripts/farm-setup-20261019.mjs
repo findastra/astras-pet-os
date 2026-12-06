@@ -25,7 +25,7 @@ export function writeAtomic(path, body) {
 
 /**
  * Every pet this release can put on a farm: the registered pets, then the desktop draft pets, as the installer's
- * Get-FarmPets lists them. Core pets (role "host" in pets.json, today the Friendly Farmer) are on every farm. Each one
+ * Get-FarmPets lists them. Core pets (role "orchestrator" in pets.json, today the Friendly Farmer) are on every farm. Each one
  * carries its `needs` from pets.json (null when its entry writes none).
  */
 export function farmPets(root) {
@@ -33,7 +33,7 @@ export function farmPets(root) {
   const jobs = new Map((registry.pipeline || []).filter(Boolean).map((p) => [text(p.repo), text(p.job)]));
   const needs = new Map([...(registry.pets || []), ...(registry.pipeline || [])].filter(Boolean).map((p) => [text(p.repo), p.needs || null]));
   const list = (registry.pets || []).map((p) => ({
-    id: text(p.art), name: text(p.pet), repo: text(p.repo), job: text(p.job), core: p.role === 'host', draft: false, needs: p.needs || null,
+    id: text(p.art), name: text(p.pet), repo: text(p.repo), job: text(p.job), core: p.role === 'orchestrator', draft: false, needs: p.needs || null,
   }));
   const drafts = join(root, DRAFTS_LIST);
   if (existsSync(drafts)) {
@@ -90,7 +90,7 @@ export function writeFarmFiles(root, dir, keep) {
   const draftsPath = join(root, DRAFTS_LIST);
   const drafts = existsSync(draftsPath) ? readJson(draftsPath) : { pets: [] };
   if (keep) {
-    registry.pets = (registry.pets || []).filter((p) => p.role === 'host' || keep.includes(p.art));
+    registry.pets = (registry.pets || []).filter((p) => p.role === 'orchestrator' || keep.includes(p.art));
     drafts.pets = (drafts.pets || []).filter((d) => keep.includes(d.id));
   }
   writeAtomic(join(dir, 'pets.json'), `${JSON.stringify(registry, null, 2)}\n`);

@@ -171,7 +171,7 @@ export function resolveNeeds(registry, extra, repo) {
 export function packRefusal(registry, repo, { allowPrivate = false } = {}) {
   const entry = [...(registry.pets || []), ...(registry.pipeline || [])].find((p) => p.repo === repo);
   if (!entry) return `${repo} is not a registered or pipeline pet on this farm (pets.json)`;
-  if (entry.role === 'host') return `${entry.pet} is the core of Astra's PetOS: install it with the installer (INSTALL.md), not as a pet pack`;
+  if (entry.role === 'orchestrator') return `${entry.pet} is the core of Astra's PetOS: install it with the installer (INSTALL.md), not as a pet pack`;
   if (entry.stays_private) return `${entry.pet} stays private, so it is never packed: ${entry.stays_private}`;
   if (entry.visibility === 'private' && !allowPrivate) return `${entry.pet}'s repo is private: a pack would hand its code to whoever gets the zip. Add --private if that is what you want (share it only with people you trust)`;
   return '';
@@ -417,7 +417,7 @@ export function buildPack(src, repo, { repoFiles, ref = null, date = DATE, root 
   const part = hubPart(src, repo, root);
   const extra = src.extra;
   const needs = resolveNeeds(src.registry, extra, repo);
-  const host = src.registry.pets.find((p) => p.role === 'host');
+  const host = src.registry.pets.find((p) => p.role === 'orchestrator');
   const source = { repo: `${repoUrl(src.registry, repo).replace('https://github.com/', '')}`, url: repoUrl(src.registry, repo), ref, commit: repoFiles.commit, tag: repoFiles.tag };
   let version = null;
   try { version = JSON.parse(repoFiles.files['pet.json']?.toString('utf8') || 'null')?.version || null; } catch { /* a pet.json that is not JSON says nothing */ }

@@ -8,7 +8,9 @@ export const INSTALLER_URL = upstream().installer;
 export const START = '<!-- pets:start (generated from pets.json by scripts/update-readme.mjs; do not edit by hand) -->';
 export const END = '<!-- pets:end -->';
 export const STATUSES = ['hatching', 'growing', 'grown'];
-export const ROLES = ['host', 'pet'];
+// The Friendly Farmer's role is "orchestrator" since 2026-12-03 (Astra's answer 13 to the 2026-12-01 deck, card 451):
+// "host" meant him until a host became a device of the farm (pets.json `hosts`).
+export const ROLES = ['orchestrator', 'pet'];
 export const ENTRY_KEYS = ['repo', 'pet', 'role', 'status', 'job', 'art', 'added', 'interface_url'];
 // A dated page in the hub: an app copy in apps/, or a pet program page in apps/pet-programs/. Astra, 2026-10-19: "one
 // click always points to program page (Pet Program)": interface_url opens the pet program, app_url today's app.
@@ -46,8 +48,8 @@ export function buildTable(registry) {
   const rows = (registry.pets || []).map((p) => {
     const repo = repoUrl(registry, p.repo); // on the pet's own account (card 058, Part 3)
     const accessible = p.published !== false && p.visibility !== 'private';
-    // The host is Astra's PetOS itself: it is installed with the installer, so its row never offers the repo's ZIP.
-    const availability = p.role === 'host' ? `[Installer](${INSTALLER_URL})` : p.published === false ? 'not on GitHub yet' : p.visibility === 'private' ? 'private repo' : `[Download ZIP](${repo}/archive/refs/heads/main.zip)`;
+    // The orchestrator is Astra's PetOS itself: it is installed with the installer, so its row never offers the repo's ZIP.
+    const availability = p.role === 'orchestrator' ? `[Installer](${INSTALLER_URL})` : p.published === false ? 'not on GitHub yet' : p.visibility === 'private' ? 'private repo' : `[Download ZIP](${repo}/archive/refs/heads/main.zip)`;
     const get = `${p.interface_url ? `[Pet Program](${p.interface_url}) · ` : ''}${availability}`;
     const name = accessible ? `**[${esc(p.pet)}](${repo})**` : `**${esc(p.pet)}**`;
     return `| ${name} | ${p.role} | ${p.status} | ${esc(p.job)} | ${get} |`;
@@ -86,9 +88,9 @@ export function validate(registry, readme, art) {
     for (const c of p.companions || []) { if (arts.has(c)) problems.push(`${p.repo}: companion art "${c}" is used twice`); arts.add(c); }
     for (const id of Object.keys(p.says || {})) if (id !== p.art && !(p.companions || []).includes(id)) problems.push(`${p.repo}: "says" lists ${id}, which is not one of its characters`);
   }
-  const hosts = registry.pets.filter((p) => p.role === 'host');
-  if (hosts.length !== 1) problems.push(`there must be exactly one host (this hub's own pet, the Friendly Farmer); found ${hosts.length}`);
-  else if (hosts[0].repo !== registry.hub) problems.push(`the host's repo must be this hub, "${registry.hub}"`);
+  const orchestrators = registry.pets.filter((p) => p.role === 'orchestrator');
+  if (orchestrators.length !== 1) problems.push(`there must be exactly one orchestrator (this hub's own pet, the Friendly Farmer); found ${orchestrators.length}`);
+  else if (orchestrators[0].repo !== registry.hub) problems.push(`the orchestrator's repo must be this hub, "${registry.hub}"`);
   for (const m of registry.mascots || []) { if (!m.art || !m.name) problems.push('a mascot needs "name" and "art"'); arts.add(m.art); }
   if (art) for (const id of arts) if (!art.pets[id]) problems.push(`no art drawn for "${id}" (add its prompt to scripts/generate-pets.mjs, generate it, then npm run build)`);
   if (art) for (const id of Object.keys(art.pets)) if (!arts.has(id)) problems.push(`art "${id}" is drawn but not listed in pets.json`);

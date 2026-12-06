@@ -30,11 +30,11 @@ test('the real registry, README table and built frames all agree', () => {
   assert.deepEqual(validate(registry, read('README.md'), art), []);
 });
 
-test('exactly one host, and it is this hub itself', () => {
-  const hosts = registry.pets.filter((p) => p.role === 'host');
-  assert.equal(hosts.length, 1);
-  assert.equal(hosts[0].repo, registry.hub);
-  assert.equal(hosts[0].pet, 'Friendly Farmer');
+test('exactly one orchestrator, and it is this hub itself', () => {
+  const orchestrators = registry.pets.filter((p) => p.role === 'orchestrator');
+  assert.equal(orchestrators.length, 1);
+  assert.equal(orchestrators[0].repo, registry.hub);
+  assert.equal(orchestrators[0].pet, 'Friendly Farmer');
 });
 
 test('the count is derived, and drawn characters match it', () => {
@@ -243,15 +243,18 @@ test('validate catches the mistakes it exists for', () => {
   const readme = applyTable(read('README.md'), base);
   const dup = JSON.parse(JSON.stringify(base)); dup.pets.push({ ...dup.pets[1] });
   assert.ok(validate(dup, readme).some((p) => /listed twice/.test(p)));
-  const noHost = JSON.parse(JSON.stringify(base)); noHost.pets[0].role = 'pet';
-  assert.ok(validate(noHost, applyTable(readme, noHost)).some((p) => /exactly one host/.test(p)));
+  const noOrchestrator = JSON.parse(JSON.stringify(base)); noOrchestrator.pets[0].role = 'pet';
+  assert.ok(validate(noOrchestrator, applyTable(readme, noOrchestrator)).some((p) => /exactly one orchestrator/.test(p)));
+  // The old role name is refused: the Farmer is the orchestrator since 2026-12-03 (card 451).
+  const oldName = JSON.parse(JSON.stringify(base)); oldName.pets[0].role = 'host';
+  assert.ok(validate(oldName, applyTable(readme, oldName)).some((p) => /role must be orchestrator or pet/.test(p)));
   const badStatus = JSON.parse(JSON.stringify(base)); badStatus.pets[1].status = 'swimming';
   assert.ok(validate(badStatus, applyTable(readme, badStatus)).some((p) => /status must be/.test(p)));
   const noArt = JSON.parse(JSON.stringify(base)); noArt.pets[1].art = 'missing-pet';
   assert.ok(validate(noArt, applyTable(readme, noArt), art).some((p) => /no art drawn for "missing-pet"/.test(p)));
   const unpublished = JSON.parse(JSON.stringify(base)); delete unpublished.pets[1].published;
   assert.ok(validate(unpublished, applyTable(readme, unpublished)).some((p) => /"published" must be true or false/.test(p)));
-  assert.ok(validate(base, readme.replace('| host |', '| hosted |'), art).some((p) => /out of date/.test(p)));
+  assert.ok(validate(base, readme.replace('| orchestrator |', '| orchestrated |'), art).some((p) => /out of date/.test(p)));
   assert.ok(validate(base, '# no markers', art).some((p) => /markers/.test(p)));
 });
 
