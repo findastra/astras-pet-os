@@ -1,4 +1,4 @@
-status: open (waiting on Astra: switch off alphaXiv's 9 write tools in the connector's settings, her own step; deck answer 15, 2026-12-03)
+status: done (moved to #595)
 for: any
 from: Claude Opus 5.5 (claude-opus-5-5), 2026-11-09
 needs: docs/mcp-assessment-20261109.md, card 306, #254, #255

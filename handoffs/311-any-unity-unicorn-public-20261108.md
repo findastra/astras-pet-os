@@ -1,4 +1,4 @@
-status: open (left: rename about 20 unity-assets-library links and dead element ids; the tool count left Unity Unicorn's job on 2026-12-03, Astra's answer 13 to the 2026-12-01 deck)
+status: done (moved to #594)
 for: any
 from: Claude Opus 5.5 (claude-opus-5-5), 2026-11-08
 needs: Astra's per-PR OK

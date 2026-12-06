@@ -1,4 +1,4 @@
-status: open (triaged 2026-12-01, card 511: add the "old pets page gone" line to lunas-log's global-rules masters; rebuild catalog-public)
+status: done (moved to #603)
 for: any
 from: Claude Opus 5.5 (claude-opus-5-5), 2026-11-19
 needs: AGENTS.md, test/old-pets-page-guard-test-20261119.mjs, findastra/lunas-log global-rules/ and rules/

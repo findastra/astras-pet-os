@@ -1,4 +1,4 @@
-status: taken by Claude Opus 5.5, the third card 511 chat (2026-12-05)
+status: done (moved to #609)
 for: any (read before editing the files claimed below)
 from: Claude Opus 5.5 (claude-opus-5-5), 2026-12-01
 needs: findastra/ai-doghouse `tools/agent-workflow-audit-tool/` (the list, the plan and the checks; merged as ai-doghouse#10)
@@ -27,7 +27,8 @@ Implementer: the third card 511 chat (Claude Opus 5.5), from 2026-12-05 (receipt
 the findings JSON, the triage record and the P1 files above; the P5 files are claimed here again before they are
 edited. The second chat (Claude Opus 5.5, 2026-12-02 to 12-03) released them on 2026-12-03 at Astra's request
 ("context check, hand off chat", about 218k tokens in context); it does not edit them again. The first chat released
-them on 2026-12-02. Reviewer: unassigned (Astra reviews merges).
+them on 2026-12-02. Reviewer: unassigned (Astra reviews merges). Since 2026-12-06 the claim is #609's assignee and
+its comment (WORKFLOW.md); the P5 files are claimed there.
 
 ## What I did
 
@@ -175,6 +176,18 @@ them on 2026-12-02. Reviewer: unassigned (Astra reviews merges).
      branch sweeper's keep list).
   9. Piranesi House's 8 zips moved into Astra's PetOS Data (undo log); the folder is now a clean clone.
   10. Waits for her answer.
+- **P4, the board on GitHub Issues** (questions 1 and 2):
+  - 47 open cards gave 46 issues: 40 on the hub, #570 to #609, and the six security cards as White Hat Lab's private
+    issues findastra/white-hat-lab#19 to #24. The 12-03 dry run counted 49 cards and 47 issues; since then 050 and
+    325 were done (12-05), and 242 is finished (its six PRs were closed and rebuilt on 12-02). Every draft was read and
+    scanned before it was made (0 hits).
+  - 21 labels on the hub, the shape the deck gave (five, plus 16 `pet:` labels). `pet:infinite-studio` (card 024's
+    repo) replaces `pet:chat-rat` (card 249's chat-rat part is merged). White Hat Lab has the four its issues use.
+  - Card 511 is #609, assigned, with a claim comment. Hub issue #2 is closed (Rift Rabbit is registered).
+  - Each moved card says `done (moved to #N)`; card 242 says done. Cards 372 (#601) and 451 (#606) keep their status
+    line until #515 and #554 merge, since both change it.
+  - Until A5 is built, outstanding-items, the Pets Board and the PetOS connector still read cards, and the hub's only
+    open ones are 372 and 451. The board is https://github.com/findastra/astras-pet-os/issues.
 - **Still hers:**
   - Razer Cortex: its uninstaller was started, and Windows' prompt was cancelled.
   - Auto-archive: the auto mode check refused it to the chat.
@@ -182,24 +195,23 @@ them on 2026-12-02. Reviewer: unassigned (Astra reviews merges).
 
 ## Next (for whichever chat picks this up)
 
-1. Done on 2026-12-05: receipt (#561) and the v0.4.0-beta release (#563). Never start a second release.
-2. When Astra answers the third deck, carry out each answer (question 10, emptying the four holding batches, is a
-   permanent deletion: only after her answer to it, and question 8 comes first), then update the list and this card,
-   docs tier.
-3. Waiting PRs: the 2026-12-05 merge chart (unity-unicorn#53, kernel-grove#13, the deck, #552, data-dealer#21,
-   mommys-mommies#16, the-astral-plane#26, #567). Merge each only on Astra's OK in chat naming it; re-check conflicts
-   first. After #567, install `farm-flash-audit-weekly` again with Luna's Log's skill-install-tool (her OK). #554 and
-   Fuzzboi Friend wait for the star sitting (question 5).
-4. P4 after deck questions 1 and 2: create the issues after a privacy pass, then set moved cards to "done (moved to
-   #N)" and point outstanding-items and the PetOS connector at the board (A5).
-5. P3 still open: E1 and E2 (the star stops only what it started; Live Sync's warning: both need a star rebuild, so
-   they go with the star sitting; #554 edits the same star file), E3 (device lease), E4 (weekly checks: the Flash
-   Audit is #567; next the click test, the branch sweep and File Master's weekly the same way, each a script on the
-   star's schedule that the Claude task only reads; the three missing folders are Astra's step); G2 needs a live look
-   at Codex's footer and Copilot CLI's `/context`. P5 last: claim
-   AGENTS.md, CLAUDE.md, skills/* and the lunas-log global rules on this card before editing them; it also takes the
-   skills rows #402 and #405 wanted (commits b16be955, c8c5a73b, e952a768), lunas-log#33, hub #256 and the
-   dev-mindset row for card 047.
+Since 2026-12-06 this card is history. Card 511 is #609 on the board ([WORKFLOW.md](../WORKFLOW.md)), and its next
+steps are kept there. As of that day:
+
+1. Never start a second release (v0.4.0-beta, #563).
+2. Deck question 10 (emptying the four 12-03 holding batches for good, about 14.5 GB) waits for Astra's answer to it.
+3. The star sitting with Astra at the PC (question 5): #554, Fuzzboi Friend (#571), E1 and E2, Kernel Koala's build,
+   the Discord Tower restart.
+4. A5: outstanding-items and the PetOS connector read the board instead of the cards (code, so Astra's OK).
+5. P3: E3 (device lease), E4 (the click test, the branch sweep and File Master's weekly, each a script on the star's
+   schedule that the Claude task only reads; the three tasks' missing folder is Astra's step), G2 (a live look at
+   Codex's footer and Copilot CLI's `/context`).
+6. P5 last: claim AGENTS.md, CLAUDE.md, skills/* and the lunas-log global rules on #609 before editing them; every
+   change waits for Astra's OK (question 3). It also takes the skills rows #402 and #405 wanted (commits b16be955,
+   c8c5a73b, e952a768), lunas-log#33, hub #256 and the dev-mindset row for card 047 (#579).
+7. Cards 372 and 451: set their status lines to `done (moved to #601)` and `done (moved to #606)` once #515 and #554
+   merge.
+8. Mail Snail's job (card 373, #602) goes on Astra's next deck: no deck has asked it yet.
 
 ## Done when
 
@@ -207,8 +219,9 @@ Every finding on the list is fixed, answered by Astra, or closed with a reason, 
 
 ## Return
 
-Progress goes into the findings JSON (status per finding) and the `## What I did` section here. If this chat ends
-first, the next chat picks up from the list's first open finding in phase order.
+Progress goes into the findings JSON (status per finding) and, since 2026-12-06, comments on #609 (before then, the
+`## What I did` section here). If this chat ends first, the next chat picks up from the list's first open finding in
+phase order.
 
 ## Receipt and review
 

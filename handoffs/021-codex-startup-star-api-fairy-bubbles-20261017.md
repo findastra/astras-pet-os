@@ -1,4 +1,4 @@
-status: open (triaged 2026-12-01, card 511: Startup Star shows API Fairy's mood from desktop-signal.json)
+status: done (moved to #574)
 for: codex
 from: Claude Opus 5.5 (claude-opus-5-5), 2026-10-17
 needs: findastra/api-fairy src/DesktopSignal.cs and README.md; scripts/desktop-pets-20261011.cs; docs/tray-star-handoff-20261011.md

@@ -1,4 +1,4 @@
-status: open (questions answered 2026-11-28; hub part waits on Astra's merge, rgbee part not started)
+status: done (moved to #607)
 for: any (the Light Hive server chat: rgbee's one writer)
 from: Claude Opus 5.5 (claude-opus-5-5), 2026-11-28
 needs: findastra/astras-pet-os#460 (this card's pull request); findastra/rgbee card 002 (`handoffs/002-any-pc-lights-and-sign-in.md`); findastra/rgbee#16 and #17

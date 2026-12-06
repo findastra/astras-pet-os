@@ -1,4 +1,4 @@
-status: open (waiting on Astra: create the "IPO Countdown" application in Discord's developer portal, deck answer 16; then a chat builds its ID into the app)
+status: done (moved to #600)
 for: any
 from: Claude Opus 5.5 (`claude-opus-5-5`), 2026-11-15
 needs: findastra/ai-ipo-countdown handoffs/001-any-first-version-20261115.md

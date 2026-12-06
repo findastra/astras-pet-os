@@ -1,4 +1,4 @@
-status: open (left: Pole Puff's first tool, his weekly audit, a later build; Astra's answer 13 to the 2026-12-01 deck. drafts/pole-puff left the hub on 2026-12-03)
+status: done (moved to #575)
 for: any
 from: Claude Opus 5.5 (claude-opus-5-5), 2026-10-12
 needs: AGENTS.md "Before any work" list, ASTRAS_PET_OS.md, docs/migration/PLAN.md (Seeded pets), PET-FILES.md, pets.json `seeds`, drafts/pole-puff/

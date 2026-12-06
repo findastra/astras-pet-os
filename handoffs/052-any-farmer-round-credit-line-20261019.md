@@ -1,4 +1,4 @@
-status: open (waiting on Astra: make a read-only FARMER_TOKEN and paste it into the hub's Actions secrets herself, deck answer 12, 2026-12-03)
+status: done (moved to findastra/white-hat-lab#20)
 for: any
 from: Claude Opus 5.5 (claude-opus-5-5), 2026-10-19
 needs: scripts/farmer-rounds-20261009.mjs, test/rounds-test-20261009.mjs, test/credit-line-readme-only-test-20261019.mjs, PET-FILES.md (README row), .github/workflows/farmer-daily-rounds.yml

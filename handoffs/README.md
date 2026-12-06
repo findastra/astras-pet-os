@@ -4,15 +4,18 @@ Task cards for whichever assistant picks them up. Format and rules:
 [skills/handoff/SKILL.md](../skills/handoff/SKILL.md). Every card has a `## What I did` section
 that lists explicitly what was changed, where, and what is not done.
 
-To start: "Take the next open card for <you | any> in findastra/astras-pet-os."
+To start (since 2026-12-06): take an open issue on findastra/astras-pet-os, as [WORKFLOW.md](../WORKFLOW.md) says.
 
 ## Where each card stands
 
-Each card's own first lines (`status:`, `for:`) hold its status; this file keeps none. Until the board moves to GitHub
-Issues, open work and who owns it are listed in card 511's triage record,
-[agent-workflow-triage-20261201.md](https://github.com/findastra/ai-doghouse/blob/main/tools/agent-workflow-audit-tool/agent-workflow-triage-20261201.md)
-in findastra/ai-doghouse (a private repo). The status table that stood here, frozen since 2026-10-21 (card 069), was
-taken out on 2026-12-01 (card 511).
+**The board is GitHub Issues now** (2026-12-06, card 511, phase P4): open work is an
+[issue on this repo](https://github.com/findastra/astras-pet-os/issues), and [WORKFLOW.md](../WORKFLOW.md) is the
+process. Every card that was open became an issue, and its status line says `done (moved to #N)`. Cards 372 and 451
+keep their old status line until the open pull requests that change it (#515, #554) merge; their issues are listed
+in card 511. These cards are history: don't add new cards here.
+
+Each card's own first lines (`status:`, `for:`) hold its status; this file keeps none. The status table that stood
+here, frozen since 2026-10-21 (card 069), was taken out on 2026-12-01 (card 511).
 
 Cards 001 to 012, 033 and 065 are linked here, because "Card numbers" below does not name them one by one:
 [001](001-farmer-register-claude-bot.md), [002](002-any-build-claude-bot.md), [003](003-goldfish-audit-claude-bot.md),

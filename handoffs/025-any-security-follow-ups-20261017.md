@@ -1,4 +1,4 @@
-status: open (finding 4 decided by Astra, 2026-12-03, deck answer 14; left: a SHA-256 for each release zip, checked before Unblock-File)
+status: done (moved to findastra/white-hat-lab#19)
 for: any
 from: Claude Opus 5.5 (claude-opus-5-5), 2026-10-17
 needs: docs/security-assessment-20261016.md, SECURITY.md, PROTECTION-RINGS.md, skills/farm-security/SKILL.md, PR #26

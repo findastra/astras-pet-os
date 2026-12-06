@@ -1,4 +1,4 @@
-status: open (only the Light Hive part is left: Mirror, Squiggle and Lightstrip and the Razer devices; the Desktop Commander status tool was dropped, Astra, 2026-12-03, deck answer 14)
+status: done (moved to #584)
 for: any
 from: OpenAI Codex (GPT-6), 2026-10-20
 needs: pet-app skill, new-pet-or-tool skill, PET-PROGRAM-FRAMEWORK.md, PROTECTION-RINGS.md, Log Den heartbeat checker

@@ -1,4 +1,4 @@
-status: open (triaged 2026-12-01, card 511: the undo log uses the UTC date; INTELLIGENCE-LEVELS Goldfish row; 3 kept branches; show Astra the 18 "ask" rows)
+status: done (moved to #599)
 for: any
 from: Claude Opus 5.5 (claude-opus-5-5), 2026-11-14
 needs: pull request #364; pull request #378 (the keep list, 2026-11-17)

@@ -1,4 +1,4 @@
-status: open (the trick `weekly-digest-edition` is named and on the map, 2026-12-03; left: write it as a skill in Puffer's repo, step 3, and #405's decision row in skills/new-pet-or-tool when card 511's phase P5 frees the hub's skills, step 4)
+status: done (moved to #604)
 for: any (Portfolio Puffer's chat)
 from: Claude Opus 5.5 (claude-opus-5-5), 2026-11-20
 needs: changes/weekly-digest-20261120.md, findastra/portfolio-puffer#15, findastra/findastra.github.io#210, card 019

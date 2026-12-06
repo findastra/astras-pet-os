@@ -1,4 +1,4 @@
-status: open (waiting on Astra: the live link between Startup Star and open pages, 127.0.0.1 only, and questions 2 to 5, on the 2026-12-01 deck)
+status: done (moved to findastra/white-hat-lab#21)
 for: any (the desktop parts: whoever builds the desktop pets, Claude or Codex)
 from: Claude Opus 5.5 (claude-opus-5-5), 2026-10-19
 needs: PET-PROGRAM-FRAMEWORK.md (section 3, items 1 and 10, and "Activity lights"), scripts/pet-program-pages-20261018.mjs, apps/pet-programs/pet-program-page-20261018.js, scripts/desktop-pets-20261011.cs, scripts/pet-dock-tracker-20261011.cs, skills/farm-security

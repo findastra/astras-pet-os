@@ -20,7 +20,18 @@ status, is AI Dashund's agent workflow audit (findastra/ai-doghouse, `tools/agen
   - The labels the board uses.
   - `AGENTS.md`, `CLAUDE.md` and `skills/` count as security: every change to them waits for her OK, phase P5's
     slimming included.
-- **Card 511** gets the day's entry and a new Next list.
+- **The board moved to GitHub Issues** (question 2, phase P4):
+  - 47 open cards became 46 issues: #570 to #609 here, and the six security cards in White Hat Lab's private issues.
+  - 21 labels.
+  - Each moved card's status line says `done (moved to #N)`. Cards 372 and 451 follow once #515 and #554 merge, since
+    both change that line.
+  - Old issue #2 is closed: Rift Rabbit is registered.
+  - Every draft was read and scanned for private words before it was made.
+- **WORKFLOW.md** says the board has moved and that it wins over `skills/handoff` until P5. **`handoffs/README.md`**
+  points to the issues.
+- **Card 511** gets the day's entry and is now #609 (assigned, with a claim comment).
+- **Not built yet (A5):** outstanding-items, the Pets Board and the PetOS connector still read the cards. Until they
+  read the issues, they show almost no open work. That is code, so it waits for Astra's OK.
 - **Not changed:** `AGENTS.md`, `CLAUDE.md` and `skills/` (P5, her OK first); Startup Star (#554, Fuzzboi Friend, E1,
   Kernel Koala's build and the Discord Tower restart wait for her at the PC, question 5).
 

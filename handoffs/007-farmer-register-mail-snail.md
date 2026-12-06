@@ -1,4 +1,4 @@
-status: open (Mail Snail waits for a working app: Astra's answer 9 to the 2026-12-01 deck, 2026-12-03)
+status: done (moved to #572)
 for: farmer (any assistant working on astras-pet-os)
 from: Claude Haiku 5.5 (claude-haiku-5-5), 2026-10-09
 needs: PET-FILES.md "Adding a pet to the hub", PET-WORDS.md, pets.json, findastra/mail-snail

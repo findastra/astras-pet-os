@@ -1,4 +1,4 @@
-status: open (waiting on Astra: read every employer page before it goes live; triaged 2026-12-01, card 511; also left: Puffer's LinkedIn loop, the weekly portfolio round, employer pages, the Goldfish exemption)
+status: done (moved to #573)
 for: any (Portfolio Puffer's chat)
 from: Claude Opus 5.5 (claude-opus-5-5), 2026-10-17
 needs: skills/farm-security/SKILL.md section 5 (the portfolio exception), findastra/findastra.github.io README, findastra/github-goldfish AGENTS.md

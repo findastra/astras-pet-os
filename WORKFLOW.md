@@ -4,12 +4,13 @@
 Codex and the others). The detail behind each step is in
 [docs/developer-workflow-20261201.md](docs/developer-workflow-20261201.md).
 
-## Until the cards move
+## The board
 
-The board is moving from handoff cards to this repo's GitHub Issues (card 511, phase P4). Until the open cards in
-`handoffs/` have been moved, they are still the board, and [skills/handoff](skills/handoff/SKILL.md) still applies to
-them. The move gives each open card an issue and sets the card's status to `done (moved to #N)`; from then on the
-cards are history and this page is the whole process.
+The board moved from handoff cards to this repo's GitHub Issues on 2026-12-06 (card 511, phase P4; Astra's answers
+to the third deck). Each open card became an issue, and the card's status line points to it: `done (moved to #N)`.
+The six security cards became issues in White Hat Lab's private repo. The cards in `handoffs/` are history now, and
+this page is the whole process. [skills/handoff](skills/handoff/SKILL.md) still describes cards until phase P5 updates
+it (with Astra's OK); for the board, this page wins.
 
 ## 1. Pick a task
 
