@@ -313,6 +313,13 @@ test('a week copy every seven days, and the digest never compares with a copy fr
     assert.equal(kept.date, '20261212');
     assert.equal(kept.lap, 60);
     assert.deepEqual(kept.pets[0], { number: 3, icon: 'Data Chip', checked: '2026-12-05T10:00:00Z', rows: [] });
+    // A week copy that cannot be read is named as such, never taken for "no copy yet".
+    writeFileSync(join(data, 'flash-audit-week-20261212.json'), '{ half a file');
+    const broken = weekBase(data, pets, new Date(2026, 11, 13, 9), 61);
+    assert.deepEqual(broken, { copy: null, copyName: 'flash-audit-week-20261212.json' });
+    const said = digestText({ status: { on: true, lap: 61 }, written: '2026-12-13T16:00:00Z', pets, ...broken });
+    assert.match(said, /flash-audit-week-20261212\.json could not be read/);
+    assert.doesNotMatch(said, /No week copy from before today yet/);
   } finally { rmSync(data, { recursive: true, force: true }); }
 });
 

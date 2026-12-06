@@ -206,8 +206,11 @@ export function digestText({ status, written, pets = [], checks = [], copy = nul
     lines.push(`- Week copy: ${copyName}, written ${week.since ? when(week.since) : 'at a time it does not say'} in lap ${copy.lap ?? '?'}; laps since then: ${copy.lap ?? '?'} to ${status.lap}.`);
     lines.push(`- Checked since the week copy: ${checked} of ${pets.length} pet programs.`);
   } else {
-    lines.push(`- No week copy from before today yet, so nothing to compare with. The walk keeps one every ${WALK_WEEK_DAYS} days`);
-    lines.push(`  (${WALK_WEEK_PREFIX}YYYYMMDD.json, beside this file); the digests after it compare with it.`);
+    if (copyName) lines.push(`- The week copy ${copyName} could not be read, so nothing to compare with this time.`);
+    else {
+      lines.push(`- No week copy from before today yet, so nothing to compare with. The walk keeps one every ${WALK_WEEK_DAYS} days`);
+      lines.push(`  (${WALK_WEEK_PREFIX}YYYYMMDD.json, beside this file); the digests after it compare with it.`);
+    }
     lines.push(`- Checked in the last ${WALK_WEEK_DAYS} days: ${checked} of ${pets.length} pet programs.`);
   }
   const section = (head, list, line) => { lines.push('', `## ${head} (${list.length})`); if (!list.length) lines.push('- none'); else for (const x of list) lines.push(line(x)); };
