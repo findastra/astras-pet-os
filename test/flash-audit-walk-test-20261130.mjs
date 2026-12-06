@@ -6,7 +6,8 @@ import { mkdtempSync, readFileSync, writeFileSync, mkdirSync, rmSync, existsSync
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { WALK_EVERY_SECONDS, WALK_RATE_FLOOR, WALK_FILE, WALK_PAGE_DATA, WALK_SCHEMA, WALK_PAGE, WALK_LABEL, WALK_HOST, WALK_OWNER, walkOrder, nextAfter, createWalk, walkPlace, thisDevice, keepPet, oldestDay } from '../scripts/flash-audit-walk-20261130.mjs';
+import { WALK_EVERY_SECONDS, WALK_RATE_FLOOR, WALK_FILE, WALK_PAGE_DATA, WALK_SCHEMA, WALK_PAGE, WALK_LABEL, WALK_HOST, WALK_OWNER, walkOrder, nextAfter, createWalk, walkPlace, thisDevice, keepPet, oldestDay,
+  WALK_DIGEST, WALK_WEEK_SCHEMA, WALK_WEEK_DAYS, weekCopies, weekBase, compareWeek, digestText } from '../scripts/flash-audit-walk-20261130.mjs';
 import { createHelper } from '../scripts/flash-audit-helper-20261108.mjs';
 import { AUTOMATED } from '../scripts/flash-audit-checks-20261108.mjs';
 
@@ -87,6 +88,11 @@ test('one pet at a time, saved as soon as it is done; a broken pet is noted and 
     assert.equal(shown.pets[1].rows[0].check, 'A55');
     assert.deepEqual(shown.checks, [{ id: 'A55', title: 'Idle picture', dot: '⚪' }]);
     assert.deepEqual(shown.walked, AUTOMATED);
+    // The weekly task's digest: many short lines, and this week's copy kept beside it.
+    const digest = readFileSync(join(data, WALK_DIGEST), 'utf8');
+    assert.match(digest, /#3 Pet 3 \(Program 3\), checked [^\n]*: A55 Missing/);
+    assert.ok(digest.split('\n').length > 10 && digest.split('\n').every((l) => l.length < 2000), 'short lines a Read tool takes whole');
+    assert.equal(weekCopies(data).length, 1, 'this week\'s copy is kept');
     const saved = JSON.parse(readFileSync(join(data, WALK_FILE), 'utf8'));
     assert.equal(saved.last.number, 3);
     // A restart starts again after the last pet he finished, in the same lap.
@@ -272,6 +278,62 @@ test('each result keeps the commit it read, and The Farm\'s pills are dated by t
   assert.equal(oldestDay([], '20261130'), '20261130');
 });
 
+test('the week\'s comparison: new, gone and changed findings, and a pet not checked again keeps its old ones', () => {
+  const copy = { written: '2026-11-28T12:00:00Z', lap: 3, pets: [
+    { number: 3, rows: [{ check: 'A10', status: 'Missing', detail: '3× old words' }, { check: 'A55', status: 'Missing', detail: 'no idle picture' }] },
+    { number: 7, rows: [{ check: 'A16', status: 'Missing', detail: 'x' }] },
+    { number: 9, rows: [{ check: 'A17', status: 'Incorrect', detail: '1 branch(es): a (+1)' }] }] };
+  const pets = [
+    { number: 3, icon: 'Data Chip', checked: '2026-12-04T10:00:00Z', rows: [{ check: 'A10', status: 'Missing', detail: '4× old words' }, { check: 'A09', status: 'Missing', detail: 'new one' }] },
+    { number: 7, icon: 'Seven', checked: '2026-11-20T10:00:00Z', rows: [] },
+    { number: 9, icon: 'Nine', checked: '2026-12-04T10:00:00Z', rows: [{ check: 'A17', status: 'Missing', detail: '2 branch(es): a (+1), b (+3)' }] }];
+  const week = compareWeek(pets, copy);
+  assert.deepEqual(week.added.map((x) => `${x.pet.number} ${x.row.check}`), ['3 A09'], 'a count in the words is the same finding');
+  assert.deepEqual(week.gone.map((x) => `${x.pet.number} ${x.row.check}`), ['3 A55']);
+  assert.deepEqual(week.changed.map((x) => `${x.pet.number} ${x.row.check} ${x.was}>${x.row.status}`), ['9 A17 Incorrect>Missing'], 'the same check in new words is not new');
+  assert.deepEqual(week.unchecked.map((p) => p.number), [7], 'not checked since the copy: never "fixed"');
+});
+
+test('a week copy every seven days, and the digest never compares with a copy from today', () => {
+  const data = mkdtempSync(join(tmpdir(), 'flash-week-'));
+  const pets = [{ number: 3, icon: 'Data Chip', checked: '2026-12-05T10:00:00Z', rows: [] }];
+  try {
+    assert.equal(WALK_WEEK_DAYS, 7);
+    assert.deepEqual(weekBase(data, pets, new Date(2026, 11, 5, 19), 26), { copy: null, copyName: null }, 'the first copy is today\'s: nothing to compare with yet');
+    assert.deepEqual(weekCopies(data).map((c) => c.day), ['20261205']);
+    assert.equal(weekBase(data, pets, new Date(2026, 11, 6, 9), 27).copyName, 'flash-audit-week-20261205.json');
+    assert.equal(weekBase(data, pets, new Date(2026, 11, 11, 9), 50).copyName, 'flash-audit-week-20261205.json');
+    assert.deepEqual(weekCopies(data).map((c) => c.day), ['20261205'], 'no new copy before seven days');
+    const later = weekBase(data, pets, new Date(2026, 11, 12, 13, 3), 60);
+    assert.deepEqual(weekCopies(data).map((c) => c.day), ['20261205', '20261212'], 'one each week');
+    assert.equal(later.copyName, 'flash-audit-week-20261205.json', 'compared with last week\'s, not today\'s');
+    assert.equal(later.copy.lap, 26);
+    const kept = JSON.parse(readFileSync(join(data, 'flash-audit-week-20261212.json'), 'utf8'));
+    assert.equal(kept.schema, WALK_WEEK_SCHEMA);
+    assert.equal(kept.date, '20261212');
+    assert.equal(kept.lap, 60);
+    assert.deepEqual(kept.pets[0], { number: 3, icon: 'Data Chip', checked: '2026-12-05T10:00:00Z', rows: [] });
+  } finally { rmSync(data, { recursive: true, force: true }); }
+});
+
+test('the digest is short lines a Read tool takes whole, and says plainly when there is nothing to compare with', () => {
+  const status = { on: true, lap: 4, lapStarted: '2026-12-05T10:00:00Z', last: { number: 7, finished: '2026-12-05T11:00:00Z', error: null }, resting: null };
+  const pets = [{ number: 3, icon: 'Data Chip', program: 'Data Dealer', checked: '2026-12-05T10:30:00Z', lap: 4,
+    rows: [{ check: 'A55', status: 'Missing', detail: `line one\nline two ${'x'.repeat(5000)}` }, { check: 'A56', status: 'Incorrect', detail: 'a' }, { check: 'A56', status: 'Incorrect', detail: 'b' }] }];
+  const first = digestText({ status, written: '2026-12-05T11:01:00Z', pets, checks: [{ id: 'A55', title: 'Idle picture' }] });
+  assert.match(first, /No week copy from before today yet/);
+  assert.doesNotMatch(first, /## New since/, 'no comparison without a copy');
+  assert.match(first, /- A55 Idle picture: 1\n/);
+  assert.match(first, /#3 Data Chip \(Data Dealer\), checked [^\n]*: A55 Missing, A56 Incorrect ×2/);
+  const copy = { written: '2026-11-28T11:00:00Z', lap: 1, pets: [{ number: 3, rows: [{ check: 'A10', status: 'Missing', detail: 'gone now' }] }] };
+  const text = digestText({ status, written: '2026-12-05T11:01:00Z', pets, checks: [], copy, copyName: 'flash-audit-week-20261128.json' });
+  assert.match(text, /## New since the week copy \(3\)/);
+  assert.match(text, /## Gone since the week copy[^\n]*\(1\)\n- #3 Data Chip \(Data Dealer\): A10 Missing: gone now/);
+  assert.match(text, /- A10: 0 \(1\)/, 'each check now, and at the copy');
+  for (const line of text.split('\n')) assert.ok(line.length < 2000, 'no line the Read tool would cut');
+  assert.ok(!text.includes('line one\nline two'), 'words from a repo stay on their own line');
+});
+
 test('the helper walks only when asked, and only a page this PC serves can switch him', async () => {
   const dir = farm();
   try {
@@ -321,5 +383,7 @@ test('the walk is The Farm\'s timed tool on the System Map, with its cadence and
   const round = map.nodes.find((n) => n.id === 'flash-audit-round');
   assert.match(round.job, /walk/, 'the weekly round reads the walk');
   const task = readFileSync(`${root}/scheduled-tasks/farm-flash-audit-weekly/SKILL.md`, 'utf8');
-  assert.ok(task.includes(WALK_PAGE_DATA), 'the weekly task reads his results');
+  assert.ok(task.includes(WALK_DIGEST), 'the weekly task reads his digest');
+  assert.match(task, /no shell command/i, 'a scheduled run has nobody there to approve one (finding E4)');
+  assert.doesNotMatch(task, /Write tool/, 'and writes no file: the walk keeps the week copies');
 });
