@@ -105,7 +105,12 @@ pretend it draws from the wall (a laptop CPU uses about 15–65 W, a gaming GPU 
       on.setAttribute('aria-label', r.name + ' on'); on.addEventListener('change', function () { r.on = on.checked; save(); drawStats(); });
       td.appendChild(on); tr.appendChild(td);
       td = document.createElement('td'); var nm = document.createElement('input'); nm.value = r.name; nm.maxLength = 20; nm.style.width = '7em';
-      nm.setAttribute('aria-label', 'rig name'); nm.addEventListener('change', function () { r.name = nm.value.trim() || ('rig-' + r.id); save(); });
+      nm.setAttribute('aria-label', 'rig name'); nm.addEventListener('change', function () {
+        // Names stay different from each other: payouts are kept by name (checker review, 2026-12-06).
+        var want = nm.value.trim() || ('rig-' + r.id);
+        if (st.rigs.some(function (q) { return q !== r && q.name === want; })) want += '-' + r.id;
+        r.name = want; nm.value = want; save();
+      });
       td.appendChild(nm); tr.appendChild(td);
       td = document.createElement('td'); var sp = document.createElement('select'); sp.setAttribute('aria-label', r.name + ' speed');
       [1, 2, 3, 4].forEach(function (v) { var o = document.createElement('option'); o.value = v; o.textContent = v + '×'; if (v === r.speed) o.selected = true; sp.appendChild(o); });
@@ -194,7 +199,7 @@ pretend it draws from the wall (a laptop CPU uses about 15–65 W, a gaming GPU 
   function tick() {
     if (!running) return;
     var t0 = performance.now(), on = onRigs();
-    if (!on.length) { $('status').textContent = 'Every rig is off: nothing is mining.'; timer = setTimeout(tick, 250); return; }
+    if (!on.length) { lastTick = performance.now(); $('status').textContent = 'Every rig is off: nothing is mining.'; timer = setTimeout(tick, 250); return; }
     var bits = st.chain.bits, shareBits = Math.max(1, bits - SHARE_BITS), done = {};
     on.forEach(function (r) { done[r.id] = 0; });
     outer:
@@ -270,7 +275,13 @@ pretend it draws from the wall (a laptop CPU uses about 15–65 W, a gaming GPU 
   });
   ['blockTime', 'retarget', 'halving', 'kwhPrice', 'coinPrice'].forEach(function (k) {
     var el = $(k); el.value = st.settings[k];
-    el.addEventListener('change', function () { var v = +el.value; if (isFinite(v) && v >= 0) { st.settings[k] = v; save(); drawStats(); } else el.value = st.settings[k]; });
+    el.addEventListener('change', function () {
+      // Kept inside the box's own min and max, so 0 never reaches the halving or the retarget (checker review, 2026-12-06).
+      var v = +el.value, lo = +el.min, hi = +el.max;
+      if (!isFinite(v) || el.value === '') { el.value = st.settings[k]; return; }
+      v = Math.min(hi, Math.max(lo, v)); if (k === 'retarget' || k === 'halving') v = Math.round(v);
+      st.settings[k] = v; el.value = v; save(); drawStats();
+    });
   });
   document.addEventListener('visibilitychange', function () { if (document.hidden && running) { stop(); $('status').textContent = 'Paused because this page was hidden. Press Start mining to go on.'; } });
   drawRigs(); drawStats();

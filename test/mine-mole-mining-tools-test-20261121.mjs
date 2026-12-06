@@ -97,3 +97,25 @@ test('the ledger keeps its schema and refuses a file that is not one', () => {
   assert.throws(() => core.parseLedger('{"schema":"something-else"}'), /schema/);
   assert.throws(() => core.parseLedger('not json'));
 });
+
+test('the ledger skips broken entries and never lets a key reach Object.prototype (checker review, 2026-12-06)', () => {
+  const core = require(corePath());
+  const text = JSON.stringify({ schema: 'crypto-burrow-ledger-v1', blocks: [null, 7, { block: 2, reward: 25, finder: 'rig-1',
+    payouts: JSON.parse('{"__proto__": 9, "constructor": 3, "rig-1": 25, "rig-2": "lots"}') }], sessions: [null] });
+  const back = core.parseLedger(text);
+  assert.equal(back.blocks.length, 1, 'null and number entries are skipped');
+  assert.equal(back.sessions.length, 0);
+  assert.deepEqual(Object.keys(back.blocks[0].payouts), ['rig-1'], 'only ordinary names with real numbers stay');
+  assert.equal({}.polluted, undefined);
+});
+
+test('a ledger that cannot be read is backed up, not wiped (checker review, 2026-12-06)', () => {
+  const core = require(corePath());
+  const store = new Map([['crypto-burrow-ledger', '{"schema":"crypto-burrow-ledger-v1","blocks":[{]']]);
+  const storage = { getItem: (k) => store.get(k) ?? null, setItem: (k, v) => store.set(k, String(v)), key: (i) => [...store.keys()][i], get length() { return store.size; } };
+  const L = core.loadLedger(storage);
+  assert.equal(L.blocks.length, 0);
+  const backups = [...store.keys()].filter((k) => k.startsWith('crypto-burrow-ledger-unreadable-'));
+  assert.equal(backups.length, 1, 'the unreadable text is kept under its own key');
+  assert.equal(store.get(backups[0]), '{"schema":"crypto-burrow-ledger-v1","blocks":[{]');
+});
