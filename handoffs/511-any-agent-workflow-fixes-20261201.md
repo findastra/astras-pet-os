@@ -148,6 +148,38 @@ them on 2026-12-02. Reviewer: unassigned (Astra reviews merges).
   a missing folder need Documents, as every chat's (Astra, 2026-11-09); only Astra can set a task's folder, on the
   task's page (the scheduled-tasks tool cannot).
 
+### 2026-12-06: Astra's "do it all for me" (the third chat)
+
+- Her answer to the 12-05 chart: every row, with the third deck's recommended answers. Question 10 deletes for good,
+  so it waits for her answer to that question alone.
+- **Merged**, each re-checked just before (the repo's other open PRs; `main` merged in and the tests run again where
+  it had moved): unity-unicorn#53 (`d64d337a`, K5), kernel-grove#13 (`9be04b99`, E6), data-dealer#21 (`764e3b0c`),
+  mommys-mommies#16 (`6cacaef5`), the-astral-plane#26 (`a49e5204`), hub #567 (`cb7f24c3`, E4) and hub #552 (squash
+  `7e56dd79`, H2, kinds only after question 4). Hub `npm test`: 637 tests, 621 pass, 0 fail. Her PC copies of the hub,
+  unity-unicorn, kernel-grove and mommys-mommies are on `main` and current; data-dealer's is on Codex's branch with
+  uncommitted work, left alone.
+- `farm-flash-audit-weekly` installed again with Luna's Log's skill-install-tool (51 of 51 installed copies match their
+  masters; farm-security's installed copies, which still had her legal name, came up to the 12-03 master). The walk
+  wrote its first week copy and digest the same afternoon.
+- **The deck:**
+  1. Only collaborators may open issues or comment on the hub (until 2027-06-06; WORKFLOW.md has the renewal).
+     Security tasks go to White Hat Lab's private issues.
+  2. The board: P4, below.
+  3. WORKFLOW.md: the rule files keep her OK.
+  4. #552, kinds only.
+  5. Star time waits for her at the PC.
+  6. 2,869 checksum-equal duplicates moved out of the sorted Discord copy into the holding folder (37.75 GiB, with an
+     undo log); 5 stay.
+  7. The two dated folders moved into Astra's PetOS Data (undo log).
+  8. Dubstep Gunsmith's code is on dubstep-armory, `rescue/dubstep-gunsmith-code-20261206` (code only, scanned, on the
+     branch sweeper's keep list).
+  9. Piranesi House's 8 zips moved into Astra's PetOS Data (undo log); the folder is now a clean clone.
+  10. Waits for her answer.
+- **Still hers:**
+  - Razer Cortex: its uninstaller was started, and Windows' prompt was cancelled.
+  - Auto-archive: the auto mode check refused it to the chat.
+  - The three tasks' folder: it can only be set on each task's page.
+
 ## Next (for whichever chat picks this up)
 
 1. Done on 2026-12-05: receipt (#561) and the v0.4.0-beta release (#563). Never start a second release.
