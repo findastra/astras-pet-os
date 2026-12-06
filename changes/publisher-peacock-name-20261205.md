@@ -19,3 +19,11 @@ Astra: "Make sure you follow the rules for making a new pet program. They're und
 PET-FILES.md, "Adding a pet to the hub": Peacock Press moved to stage `pipeline` in pet-programs.json, got its
 `pipeline` entry in pets.json (by hand, ahead of the Farmer's round), and `npm run build` generated its framework page
 (`apps/pet-programs/peacock-press-20261018.html`) and Markdown pet. No art: that needs Astra's OK (it costs money).
+
+## Checks (later still, 2026-12-05)
+
+- The GitHub repo findastra/peacock-press now exists and holds the Pet Program (`repo_exists: true`).
+- Agent name in developer words: Publishing Agent (Control Hub: Peacock Press).
+- Full `npm test` before this fix: 2 failures, both from the new entry. Fixed: the agent name. Still failing, by design
+  until Astra approves art: `test/desktop-drafts-test-20261018.mjs` ("every pet on the Friendly Farmer's list comes out on
+  the desktop"), because Publisher Peacock has no picture yet. Generating one costs money, so it waits on her OK.
