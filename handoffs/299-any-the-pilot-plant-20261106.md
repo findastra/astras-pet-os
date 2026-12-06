@@ -1,4 +1,4 @@
-status: open (waiting on Astra: Zotero's local API and DWSIM's AI; triaged 2026-12-01, card 511; also left: Open buttons for DWSIM, Qalculate!, Zotero and JupyterLab)
+status: done (moved to #592)
 for: any
 from: Claude Opus 5.5 (claude-opus-5-5), 2026-11-06
 needs: nothing

@@ -1,4 +1,4 @@
-status: open (waiting on Astra: switch the Desktop Commander plugin off; triaged 2026-12-01, card 511; also left: Unity's link to now once a unity_ tool answers)
+status: done (moved to #608)
 for: claude
 from: Claude Opus 5.5 (claude-opus-5-5), 2026-11-28
 needs: docs/astras-pet-os-mcp-20261026.md ("One connector"), docs/mcp-roadmap-20261109.md, pull request #461

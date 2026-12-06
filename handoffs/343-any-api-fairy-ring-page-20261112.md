@@ -1,4 +1,4 @@
-status: open (triaged 2026-12-01, card 511: the drum-dog in-tool height race; an api-fairy release past v0.1.0)
+status: done (moved to #598)
 for: any
 from: Claude Opus 5.5 (claude-opus-5-5), 2026-11-12, the API Fairy chat
 needs: PET-PROGRAM-FRAMEWORK.md section 3 (no breakouts, tool boxes in L1); pull request #343

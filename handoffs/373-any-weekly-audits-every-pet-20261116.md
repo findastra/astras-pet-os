@@ -1,4 +1,4 @@
-status: open (waiting on Astra: Mail Snail's job, bills or sorting mail, on the 2026-12-01 deck; triaged 2026-12-01, card 511; also left: audit subjects in 3 pet.json files, api-fairy hub.submit, Dubstep Armory's pets.json entry)
+status: done (moved to #602)
 for: any
 from: Claude Opus 5.5 (claude-opus-5-5), 2026-11-16
 needs: AGENTS.md, PET-FILES.md ("Rounds, self-audits and submissions"), changes/weekly-audits-every-pet-20261116.md

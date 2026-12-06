@@ -1,4 +1,4 @@
-status: open (left: how often click-check runs, and its results feeding broken-tools-on-the-farm; since 2026-12-03 Flash Audit A10, A48 and A59 take its newest report, deck answer 12)
+status: done (moved to #581)
 for: any
 from: Claude Opus 5.5 (claude-opus-5-5), 2026-10-19
 needs: scripts/click-check-20261019.mjs, test/click-check-test-20261019.mjs, skills/new-pet-or-tool (decision row), ASTRAS_PET_OS.md (the Browser Bat line), PET-PROGRAM-FRAMEWORK.md (section 8)

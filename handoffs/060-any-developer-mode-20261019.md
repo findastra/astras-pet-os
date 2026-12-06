@@ -1,4 +1,4 @@
-status: open (waiting on Astra: her review of the 84 developer names; v0.4.0-beta with developer mode published 2026-12-05, card 511; also left: Linux --developer, a developer set of Markdown pets)
+status: done (moved to #583)
 for: any
 from: Claude Opus 5.5 (claude-opus-5-5), 2026-10-19
 needs: installer/install-astras-pet-os-20261014.ps1, developer-words-20261019.json, scripts/developer-words-20261019.mjs, scripts/developer-words-page-20261019.js, INSTALL.md (Developer mode)

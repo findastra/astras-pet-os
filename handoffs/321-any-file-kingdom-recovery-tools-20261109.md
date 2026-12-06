@@ -1,4 +1,4 @@
-status: open (answered 2026-12-03, deck answer 15: the six names stay, the Claude app is a 3rd party program, a written-only grant; left: fit-check, click-check and one look with the new save map)
+status: done (moved to findastra/white-hat-lab#23)
 for: any
 from: Claude Fable 5.2 (`claude-fable-5-2`), 2026-11-09
 needs: changes/file-kingdom-recovery-tools-20261109.md, pull request 321, findastra/file-master pull request 14 and its card 014, card 320

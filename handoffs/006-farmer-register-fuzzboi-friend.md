@@ -1,4 +1,4 @@
-status: open (Astra said yes on 2026-12-03, deck answer 9; first Startup Star must keep his Fuzzboi roll for a registered pet, then a star rebuild checked on her desktop)
+status: done (moved to #571)
 for: farmer (any assistant working on astras-pet-os)
 from: Claude Opus 5.5 (claude-opus-5-5), 2026-10-09
 needs: PET-FILES.md "Adding a pet to the hub", PET-WORDS.md, pets.json, scripts/generate-pets.mjs, findastra/fuzzboi-friend, findastra/fuzzbois
