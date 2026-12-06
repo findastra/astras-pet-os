@@ -120,11 +120,23 @@ them on 2026-12-02. Reviewer: unassigned (Astra reviews merges).
   0 fail on each) and pushed. Both mergeable; #552 waits on the third deck's question 4, #554 (draft) on the star
   sitting (question 5).
 - D8: "Automatically delete head branches" was off in two repos made that day; turned on.
-- E8 done: Razer Cortex and Logitech G HUB no longer start at sign-in (Windows' startup list, checked 2026-12-05).
-  iCUE and Razer Synapse, which her answer kept, are off at sign-in too; Synapse (RazerAppEngine) runs anyway. Hers
-  to say whether that is on purpose.
+- E8: Razer Cortex and Logitech G HUB no longer start at sign-in, but their services still start with Windows
+  (Kernel Koala still lists both), so E8 is back to "needs you" (it was marked fixed too soon, ai-doghouse#22):
+  uninstalling Cortex (and G HUB if no Logitech device needs it) is Astra's step. iCUE and Razer Synapse, which her
+  answer kept, are off at sign-in too; Synapse runs anyway. Hers to say whether that is on purpose.
 - The list: ai-doghouse#21 merged (D6 and D14 corrected, notes as of 12-05, the third deck's questions in the triage
-  record), then E8 marked fixed. The third deck is still not answered.
+  record). The third deck is still not answered.
+- After Astra's "continue efforts" (relayed by the first card 511 chat; no merge OK in it), the findings that need
+  nothing from her, in phase order (ai-doghouse#23, docs tier): A3 was already done on 12-01 (the handoffs README
+  points to the triage record); A10, AI Doghouse card 001 is backlog work owned by AI Dashund; E5, Kernel Koala's
+  second report (18:38, after two days on: memory 80%, against 59% after a restart) leaves E7 and E8; G2, every tool
+  on the list has a meter of its own by its docs (token-canopy#8), a live look on the PC left (to verify); D8, branch
+  auto-delete turned on for peacock-press, made that evening. Statuses: 24 fixed, 14 in progress, 7 waiting on
+  Astra, 21 open, 2 to verify; `--check` 4 of 15.
+- E4 checked in the scheduled tasks' run history: none of the six weekly Claude tasks finished a run this week. The
+  Flash Audit and the click test (both 12-05) and the branch sweep (11-29) stop at their first Bash prompt; File
+  Master's weekly (11-30) and both Chat Rat tasks (11-29, 12-05) did not start: the app says their folder is missing.
+  The plan is on the list (E4, in progress).
 
 ## Next (for whichever chat picks this up)
 
@@ -137,7 +149,11 @@ them on 2026-12-02. Reviewer: unassigned (Astra reviews merges).
    first. #554 and Fuzzboi Friend wait for the star sitting (question 5).
 4. P4 after deck questions 1 and 2: create the issues after a privacy pass, then set moved cards to "done (moved to
    #N)" and point outstanding-items and the PetOS connector at the board (A5).
-5. P3 still open: E2 (Live Sync's warning), E3 (device lease), E4 (weekly checks), G2 (meters). P5 last: claim
+5. P3 still open: E1 and E2 (the star stops only what it started; Live Sync's warning: both need a star rebuild, so
+   they go with the star sitting), E3 (device lease), E4 (weekly checks: each task's mechanical part becomes a script
+   on the star's schedule and the Claude task only reads its results; the three tasks with a missing folder need it
+   set again, a task setting, so Astra's step or her OK); G2 needs a live look at Codex's footer and Copilot CLI's
+   `/context`. P5 last: claim
    AGENTS.md, CLAUDE.md, skills/* and the lunas-log global rules on this card before editing them; it also takes the
    skills rows #402 and #405 wanted (commits b16be955, c8c5a73b, e952a768), lunas-log#33, hub #256 and the
    dev-mindset row for card 047.
