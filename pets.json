@@ -4196,6 +4196,11 @@
             "node": "shadowbroker",
             "how": "optional",
             "why": "Threat feeds and IP, domain and CVE lookups for what a port check finds (Astra, 2026-11-20). Not installed yet: it is installed later, with Astra there, in Docker, set up with MESH_INFONET_FLEET_JOIN=false so it never joins its public test network (Astra, 2026-12-03)."
+          },
+          {
+            "node": "white-hat-lab-sandbox-vm",
+            "how": "optional",
+            "why": "The sandbox VM on the Desktop PC for risky tests, restored to its clean snapshot after each one (2026-11-27)."
           }
         ]
       }

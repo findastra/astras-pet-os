@@ -743,6 +743,34 @@
       "job": "The local model inside VRChat AI Astra (represented by Astra Wisp). Her only avenues: her own pet program (The Astral Plane) and her VRChat body, the VRChat connector (the chatbox; small moves only with --allow-moves). No files, no keys, no other pets. Since the-astral-plane PR #8 (2026-10-19) it can be any OpenAI-style model server on this PC or Astra's own network, such as another laptop; none is set up yet."
     },
     {
+      "id": "wisp",
+      "name": "Wisp, Astra Wisp’s mind (local farmhand)",
+      "type": "model",
+      "state": "planned",
+      "layer": 5,
+      "job": "Astra Wisp’s mind (Astra, 2026-11-19: \"Wisp is a great name for the mind and Astra Wisp is the pet\"): a local model, Qwen3.6-35B-A3B with its refusals removed, to be the farm's own penetration tester on Astra's own machines. The Astral Plane will run it. Its grants are the smallest (Astra, 2026-12-03, audit finding H2): its own sandbox only, no writes to her repos, no keys, and other machines only through grants Iron Gates writes. All written only: Wisp has not run yet."
+    },
+    {
+      "id": "wisp-account",
+      "name": "A standard account on the home server",
+      "type": "host-machine",
+      "state": "planned",
+      "layer": 6,
+      "category": "Account",
+      "job": "Wisp's own sandbox on the home server: a standard (not administrator) account, made for it alone. Wisp reads, writes and runs only inside its folders, with no administrator rights, no stored sign-ins or keys and no way into other accounts' folders. Written only until Wisp first runs; then that setting becomes the proof of grant wisp-own-sandbox. The public map names it by its kind only (Astra's answer, 2026-12-06).",
+      "does": "Wisp's own account on your home server: the only place it reads, writes and runs."
+    },
+    {
+      "id": "white-hat-lab-sandbox-vm",
+      "name": "A sandbox VM",
+      "type": "program",
+      "state": "now",
+      "layer": 6,
+      "category": "Virtual machine",
+      "job": "A sandbox virtual machine on the Desktop PC (2026-11-27): White Hat Weasel's sandbox for risky tests, and Wisp's (grant wisp-own-sandbox). NAT only and no shared folders, with the clipboard, drag and drop, USB and the microphone off; restored to its clean snapshot after each investigation. The public map names it by its kind only (Astra's answer, 2026-12-06); the program that runs it is made by others.",
+      "does": "A sandbox on your Desktop PC for risky tests, restored to a clean copy after each one."
+    },
+    {
       "id": "profile",
       "name": "GitHub profile",
       "type": "own-program",
@@ -10454,6 +10482,48 @@
       "why": "The model that writes AI Astra's words. Allowed avenues only: her own program and her VRChat body through the VRChat connector (the chatbox; small moves only with --allow-moves)."
     },
     {
+      "from": "wisp",
+      "to": "ai-astra",
+      "carries": "model",
+      "state": "planned",
+      "why": "Wisp is Astra Wisp's mind: The Astral Plane will run it (Astra, 2026-11-19), with a memory and grants of its own, apart from AI Astra's model."
+    },
+    {
+      "from": "iron-gates",
+      "to": "wisp",
+      "carries": "findings",
+      "state": "planned",
+      "why": "Wisp acts only through grants Gatekeeper Goddess writes and Astra approves (Astra, 2026-12-03, audit finding H2): Iron Gates will check every action it asks for, and The Police Station will watch. Written only today."
+    },
+    {
+      "from": "wisp",
+      "to": "wisp-account",
+      "carries": "runs-on",
+      "state": "planned",
+      "why": "Wisp runs only in its own standard account on the home server, its sandbox (grant wisp-own-sandbox, written only)."
+    },
+    {
+      "from": "wisp",
+      "to": "white-hat-lab-sandbox-vm",
+      "carries": "runs-on",
+      "state": "planned",
+      "why": "Wisp's risky tests run in the sandbox VM, restored to its clean snapshot after each one (grant wisp-own-sandbox, written only)."
+    },
+    {
+      "from": "white-hat-lab",
+      "to": "white-hat-lab-sandbox-vm",
+      "carries": "manages",
+      "state": "now",
+      "why": "White Hat Weasel's sandbox for risky tests, made on 2026-11-27 and recorded in his private scan log."
+    },
+    {
+      "from": "white-hat-lab-sandbox-vm",
+      "to": "windows-pc",
+      "carries": "runs-on",
+      "state": "now",
+      "why": "The sandbox VM runs on the Desktop PC (2026-11-27)."
+    },
+    {
       "from": "farm",
       "to": "seed-suggester",
       "carries": "opens",
@@ -10890,6 +10960,93 @@
         "gaps": [
           9
         ]
+      },
+      {
+        "id": "wisp-own-sandbox",
+        "who": "Wisp, Astra Wisp's mind (Qwen3.6-35B-A3B with its refusals removed), when it acts",
+        "level": [
+          "L3"
+        ],
+        "subjects": [
+          "id:wisp"
+        ],
+        "on": "its own sandbox only: a standard (not administrator) account of its own on the home server; and the sandbox VM, for risky tests",
+        "resources": [
+          "id:wisp-account",
+          "id:white-hat-lab-sandbox-vm"
+        ],
+        "r": "yes",
+        "w": "yes",
+        "x": "yes",
+        "status": "written",
+        "how": "Astra, 2026-12-03 (the 2026-12-01 deck, answer 6; audit finding H2): Wisp reads, writes and runs only inside its own account's folders on the home server, and does risky tests in the sandbox VM (NAT only, no shared folders, restored to its clean snapshot after each test). Written only: Wisp has not run yet, and no test or setting checks the account.",
+        "next": "When Wisp first runs: its account is a standard account with no administrator rights, no stored sign-ins or keys and no way into other accounts' folders; that setting is named as the evidence, and this grant becomes enforced."
+      },
+      {
+        "id": "wisp-repos",
+        "who": "Wisp",
+        "level": [
+          "L3"
+        ],
+        "subjects": [
+          "id:wisp"
+        ],
+        "on": "Astra's repos: the core and every pet, on GitHub (findastra) and her copies on her own machines",
+        "resources": [
+          "ring:0",
+          "ring:1",
+          "animal:2",
+          "animal:3"
+        ],
+        "r": "grant",
+        "w": "no",
+        "x": "no",
+        "status": "written",
+        "how": "Astra, 2026-12-03 (the 2026-12-01 deck, answer 6; audit finding H2): no writes to her repos: no commit, push, branch, merge, pull request, issue or comment, on GitHub or on a local copy. Her repos live on other machines, so even reading one needs a grant Iron Gates writes and Astra approves. Written only: what would stop a write today is only that Wisp holds no GitHub sign-in or token (wisp-keys), and nothing checks that.",
+        "next": "Iron Gates checks every action Wisp asks for, and The Police Station watches."
+      },
+      {
+        "id": "wisp-keys",
+        "who": "Wisp",
+        "level": [
+          "L3"
+        ],
+        "subjects": [
+          "id:wisp"
+        ],
+        "on": "keys and sign-ins: API keys, tokens, passwords, session keys (Iron Gates' short-lived agent keys included), Astra's accounts and her security keys",
+        "resources": [
+          "id:key-ring",
+          "id:security-key"
+        ],
+        "r": "no",
+        "w": "no",
+        "x": "no",
+        "status": "written",
+        "how": "Astra, 2026-12-03 (the 2026-12-01 deck, answer 6; audit finding H2): no keys: Wisp holds none, signs in to nothing as Astra, and is given none until Astra changes this grant. Written only.",
+        "next": "API Fairy's key list shows no key for Wisp, and its account stores none; both become the evidence."
+      },
+      {
+        "id": "wisp-elsewhere",
+        "who": "Wisp",
+        "level": [
+          "L3"
+        ],
+        "subjects": [
+          "id:wisp"
+        ],
+        "on": "every other machine and account: Astra's PC, her other devices, the rest of the home server and anything else on her network",
+        "resources": [
+          "ring:5",
+          "ring:6",
+          "type:host-machine"
+        ],
+        "r": "grant",
+        "w": "grant",
+        "x": "grant",
+        "status": "written",
+        "how": "Astra, 2026-12-03 (the 2026-12-01 deck, answer 6; audit finding H2): Wisp reaches other machines only through grants Iron Gates writes, each one approved by Astra and added to this list; every irreversible step (delete, push, merge, send, spend) still waits on her yes. None is written today, so Wisp reaches no other machine. Written only.",
+        "next": "Iron Gates issues and checks these grants; The Police Station watches every call."
       },
       {
         "id": "farm-notebook",
