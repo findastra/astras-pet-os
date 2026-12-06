@@ -752,23 +752,23 @@
     },
     {
       "id": "wisp-account",
-      "name": "Wisp’s account (home server)",
+      "name": "A standard account on the home server",
       "type": "host-machine",
       "state": "planned",
       "layer": 6,
       "category": "Account",
-      "job": "Wisp's own sandbox on the home server: a standard (not administrator) account named wisp, made for it alone. Wisp reads, writes and runs only inside its folders, with no administrator rights, no stored sign-ins or keys and no way into other accounts' folders. Written only until Wisp first runs; then that setting becomes the proof of grant wisp-own-sandbox.",
+      "job": "Wisp's own sandbox on the home server: a standard (not administrator) account, made for it alone. Wisp reads, writes and runs only inside its folders, with no administrator rights, no stored sign-ins or keys and no way into other accounts' folders. Written only until Wisp first runs; then that setting becomes the proof of grant wisp-own-sandbox. The public map names it by its kind only (Astra's answer, 2026-12-06).",
       "does": "Wisp's own account on your home server: the only place it reads, writes and runs."
     },
     {
       "id": "white-hat-lab-sandbox-vm",
-      "name": "White Hat Lab sandbox VM",
+      "name": "A sandbox VM",
       "type": "program",
       "state": "now",
       "layer": 6,
       "category": "Virtual machine",
-      "job": "A Kali Linux virtual machine in VirtualBox on the Desktop PC (2026-11-27): White Hat Weasel's sandbox for risky tests, and Wisp's (grant wisp-own-sandbox). NAT only and no shared folders, with the clipboard, drag and drop, USB and the microphone off; restored to its clean snapshot after each investigation. Kali and VirtualBox are made by others.",
-      "does": "A Kali Linux sandbox on your Desktop PC for risky tests, restored to a clean copy after each one."
+      "job": "A sandbox virtual machine on the Desktop PC (2026-11-27): White Hat Weasel's sandbox for risky tests, and Wisp's (grant wisp-own-sandbox). NAT only and no shared folders, with the clipboard, drag and drop, USB and the microphone off; restored to its clean snapshot after each investigation. The public map names it by its kind only (Astra's answer, 2026-12-06); the program that runs it is made by others.",
+      "does": "A sandbox on your Desktop PC for risky tests, restored to a clean copy after each one."
     },
     {
       "id": "profile",
@@ -10507,7 +10507,7 @@
       "to": "white-hat-lab-sandbox-vm",
       "carries": "runs-on",
       "state": "planned",
-      "why": "Wisp's risky tests run in the White Hat Lab sandbox VM, restored to its clean snapshot after each one (grant wisp-own-sandbox, written only)."
+      "why": "Wisp's risky tests run in the sandbox VM, restored to its clean snapshot after each one (grant wisp-own-sandbox, written only)."
     },
     {
       "from": "white-hat-lab",
@@ -10521,7 +10521,7 @@
       "to": "windows-pc",
       "carries": "runs-on",
       "state": "now",
-      "why": "VirtualBox runs the VM on the Desktop PC (2026-11-27)."
+      "why": "The sandbox VM runs on the Desktop PC (2026-11-27)."
     },
     {
       "from": "farm",
@@ -10970,7 +10970,7 @@
         "subjects": [
           "id:wisp"
         ],
-        "on": "its own sandbox only: the standard (not administrator) account wisp on the home server; and the White Hat Lab sandbox VM, for risky tests",
+        "on": "its own sandbox only: a standard (not administrator) account of its own on the home server; and the sandbox VM, for risky tests",
         "resources": [
           "id:wisp-account",
           "id:white-hat-lab-sandbox-vm"
@@ -10979,8 +10979,8 @@
         "w": "yes",
         "x": "yes",
         "status": "written",
-        "how": "Astra, 2026-12-03 (the 2026-12-01 deck, answer 6; audit finding H2): Wisp reads, writes and runs only inside its own account's folders on the home server, and does risky tests in the White Hat Lab VM (NAT only, no shared folders, restored to its clean snapshot after each test). Written only: Wisp has not run yet, and no test or setting checks the account.",
-        "next": "When Wisp first runs: the wisp account is a standard account with no administrator rights, no stored sign-ins or keys and no way into other accounts' folders; that setting is named as the evidence, and this grant becomes enforced."
+        "how": "Astra, 2026-12-03 (the 2026-12-01 deck, answer 6; audit finding H2): Wisp reads, writes and runs only inside its own account's folders on the home server, and does risky tests in the sandbox VM (NAT only, no shared folders, restored to its clean snapshot after each test). Written only: Wisp has not run yet, and no test or setting checks the account.",
+        "next": "When Wisp first runs: its account is a standard account with no administrator rights, no stored sign-ins or keys and no way into other accounts' folders; that setting is named as the evidence, and this grant becomes enforced."
       },
       {
         "id": "wisp-repos",
@@ -11024,7 +11024,7 @@
         "x": "no",
         "status": "written",
         "how": "Astra, 2026-12-03 (the 2026-12-01 deck, answer 6; audit finding H2): no keys: Wisp holds none, signs in to nothing as Astra, and is given none until Astra changes this grant. Written only.",
-        "next": "API Fairy's key list shows no key for Wisp, and the wisp account stores none; both become the evidence."
+        "next": "API Fairy's key list shows no key for Wisp, and its account stores none; both become the evidence."
       },
       {
         "id": "wisp-elsewhere",

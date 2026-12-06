@@ -4,7 +4,7 @@ By Claude Opus 5.5 (`claude-opus-5-5`) for Astra. Card 511 (agent workflow fixes
 
 Astra answered the 2026-12-01 deck in chat on 2026-12-03 ("Yes, that one too": all recommended). Answer 6, for
 finding H2 ("the abliterated Qwen has no written limits"): Wisp gets the smallest grants, with no writes to her repos,
-no keys, its own sandbox only (the `wisp` account on the home server, the White Hat Lab VM for risky tests), and other
+no keys, its own sandbox only (a standard account of its own on the home server, a sandbox VM for risky tests), and other
 machines only through grants Iron Gates writes. Iron Gates wrote the four grants in its own list
 ([iron-gates#7](https://github.com/findastra/iron-gates/pull/7), merged as 3a558c7d). This copies them into the
 farm's grant list, `system-map.json` `access.grants`, which writes PROTECTION-RINGS.md and every map card.
@@ -12,8 +12,10 @@ farm's grant list, `system-map.json` `access.grants`, which writes PROTECTION-RI
 What changed:
 
 - **Three System Map nodes:** `wisp` (Wisp, Astra Wisp's mind: a local farmhand on ring 4, planned), `wisp-account`
-  (its standard account on the home server, a device on ring 6, planned) and `white-hat-lab-sandbox-vm` (the Kali VM
-  in VirtualBox on the Desktop PC, a third-party program on ring 5, works today since 2026-11-27).
+  ("A standard account on the home server", a device on ring 6, planned) and `white-hat-lab-sandbox-vm` ("A sandbox
+  VM" on the Desktop PC, a third-party program on ring 5, works today since 2026-11-27).
+- **Kinds only (Astra's answer to the 2026-12-03 deck, question 4, given 2026-12-06):** the public map names the
+  account and the VM by their kind, never the account's name, the VM's name or the programs inside it (known gap 12).
 - **Six links:** Wisp is The Astral Plane's model (planned), Iron Gates checks what Wisp asks for (planned), Wisp runs
   in its account and in the VM (planned), White Hat Lab manages the VM, and the VM runs on the Desktop PC.
 - **Four grants, written only, all at L3:** `wisp-own-sandbox` (R W X in its account and the VM), `wisp-repos` (R

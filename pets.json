@@ -4200,7 +4200,7 @@
           {
             "node": "white-hat-lab-sandbox-vm",
             "how": "optional",
-            "why": "The Kali sandbox VM on the Desktop PC for risky tests, restored to its clean snapshot after each one (2026-11-27)."
+            "why": "The sandbox VM on the Desktop PC for risky tests, restored to its clean snapshot after each one (2026-11-27)."
           }
         ]
       }

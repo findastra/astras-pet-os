@@ -493,9 +493,9 @@ data, never this table. Private pets (Health Hummy, Finance Finch) and private r
 | 67 | White Hat Weasel | White Hat Lab | native tool | port-watch-tool | `white-hat-lab-v1.0-port-watch-tool-v1.0` | Works today |
 | 67 | White Hat Weasel | White Hat Lab | native tool | TP-Link | `white-hat-lab-v1.0-tp-link-tool-v1.0` | Works today |
 | 67 | White Hat Weasel | White Hat Lab | native trick | reverse-engineer-anything | `white-hat-lab-v1.0-reverse-engineer-anything-trick-v1.0` | Works today |
+| 67 | White Hat Weasel | White Hat Lab | third-party program | A sandbox VM |  | Works today |
 | 67 | White Hat Weasel | White Hat Lab | third-party program | REA |  | Works today |
 | 67 | White Hat Weasel | White Hat Lab | third-party program | tplinkrouterc6u |  | Works today |
-| 67 | White Hat Weasel | White Hat Lab | third-party program | White Hat Lab sandbox VM |  | Works today |
 | 67 | White Hat Weasel | White Hat Lab | third-party program | Wireshark |  | Works today |
 | 67 | White Hat Weasel | White Hat Lab | third-party program | MacAttack |  | Idea |
 | 67 | White Hat Weasel | White Hat Lab | third-party program | MCP Inspector |  | Planned |
