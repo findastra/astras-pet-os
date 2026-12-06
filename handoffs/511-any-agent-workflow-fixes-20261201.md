@@ -133,6 +133,10 @@ them on 2026-12-02. Reviewer: unassigned (Astra reviews merges).
   on the list has a meter of its own by its docs (token-canopy#8), a live look on the PC left (to verify); D8, branch
   auto-delete turned on for peacock-press, made that evening. Statuses: 24 fixed, 14 in progress, 7 waiting on
   Astra, 21 open, 2 to verify; `--check` 4 of 15.
+- E4 checked in the scheduled tasks' run history: none of the six weekly Claude tasks finished a run this week. The
+  Flash Audit and the click test (both 12-05) and the branch sweep (11-29) stop at their first Bash prompt; File
+  Master's weekly (11-30) and both Chat Rat tasks (11-29, 12-05) did not start: the app says their folder is missing.
+  The plan is on the list (E4, in progress).
 
 ## Next (for whichever chat picks this up)
 
@@ -146,8 +150,10 @@ them on 2026-12-02. Reviewer: unassigned (Astra reviews merges).
 4. P4 after deck questions 1 and 2: create the issues after a privacy pass, then set moved cards to "done (moved to
    #N)" and point outstanding-items and the PetOS connector at the board (A5).
 5. P3 still open: E1 and E2 (the star stops only what it started; Live Sync's warning: both need a star rebuild, so
-   they go with the star sitting), E3 (device lease), E4 (weekly checks); G2 needs a live look at Codex's footer and
-   Copilot CLI's `/context`. P5 last: claim
+   they go with the star sitting), E3 (device lease), E4 (weekly checks: each task's mechanical part becomes a script
+   on the star's schedule and the Claude task only reads its results; the three tasks with a missing folder need it
+   set again, a task setting, so Astra's step or her OK); G2 needs a live look at Codex's footer and Copilot CLI's
+   `/context`. P5 last: claim
    AGENTS.md, CLAUDE.md, skills/* and the lunas-log global rules on this card before editing them; it also takes the
    skills rows #402 and #405 wanted (commits b16be955, c8c5a73b, e952a768), lunas-log#33, hub #256 and the
    dev-mindset row for card 047.
