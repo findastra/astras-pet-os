@@ -137,6 +137,16 @@ them on 2026-12-02. Reviewer: unassigned (Astra reviews merges).
   Flash Audit and the click test (both 12-05) and the branch sweep (11-29) stop at their first Bash prompt; File
   Master's weekly (11-30) and both Chat Rat tasks (11-29, 12-05) did not start: the app says their folder is missing.
   The plan is on the list (E4, in progress).
+- #566 merged (this card, docs tier); Astra's hub copy fast-forwarded. Every row of the 12-05 chart re-checked that
+  evening: the seven PRs still open with no conflicts, archiving still "Never", no Actions secrets yet, Codex's
+  sandbox account still owns role-fairy (72 of its 319 items; git now refuses the folder as "dubious ownership"),
+  mommys-world still in the Recycle Bin.
+- E4's first piece, the Flash Audit: #567 (code, waits for Astra's OK). Its 12-05 run read the walk's page data (one
+  line of about 92,000 characters), then called `node -e` to compare about 500 findings with last week's copy, so the
+  walk now keeps a week copy every 7 days and writes a digest after every pet with the comparison done; the task reads
+  only the digest, runs no command and writes no file. `npm test` 637 tests, 621 pass, 0 fail. The three tasks with
+  a missing folder need Documents, as every chat's (Astra, 2026-11-09); only Astra can set a task's folder, on the
+  task's page (the scheduled-tasks tool cannot).
 
 ## Next (for whichever chat picks this up)
 
@@ -145,15 +155,16 @@ them on 2026-12-02. Reviewer: unassigned (Astra reviews merges).
    permanent deletion: only after her answer to it, and question 8 comes first), then update the list and this card,
    docs tier.
 3. Waiting PRs: the 2026-12-05 merge chart (unity-unicorn#53, kernel-grove#13, the deck, #552, data-dealer#21,
-   mommys-mommies#16, the-astral-plane#26). Merge each only on Astra's OK in chat naming it; re-check conflicts
-   first. #554 and Fuzzboi Friend wait for the star sitting (question 5).
+   mommys-mommies#16, the-astral-plane#26, #567). Merge each only on Astra's OK in chat naming it; re-check conflicts
+   first. After #567, install `farm-flash-audit-weekly` again with Luna's Log's skill-install-tool (her OK). #554 and
+   Fuzzboi Friend wait for the star sitting (question 5).
 4. P4 after deck questions 1 and 2: create the issues after a privacy pass, then set moved cards to "done (moved to
    #N)" and point outstanding-items and the PetOS connector at the board (A5).
 5. P3 still open: E1 and E2 (the star stops only what it started; Live Sync's warning: both need a star rebuild, so
-   they go with the star sitting), E3 (device lease), E4 (weekly checks: each task's mechanical part becomes a script
-   on the star's schedule and the Claude task only reads its results; the three tasks with a missing folder need it
-   set again, a task setting, so Astra's step or her OK); G2 needs a live look at Codex's footer and Copilot CLI's
-   `/context`. P5 last: claim
+   they go with the star sitting; #554 edits the same star file), E3 (device lease), E4 (weekly checks: the Flash
+   Audit is #567; next the click test, the branch sweep and File Master's weekly the same way, each a script on the
+   star's schedule that the Claude task only reads; the three missing folders are Astra's step); G2 needs a live look
+   at Codex's footer and Copilot CLI's `/context`. P5 last: claim
    AGENTS.md, CLAUDE.md, skills/* and the lunas-log global rules on this card before editing them; it also takes the
    skills rows #402 and #405 wanted (commits b16be955, c8c5a73b, e952a768), lunas-log#33, hub #256 and the
    dev-mindset row for card 047.
