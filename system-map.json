@@ -399,8 +399,9 @@
       "version": "v1.0",
       "label": "light-hive-v1.0-light-hive-server-v1.0",
       "url": "https://github.com/findastra/rgbee/tree/claude/light-hive-corsair-20261126/server",
-      "job": "Light Hive’s own server (light-hive-server-YYYYMMDD.exe, port 38780), switched off 2026-12-01: Astra tried it in a Dead by Daylight match, found it unreliable and chose its OpenRGB copy (“shut Light Hive down and go with the OpenRGB copy”). It reached every light through each brand’s own app (Razer’s Chroma SDK, Corsair’s iCUE SDK, Govee by Bluetooth, home network or cloud, the APC64 over MIDI). Its source stays on rgbee’s working branch, and light-hive-with-openrgb-server is written from it, so its effects and its drivers (Razer Chroma, iCUE, Govee, the APC64) live on there. Startup Star starts light-hive-with-openrgb-server instead (pets.json); if something starts this one, Light Hive with OpenRGB stops it within 10 s.",
-      "does": "Light Hive’s own server, switched off 2026-12-01 for Light Hive with OpenRGB."
+      "job": "Light Hive’s own server (light-hive-server-YYYYMMDD.exe, port 38780), switched off 2026-12-01: Astra tried it in a Dead by Daylight match, found it unreliable and chose its OpenRGB copy (“shut Light Hive down and go with the OpenRGB copy”). It reached every light through each brand’s own app (Razer’s Chroma SDK, Corsair’s iCUE SDK, Govee by Bluetooth, home network or cloud, the APC64 over MIDI). Its source stays on rgbee’s working branch, and light-hive-with-openrgb-server is written from it, so its effects and its drivers (Razer Chroma, iCUE, Govee, the APC64) live on there. Startup Star starts light-hive-with-openrgb-server at sign-in (pets.json). One at a time (Astra, 2026-12-06: “make sure these buttons turn it on/off, and you cant operate both at once”): its ON/OFF light on Light Hive’s page starts it (light-hive-server 1.89.0), and each of the two switches the other off as it starts; Light Hive with OpenRGB no longer stops it every 10 s.",
+      "server_switch": "original",
+      "does": "Light Hive’s own server, one at a time with Light Hive with OpenRGB: its light switches to it."
     },
     {
       "id": "light-hive-with-openrgb-server",
@@ -413,7 +414,8 @@
       "version": "v1.0",
       "label": "light-hive-v1.0-light-hive-with-openrgb-server-v1.0",
       "url": "https://github.com/findastra/rgbee/tree/claude/light-hive-corsair-20261126/openrgb-server",
-      "job": "Light Hive with OpenRGB’s server (light-hive-with-openrgb-server-20261201.exe in Astra’s PetOS Data\\rgbee\\server, port 38781, this PC only; its settings in rgbee\\openrgb-dbd): light-hive-server’s own code, written by openrgb-server/make-openrgb-fork-20261201.ps1, with OpenRGB added. Every theme, the spotify-sync show, Dead by Daylight’s effects and rgb-experimenter work the same. Lights: OpenRGB (it starts it hidden as an SDK server, port 6742) for every device OpenRGB reaches; our own drivers for the rest (Astra, 2026-12-01: “we were going to make our own drivers for all of this stuff if it wasn’t available”): Razer’s Chroma library while Synapse runs (headset, Seiren V3 mic, mouse pad; OpenRGB then leaves the Razers alone, since Synapse undoes its direct writes), iCUE’s SDK while iCUE runs (the K65 PLUS), Govee on the home network, Bluetooth or Govee’s cloud (the Mirror, Squiggle and Light Strip), the APC64 in DAW mode. Each falls back cleanly when its app isn’t running. MSI’s board is never sent anything (it ignores OpenRGB, card 002). One at a time with light-hive-server: it stops it on start and leaves it off when it stops. Dead by Daylight’s lights play only while a Light Hive page is open (Astra, 2026-11-30). Serves Light Hive’s pages itself under /light-hive/ (RGBee’s Stream Deck key opens them).",
+      "job": "Light Hive with OpenRGB’s server (light-hive-with-openrgb-server-20261201.exe in Astra’s PetOS Data\\rgbee\\server, port 38781, this PC only; its settings in rgbee\\openrgb-dbd): light-hive-server’s own code, written by openrgb-server/make-openrgb-fork-20261201.ps1, with OpenRGB added. Every theme, the spotify-sync show, Dead by Daylight’s effects and rgb-experimenter work the same. Lights: OpenRGB (it starts it hidden as an SDK server, port 6742) for every device OpenRGB reaches; our own drivers for the rest (Astra, 2026-12-01: “we were going to make our own drivers for all of this stuff if it wasn’t available”): Razer’s Chroma library while Synapse runs (headset, Seiren V3 mic, mouse pad; OpenRGB then leaves the Razers alone, since Synapse undoes its direct writes), iCUE’s SDK while iCUE runs (the K65 PLUS), Govee on the home network, Bluetooth or Govee’s cloud (the Mirror, Squiggle and Light Strip), the APC64 in DAW mode. Each falls back cleanly when its app isn’t running. MSI’s board is never sent anything (it ignores OpenRGB, card 002). One at a time with light-hive-server (1.4.0, Astra 2026-12-06): each stops the other as it starts, and the ON/OFF light on Light Hive’s page switches between them. Dead by Daylight’s lights play only while a Light Hive page is open (Astra, 2026-11-30). Serves Light Hive’s pages itself under /light-hive/ (RGBee’s Stream Deck key opens them).",
+      "server_switch": "openrgb",
       "does": "Sends Light Hive’s colours, themes, shows and Dead by Daylight’s effects to every light, through OpenRGB and our own drivers, from this PC only."
     },
     {
@@ -9360,15 +9362,15 @@
       "from": "rgbee",
       "to": "light-hive-server",
       "carries": "opens",
-      "state": "planned",
-      "why": "Switched off 2026-12-01 (Astra chose Light Hive with OpenRGB); light-hive-with-openrgb-server is written from its code."
+      "state": "now",
+      "why": "One at a time with light-hive-with-openrgb-server: its ON/OFF light switches to it (Astra, 2026-12-06), and starting it switches Light Hive with OpenRGB off. Switched off 2026-12-01 when Astra chose Light Hive with OpenRGB; light-hive-with-openrgb-server is written from its code."
     },
     {
       "from": "rgbee",
       "to": "light-hive-with-openrgb-server",
       "carries": "opens",
       "state": "now",
-      "why": "Light Hive with OpenRGB’s tools send colours, themes, the spotify-sync show and Dead by Daylight’s effects through it; it answers only pages on this PC."
+      "why": "Light Hive with OpenRGB’s tools send colours, themes, the spotify-sync show and Dead by Daylight’s effects through it; it answers only pages on this PC. One at a time with light-hive-server: its ON/OFF light switches it on or off (Astra, 2026-12-06)."
     },
     {
       "from": "light-hive-server",

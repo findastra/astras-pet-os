@@ -1,0 +1,94 @@
+// A server that really switches: the ON/OFF light of a pet's one-at-a-time servers (Astra, 2026-12-06, Light Hive's
+// two servers: "make sure these buttons turn it on/off, and you cant operate both at once, so if you turn one on and the
+// other is on, the other automatically switches off"). Loaded only on a page with such a light (System Map
+// `server_switch`); pet-program-page-20261018.js leaves these lights to this file.
+//
+// Only the server that served this page is asked, by relative address: GET /switch says which one it is, POST /switch
+// {"to": ...} starts the other one's program (which switches this one off as it starts), POST /quit turns this one off.
+// The answer names the other server's copy of this page; it must be a Light Hive page on 127.0.0.1 before the page
+// goes there. A page not served by one of them (a file, the website) shows both off and only says so. Text goes in with
+// textContent only, and nothing is saved.
+// Claude Opus 5.5 (claude-opus-5-5), 2026-12-06.
+(function () {
+  'use strict';
+  var lights = document.querySelectorAll('button.light.onoff[data-server-switch]');
+  if (!lights.length) return;
+  var served = /^https?:$/.test(location.protocol) && /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+  var SWITCH_PAGE = /^http:\/\/127\.0\.0\.1:\d{2,5}\/light-hive\/apps\/pet-programs\/[a-z0-9-]+\.html$/;
+  var switchOn = null; // the one on: 'original', 'openrgb', '' for none answering this page, null while checking
+  var tipTimer;
+
+  // The page's own bubble (pet-program-page-20261018.js makes it), placed under the light the same way.
+  function sayAt(b, text) {
+    var tip = document.querySelector('.light-bubble');
+    if (!tip) { b.title = text; return; }
+    tip.textContent = text;
+    tip.hidden = false;
+    var r = b.getBoundingClientRect(), width = document.documentElement.clientWidth;
+    tip.style.left = (window.scrollX + Math.max(8, Math.min(r.left - 8, width - tip.offsetWidth - 8))) + 'px';
+    tip.style.top = (window.scrollY + r.bottom + 8) + 'px';
+    clearTimeout(tipTimer);
+    tipTimer = setTimeout(function () { tip.hidden = true; }, 6000);
+  }
+  function sayLight(b, text) { sayAt(b, b.dataset.name + ': ' + text); }
+
+  function paint() {
+    Array.prototype.forEach.call(lights, function (b) {
+      var on = !!switchOn && switchOn === b.dataset.serverSwitch;
+      b.classList.toggle('is-off', !on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      b.setAttribute('aria-label', b.dataset.name + ': ' + (switchOn === null ? 'checking' : on ? 'on' : 'off'));
+    });
+  }
+  function check() {
+    if (!served) { switchOn = ''; paint(); return; }
+    fetch('/switch', { cache: 'no-store', credentials: 'omit' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (a) { switchOn = a && a.ok === true && /^(original|openrgb)$/.test(a.server) ? a.server : ''; paint(); },
+        function () { switchOn = ''; paint(); });
+  }
+  function post(path, body) {
+    return fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : '', cache: 'no-store', credentials: 'omit' })
+      .then(function (r) { return r.json().catch(function () { return null; }); });
+  }
+  // Waits for the other server to answer (it starts in a second or two), then opens its copy of this page.
+  function follow(b, page, name) {
+    var tries = 0;
+    (function again() {
+      fetch(page, { mode: 'no-cors', cache: 'no-store', credentials: 'omit' }).then(function () {
+        sayAt(b, name + ' is on. Opening its page…');
+        location.href = page;
+      }, function () {
+        if (++tries < 60) setTimeout(again, 500);
+        else sayAt(b, name + ' did not answer within 30 s. Press its light again, or start it from Startup Star.');
+      });
+    })();
+  }
+  function press(b) {
+    var want = b.dataset.serverSwitch, name = b.dataset.name;
+    if (switchOn === null) { sayLight(b, 'still checking which server is on. Press again in a moment.'); return; }
+    if (!switchOn) { sayLight(b, 'no Light Hive server served this page, so there is nothing here to switch. Open Light Hive from its Stream Deck key, or start it from Startup Star, then press again.'); return; }
+    if (switchOn === want) {
+      if (!window.confirm('Turn ' + name + ' off? Neither Light Hive server will drive the lights, and this page loses its server until you start one again (Startup Star starts Light Hive with OpenRGB at sign-in).')) return;
+      sayAt(b, 'Turning ' + name + ' off…');
+      var gone = function () { switchOn = ''; paint(); sayAt(b, name + ' is off.'); };
+      post('/quit').then(gone, gone);
+      return;
+    }
+    sayAt(b, 'Turning ' + name + ' on; the other server switches off…');
+    post('/switch', { to: want }).then(function (a) {
+      if (!a || a.ok !== true) { sayAt(b, a && typeof a.said === 'string' ? a.said.slice(0, 300) : name + ' did not start.'); return; }
+      if (typeof a.page === 'string' && SWITCH_PAGE.test(a.page)) follow(b, a.page, name);
+      else sayAt(b, typeof a.said === 'string' ? a.said.slice(0, 300) : 'Switching.');
+    }, function () { sayAt(b, 'The server did not answer. Wait a moment and press again.'); });
+  }
+
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('button.light.onoff[data-server-switch]');
+    if (!b) return;
+    e.preventDefault();
+    press(b);
+  });
+  paint();
+  check();
+})();
