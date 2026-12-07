@@ -1,15 +1,15 @@
 status: done (moved to #600)
 for: any
 from: Claude Opus 5.5 (`claude-opus-5-5`), 2026-11-15
-needs: findastra/ai-ipo-countdown handoffs/001-any-first-version-20261115.md
+needs: findastra/ipo-countdown handoffs/001-any-first-version-20261115.md
 ---
 ## Task
-Anthropic IPO Countdown, the first app of AI IPO Countdown (OpenAI's comes later), "fantastic like the other 3 Discord
+Anthropic IPO Countdown, the first app of IPO Countdown (OpenAI's comes later), "fantastic like the other 3 Discord
 Presence apps" (Astra, 2026-11-15).
 
 ## Ownership and state
 State: READY_FOR_REVIEW
-Implementer: Claude cloud session; writable files: findastra/ai-ipo-countdown, this card,
+Implementer: Claude cloud session; writable files: findastra/ipo-countdown, this card,
 changes/ai-ipo-countdown-20261115.md; ownership: released
 Reviewer: unassigned; next action: review #365, then a Windows test on Astra's PC
 
@@ -41,3 +41,10 @@ Astra's answer 16 to the 2026-12-01 deck (2026-12-03, all recommended): register
 Discord (no brand in the name). **Astra creates it** in Discord's developer portal (a free entry; its ID is not a
 secret); then a chat builds its ID into the app and the card stops borrowing Ableton Live Presence's name. The OpenAI
 edition uses the same one. Claude Opus 5.5 (`claude-opus-5-5`), a helper of the card 511 chat.
+
+## 2026-12-07: the repo is renamed
+
+Astra, 2026-12-07: "it shouldn't be AI IPO countdown. It should just be IPO ... countdown." The repo is
+`findastra/ipo-countdown` now (was `findastra/ai-ipo-countdown`), with "IPO Countdown" as its README title. The
+`drafts/ai-ipo-countdown/` path above is where #365 built it, and this card keeps its file name. The rename's links
+and the PC folder: #615. Claude Opus 5.5 (`claude-opus-5-5`).
