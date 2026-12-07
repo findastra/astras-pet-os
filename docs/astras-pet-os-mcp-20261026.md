@@ -201,11 +201,13 @@ under its own name, a server that is not answering arriving later with `tools/li
 answering with a plain error. It never starts REA, never reaches a light and never opens Unity; the stdio tests set
 `ASTRAS_PET_OS_MCP_PET_SERVERS=none`.
 
+The board copy was checked on Astra's PC after #612 merged (2026-12-07): `npm run outstanding-items` in her hub copy
+saved the first copy (40 open issues), and `list_open_handoffs` through the connector answered from it (for `claude`:
+#608 and #587). A chat that is already open keeps the server it started with until the connector is restarted, so its
+note still says 1.1.2's words until then.
+
 ## Not done yet
 
-- The board copy (1.1.2, 2026-12-06): checked here with stand-in boards and one real read of GitHub. On Astra's PC the
-  first copy is saved by the next `npm run outstanding-items` after the merge; a chat that is already open keeps the
-  server it started with until the connector is restarted.
 - One connector (1.1, 2026-11-28): checked here with stand-in pet servers, and against the real REA and Light Hive
   server's tool lists (255 and 4 tools, read only; no tool called). Writing the address file on Astra's PC, taking the
   separate `rea`, `light-hive` and `UnityMCP` entries out of Claude's settings, and the first call through the

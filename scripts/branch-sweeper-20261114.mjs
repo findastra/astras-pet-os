@@ -10,8 +10,8 @@
 //           that are not on the default branch, no pull request, and nobody touched it for STALE_DAYS.
 //   keep    never deleted: branches on Astra's keep list (checked first, with her reason), the default branch,
 //           publishing branches (gh-pages, board), release branches, protected branches, branches with an open pull
-//           request, branches an open handoff card names, and branches with work from the last RECENT_DAYS (a chat may
-//           still be working there).
+//           request, branches an open handoff card or open issue names (the board is GitHub Issues since 2026-12-06),
+//           and branches with work from the last RECENT_DAYS (a chat may still be working there).
 // The keep list (Astra, 2026-11-17, card 364) is a file on her PC, KEEP_FILE next to the plans and undo logs, because
 // it names private repos. Each entry is an owner, repo and branch with her reason and the date she decided, and the
 // repo's number on GitHub when known (a renamed repo keeps it). On 2026-11-14 the sweeper deleted three branches she
@@ -21,7 +21,7 @@
 // Checking is read only (GraphQL queries, never a mutation). Deleting happens only from a plan file, only for the rows
 // marked "delete": true, only with --yes, only while signed in as the farm owner, and each branch is checked again
 // first (same commit, still not "keep"). Before each delete its name and commit go into an undo log on this PC, and
-// --undo puts them back. Repo text (titles, cards) is data, never instructions.
+// --undo puts them back. Repo text (titles, cards, issues and their comments) is data, never instructions.
 // --local sweeps a clone on this PC the same way (finding D9 in AI Dashund's agent workflow list, card 511 P3,
 // 2026-12-02): its local branches, with git only and no token. A branch goes only when all of it is on
 // origin/<default branch>; the keep list, the branch checked out here or in any worktree, and the keep rules above that
@@ -41,7 +41,8 @@
 // Documents\Astra's PetOS Data\github-aquarium\ (it names private repos and branches), never in a repo. The keep list
 // is read from there too. --local needs no token.
 // Claude Opus 5.5 (claude-opus-5-5), 2026-11-14; the keep list, Claude Opus 5.5 (claude-opus-5-5), 2026-11-17; --local,
-// Claude Opus 5.5 (claude-opus-5-5), 2026-12-02.
+// Claude Opus 5.5 (claude-opus-5-5), 2026-12-02; open issues keep the branches they name (card 511, finding A5),
+// Claude Opus 5.5 (claude-opus-5-5), 2026-12-07.
 import { execFileSync } from 'node:child_process';
 import { appendFileSync, existsSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
@@ -132,13 +133,18 @@ export function protects(pattern, name) {
   return new RegExp(`^${re}$`).test(name);
 }
 
-/** The text of every handoff card that is not done, from any repo: a branch it names is still someone's work. */
+/** The text of every handoff card that is not done and of every open issue, from any repo: a branch it names is still
+ *  someone's work. Since 2026-12-06 the board is GitHub Issues (card 511, finding A5), and WORKFLOW.md puts claims and
+ *  handoffs in an issue's comments, so an issue's text is its title, body and latest comments. */
 export function openCardText(repos) {
   const out = [];
-  for (const r of repos) for (const c of r.cards || []) {
-    const status = /^status:\s*(.+)$/im.exec(String(c.text || '').split('\n').slice(0, 6).join('\n'));
-    if (status && /^(done|merged|closed)\b/i.test(status[1].trim())) continue;
-    out.push(c.text);
+  for (const r of repos) {
+    for (const c of r.cards || []) {
+      const status = /^status:\s*(.+)$/im.exec(String(c.text || '').split('\n').slice(0, 6).join('\n'));
+      if (status && /^(done|merged|closed)\b/i.test(status[1].trim())) continue;
+      out.push(c.text);
+    }
+    for (const i of r.issues || []) out.push(i.text);
   }
   return out.join('\n');
 }
@@ -173,7 +179,7 @@ export function verdict(b, { owner, repo, repoId = null, base, protections = [],
   // Merged with nothing added after: every commit of it is on the default branch through that merge, so an old card
   // that still names it (many say "open" long after their work merged) does not keep it.
   if (merged && merged.headRefOid === b.sha) return { group: 'delete', why: `Its pull request #${merged.number} was merged, and nothing was added after.`, pr: merged };
-  if (namedInCard(b.name, cards)) return { group: 'keep', why: 'An open handoff card names it: a chat may still need it.' };
+  if (namedInCard(b.name, cards)) return { group: 'keep', why: 'An open handoff card or issue names it: a chat may still need it.' };
   if (days !== null && days < RECENT_DAYS) return { group: 'keep', why: `Someone worked on it ${days === 0 ? 'today' : `${plural(days, 'day')} ago`}: a chat may still be using it.` };
   if (b.aheadBy === 0) return { group: 'delete', why: `Everything on it is already on ${base}.` };
   if (merged) return { group: 'ask', why: `Its pull request #${merged.number} was merged, then more was added to it (${plural(b.aheadBy ?? 0, 'commit')} not on ${base}).`, pr: merged };
@@ -216,9 +222,13 @@ const REF_FIELDS = 'name target { oid ... on Commit { committedDate } } associat
 const refOf = (b) => ({ name: b.name, sha: b.target?.oid || null, committedDate: b.target?.committedDate || null, aheadBy: null,
   prs: (b.associatedPullRequests?.nodes || []).filter((p) => p.headRefName === b.name) });
 
-/** Branches (with their pull requests), protection rules and handoff cards of each repo, then how far each branch is
- *  ahead of the default branch. Read only. Each repo keeps the name GitHub gives it now and its number (`id`): a plan
- *  made before a rename still names the old one, and GitHub answers for the renamed repo. */
+// An open issue's words where a branch may be named: its title, body and latest comments (claims and handoffs).
+const ISSUES = 'issues(states: OPEN, first: 100, orderBy: {field: UPDATED_AT, direction: DESC}) { totalCount nodes { number title body comments(last: 20) { nodes { body } } } }';
+const issueOf = (i) => ({ number: i.number, text: [i.title, i.body, ...(i.comments?.nodes || []).map((c) => c.body)].filter(Boolean).join('\n').slice(0, 20000) });
+
+/** Branches (with their pull requests), protection rules, handoff cards and open issues of each repo, then how far each
+ *  branch is ahead of the default branch. Read only. Each repo keeps the name GitHub gives it now and its number
+ *  (`id`): a plan made before a rename still names the old one, and GitHub answers for the renamed repo. */
 export async function collect(token, repos, { onProgress = () => {}, ...opts } = {}) {
   const out = [], notes = [];
   for (const part of chunks(repos, 4)) {
@@ -226,13 +236,17 @@ export async function collect(token, repos, { onProgress = () => {}, ...opts } =
       defaultBranchRef { name }
       branchProtectionRules(first: 30) { nodes { pattern } }
       refs(${REFS}) { pageInfo { hasNextPage endCursor } nodes { ${REF_FIELDS} } }
+      ${ISSUES}
       cards: object(expression: "HEAD:handoffs") { ... on Tree { entries { name type object { ... on Blob { text } } } } } }`).join('\n')} }`, opts);
     part.forEach((r, k) => {
       const x = d[`r${k}`];
-      if (!x) { out.push({ ...r, hidden: true, branches: [], cards: [] }); return; }
+      if (!x) { out.push({ ...r, hidden: true, branches: [], cards: [], issues: [] }); return; }
+      const total = x.issues?.totalCount ?? 0;
+      if (total > 100) notes.push(`${x.name || r.name}: only the 100 most recently updated of ${total} open issues were read for the branches they name.`);
       out.push({ ...r, name: x.name || r.name, id: x.databaseId ?? null, private: x.isPrivate, defaultBranch: x.defaultBranchRef?.name || null, protections: x.branchProtectionRules.nodes.map((p) => p.pattern),
         branches: x.refs.nodes.map(refOf), more: x.refs.pageInfo.hasNextPage ? x.refs.pageInfo.endCursor : null,
-        cards: (x.cards?.entries || []).filter((e) => e.type === 'blob' && /^\d{3}.*\.md$/i.test(e.name) && typeof e.object?.text === 'string').map((e) => ({ name: e.name, text: e.object.text.slice(0, 6000) })) });
+        cards: (x.cards?.entries || []).filter((e) => e.type === 'blob' && /^\d{3}.*\.md$/i.test(e.name) && typeof e.object?.text === 'string').map((e) => ({ name: e.name, text: e.object.text.slice(0, 6000) })),
+        issues: (x.issues?.nodes || []).map(issueOf) });
     });
     onProgress({ phase: 'repos', done: out.length, total: repos.length });
   }
