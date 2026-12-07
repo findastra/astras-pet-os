@@ -1,10 +1,11 @@
 // The Farm's timed tools (card 511, finding E4, 2026-12-07): weekly times in Astra's time zone, the due rule, one run at
-// a time, tries and the time limit, both digests, and the weekly tasks that only read them. Stand-in scripts and
-// made-up reports and plans only: no browser, no network, no GitHub. Claude Opus 5.5 (claude-opus-5-5), 2026-12-07.
+// a time, tries and the time limit, the digests, File Kingdom's scan run from its own folder, and the weekly tasks that
+// only read them. Stand-in scripts and made-up reports and plans only: no browser, no network, no GitHub, no real scan.
+// Claude Opus 5.5 (claude-opus-5-5), 2026-12-07.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import * as cc from '../scripts/click-check-20261019.mjs';
@@ -12,15 +13,15 @@ import { PLAN_SCHEMA } from '../scripts/branch-sweeper-20261114.mjs';
 import { CLICK_CHECK_DIRS, CLICK_CHECK_FOLDER, newestReport } from '../scripts/flash-click-check-20261203.mjs';
 import { createHelper } from '../scripts/flash-audit-helper-20261108.mjs';
 import {
-  CLICK_DIGEST, MAX_TRIES, SWEEP_DIGEST, TIMED_STATE, TIMED_TOOLS, TRY_AGAIN_MS,
-  clickDigestText, createTimedTools, denverDay, isDue, slotBefore, sweepDigestText,
+  CLICK_DIGEST, FILE_MASTER_DIGEST, MAX_TRIES, SWEEP_DIGEST, TIMED_STATE, TIMED_TOOLS, TRY_AGAIN_MS,
+  clickDigestText, createTimedTools, denverDay, homeOf, isDue, slotBefore, sweepDigestText,
 } from '../scripts/timed-tools-20261207.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 async function until(ok, ms = 30000) { for (let t = 0; t < ms && !ok(); t += 25) await wait(25); assert.ok(ok(), 'waited too long'); }
 const HOUR = 3600000;
-const [CLICK, SWEEP] = TIMED_TOOLS;
+const [CLICK, SWEEP, FM] = TIMED_TOOLS;
 
 // A stand-in for a weekly tool: writes the token it was given into its out folder, can sleep, and exits as told.
 const STAND_IN = [
@@ -265,6 +266,57 @@ test('the branch sweep\'s digest: new and old safe-to-delete branches, every ask
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 
+// ---------- File Kingdom's file scan ----------
+
+test('File Kingdom\'s file scan runs from the file-master folder beside the hub, read only, through File Master\'s own digest tool', async () => {
+  assert.deepEqual([FM.id, FM.day, FM.hour, FM.when], ['file-master', 0, 17, 'Sundays, 17:00'], 'two hours before its weekly task reads it (Sundays, 19:00)');
+  assert.equal(new Date(slotBefore(MONDAY, FM.day, FM.hour)).toISOString(), '2026-12-07T00:00:00.000Z', 'Sunday 17:00 MST');
+  assert.equal(homeOf(FM, root), resolve(root, '..', 'file-master'));
+  assert.equal(homeOf(CLICK, root), root, 'the farm\'s own tools run from the hub');
+  const { dir, data } = farm();
+  try {
+    const folder = join(data, ...FM.folder);
+    assert.deepEqual(FM.args({ folder, stamp: '20261213' }), ['--scan', '--digest', join(folder, 'file-master-weekly-20261213.md')]);
+    assert.ok(!FM.token, 'no GitHub sign-in: the scan reads this PC only');
+    mkdirSync(folder, { recursive: true });
+    writeFileSync(join(folder, 'file-master-weekly-20261213.md'), "# File Kingdom's weekly file scan\n\n- This scan: 2026-12-13_1700\n");
+    const log = 'File Master scan 2026-12-13_1700\nfile-master-weekly: scan 2026-12-13_1700, 920 findings (89 high), 3 new since 2026-12-06_1700; digest: x\n';
+    const done = await FM.finish({ folder, stamp: '20261213', code: 0, log, written: '2026-12-14T00:20:00.000Z' });
+    assert.equal(done.ok, true);
+    assert.match(done.text, /^# File Kingdom's weekly file scan/);
+    assert.equal(done.summary, 'scan 2026-12-13_1700, 920 findings (89 high), 3 new since 2026-12-06_1700');
+    const failed = await FM.finish({ folder, stamp: '20261220', code: 1, log: 'file-master-weekly: the scan stopped (exit 1). Nothing was written.\n', written: '2026-12-21T00:05:00.000Z' });
+    assert.deepEqual(failed, { ok: false, error: 'file-master-weekly: the scan stopped (exit 1). Nothing was written.' });
+    const stale = await FM.finish({ folder, stamp: '20261213', code: 1, log: '', written: '2026-12-14T00:20:00.000Z' });
+    assert.equal(stale.ok, false, 'a digest left by an earlier try does not count when this run failed');
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('a tool from another pet\'s folder runs in that folder, and is skipped where that folder is not on this PC', async () => {
+  const { dir, hub, data } = farm();
+  const pet = join(dir, 'pet');
+  mkdirSync(pet, { recursive: true });
+  writeFileSync(join(pet, 'where.mjs'), [
+    "import { mkdirSync, writeFileSync } from 'node:fs';",
+    "import { join } from 'node:path';",
+    "const out = process.argv[process.argv.indexOf('--out') + 1];",
+    'mkdirSync(out, { recursive: true });',
+    "writeFileSync(join(out, 'cwd.txt'), process.cwd());",
+  ].join('\n'));
+  const away = { ...standIn('away'), home: '../nowhere' };
+  const there = { ...standIn('there'), home: '../pet', script: 'where.mjs',
+    finish: async ({ folder, stamp, code }) => (code === 0 ? { ok: true, text: readFileSync(join(folder, stamp, 'cwd.txt'), 'utf8'), summary: 'ran' } : { ok: false, error: String(code) }) };
+  const t = createTimedTools({ root: hub, dataRoot: data, tools: [away, there], now: () => MONDAY, tokenOf: () => null, firstMs: HOUR, everyMs: HOUR });
+  try {
+    assert.deepEqual(t.status().tools.map((x) => [x.id, x.here]), [['away', false], ['there', true]]);
+    t.look();
+    assert.equal(t.status().running, 'there', 'the one whose folder is missing is skipped; the next one runs');
+    await until(() => stateOf(data).tools.there?.finished);
+    assert.equal(readFileSync(join(data, 'farm', 'there', 'there-digest.md'), 'utf8').toLowerCase(), pet.toLowerCase(), 'it ran in its own folder');
+    assert.equal(stateOf(data).tools.away, undefined, 'nothing is noted for a tool that is not on this PC');
+  } finally { t.stop(); rmSync(dir, { recursive: true, force: true }); }
+});
+
 // ---------- Where they run, and who reads them ----------
 
 test('the Flash Audit helper runs them only when asked, and GET /timed says so', async () => {
@@ -301,6 +353,10 @@ test('the weekly click test task only reads the digest; the map and the helper s
   assert.match(node('branch-sweep-round').job, /digest/);
   assert.match(node('click-check-round').cadence, /Saturdays, 10:00/, 'the trick keeps its own time, two hours after the run');
   const pets = JSON.parse(readFileSync(join(root, 'pets.json'), 'utf8'));
-  assert.match(pets.helpers['flash-audit'].job, /click test \(Saturdays, 08:00\) and GitHub Aquarium's branch sweep \(Sundays, 08:00\)/);
-  assert.ok(SWEEP_DIGEST.endsWith('-20261207.md') && CLICK_DIGEST.endsWith('-20261207.md'), 'fixed names, dated the day they began');
+  assert.match(pets.helpers['flash-audit'].job, /click test \(Saturdays, 08:00\), GitHub Aquarium's branch sweep \(Sundays, 08:00\) and File Kingdom's file scan \(Sundays, 17:00\)/);
+  assert.match(node('file-scan').cadence, /Sundays, 17:00/);
+  assert.match(node('weekly-organizing-proposal').job, /reads only the digest/);
+  assert.match(node('weekly-organizing-proposal').cadence, /Sundays, 19:00/, 'the trick keeps its own time, two hours after the scan');
+  assert.equal(node('file-scan-digest')?.of, 'file-kingdom', 'File Master\'s digest tool is on the map, under its pet');
+  assert.ok([SWEEP_DIGEST, CLICK_DIGEST, FILE_MASTER_DIGEST].every((n) => n.endsWith('-20261207.md')), 'fixed names, dated the day they began');
 });

@@ -10,6 +10,12 @@
 //   branch-sweep  GitHub Aquarium's branch-sweeper (scripts/branch-sweeper-20261114.mjs), list only, Sundays 08:00 (its
 //                 task reads at 10:00). The plan and the digest stay in Documents\Astra's PetOS Data\github-aquarium:
 //                 they name private repos. It never runs --apply or --undo: deleting waits for Astra's yes in chat.
+//   file-master   File Kingdom's file scan, read only, through File Master's own digest tool (file-master
+//                 scripts/file-master-weekly-20261207.mjs --scan, run from the file-master folder beside this one),
+//                 Sundays 17:00 (its task reads at 19:00). The scan's report stays in file-master's reports\ folder and
+//                 the digest in Documents\Astra's PetOS Data\file-master. Git runs with its optional locks off. It moves,
+//                 renames and deletes nothing: the plan waits for Astra's yes in chat.
+// A tool from another pet's folder runs only where that folder is on this PC; elsewhere it is skipped.
 // A tool whose time has passed runs at the next look (every five minutes), so a PC that was off on Saturday morning runs
 // it when it is back. One tool at a time, never during a full Flash Audit Run. A run that fails is tried again an hour
 // later, three times at most that week; one that runs past two hours is stopped and noted. Only the helper that holds
@@ -30,6 +36,7 @@ export const TIMED_SCHEMA = 'astras-pet-os-timed-tools-v1';
 export const TIMED_STATE = ['astras-pet-os', 'timed-tools-20261207.json'];
 export const CLICK_DIGEST = 'click-check-digest-20261207.md';
 export const SWEEP_DIGEST = 'branch-sweep-digest-20261207.md';
+export const FILE_MASTER_DIGEST = 'file-master-digest-20261207.md';
 export const ZONE = 'America/Denver';
 export const LOOK_EVERY_MS = 5 * 60 * 1000;
 export const FIRST_LOOK_MS = 2 * 60 * 1000;
@@ -209,6 +216,10 @@ export function sweepDigestText({ plan, previous = null, written, run = {}, plan
 
 // ---------- The timed tools ----------
 
+/** The folder a tool runs from: the hub, or (with `home`) a pet's folder beside it, such as ../file-master. */
+export const homeOf = (tool, root = ROOT) => (tool.home ? resolve(root, tool.home) : root);
+const scriptOf = (tool, root) => join(homeOf(tool, root), tool.script);
+
 /** The weekly tools, in the order they are looked at. `args` and `finish` get the run's context. */
 export const TIMED_TOOLS = [
   {
@@ -250,6 +261,18 @@ export const TIMED_TOOLS = [
       return { ok: true, text, summary: `${plan.rows.length} branches: delete ${c('delete')}, ask ${c('ask')}, keep ${c('keep')}` };
     },
   },
+  {
+    id: 'file-master', name: "File Kingdom's file scan", owner: 'File Kingdom', trick: 'weekly-organizing-proposal', task: 'file-master-weekly',
+    day: 0, hour: 17, when: 'Sundays, 17:00', folder: ['file-master'], home: '../file-master', script: 'scripts/file-master-weekly-20261207.mjs', digest: FILE_MASTER_DIGEST,
+    // File Master's own digest tool runs the read-only scan first; this keeps a dated copy of each week's digest.
+    args: ({ folder, stamp }) => ['--scan', '--digest', join(folder, `file-master-weekly-${stamp}.md`)],
+    async finish({ folder, stamp, code, log }) {
+      const file = join(folder, `file-master-weekly-${stamp}.md`);
+      if (code !== 0 || !existsSync(file)) return { ok: false, error: lastLines(log, 1)[0] || `File Master's scan stopped (${code})` };
+      const said = String(log).split(/\r?\n/).map((l) => l.trim()).find((l) => l.startsWith('file-master-weekly:'));
+      return { ok: true, text: readFileSync(file, 'utf8'), summary: clip((said || 'file-master-weekly: digest written').replace(/^file-master-weekly:\s*/, '').replace(/; digest: .*$/, ''), 200) };
+    },
+  },
 ];
 
 /** What a failed run leaves for the weekly task to read, so it never reads last week's digest as this week's. */
@@ -283,7 +306,8 @@ export function createTimedTools({ root = ROOT, dataRoot = DATA_ROOT, node = pro
     const tries = before.slot === slot ? (before.tries || 0) + 1 : 1;
     const stamp = denverDay(at);
     const folder = join(dataRoot, ...tool.folder);
-    const ctx = { root, folder, stamp, started: new Date(at).toISOString() };
+    const home = homeOf(tool, root);
+    const ctx = { root, home, folder, stamp, started: new Date(at).toISOString() };
     let fd = null, logFile = null;
     try {
       mkdirSync(folder, { recursive: true });
@@ -305,7 +329,7 @@ export function createTimedTools({ root = ROOT, dataRoot = DATA_ROOT, node = pro
       finishRun(tool, ctx, code, why, logFile, tries);
     };
     try {
-      child = spawnImpl(node, [join(root, tool.script), ...tool.args(ctx)], { cwd: root, windowsHide: true, stdio: ['ignore', fd ?? 'ignore', fd ?? 'ignore'], env });
+      child = spawnImpl(node, [join(home, tool.script), ...tool.args(ctx)], { cwd: home, windowsHide: true, stdio: ['ignore', fd ?? 'ignore', fd ?? 'ignore'], env });
     } catch (e) { end(-1, e.message); return; }
     current = tool.id;
     limit = setTimeout(() => { log(`${tool.id}: still going after ${Math.round(limitMs / 60000)} minutes, stopped`); try { child?.kill(); } catch { /* gone */ } end(-1, `it was still going after ${Math.round(limitMs / 60000)} minutes, so it was stopped`); }, limitMs);
@@ -330,7 +354,8 @@ export function createTimedTools({ root = ROOT, dataRoot = DATA_ROOT, node = pro
     log(`${tool.id}: ${result.ok ? `done, ${result.summary}` : `did not finish: ${clip(result.error, 200)}`}`);
   }
 
-  /** One look: a run left "running" by a helper that stopped is noted; then the first due tool starts. */
+  /** One look: a run left "running" by a helper that stopped is noted; then the first due tool starts. A tool whose
+   *  script is not on this PC (another pet's folder that is not here) is skipped. */
   function look() {
     if (looking || child || current) return;
     looking = true;
@@ -345,7 +370,7 @@ export function createTimedTools({ root = ROOT, dataRoot = DATA_ROOT, node = pro
       if (changed) write(s);
       if (busy()) return;
       const at = now();
-      const tool = tools.find((t) => isDue(t, s.tools[t.id], at));
+      const tool = tools.find((t) => isDue(t, s.tools[t.id], at) && existsSync(scriptOf(t, root)));
       if (tool) launch(tool, at);
     } catch (e) { log(`timed tools could not look: ${e.message}`); } finally { looking = false; }
   }
@@ -364,7 +389,7 @@ export function createTimedTools({ root = ROOT, dataRoot = DATA_ROOT, node = pro
   /** For GET /timed: each tool's time and its last run. */
   function status() {
     const s = read();
-    return { running: current, tools: tools.map((t) => ({ id: t.id, name: t.name, owner: t.owner, when: t.when, task: t.task, digest: join(...t.folder, t.digest), last: s.tools[t.id] || null })) };
+    return { running: current, tools: tools.map((t) => ({ id: t.id, name: t.name, owner: t.owner, when: t.when, task: t.task, digest: join(...t.folder, t.digest), here: existsSync(scriptOf(t, root)), last: s.tools[t.id] || null })) };
   }
   return { start, stop, look, status, stateFile };
 }

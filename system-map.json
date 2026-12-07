@@ -3535,7 +3535,7 @@
       "version": "v1.0",
       "label": "file-kingdom-v1.0-weekly-organizing-proposal-trick-v1.0",
       "cadence": "weekly (Sundays, 19:00)",
-      "job": "A trick of File Kingdom (Astra, 2026-11-20: \"they need to be, this was the whole point of the tricks part of Astra's PetOS\"): File Master's weekly check-in, a Claude scheduled task on Astra's PC (master: file-master scheduled-tasks/file-master-weekly/SKILL.md, installed by Luna's Log's skill-install-tool). It runs the file-scan tool read-only, compares with last week, and writes a short summary: what is new or worse, new projects and the setup each is missing, repos with unpushed work, and the top three actions with their plan rows. It never applies the plan; that waits for Astra's yes.",
+      "job": "A trick of File Kingdom (Astra, 2026-11-20: \"they need to be, this was the whole point of the tricks part of Astra's PetOS\"): File Master's weekly check-in, a Claude scheduled task on Astra's PC (master: file-master scheduled-tasks/file-master-weekly/SKILL.md, installed by Luna's Log's skill-install-tool). Since 2026-12-07 (card 511, finding E4) it reads only the digest The Farm's timed tools write two hours earlier, after they run the file-scan tool through the file-scan-digest tool, so no permission prompt stops it, and it writes a short summary: what is new or worse, new projects and the setup each is missing, repos with unpushed work, and the top three actions with their plan rows. It never applies the plan; that waits for Astra's yes.",
       "does": "Every Sunday: scans your files and projects, read only, and proposes the week's cleanups for your yes."
     },
     {
@@ -3688,8 +3688,23 @@
       "category": "Tool",
       "version": "v1.0",
       "label": "file-kingdom-v1.0-file-scan-v1.0",
-      "job": "A tool of File Kingdom (file-master scripts/Invoke-FileMasterScan.ps1): duplicates, half downloads, files with no extension, piles of installers and logs, empty folders, repos with unpushed work, new and stale projects. Writes a report and a plan. Read only.",
+      "cadence": "weekly (Sundays, 17:00), by itself in The Farm's Flash Audit helper",
+      "job": "A tool of File Kingdom (file-master scripts/Invoke-FileMasterScan.ps1): duplicates, half downloads, files with no extension, piles of installers and logs, empty folders, repos with unpushed work, new and stale projects. Writes a report and a plan. Read only. Since 2026-12-07 (card 511, finding E4) The Farm's timed tools run it every Sunday at 17:00 through the file-scan-digest tool, with git's optional locks off so no repo's index is rewritten; its report stays in file-master's reports folder.",
       "does": "The audit of your folders and projects: duplicates, half downloads, piles, broken projects. Read only."
+    },
+    {
+      "id": "file-scan-digest",
+      "name": "file-scan-digest",
+      "type": "tool",
+      "of": "file-kingdom",
+      "state": "now",
+      "layer": 6,
+      "category": "Tool",
+      "version": "v1.0",
+      "label": "file-kingdom-v1.0-file-scan-digest-v1.0",
+      "cadence": "weekly (Sundays, 17:00), by itself in The Farm's Flash Audit helper",
+      "job": "A tool of File Kingdom (file-master scripts/file-master-weekly-20261207.mjs; card 511, finding E4, 2026-12-07): reads the newest file scan and the one before it and writes a short digest for the weekly organizing proposal: what is new or worse, the emerging projects, the biggest actions in the plan with their row Ids, the High findings still open, and what is gone. With --scan it first runs the file-scan tool, with git's optional locks off, so no repo's index is rewritten, D: included. The Farm's timed tools run it every Sunday at 17:00 and keep the digest in Astra's PetOS Data\\file-master. Read only: it moves, renames and deletes nothing.",
+      "does": "Every Sunday: runs the file scan and writes the short digest the weekly check-in reads. Read only."
     },
     {
       "id": "cleanup-plan",
@@ -10899,7 +10914,7 @@
         "w": "yes",
         "x": "yes",
         "status": "written",
-        "how": "farm-security, sections 1 and 2. The Farm's tools run as you on this PC: the build and the spawner write the generated pages, the Flash Audit's helper writes its ledger and page data. Some reach further today, outside this grant: click-check writes its report and pictures to the temp folder when run by hand (to Astra's PetOS Data\\astras-pet-os\\click-check when the helper's timed tools run it, every Saturday since 2026-12-07) and opens outside links, with the GitHub CLI's sign-in to tell a private repo from a missing one; the helper's timed tools also run GitHub Aquarium's branch-sweeper every Sunday, read only (never --apply or --undo), with the PC's GitHub sign-in, and it writes its plan, page data and digest in Astra's PetOS Data\\github-aquarium (card 511, finding E4); the auditor reads every pet's repo through GitHub and runs GitHub Goldfish's preflight; Startup Star writes its settings in %LOCALAPPDATA% and HKCU and starts other pets' programs; the PetOS connector's six tools read one file in GitHub Aquarium's data folder, the board copy its outstanding-items saves in Astra's PetOS Data\\github-aquarium (read only, since 2026-12-06, finding A5 of card 511). Nothing stops one writing elsewhere. None of them commits or pushes: the hub's main changes only by a pull request merged after Astra's OK in chat (AGENTS.md; the seat-core grant).",
+        "how": "farm-security, sections 1 and 2. The Farm's tools run as you on this PC: the build and the spawner write the generated pages, the Flash Audit's helper writes its ledger and page data. Some reach further today, outside this grant: click-check writes its report and pictures to the temp folder when run by hand (to Astra's PetOS Data\\astras-pet-os\\click-check when the helper's timed tools run it, every Saturday since 2026-12-07) and opens outside links, with the GitHub CLI's sign-in to tell a private repo from a missing one; the helper's timed tools also run GitHub Aquarium's branch-sweeper every Sunday, read only (never --apply or --undo), with the PC's GitHub sign-in, and it writes its plan, page data and digest in Astra's PetOS Data\\github-aquarium (card 511, finding E4); and every Sunday at 17:00 they run File Kingdom's file-scan-digest tool from the file-master folder (file-master scripts/file-master-weekly-20261207.mjs --scan), which runs the read-only file scan over Astra's folders with git's optional locks off, writes the scan's report in file-master's reports folder and its digest in Astra's PetOS Data\\file-master (card 511, finding E4); the auditor reads every pet's repo through GitHub and runs GitHub Goldfish's preflight; Startup Star writes its settings in %LOCALAPPDATA% and HKCU and starts other pets' programs; the PetOS connector's six tools read one file in GitHub Aquarium's data folder, the board copy its outstanding-items saves in Astra's PetOS Data\\github-aquarium (read only, since 2026-12-06, finding A5 of card 511). Nothing stops one writing elsewhere. None of them commits or pushes: the hub's main changes only by a pull request merged after Astra's OK in chat (AGENTS.md; the seat-core grant).",
         "next": "The reaches outside this grant get their own grants, with Astra's OK. The Police Station watches every write and every key use."
       },
       {
