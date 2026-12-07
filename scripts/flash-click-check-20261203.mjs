@@ -9,11 +9,15 @@
 //   A59 pet program and its link: a link goes to the wrong place by the registry's rules (the System Map node, the repo,
 //       today's app, another pet's page): click-check's "wrong place".
 // It never runs click-check (a browser run takes about 15 minutes); it reads the newest report, at most a week old, from
-// CLICK_CHECK_REPORT or click-check's own folder in the computer's temp folder, and says which report it took. A report
-// holds no path from the computer. Node's built-in modules only. Claude Opus 5.5 (claude-opus-5-5), 2026-12-03.
+// CLICK_CHECK_REPORT or click-check's folders (CLICK_CHECK_DIRS), and says which report it took. Since 2026-12-07 The
+// Farm's timed tools run click-check every Saturday and keep its report in Documents\Astra's PetOS Data\astras-pet-os\
+// click-check\<day>\ (card 511, finding E4: Windows empties the temp folder); a run by hand still writes to the
+// computer's temp folder, so both are read, newest first. A report holds no path from the computer. Node's built-in
+// modules only. Claude Opus 5.5 (claude-opus-5-5), 2026-12-03; the timed tools' folder 2026-12-07.
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
+import { fileURLToPath } from 'node:url';
 
 export const CLICK_CHECK_ROWS = { route: 'A10', lights: 'A48', link: 'A59' };
 export const MAX_AGE_DAYS = 7;
@@ -32,16 +36,32 @@ export const pageOf = (repo) => `apps/pet-programs/${repo}-20261018.html`;
 const DAY = 24 * 60 * 60 * 1000;
 const dateOf = (yyyymmdd) => (/^\d{8}$/.test(yyyymmdd || '') ? Date.UTC(+yyyymmdd.slice(0, 4), +yyyymmdd.slice(4, 6) - 1, +yyyymmdd.slice(6, 8)) : NaN);
 
+// The timed tools' folder (in Documents\Astra's PetOS Data, two folders above the farm), then the temp folder's.
+export const CLICK_CHECK_FOLDER = ['astras-pet-os', 'click-check'];
+export const CLICK_CHECK_DIRS = [resolve(dirname(fileURLToPath(import.meta.url)), '..', '..', '..', "Astra's PetOS Data", ...CLICK_CHECK_FOLDER), join(tmpdir(), 'click-check')];
+
+/** Every click-check-<date>.json in the dated folders (<folder>/<day>/) of `dirs`, newest date first. A run that went
+ *  past midnight names its report by the day it ended, so the file's own date counts, not its folder's. */
+export function reportFiles(dirs) {
+  const found = [];
+  for (const dir of dirs) {
+    if (!existsSync(dir)) continue;
+    for (const day of readdirSync(dir).filter((d) => /^\d{8}$/.test(d))) {
+      let names = [];
+      try { names = readdirSync(join(dir, day)); } catch { continue; }
+      for (const n of names) { const m = /^click-check-(\d{8})\.json$/.exec(n); if (m) found.push({ date: m[1], file: join(dir, day, n) }); }
+    }
+  }
+  return found.sort((a, b) => b.date.localeCompare(a.date)).map((x) => x.file);
+}
+
 /** The newest click-check report: the file CLICK_CHECK_REPORT names, else the newest click-check-<date>.json in
- *  click-check's folder (<temp>/click-check/<date>/). { report, date } or null: none, unreadable, not click-check's,
+ *  click-check's folders (`dirs`, or the one `dir`). { report, date } or null: none, unreadable, not click-check's,
  *  or older than `maxAgeDays`. */
-export function newestReport({ env = process.env, dir = join(tmpdir(), 'click-check'), now = Date.now(), maxAgeDays = MAX_AGE_DAYS } = {}) {
+export function newestReport({ env = process.env, dir = null, dirs = dir ? [dir] : CLICK_CHECK_DIRS, now = Date.now(), maxAgeDays = MAX_AGE_DAYS } = {}) {
   let files = [];
   if (env.CLICK_CHECK_REPORT) files = [env.CLICK_CHECK_REPORT];
-  else if (existsSync(dir)) {
-    files = readdirSync(dir).filter((d) => /^\d{8}$/.test(d)).sort().reverse()
-      .map((d) => join(dir, d, `click-check-${d}.json`)).filter((f) => existsSync(f));
-  }
+  else files = reportFiles(dirs);
   for (const f of files) {
     let report;
     try { report = JSON.parse(readFileSync(f, 'utf8')); } catch { continue; }
