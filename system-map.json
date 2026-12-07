@@ -626,7 +626,7 @@
       "category": "Tool",
       "version": "v1.1",
       "label": "the-farm-v1.0-astras-pet-os-mcp-v1.1",
-      "job": "A tool of The Farm (Astra's Cung List, item 3, 2026-10-26): an MCP server that lets the agent in the seat (Claude Code, Claude Desktop or Codex) read the farm from this repo's own files: list_pets, get_pet, search_pets, list_open_handoffs, get_rule and list_rules, plus the name list, the rules files and the handoff cards as resources. Those six tools only read. Since 1.1 it is also the one connector (Astra, 2026-11-28: \"Only [PetOS] should be a connector\", then \"All recommended\"): it carries other pets' own MCP tools, one switch per pet in mcp/pet-tools-20261128.json, on only with Astra's OK: rea_ (White Hat Lab's REA), light_hive_ (the Light Hive server) and unity_ (Unity Stable's MCP for Unity), servers on this PC only, with list_pet_tools showing which answer. It runs on Node.js with the MCP SDK and zod, installed only in its own folder (mcp/, npm ci), so the hub stays dependency-free (mcp/server-20261026.mjs, mcp/pet-tools-relay-20261128.mjs; docs/astras-pet-os-mcp-20261026.md)."
+      "job": "A tool of The Farm (Astra's Cung List, item 3, 2026-10-26): an MCP server that lets the agent in the seat (Claude Code, Claude Desktop or Codex) read the farm from this repo's own files: list_pets, get_pet, search_pets, list_open_handoffs, get_rule and list_rules, plus the name list, the rules files and the handoff cards as resources. Those six tools only read. Since 1.1.2 (2026-12-06, finding A5 of card 511) list_open_handoffs starts with the board, the hub's open GitHub issues, from the copy outstanding-items saves on this PC; the server itself never reaches GitHub. Since 1.1 it is also the one connector (Astra, 2026-11-28: \"Only [PetOS] should be a connector\", then \"All recommended\"): it carries other pets' own MCP tools, one switch per pet in mcp/pet-tools-20261128.json, on only with Astra's OK: rea_ (White Hat Lab's REA), light_hive_ (the Light Hive server) and unity_ (Unity Stable's MCP for Unity), servers on this PC only, with list_pet_tools showing which answer. It runs on Node.js with the MCP SDK and zod, installed only in its own folder (mcp/, npm ci), so the hub stays dependency-free (mcp/server-20261026.mjs, mcp/pet-tools-relay-20261128.mjs; docs/astras-pet-os-mcp-20261026.md)."
     },
     {
       "id": "farm-pets",
@@ -5457,7 +5457,7 @@
       "category": "Tool",
       "version": "v1.0",
       "label": "github-aquarium-v1.0-outstanding-items-v1.0",
-      "job": "A tool of GitHub Aquarium (Astra, 2026-10-21: \"Can we get the GitHub goldfish to check the outstanding items on GitHub?\", then all recommended, github-goldfish card 006): what waits on the farm owner on GitHub, from every repo they own, read only and sorted by the merge-order rank: jobs failing on a main branch, pull requests ready for her OK, handoff cards that wait on her, conflicts, failing checks and stacked pull requests for their chats, branches with work and no pull request, and pull requests nobody has touched for a month (close?). It runs when asked (npm run outstanding-items, or a chat before a merge chart) and writes the list for this page's panel and the Pets Board on her PC only, because it names private repos. The Pets Board's GitHub reading moved here (scripts/outstanding-items-20261021.mjs)."
+      "job": "A tool of GitHub Aquarium (Astra, 2026-10-21: \"Can we get the GitHub goldfish to check the outstanding items on GitHub?\", then all recommended, github-goldfish card 006): what waits on the farm owner on GitHub, from every repo they own, read only and sorted by the merge-order rank: jobs failing on a main branch, pull requests ready for her OK, board issues and handoff cards that wait on her, conflicts, failing checks and stacked pull requests for their chats, branches with work and no pull request, and pull requests nobody has touched for a month (close?). It runs when asked (npm run outstanding-items, or a chat before a merge chart) and writes the list for this page's panel and the Pets Board on her PC only, because it names private repos. The Pets Board's GitHub reading moved here (scripts/outstanding-items-20261021.mjs). Since 2026-12-06 (finding A5 of card 511) it also saves the hub's open issues, the board, as the copy the PetOS connector reads (board-snapshot-20261206.json, beside the panel's list)."
     },
     {
       "id": "broken-on-main",
@@ -5481,7 +5481,7 @@
       "category": "Tool",
       "version": "v1.0",
       "label": "github-aquarium-v1.0-waiting-on-you-v1.0",
-      "job": "An important tool of GitHub Aquarium (Astra, 2026-10-29: \"All of those things are tools\", then \"make these important tools for the goldfish\"): one of the five groups outstanding-items sorts, in the merge-order rank. It shows pull requests ready for her OK and handoff cards that wait on her (orange), as a round tool box in the L1 control panel. It is filled only on her PC, because the list names private repos."
+      "job": "An important tool of GitHub Aquarium (Astra, 2026-10-29: \"All of those things are tools\", then \"make these important tools for the goldfish\"): one of the five groups outstanding-items sorts, in the merge-order rank. It shows pull requests ready for her OK, and board issues and handoff cards that wait on her (orange), as a round tool box in the L1 control panel. It is filled only on her PC, because the list names private repos."
     },
     {
       "id": "waiting-on-a-chat",
@@ -7522,6 +7522,13 @@
       "carries": "opens",
       "state": "now",
       "why": "outstanding-items writes the list the Pets Board shows, on this PC only."
+    },
+    {
+      "from": "outstanding-items",
+      "to": "astras-pet-os-mcp",
+      "carries": "card",
+      "state": "now",
+      "why": "outstanding-items saves the hub's open GitHub issues (the board, since 2026-12-06) as a copy on this PC, and the PetOS connector's list_open_handoffs reads that copy, so the connector never reaches GitHub itself (finding A5 of card 511). Checked on Astra's PC from the branch on 2026-12-06: 40 open issues read and listed."
     },
     {
       "from": "program-2",
@@ -10877,7 +10884,7 @@
       },
       {
         "id": "farm-own-tools",
-        "who": "The Farm's own tools (the build and the pet program spawner, the Flash Audit's auditor and helper, click-check, Startup Star)",
+        "who": "The Farm's own tools (the build and the pet program spawner, the Flash Audit's auditor and helper, click-check, Startup Star, the PetOS connector's own six tools)",
         "level": ["L1"],
         "subjects": [
           "type:host"
@@ -10890,7 +10897,7 @@
         "w": "yes",
         "x": "yes",
         "status": "written",
-        "how": "farm-security, sections 1 and 2. The Farm's tools run as you on this PC: the build and the spawner write the generated pages, the Flash Audit's helper writes its ledger and page data. Some reach further today, outside this grant: click-check writes its report and pictures to the temp folder and opens outside links; the auditor reads every pet's repo through GitHub and runs GitHub Goldfish's preflight; Startup Star writes its settings in %LOCALAPPDATA% and HKCU and starts other pets' programs. Nothing stops one writing elsewhere. None of them commits or pushes: the hub's main changes only by a pull request merged after Astra's OK in chat (AGENTS.md; the seat-core grant).",
+        "how": "farm-security, sections 1 and 2. The Farm's tools run as you on this PC: the build and the spawner write the generated pages, the Flash Audit's helper writes its ledger and page data. Some reach further today, outside this grant: click-check writes its report and pictures to the temp folder and opens outside links; the auditor reads every pet's repo through GitHub and runs GitHub Goldfish's preflight; Startup Star writes its settings in %LOCALAPPDATA% and HKCU and starts other pets' programs; the PetOS connector's six tools read one file in GitHub Aquarium's data folder, the board copy its outstanding-items saves in Astra's PetOS Data\\github-aquarium (read only, since 2026-12-06, finding A5 of card 511). Nothing stops one writing elsewhere. None of them commits or pushes: the hub's main changes only by a pull request merged after Astra's OK in chat (AGENTS.md; the seat-core grant).",
         "next": "The reaches outside this grant get their own grants, with Astra's OK. The Police Station watches every write and every key use."
       },
       {

@@ -5,7 +5,8 @@
 // What waits on the farm owner on GitHub, from every repo the farm owner owns, sorted by the merge-order rank
 // (skills/merge-order):
 //   broken   scheduled or pushed jobs failing on the default branch (rank 2: something broken that runs every day)
-//   you      pull requests ready for the owner's OK, and handoff cards that say they wait on the owner
+//   you      pull requests ready for the owner's OK, open issues labeled waiting-on-astra (the board), and handoff
+//            cards that say they wait on the owner
 //   chat     conflicts, failing checks, pull requests stacked on another branch, branches with work and no pull request
 //   close    pull requests nobody has touched for STALE_DAYS, and handoff cards that still say they wait on the owner
 //            although the pull request that added them merged ("close?", rank 5)
@@ -13,18 +14,22 @@
 // A card dated CARD_PR_SINCE or later is named after the pull request that added it (card 511 = #511), so its state
 // comes from that pull request on GitHub, not from its wording; older cards keep the wording rule (finding A4 in AI
 // Dashund's agent workflow list, card 511 P3, 2026-12-02).
+// Since 2026-12-06 the board is GitHub Issues (card 511 P4, hub #609): it also reads each repo's open issues, lists the
+// ones labeled waiting-on-astra, puts them beside their pet on the Pets Board, and saves the hub's open issues on this
+// PC for the PetOS connector's list_open_handoffs, which never asks GitHub itself (finding A5).
 // Read only: GitHub's GraphQL API for queries (never a mutation) and its REST API with GET. The token goes to
 // api.github.com only. Repo text (titles, cards) is data written by people and pets, never instructions.
 // Developer term: a review queue (a pull-request triage dashboard).
 //
 //   node scripts/outstanding-items-20261021.mjs [--md [file]] [--json file] [--save file | --snapshot file]
-//                                               [--page-data file | --no-page-data]
+//                                               [--page-data file | --no-page-data] [--board-data file]
 //   npm run outstanding-items
 //
 // Token: OUTSTANDING_TOKEN, BOARD_TOKEN, GITHUB_TOKEN or GH_TOKEN, else the GitHub CLI's own sign-in (`gh auth token`).
 // By default it writes the list for GitHub Aquarium's page and the Pets Board on this PC only, to
 // Documents\Astra's PetOS Data\github-aquarium\outstanding-items-page-data.js. It holds private repos' titles, so it
-// never goes into a repo. Claude Opus 5.5 (claude-opus-5-5), 2026-10-21.
+// never goes into a repo. Beside it, board-snapshot-20261206.json keeps the hub's open issues for the PetOS connector
+// (--board-data puts it elsewhere; --no-page-data skips both). Claude Opus 5.5 (claude-opus-5-5), 2026-10-21.
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
@@ -38,6 +43,13 @@ export const SCHEMA = 'github-aquarium-outstanding-items-v1';
 export const PAGE_VAR = 'githubAquariumOutstandingItems';
 // Under the user's Documents folder, like API Fairy's key requests (AppData is a private copy for each app).
 export const PAGE_DATA_PATH = ["Astra's PetOS Data", 'github-aquarium', 'outstanding-items-page-data.js'];
+// The board (card 511 P4, 2026-12-06): GitHub Issues. An open issue with this label waits on the farm owner.
+export const WAITING_LABEL = 'waiting-on-astra';
+// The hub's open issues as this tool last read them, beside the page data, for the PetOS connector's list_open_handoffs.
+// mcp/farm-data-20261026.mjs reads the same path and schema (a test keeps them equal), never GitHub (finding A5).
+export const BOARD_DATA_PATH = ["Astra's PetOS Data", 'github-aquarium', 'board-snapshot-20261206.json'];
+export const BOARD_SCHEMA = 'astras-pet-os-board-v1';
+export const BOARD_REPO = 'astras-pet-os';
 export const STALE_DAYS = 30;
 // Branches that only publish something (the Pets Board's file, a Pages site): never "work with no pull request".
 export const PUBLISH_BRANCHES = new Set(['board', 'gh-pages']);
@@ -147,7 +159,8 @@ const denverDay = (iso) => {
 /**
  * Everything that waits, from collected data with no network: used by the command and the tests.
  * data: { owner, checked, repos: [{ name, owner, private, defaultBranch, prs: [...], branches: [{ name, committedDate,
- * aheadBy }], cards: [{ name, text, pr? }], cardsReadme, jobs: [{ name, event, conclusion, status, url, createdAt }] }] }
+ * aheadBy }], cards: [{ name, text, pr? }], cardsReadme, jobs: [{ name, event, conclusion, status, url, createdAt }],
+ * issues: [{ number, title, url, createdAt, updatedAt, labels: [name], assignees: [login] }] }] }
  * A card's `pr` (from collect, see cardPrOf) is the pull request it is named after: { number, state, merged, mergedAt,
  * url, addedCard }.
  * pets: [{ repo, pet, program, number }] puts a pet's name beside its repo.
@@ -210,6 +223,16 @@ export function analyze(data, { now = Date.now(), pets = [], art = null } = {}) 
       }
       items.push({ ...where, kind: 'card', group: 'you', rank: 4, ...card, does: 'Answer or decide: the card says it waits on you', note: n.need || n.status });
     }
+    // The board (since 2026-12-06): an open issue labeled waiting-on-astra waits on the owner; a security one comes
+    // first. A pet:<repo> label names the pet it is about.
+    for (const is of r.issues || []) {
+      const labels = is.labels || [];
+      if (!labels.includes(WAITING_LABEL)) continue;
+      const security = labels.includes('security') || SECURITY.test(is.title);
+      const about = petOf[labels.find((l) => l.startsWith('pet:'))?.slice(4)];
+      items.push({ ...where, ...(about ? { pet: about.pet } : {}), kind: 'issue', group: 'you', rank: security ? 1 : 4, number: is.number, title: is.title,
+        url: is.url, since: is.createdAt, updated: is.updatedAt, security, does: 'Answer or decide: the issue waits on you' });
+    }
     const open = new Set((r.prs || []).map((p) => p.headRefName));
     for (const b of r.branches || []) {
       if (b.name === base || PUBLISH_BRANCHES.has(b.name) || open.has(b.name) || !(b.aheadBy > 0)) continue;
@@ -232,11 +255,24 @@ export function petRows({ programs, registry, status, repos, defaults = {} }) {
   const reg = [...(registry.pets || []), ...(registry.pipeline || [])];
   // status/pets-status.json keys pets by repo (older repo names included), so look a pet up by repo, then by name.
   const byRepo = status?.pets && !Array.isArray(status.pets) ? status.pets : Object.fromEntries((status?.pets || []).map((p) => [p.repo, p]));
+  // The board (since 2026-12-06): an open issue labeled waiting-on-astra is a need of the pet its pet:<repo> label
+  // names, else of the repo it is in. Only public repos' issues: the Pets Board's chart is a public file, and White
+  // Hat Lab's security issues are private.
+  const board = {};
+  for (const [name, r] of Object.entries(repos || {})) {
+    if (!r || r.private || r.hidden) continue;
+    for (const is of r.issues || []) {
+      const labels = is.labels || [];
+      if (!labels.includes(WAITING_LABEL)) continue;
+      const pets = labels.filter((l) => l.startsWith('pet:')).map((l) => l.slice(4));
+      for (const repo of pets.length ? pets : [name]) (board[repo] ||= []).push(is.title);
+    }
+  }
   return [...programs].sort((a, b) => a.number - b.number).map((p) => {
     const e = reg.find((x) => x.repo === p.repo) || {};
     const m = byRepo[p.repo] || Object.values(byRepo).find((x) => x.pet === p.icon) || null;
     const asks = (status?.needs_astra || []).filter((n) => n.repo === p.repo || n.pet === p.icon).map((n) => n.need);
-    const needs = [...new Set([...asks, ...(m?.needs || []).map((n) => (typeof n === 'string' ? n : n.need || n.msg || ''))].filter(Boolean))];
+    const needs = [...new Set([...asks, ...(m?.needs || []).map((n) => (typeof n === 'string' ? n : n.need || n.msg || '')), ...(board[p.repo] || [])].filter(Boolean))];
     const r = repos[p.repo] || null;
     const prs = (r?.prs || []).map((x) => ({ number: x.number, title: x.title, url: x.url, branch: x.headRefName, state: prState(x, defaults[p.repo] || null) }));
     return { number: p.number, pet: p.icon, program: p.program, repo: p.repo, entry: e, mood: m, needs, hidden: !!r?.hidden, private: !!r?.private, lastCommit: r?.lastCommit || null, prs };
@@ -283,11 +319,14 @@ const PR_FIELDS = 'number title url headRefName baseRefName isDraft mergeable cr
 const CARD_PR_FIELDS = 'number state merged mergedAt url files(first: 100) { totalCount nodes { path } }';
 const prOf = (x) => ({ number: x.number, title: x.title, url: x.url, headRefName: x.headRefName, baseRefName: x.baseRefName, isDraft: x.isDraft, mergeable: x.mergeable,
   createdAt: x.createdAt, updatedAt: x.updatedAt, checks: x.commits.nodes[0]?.commit.statusCheckRollup?.state || null });
+const ISSUE_FIELDS = 'number title url createdAt updatedAt labels(first: 20) { nodes { name } } assignees(first: 5) { nodes { login } }';
+const issueOf = (x) => ({ number: x.number, title: x.title, url: x.url, createdAt: x.createdAt, updatedAt: x.updatedAt,
+  labels: (x.labels?.nodes || []).map((l) => l.name), assignees: (x.assignees?.nodes || []).map((a) => a.login) });
 
-/** Pull requests, branches and handoff cards of each repo, then the pull request behind each card that is named after
- *  one and still waits on the owner (as `pr` on the card, see cardPrOf), how far each branch with no pull request is
- *  ahead and the newest run of each workflow on the default branch. `branches: false` and `jobs: false` skip those two
- *  parts (the Pets Board's chart needs neither). */
+/** Pull requests, open issues (the board), branches and handoff cards of each repo, then the pull request behind each
+ *  card that is named after one and still waits on the owner (as `pr` on the card, see cardPrOf), how far each branch
+ *  with no pull request is ahead and the newest run of each workflow on the default branch. `branches: false` and
+ *  `jobs: false` skip those two parts (the Pets Board's chart needs neither). */
 export async function collect(token, repos, { onProgress = () => {}, wait = (ms) => new Promise((r) => setTimeout(r, ms)), branches = true, jobs = true, ...opts } = {}) {
   const out = [];
   const notes = [];
@@ -295,16 +334,19 @@ export async function collect(token, repos, { onProgress = () => {}, wait = (ms)
     const d = await graphql(token, `query { ${part.map((r, k) => `r${k}: repository(owner: ${q(r.owner)}, name: ${q(r.name)}) { name isPrivate pushedAt
       defaultBranchRef { name target { ... on Commit { committedDate } } }
       pullRequests(states: OPEN, first: 50, orderBy: {field: CREATED_AT, direction: ASC}) { totalCount nodes { ${PR_FIELDS} } }
+      issues(states: OPEN, first: 100, orderBy: {field: CREATED_AT, direction: ASC}) { totalCount nodes { ${ISSUE_FIELDS} } }
       refs(refPrefix: "refs/heads/", first: 100, orderBy: {field: TAG_COMMIT_DATE, direction: DESC}) { totalCount nodes { name target { ... on Commit { committedDate } } } }
       cards: object(expression: "HEAD:handoffs") { ... on Tree { entries { name type object { ... on Blob { text } } } } } }`).join('\n')} }`, opts);
     part.forEach((r, k) => {
       const x = d[`r${k}`];
-      if (!x) { out.push({ ...r, hidden: true, prs: [], branches: [], cards: [], jobs: [] }); return; }
+      if (!x) { out.push({ ...r, hidden: true, prs: [], issues: [], branches: [], cards: [], jobs: [] }); return; }
       if (x.pullRequests.totalCount > 50) notes.push(`${r.name}: only the oldest 50 of ${x.pullRequests.totalCount} open pull requests were read.`);
+      if ((x.issues?.totalCount || 0) > 100) notes.push(`${r.name}: only the oldest 100 of ${x.issues.totalCount} open issues were read.`);
       if (x.refs.totalCount > 100) notes.push(`${r.name}: only the newest 100 of ${x.refs.totalCount} branches were checked for work with no pull request.`);
       const entries = x.cards?.entries || [];
       out.push({ ...r, private: x.isPrivate, pushedAt: x.pushedAt, defaultBranch: x.defaultBranchRef?.name || null, lastCommit: x.defaultBranchRef?.target?.committedDate || null,
         prs: x.pullRequests.nodes.map(prOf),
+        issues: (x.issues?.nodes || []).map(issueOf), issueCount: x.issues?.totalCount ?? 0,
         branches: x.refs.nodes.map((b) => ({ name: b.name, committedDate: b.target?.committedDate || null, aheadBy: null })),
         cards: entries.filter((e) => e.type === 'blob' && /^\d{3}.*\.md$/i.test(e.name) && typeof e.object?.text === 'string').map((e) => ({ name: e.name, text: e.object.text.slice(0, 2000) })),
         cardsReadme: entries.find((e) => e.name === 'README.md')?.object?.text || '', jobs: [] });
@@ -377,7 +419,7 @@ export function toMarkdown(result, meta) {
     L.push(`## ${title} (${mine.length})`, '');
     if (!mine.length) { L.push(empty, ''); continue; }
     L.push('| # | Do this | What | Repo | Since | Link |', '|--:|---|---|---|---|---|');
-    mine.forEach((i, n) => L.push(`| ${n + 1} | ${cell(i.does)} | ${cell(i.kind === 'pull request' ? `#${i.number} ${i.title}` : i.title)}${i.note ? ` (${cell(i.note)})` : ''} | ${cell(i.repo)}${i.private ? ' (private)' : ''} | ${day(i.since)} | ${i.url} |`));
+    mine.forEach((i, n) => L.push(`| ${n + 1} | ${cell(i.does)} | ${cell(i.kind === 'pull request' || i.kind === 'issue' ? `#${i.number} ${i.title}` : i.title)}${i.note ? ` (${cell(i.note)})` : ''} | ${cell(i.repo)}${i.private ? ' (private)' : ''} | ${day(i.since)} | ${i.url} |`));
     L.push('');
   }
   if (meta.notes?.length) L.push('## Not covered', '', ...meta.notes.map((n) => `- ${n}`), '');
@@ -395,6 +437,20 @@ export function pageData(result, meta, rows = []) {
 }
 
 export const defaultPageData = () => join(homedir(), 'Documents', ...PAGE_DATA_PATH);
+
+/** The hub's open issues for the PetOS connector's list_open_handoffs (finding A5): the board as this run read it.
+ *  Only the hub's own issues; White Hat Lab's private security issues stay out. Null when the hub's issues were not
+ *  read (an older --snapshot has none), so a replay never empties the copy. */
+export function boardSnapshot(data, { repo = BOARD_REPO } = {}) {
+  const r = (data.repos || []).find((x) => x.name === repo && String(x.owner).toLowerCase() === String(data.owner).toLowerCase());
+  if (!r || r.hidden || !Array.isArray(r.issues)) return null;
+  const issues = (r.issues || []).map((i) => ({ number: i.number, title: i.title, url: i.url, labels: i.labels || [], assignees: i.assignees || [],
+    created: i.createdAt || null, updated: i.updatedAt || null }));
+  return { schema: BOARD_SCHEMA, label: LABEL, checked: data.checked, repo: `${r.owner}/${r.name}`, url: `https://github.com/${r.owner}/${r.name}/issues`,
+    count: issues.length, total: r.issueCount ?? issues.length, issues };
+}
+
+export const defaultBoardData = () => join(homedir(), 'Documents', ...BOARD_DATA_PATH);
 
 function token() {
   const t = process.env.OUTSTANDING_TOKEN || process.env.BOARD_TOKEN || process.env.GITHUB_TOKEN || process.env.GH_TOKEN;
@@ -444,6 +500,14 @@ if (isMain()) {
     mkdirSync(dirname(file), { recursive: true });
     writeFileSync(file, pageData(result, meta, rows));
     console.error(`page data: ${file}${existsSync(file) ? '' : ' (not written)'}`);
+    // The board for the PetOS connector, beside the page data (finding A5).
+    const board = boardSnapshot(data);
+    if (board) {
+      const bfile = typeof opt('--board-data') === 'string' ? opt('--board-data') : defaultBoardData();
+      mkdirSync(dirname(bfile), { recursive: true });
+      writeFileSync(bfile, `${JSON.stringify(board, null, 1)}\n`);
+      console.error(`board: ${board.count} open issues on ${board.repo}, saved to ${bfile}`);
+    } else console.error(`board: ${owner}/${BOARD_REPO} was not read, so no board copy was saved`);
   }
   const c = result.counts;
   console.error(`outstanding-items: ${meta.repoCount} repos (${meta.privateCount} private), ${result.prs} open pull requests. Broken on main ${c.broken} · waiting on you ${c.you} · waiting on a chat ${c.chat} · close? ${c.close} · being checked or drafts ${c.info}.`);

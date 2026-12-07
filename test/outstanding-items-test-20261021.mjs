@@ -8,7 +8,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { analyze, cardNeed, cardTitles, collect, graphql, pageData, prState, toMarkdown, GROUPS, LABEL, PAGE_DATA_PATH, SCHEMA, STALE_DAYS } from '../scripts/outstanding-items-20261021.mjs';
+import { analyze, boardSnapshot, cardNeed, cardTitles, collect, graphql, pageData, petRows, prState, toMarkdown, BOARD_DATA_PATH, BOARD_SCHEMA, GROUPS, LABEL, PAGE_DATA_PATH, SCHEMA, STALE_DAYS, WAITING_LABEL } from '../scripts/outstanding-items-20261021.mjs';
+import { BOARD_DATA_PATH as CONNECTOR_BOARD_PATH, BOARD_SCHEMA as CONNECTOR_BOARD_SCHEMA } from '../mcp/farm-data-20261026.mjs';
 import { readSpawnerSources, spawnerFiles, spawnerPages, pagePath, DIR, ASSETS, PET_BOXES, OUTSTANDING_EXAMPLES, OUTSTANDING_GROUPS, OUTSTANDING_TOOL_IDS, OUTSTANDING_BOARD } from '../scripts/pet-program-pages-20261018.mjs';
 import { systemMapData } from '../scripts/system-map-20261012.mjs';
 
@@ -134,7 +135,7 @@ test('only the merged pull request that added the card closes it; older cards ke
 
 /** A pretend GitHub for collect(): repo "hub" with cards of every kind, repo "pet" with one undated card, and pull
  *  requests by number. Records every query; `down` answers the card query with a gateway's HTML page. */
-function fakeGitHub({ prs = {}, down = false } = {}) {
+function fakeGitHub({ prs = {}, down = false, issues = null } = {}) {
   const queries = [];
   const reply = (body) => ({ ok: true, status: 200, json: async () => body });
   const cards = (list) => ({ entries: list.map(([name, text]) => ({ name, type: 'blob', object: { text } })) });
@@ -150,14 +151,14 @@ function fakeGitHub({ prs = {}, down = false } = {}) {
       return reply({ data: { repository: Object.fromEntries([...query.matchAll(/(k\d+): pullRequest\(number: (\d+)\)/g)].map(([, k, n]) => [k, prs[n] || null])) } });
     }
     return reply({ data: {
-      r0: repoData('hub', [
+      r0: { ...repoData('hub', [
         ['460-any-light-hive-server-20261128.md', 'status: open (hub part waits on Astra\'s merge)\nfor: any'],
         ['319-any-mcp-assessment-20261109.md', 'status: open (waiting on Astra: a question, on the 2026-12-01 deck)\nfor: any'],
         ['511-any-agent-workflow-fixes-20261201.md', 'status: taken by a chat\nfor: any'],
         ['060-any-developer-mode-20261019.md', 'status: open (waiting on Astra: a release)\nfor: any'],
         ['386-any-key-name-20261119.md', 'status: done 2026-12-01\nfor: any'],
         ['README.md', '# Handoffs'],
-      ]),
+      ]), ...(issues ? { issues } : {}) },
       r1: repoData('pet', [['001-any-decide-the-job.md', 'status: open (waiting on Astra: the job)\nfor: any']]),
     } });
   };
@@ -319,4 +320,67 @@ test('the panel and the Pets Board read the list only from one fixed file on Ast
   assert.equal(ex.example, true);
   for (const i of ex.items) { assert.equal(i.example, true); assert.match(i.title, /^Example: /); }
   assert.doesNotMatch(board, /(?:href=|"url":)"https:\/\/github\.com\/[^/"]+\/(?!astras-pet-os\/blob\/main\/skills\/)/, 'the public page links no repo but the skills it explains');
+});
+
+// ---------- The board (card 511 P4, 2026-12-06: GitHub Issues; finding A5) ----------
+const issue = (o) => ({ number: 575, title: 'A decision for the deck', url: 'https://github.com/o/r/issues/575', createdAt: '2026-12-06T20:00:00Z',
+  updatedAt: '2026-12-06T21:00:00Z', labels: [], assignees: [], ...o });
+
+test('board issues: an open issue labeled waiting-on-astra waits on the owner, a security one first', () => {
+  const result = analyze({ owner: 'o', repos: [repo({ issues: [
+    issue({ labels: [WAITING_LABEL, 'pet:rgbee'] }),
+    issue({ number: 576, title: 'Work for a chat', labels: ['for:claude'] }),
+    issue({ number: 19, title: 'A follow-up', labels: [WAITING_LABEL, 'security'], url: 'https://github.com/o/r/issues/19' }),
+  ] })] }, { now: NOW, pets: [{ repo: 'rgbee', pet: 'RGBee', program: 'Light Hive', number: 9 }] });
+  assert.deepEqual(result.items.map((i) => [i.kind, i.number, i.group, i.rank]), [['issue', 19, 'you', 1], ['issue', 575, 'you', 4]], 'an issue nobody waits on is not listed');
+  const [, mine] = result.items;
+  assert.equal(mine.pet, 'RGBee', 'a pet: label names the pet it is about');
+  assert.equal(mine.does, 'Answer or decide: the issue waits on you');
+  assert.equal(mine.url, 'https://github.com/o/r/issues/575');
+  assert.equal(result.prs, 0, 'issues are not pull requests');
+  const md = toMarkdown(result, { owner: 'o', checked: '2026-12-06T22:00:00Z', repoCount: 1, privateCount: 0 });
+  assert.match(md, /## Waiting on you \(2\)/);
+  assert.match(md, /\| 2 \| Answer or decide: the issue waits on you \| #575 A decision for the deck \| r \| 2026-12-06 \| https:\/\/github\.com\/o\/r\/issues\/575 \|/);
+});
+
+test('the Pets Board puts a waiting issue beside the pet it names, from public repos only', () => {
+  const programs = [{ number: 1, icon: 'Friendly Farmer', program: 'The Farm', repo: 'astras-pet-os' }, { number: 9, icon: 'RGBee', program: 'Light Hive', repo: 'rgbee' }];
+  const repos = {
+    'astras-pet-os': repo({ name: 'astras-pet-os', issues: [
+      issue({ title: 'Pick the lights theme', labels: [WAITING_LABEL, 'pet:rgbee'] }),
+      issue({ number: 602, title: 'Mail Snail\'s job', labels: [WAITING_LABEL] }),
+      issue({ number: 570, title: 'Nobody waits on this', labels: ['for:claude'] }),
+    ] }),
+    'white-hat-lab': repo({ name: 'white-hat-lab', private: true, issues: [issue({ number: 19, title: 'Private security work', labels: [WAITING_LABEL, 'security', 'pet:rgbee'] })] }),
+  };
+  const rows = petRows({ programs, registry: { pets: [] }, status: null, repos });
+  assert.deepEqual(rows.map((r) => [r.repo, r.needs]), [['astras-pet-os', ['Mail Snail\'s job']], ['rgbee', ['Pick the lights theme']]]);
+});
+
+test('collect reads each repo\'s open issues with their labels, and says when it could not read them all', async () => {
+  const gh = fakeGitHub({ issues: { totalCount: 101, nodes: [{ number: 609, title: 'Agent workflow fixes', url: 'https://github.com/o/hub/issues/609', createdAt: '2026-12-06T20:00:00Z',
+    updatedAt: '2026-12-06T21:00:00Z', labels: { nodes: [{ name: WAITING_LABEL }] }, assignees: { nodes: [{ login: 'o' }] } }] } });
+  const got = await collect('t', REPOS, { ...NO_WAIT, fetchFn: gh.fetchFn });
+  assert.match(gh.queries[0], /issues\(states: OPEN, first: 100, orderBy: \{field: CREATED_AT, direction: ASC\}\) \{ totalCount nodes \{ number title url createdAt updatedAt labels\(first: 20\) \{ nodes \{ name \} \} assignees\(first: 5\) \{ nodes \{ login \} \} \} \}/);
+  const hub = got.repos.find((r) => r.name === 'hub');
+  assert.deepEqual(hub.issues, [{ number: 609, title: 'Agent workflow fixes', url: 'https://github.com/o/hub/issues/609', createdAt: '2026-12-06T20:00:00Z',
+    updatedAt: '2026-12-06T21:00:00Z', labels: [WAITING_LABEL], assignees: ['o'] }]);
+  assert.equal(hub.issueCount, 101);
+  assert.deepEqual(got.repos.find((r) => r.name === 'pet').issues, [], 'a repo GitHub sent no issues for has none');
+  assert.match(got.notes.join('\n'), /^hub: only the oldest 100 of 101 open issues were read\.$/m);
+});
+
+test('the board copy for the PetOS connector: only the hub\'s open issues, and never an empty copy from an older snapshot', () => {
+  const hub = repo({ name: 'astras-pet-os', issues: [issue({ number: 609, labels: [WAITING_LABEL, 'for:claude'], assignees: ['o'] })], issueCount: 1 });
+  const b = boardSnapshot({ owner: 'o', checked: '2026-12-06T22:00:00Z', repos: [hub, repo({ name: 'white-hat-lab', private: true, issues: [issue({ number: 19 })] })] });
+  assert.deepEqual(b, { schema: BOARD_SCHEMA, label: LABEL, checked: '2026-12-06T22:00:00Z', repo: 'o/astras-pet-os', url: 'https://github.com/o/astras-pet-os/issues', count: 1, total: 1,
+    issues: [{ number: 609, title: 'A decision for the deck', url: 'https://github.com/o/r/issues/575', labels: [WAITING_LABEL, 'for:claude'], assignees: ['o'],
+      created: '2026-12-06T20:00:00Z', updated: '2026-12-06T21:00:00Z' }] });
+  assert.equal(boardSnapshot({ owner: 'o', repos: [repo({ name: 'astras-pet-os' })] }), null, 'no issues read (an older --snapshot): no copy, so the last one stays');
+  assert.equal(boardSnapshot({ owner: 'o', repos: [{ ...hub, hidden: true }] }), null);
+  assert.equal(boardSnapshot({ owner: 'o', repos: [{ ...hub, owner: 'someone-else' }] }), null, 'only the farm owner\'s own hub');
+  // The connector reads this same file in this same shape, and never asks GitHub itself (mcp/farm-data-20261026.mjs).
+  assert.deepEqual(BOARD_DATA_PATH, CONNECTOR_BOARD_PATH);
+  assert.equal(BOARD_SCHEMA, CONNECTOR_BOARD_SCHEMA);
+  assert.deepEqual(BOARD_DATA_PATH.slice(0, 2), PAGE_DATA_PATH.slice(0, 2), 'beside the page data, on this PC only');
 });

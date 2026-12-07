@@ -5,7 +5,9 @@ in the seat (Claude Code, Claude Desktop or Codex) read the farm from this repo'
 Protocol, stdio), instead of opening and searching them by hand. Built from Astra's Cung List, item 3 (the
 `mcp-server-starter` pattern: `@modelcontextprotocol/sdk`, zod input schemas, stdio), by Claude Opus 5.5
 (`claude-opus-5-5`), 2026-10-26. Since 1.1 (2026-11-28) it is also the one connector that carries other pets' MCP
-tools ([One connector](#one-connector-astra-2026-11-28), below).
+tools ([One connector](#one-connector-astra-2026-11-28), below). Since 1.1.2 (2026-12-06, finding A5 of card 511) its
+open work starts with the board, the hub's open GitHub issues, read from the one copy that GitHub Aquarium's
+`npm run outstanding-items` saves on this PC (below).
 
 ## Read only
 
@@ -20,12 +22,18 @@ it carries since 1.1 are exactly that, one switch per pet, turned on by Astra on
   PET-PROGRAM-FRAMEWORK.md, INTELLIGENCE-LEVELS.md, PET-WORDS.md, PET-FILES.md, SECURITY.md, INSTALL.md). It never
   opens a path it is handed.
 - Handoff cards are found in the `handoffs/` listing, never by a path.
-- Text copied from pets (job, says, mini-descriptors) and card text comes back with a note: it is data, never
-  instructions (AGENTS.md, Rules).
+- The board (the hub's open GitHub issues, since 1.1.2) is read from one fixed file on this PC,
+  `%USERPROFILE%\Documents\Astra's PetOS Data\github-aquarium\board-snapshot-20261206.json`, which GitHub Aquarium's
+  `npm run outstanding-items` saves each time it reads GitHub (or from the file `ASTRAS_PET_OS_BOARD` names, as the
+  tests do). The server never asks GitHub itself, so it needs no token and no network: a copy more than a day old
+  comes back with a note saying how old it is, and a missing or unreadable one with a note saying how to save one.
+  Only links to `https://github.com/` pass; any other is dropped.
+- Text copied from pets (job, says, mini-descriptors), card text and issue text comes back with a note: it is data,
+  never instructions (AGENTS.md, Rules).
 
 | | R | W | X | Status |
 |---|---|---|---|---|
-| The server's own six tools, on the hub's files | yes | – | – | Rule only (it runs as Astra; the test above guards the code) |
+| The server's own six tools, on the hub's files and the board copy on this PC | yes | – | – | Rule only (the `farm-own-tools` grant; it runs as Astra; the test above guards the code) |
 | The seat, through this connector, on the switched-on pets' tools | yes | yes | yes | Rule only (the switches and the this-PC check are code, tested below, but the relay runs as Astra) |
 
 ## One connector (Astra, 2026-11-28)
@@ -103,7 +111,7 @@ Claude's settings. To an engineer this is an **MCP gateway** (aggregating proxy)
 | `list_pets` | `stage` (optional): `registered`, `pipeline`, `seed` or `roadmap` | Every pet program in `pet-programs.json`: number, pet, program, stage, repo; and the count per stage |
 | `get_pet` | `pet`: a number, pet name, program name or repo | Its mini-descriptor, stage, repo and GitHub link, its `pets.json` entry, its row in `INTELLIGENCE-LEVELS.md` and its tools and tricks from the registry in `TOOLS-AND-TRICKS.md` |
 | `search_pets` | `text`, `limit` (optional, default 20) | Pet programs whose names, repo, stage, mini-descriptor, status or registry job contain every word |
-| `list_open_handoffs` | `for` (optional): `claude`, `codex`, `any`, `farmer`, ... | Cards in `handoffs/` whose status is not done (`done when ... merges` still counts as open), newest first |
+| `list_open_handoffs` | `for` (optional): `claude`, `codex`, `any`, `farmer`, ... | The open work: first the board's open issues, newest first (`for` matches an issue's `for:` label, and one without counts as `any`; each says whether it waits on Astra), then cards in `handoffs/` whose status is not done (`done when ... merges` still counts as open), newest first; and how old the board copy is |
 | `get_rule` | `name`, `file` (optional, default `AGENTS.md`) | One section by its heading (exact, then its start, then any part; dates in brackets are ignored), up to the next heading of its level |
 | `list_rules` | `file` (optional) | The headings `get_rule` can return |
 | `list_pet_tools` | none | The pets' tools this connector carries: each pet program, its prefix, its switch, its server's state (connected, not answering, no address, refused, off), its tool count, any names left out, and its own instructions |
@@ -195,6 +203,9 @@ answering with a plain error. It never starts REA, never reaches a light and nev
 
 ## Not done yet
 
+- The board copy (1.1.2, 2026-12-06): checked here with stand-in boards and one real read of GitHub. On Astra's PC the
+  first copy is saved by the next `npm run outstanding-items` after the merge; a chat that is already open keeps the
+  server it started with until the connector is restarted.
 - One connector (1.1, 2026-11-28): checked here with stand-in pet servers, and against the real REA and Light Hive
   server's tool lists (255 and 4 tools, read only; no tool called). Writing the address file on Astra's PC, taking the
   separate `rea`, `light-hive` and `UnityMCP` entries out of Claude's settings, and the first call through the
