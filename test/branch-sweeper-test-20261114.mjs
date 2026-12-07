@@ -50,6 +50,35 @@ test('recent work and branches an open card names are kept, so a working chat ne
   assert.equal(namedInCard('dev', 'branch `dev`'), true);
 });
 
+// Card 511, finding A5 (2026-12-07): since 2026-12-06 the board is GitHub Issues, so an open issue keeps a branch it
+// names, as an open card does. Claude Opus 5.5 (claude-opus-5-5).
+test('a branch an open issue names is kept too: the board is GitHub Issues since 2026-12-06', () => {
+  const text = openCardText([{ cards: [], issues: [{ number: 9, text: 'Handoff: the work is on claude/x' }] }]);
+  const kept = v({}, { cards: text });
+  assert.equal(kept.group, 'keep');
+  assert.match(kept.why, /open handoff card or issue names it/);
+  assert.equal(v({ prs: [merged()] }, { cards: text }).group, 'delete', 'a merged branch is still safe to delete');
+  assert.equal(v({}, { cards: openCardText([{ issues: [{ number: 9, text: 'about claude/y' }] }]) }).group, 'delete', 'another branch is not kept');
+});
+
+test('collect reads each repo\'s open issues with their latest comments, and says when a repo has more than 100', async () => {
+  const gh = fakeGitHub([br({ name: 'main' }), br({ name: 'claude/x' })], { issues: { total: 130, nodes: [
+    { number: 3, title: 'A task', body: 'The plan.', comments: { nodes: [{ body: 'Claimed by Claude.' }, { body: 'Handoff: `claude/x` has the first half.' }] } },
+    { number: 4, title: 'Another task', body: null, comments: { nodes: [] } },
+  ] } });
+  const got = await sweeper.collect('t', [{ owner: 'o', name: 'r' }], { fetchFn: gh.fetchFn });
+  assert.deepEqual(got.repos[0].issues.map((i) => i.number), [3, 4]);
+  assert.equal(got.repos[0].issues[0].text, 'A task\nThe plan.\nClaimed by Claude.\nHandoff: `claude/x` has the first half.');
+  assert.equal(got.repos[0].issues[1].text, 'Another task');
+  assert.match(got.notes.join(' '), /r: only the 100 most recently updated of 130 open issues were read/);
+  const { items } = analyze({ owner: 'o', ...got }, { now: NOW });
+  const row = items.find((i) => i.branch === 'claude/x');
+  assert.equal(row.group, 'keep', 'the comment names it, so it is kept');
+  const none = await sweeper.collect('t', [{ owner: 'o', name: 'r' }], { fetchFn: fakeGitHub([br({ name: 'main' })]).fetchFn });
+  assert.deepEqual(none.repos[0].issues, [], 'a repo GitHub gives no issues for has none');
+  assert.deepEqual(none.notes, []);
+});
+
 test('what only Astra can decide is "ask": closed unmerged, more added after a merge, or old work with no pull request', () => {
   assert.equal(v({ aheadBy: 2, prs: [{ number: 5, state: 'CLOSED', merged: false }] }).group, 'ask');
   assert.equal(v({ aheadBy: 2, sha: NEW, prs: [merged()] }).group, 'ask');
@@ -93,7 +122,7 @@ test('a plan starts with only the safe rows ticked and can never delete a "keep"
 
 /** A pretend GitHub: answers the sweeper's queries from `branches` for one repo (its name and number now: a renamed
  *  repo answers under its new name), records every write. */
-function fakeGitHub(branches, { name = 'r', id = 7 } = {}) {
+function fakeGitHub(branches, { name = 'r', id = 7, issues } = {}) {
   const writes = [];
   const fetchFn = async (url, init) => {
     const reply = (status, body) => ({ ok: status < 300, status, json: async () => body, text: async () => (body ? JSON.stringify(body) : '') });
@@ -102,6 +131,7 @@ function fakeGitHub(branches, { name = 'r', id = 7 } = {}) {
       assert.ok(!/mutation/.test(query), 'checking never writes');
       if (/compare/.test(query)) return reply(200, { data: Object.fromEntries(branches.filter((b) => b.name !== 'main').map((b, k) => [`c${k}`, { ref: { compare: { aheadBy: b.aheadBy } } }])) });
       return reply(200, { data: { r0: { name, databaseId: id, isPrivate: true, defaultBranchRef: { name: 'main' }, branchProtectionRules: { nodes: [] }, cards: null,
+        ...(issues ? { issues: { totalCount: issues.total ?? issues.nodes.length, nodes: issues.nodes } } : {}),
         refs: { pageInfo: { hasNextPage: false }, nodes: branches.map((b) => ({ name: b.name, target: { oid: b.sha, committedDate: b.committedDate }, associatedPullRequests: { nodes: [] } })) } } } });
     }
     writes.push([init.method, url, init.body || null]);
