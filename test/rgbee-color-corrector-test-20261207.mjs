@@ -7,7 +7,9 @@
 // Claude Opus 5.5 (claude-opus-5-5), 2026-12-07.
 // Round 2 of Codex's review of hub #622, same night: the pretend server holds requests until a test lets them go, and
 // the page's clock and timers are pretend, so no test waits for a length of time; new tests for a first ask that tells
-// nothing, a request that never answers and a press whose answer is lost.
+// nothing, a request that never answers and a press whose answer is lost. Round 3: the page opened the way the preview
+// opens it (Light Hive's address read from the helper file), with made-up loopback ports (400xx), so
+// test/public-safety-test-20261014.mjs lists this file with the other tests that drive local controls.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -45,7 +47,7 @@ class El {
 // a look's answer is what the server held when the look arrived; a press is saved when it is let go. A held request the
 // page calls off (its signal aborts) is never saved. `drop(body)` saves a press but loses its answer, like a connection
 // cut just after the server did it. `sent` is every press that reached the server; `posts` is the ones it saved.
-function server({ mode = 'auto', lost = {}, older = false, down = false, refuse = false, hold = () => false, drop = () => false } = {}) {
+function server({ mode = 'auto', lost = {}, older = false, down = false, refuse = false, hold = () => false, drop = () => false, origin = ORIGIN } = {}) {
   const s = { mode, lost: { ...lost }, sent: [], posts: [], finds: [], gets: 0, postsOut: 0, mostPostsOut: 0, held: [], aborted: [] };
   s.reply = () => {
     if (refuse) return { ok: false, said: 'Not found.' };
@@ -64,11 +66,11 @@ function server({ mode = 'auto', lost = {}, older = false, down = false, refuse 
   s.release = () => { const h = s.held.shift(); assert.ok(h, 'a request is waiting to be let go'); h.go(); };
   s.fetch = async (url, opt = {}) => {
     if (down) throw new TypeError('Failed to fetch');
-    if (url === ORIGIN + '/find') {
+    if (url === origin + '/find') {
       const b = JSON.parse(opt.body); s.finds.push(b);
       return { json: async () => ({ ok: true, said: 'Section ' + b.section + ' is blinking.' }) };
     }
-    assert.equal(url, ORIGIN + '/corrections');
+    assert.equal(url, origin + '/corrections');
     const b = opt.method === 'POST' ? JSON.parse(opt.body) : null;
     if (!b) {
       s.gets++; const at = s.reply();
@@ -91,18 +93,20 @@ function server({ mode = 'auto', lost = {}, older = false, down = false, refuse 
   return s;
 }
 
-function boot(srv, { inTool = false } = {}) {
+// served: false opens the page the way the preview on this PC does (not from Light Hive's server), so it reads Light
+// Hive's address from the helper file through a script element; `scripts` holds those elements.
+function boot(srv, { inTool = false, served = true } = {}) {
   const ids = { modes: new El('div'), modeSaid: new El('p'), said: new El('p'), sections: new El('section') };
   const chips = [...html.matchAll(/<button class="chip" type="button" data-mode="([a-z]+)" aria-pressed="(true|false)">([^<]+)<\/button>/g)].map(([, mode, pressed, label]) => {
     const b = new El('button'); b.dataset.mode = mode; b.setAttribute('aria-pressed', pressed); b.textContent = label; return b;
   });
-  const main = new El('main'), about = new El('details'), posted = [];
+  const main = new El('main'), about = new El('details'), posted = [], scripts = [];
   const document = {
     hidden: false, documentElement: new El('html'), head: new El('head'),
     getElementById: (id) => ids[id] || null,
     querySelector: (sel) => (sel === 'main' ? main : sel === '.about' ? about : null),
     querySelectorAll: (sel) => (sel === '#modes [data-mode]' ? chips : []),
-    createElement: (tag) => new El(tag),
+    createElement: (tag) => { const e = new El(tag); if (tag === 'script') scripts.push(e); return e; },
   };
   // The page's clock and timers are pretend too: tick(ms) moves the clock on and runs the timers that are due (the page's
   // 10-second limit on a request), so nothing waits in real time.
@@ -112,7 +116,8 @@ function boot(srv, { inTool = false } = {}) {
     document, console, fetch: srv.fetch, setInterval: () => 0, AbortController, Date: PageDate,
     setTimeout: (f, ms = 0) => timers.push({ f, at: clock.now + ms, on: true }),
     clearTimeout: (id) => { if (timers[id - 1]) timers[id - 1].on = false; },
-    location: { protocol: 'http:', hostname: 'light-hive.test', origin: ORIGIN, pathname: '/light-hive/apps/rgbee-color-corrector-20261120.html' },
+    location: served ? { protocol: 'http:', hostname: 'light-hive.test', origin: ORIGIN, pathname: '/light-hive/apps/rgbee-color-corrector-20261120.html' }
+      : { protocol: 'http:', hostname: '127.0.0.1', origin: 'http://127.0.0.1:40043', pathname: '/apps/rgbee-color-corrector-20261120.html' },   // a made-up port
     parent: { postMessage: (m) => posted.push(m) },
   };
   ctx.window = ctx; ctx.self = ctx; ctx.top = inTool ? {} : ctx;
@@ -128,7 +133,7 @@ function boot(srv, { inTool = false } = {}) {
     await settle();
   };
   const due = () => timers.filter((t) => t.on).map((t) => t.at - clock.now);   // ms left on each timer still set
-  return { ids, chips, chip, pressed, card, findOf, ctx, posted, document, tick, due };
+  return { ids, chips, chip, pressed, card, findOf, ctx, posted, document, tick, due, scripts, now: () => clock.now };
 }
 // Runs what the page and the pretend server have ready, a few turns of the event loop (no timers are real).
 const settle = async () => { for (let i = 0; i < 10; i++) await new Promise((r) => setImmediate(r)); };
@@ -382,6 +387,28 @@ test('a press whose answer is lost makes the next press ask first, so it never e
   assert.deepEqual(srv.sent.at(-1), { lost: { 4: 'red', 11: 'green' } }, 'built from what the server holds, not the old list');
   assert.deepEqual(srv.lost, { 4: 'red', 11: 'green' });
   assert.equal(p.card(4).dataset.lost, 'red'); assert.equal(p.card(11).dataset.lost, 'green');
+});
+
+// Round 3 of the review (2026-12-07): on the preview, a look for Light Hive's address that ran out of time, or whose
+// file failed late, could undo a newer look that had found the server.
+test('a look for the server’s address that runs out of time never undoes a newer one that found it', async () => {
+  const CONTROL = 'http://127.0.0.1:40042';           // a made-up address
+  const srv = server({ mode: 'on', origin: CONTROL });
+  const p = boot(srv, { served: false });
+  await until(() => p.scripts.length === 1, 'the first look reads the helper file');   // it never loads
+  await p.tick(6000);                                  // over 5 s: a press may look again
+  p.chip('off').fire('click');
+  await until(() => p.scripts.length === 2, 'the press reads the helper file again');
+  p.ctx.lightHiveHelper = { schema: 'light-hive-helper-v1', time: new Date(p.now()).toISOString(), control: CONTROL };
+  p.scripts[1].onload();
+  await until(() => p.pressed()[0] === 'off', 'Off saved through the address it found');
+  await p.tick(4000);                                  // the first look's 10 s are up
+  if (p.scripts[0].onerror) p.scripts[0].onerror();    // and its file fails late
+  await settle();
+  const before = srv.gets;
+  await p.ctx.look(); await settle();
+  assert.equal(srv.gets, before + 1, 'the page still asks the server it found');
+  assert.equal(p.ids.said.textContent, 'Corrections off.');
 });
 
 test('the line under the buttons is written only when it changes, so a screen reader doesn’t repeat it', async () => {

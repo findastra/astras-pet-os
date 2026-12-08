@@ -156,3 +156,23 @@ running Light Hive with OpenRGB and shows what the server holds (Off, sections 4
 pressed, because the lights were in use.
 
 Claude Opus 5.5 (claude-opus-5-5), 2026-12-07.
+
+## Round 3 of review, the last (same night)
+
+Two Codex reviews of what round 2 changed (OpenAI gpt-6-astra, read only; posted on the pull request):
+
+- **Pages:** pass, no new findings.
+- **Code:** all five round-2 findings fixed, and one new low. On a page opened from the preview rather than from Light
+  Hive's server, a look for Light Hive's address that ran out of time, or whose file failed late, could undo a newer
+  look that had found the server; presses were then dropped for up to 5 seconds. Fixed after the review: only the
+  newest look sets the address, and a look that is over ignores its file's late load or error. A new test opens the
+  page the way the preview does and fails on round 2's page. It uses made-up loopback ports (400xx), so
+  `test/public-safety-test-20261014.mjs` lists it with the other tests that drive local controls.
+- Round 3 is the last round (WORKFLOW.md, section 4), so that fix has had no review from another provider. The pull
+  request waits for Astra's OK.
+
+Checked: `npm run build` (no built file changed), then `npm test`: 689 tests, 672 pass, 16 skipped, 1 fail. The fail
+was click-check's real-browser test, whose headless Edge hung for ten minutes while the PC was busy; run again on its
+own, it passed (11 of 11).
+
+Claude Opus 5.5 (claude-opus-5-5), 2026-12-07.

@@ -20,7 +20,9 @@
      Claude Opus 5.5 (claude-opus-5-5), 2026-12-07.
      Round 2 of Codex's review of hub #622, same night: a request with no answer in 10 s counts as no answer, a press
      whose first ask can't tell which server it is sends nothing, and a press whose answer is lost makes the next press
-     ask the server first. Claude Opus 5.5 (claude-opus-5-5), 2026-12-07. -->
+     ask the server first. Claude Opus 5.5 (claude-opus-5-5), 2026-12-07.
+     Round 3: only the newest look for Light Hive's address sets it, so a look that ran out of time can't undo a newer
+     one that found the server. Claude Opus 5.5 (claude-opus-5-5), 2026-12-07. -->
 <style>
 :root{color-scheme:dark;--bg:#050507;--card:rgba(255,255,255,.045);--card-line:rgba(255,255,255,.10);--ink:#f2f5f8;--soft:#c3ccd5;--dim:#9aa6b2;
   --green:#39ff88;--cyan:#00e5ff;--pink:#ff2bd6;--red:#ff4d5e}
@@ -95,7 +97,7 @@ document.querySelector('.about').addEventListener('toggle', tell);
 // Light Hive's helper, found the house way: only a page opened on this PC reads the address it writes.
 const ON_THIS_PC = location.protocol === 'file:' || /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
 const HELPER_DATA = "../../../Astra's PetOS Data/rgbee/light-hive-helper-data.js";
-let HELPER = null, lastFind = 0;
+let HELPER = null, lastFind = 0, finding = 0;
 // No answer in 10 seconds counts as no answer, so one request that never ends can't hold up the presses and looks
 // behind it (Codex's review of #622, round 2). Light Hive answers in well under a second; 10 s leaves room for a slow
 // Bluetooth send before it answers.
@@ -105,10 +107,20 @@ function findHelper() {
   return new Promise((done) => {
     if (location.pathname.startsWith('/light-hive/')) { HELPER = location.origin; done(); return; } // served by Light Hive's server (this PC or Astra's phone)
     if (!ON_THIS_PC) { HELPER = null; done(); return; }
+    // Only the newest look sets HELPER, and once a look is over, a late load or error of its file changes nothing
+    // (round 3 of the review: a look that ran out of time could undo a newer one that had found the server).
+    const mine = ++finding;
     const s = document.createElement('script'); s.src = HELPER_DATA + '?t=' + Date.now();
-    const late = setTimeout(() => { s.remove(); HELPER = null; done(); }, WAIT_MS);
-    s.onload = () => { clearTimeout(late); s.remove(); const d = window.lightHiveHelper; HELPER = d && d.schema === 'light-hive-helper-v1' && Date.now() - new Date(d.time).getTime() < 60000 && /^http:\/\/(127\.0\.0\.1|localhost):\d+$/.test(d.control) ? d.control : null; done(); };
-    s.onerror = () => { clearTimeout(late); s.remove(); HELPER = null; done(); };
+    let over = false;
+    const end = (control) => {
+      if (over) return;
+      over = true; clearTimeout(late); s.onload = s.onerror = null; s.remove();
+      if (mine === finding) HELPER = control;
+      done();
+    };
+    const late = setTimeout(() => end(null), WAIT_MS);
+    s.onload = () => { const d = window.lightHiveHelper; end(d && d.schema === 'light-hive-helper-v1' && Date.now() - new Date(d.time).getTime() < 60000 && /^http:\/\/(127\.0\.0\.1|localhost):\d+$/.test(d.control) ? d.control : null); };
+    s.onerror = () => end(null);
     document.head.appendChild(s);
   });
 }
