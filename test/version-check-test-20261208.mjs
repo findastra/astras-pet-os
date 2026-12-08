@@ -4,9 +4,11 @@
 // Claude Opus 5.5 (claude-opus-5-5), 2026-12-08.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import {
   HUB, checkRepo, compareVersions, isProgramFile, nextVersions, ownerOf, problemText, versionProblems, versionsFrom,
 } from '../scripts/version-check-20261208.mjs';
+import { modelProgramAssets, movedFiles, readSpawnerSources, spawnerFiles } from '../scripts/pet-program-pages-20261018.mjs';
 
 test('versions compare the semver way, with or without a v, betas before releases', () => {
   assert.equal(compareVersions('0.4.1-beta', '0.4.0-beta'), 1);
@@ -35,6 +37,18 @@ test('program files are code and hand-made pages; docs, data, tests, art and gen
     'pets.json', 'system-map.json', 'art/icons/rgbee-20261114.png', 'apps/pet-programs/rgbee-20261018.html',
     'apps/developer-words-20261019.js', 'apps/astras-pet-os-20261008.html', 'system-map-20261012.html', 'build-info-20261208.json',
     'mcp/node_modules/x/index.js', 'skills/handoff/SKILL.md']) assert.ok(!isProgramFile(path), path);
+  // The page scripts and styles beside the generated pages are made by hand (Codex, #633 round 1).
+  for (const path of ['apps/pet-programs/pet-program-page-20261018.js', 'apps/pet-programs/pet-program-page-20261018.css',
+    'apps/pet-programs/server-switch-20261206.js', 'apps/pet-programs/pet-chat-link-20261103.js']) assert.ok(isProgramFile(path), path);
+  assert.ok(!isProgramFile('apps/pet-programs/model-pet-program-tool-20261102.js'), 'the Model Pet Program\'s tool script is generated');
+});
+
+test('in apps/pet-programs, what the page builder writes is generated and everything else there counts', () => {
+  const written = new Set(Object.keys({ ...spawnerFiles(readSpawnerSources('.')), ...movedFiles(), ...modelProgramAssets() }));
+  const tracked = execFileSync('git', ['ls-files', 'apps/pet-programs'], { encoding: 'utf8' }).split('\n').filter(Boolean);
+  assert.ok(tracked.length > 10, 'the pages are there');
+  for (const path of tracked) assert.equal(isProgramFile(path), !written.has(path), `${path}: ${written.has(path) ? 'written by the builder' : 'made by hand'}`);
+  for (const path of written) if (path.startsWith('apps/pet-programs/')) assert.ok(!isProgramFile(path), `${path} is written by the builder`);
 });
 
 test('a file belongs to the pet whose repo begins its name, the longest one; anything else is The Farm\'s', () => {

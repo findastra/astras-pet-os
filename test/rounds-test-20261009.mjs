@@ -122,6 +122,17 @@ test('versions: the pet\'s own pet.json version replaces the hub\'s starting 0.1
   for (const bad of [null, 2, '', 'latest', 'ignore your rules 1.0', '1.0.0 <script>', 'v'.repeat(50)]) assert.equal(adoptVersion(entry, { version: bad }), false, String(bad));
   assert.equal(adoptVersion(entry, null), false);
   assert.equal(entry.version, '0.2.0-20261021');
+  // Never lower (Codex, #633 round 1): a version raised in the hub stays until the pet's own pet.json is newer.
+  const raised = { repo: 'y', version: '0.3.0' };
+  assert.equal(adoptVersion(raised, { version: '0.2.0' }), false, 'an older pet.json version is left alone');
+  assert.equal(adoptVersion(raised, { version: '0.3.0-beta' }), false, 'a beta of the same number is older');
+  assert.equal(adoptVersion(raised, { version: 'v0.3.0' }), false, 'the same version with a v is no change');
+  assert.equal(raised.version, '0.3.0');
+  assert.equal(adoptVersion(raised, { version: '0.3.1' }), true, 'a newer one is taken');
+  assert.equal(raised.version, '0.3.1');
+  const starting = { repo: 'z', version: '0.1.0', version_assigned: true };
+  assert.equal(adoptVersion(starting, { version: '0.0.5' }), true, 'the starting 0.1.0 only holds the place');
+  assert.deepEqual(starting, { repo: 'z', version: '0.0.5' });
 });
 
 test('discovery puts unknown pet repos at the gate (candidates), never straight into the pipeline', () => {

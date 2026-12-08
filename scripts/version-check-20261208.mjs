@@ -16,8 +16,11 @@ export const HUB = 'astras-pet-os';
 const PROGRAM_FOLDERS = ['scripts/', 'apps/', 'installer/', 'linux/', 'mcp/', 'scheduled-tasks/'];
 const ROOT_PROGRAM = /^[^/]+\.(?:ps1|cmd|sh|mjs|js)$/;
 // Written by npm run build or the Farmer's round, never by hand: they change when the registry or a shared builder
-// does, not when the program does.
-const GENERATED = [/^apps\/pet-programs\//, /^apps\/developer-words-\d{8}\.js$/, /^apps\/astras-pet-os-20261008\.html$/];
+// does, not when the program does. In apps/pet-programs/ that is every page and the Model Pet Program's tool script;
+// the page scripts and styles beside them are made by hand, so they count (Codex, #633 round 1). A test checks this
+// list against what the page builder writes.
+export const GENERATED = [/^apps\/pet-programs\/[^/]+\.html$/, /^apps\/pet-programs\/model-pet-program-tool-\d{8}\.js$/,
+  /^apps\/developer-words-\d{8}\.js$/, /^apps\/astras-pet-os-20261008\.html$/];
 
 /** Is this path part of a program (code or a hand-made page), rather than docs, data, tests, art or generated? */
 export function isProgramFile(path) {

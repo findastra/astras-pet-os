@@ -11,8 +11,12 @@ not in the running programs, and versions are not being counted." This is part B
     raise `package.json`'s version. A pet's own pages and tools kept in the hub, named after its repo
     (`apps/rgbee-spotify-sync-20261127.html` is RGBee's), raise that pet's version in `pets.json`.
   - Docs, cards, `changes/`, tests, data, art and generated files (the pet program pages, the Farmer's desk, developer
-    words) need no new version. The rules are in `scripts/version-check-20261208.mjs`; run it by hand with
-    `node scripts/version-check-20261208.mjs`.
+    words) need no new version. The page scripts and styles beside the pet program pages are made by hand, so they
+    count; a test checks the generated list against what the page builder writes (Codex, round 1). The rules are in
+    `scripts/version-check-20261208.mjs`; run it by hand with `node scripts/version-check-20261208.mjs`.
+  - The Farmer's round never lowers a version any more (Codex, round 1): it takes a pet's own `pet.json` version only
+    when it is newer than the one in `pets.json`, so a version raised here stays (`adoptVersion` in
+    `scripts/farmer-rounds-20261009.mjs`). The starting 0.1.0 a pet gets without one is still replaced.
   - On GitHub the hub tests now fetch 2 commits (`fetch-depth: 2`), the pull request's merge commit and the branch it
     goes into. On main, and in the Farmer's round, there is nothing to compare, so it skips. On a PC it compares your
     work, saved or not, with where your branch left `origin/main`.
