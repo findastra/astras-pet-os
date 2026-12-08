@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Coding language learning tools · VSCode Angel</title>
+<!-- Halo List's coding language learning tools (VSCode Angel, pet program #16). Astra, 2026-12-08: "a tool for each
+     programming language. Call it said coding language learning tool, and inside of there, there's basically just a
+     list of commands and what they do. And then the top has a summary of what the difficulty of the language, the use
+     and intent, commonality ... what year it came out". One page serves every tool: ?lang=<id> shows one language (as
+     its tool box on Halo List's page does); with no ?lang it shows the audit, every language with its summary.
+     The languages come from the System Map's code audit and GitHub's language field for Astra's repos, 2026-12-08.
+     Self-contained, no dependencies, loads nothing from the internet; text goes on screen with textContent only.
+     Written with Claude Opus 5.5 (claude-opus-5-5), 2026-12-08. -->
+<style>
+  :root { --bg: #0f1020; --card: #1a1b33; --line: #33355c; --text: #eef0ff; --dim: #a9acd6; --accent: #ffd34d; --link: #8fd3ff; }
+  * { box-sizing: border-box; }
+  html { background: var(--bg); color: var(--text); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  html.in-tool, html.in-tool body { background: transparent; overflow: hidden; }
+  body { margin: 0; }
+  main { max-width: 960px; margin: 0 auto; padding: 16px; }
+  html.in-tool main { padding: 4px 2px; }
+  h1 { font-size: 1.5rem; margin: 0 0 4px; }
+  h2 { font-size: 1.15rem; margin: 20px 0 8px; }
+  p { margin: 6px 0; }
+  .sub { color: var(--dim); margin: 0 0 12px; }
+  a { color: var(--link); }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px; margin: 12px 0; }
+  .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; margin: 0; }
+  .fact { margin: 0; }
+  .fact dt { color: var(--dim); font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; }
+  .fact dd { margin: 2px 0 0; }
+  .dots { color: var(--accent); letter-spacing: 2px; }
+  pre, code { font-family: ui-monospace, "Cascadia Code", Consolas, monospace; }
+  pre { background: #0a0b17; border: 1px solid var(--line); border-radius: 10px; padding: 10px; overflow-x: auto; white-space: pre; margin: 6px 0; font-size: .9rem; }
+  .search { width: 100%; padding: 12px 14px; border-radius: 999px; border: 1px solid var(--line); background: #0a0b17; color: var(--text); font-size: 1rem; }
+  .count { color: var(--dim); font-size: .9rem; }
+  .group { color: var(--accent); font-size: .95rem; margin: 18px 0 6px; }
+  .cmds { list-style: none; padding: 0; margin: 0; }
+  .cmd { border-top: 1px solid var(--line); padding: 10px 0; }
+  .cmd-name { font-weight: 700; color: var(--accent); word-break: break-word; }
+  .cmd-does { margin: 2px 0; }
+  .cmd pre { margin-top: 4px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+  .lang-card { display: block; text-decoration: none; color: var(--text); margin: 0; }
+  .lang-card:hover, .lang-card:focus { border-color: var(--accent); }
+  .lang-card h3 { margin: 0 0 4px; font-size: 1.05rem; }
+  .tier { display: inline-block; border: 1px solid var(--line); border-radius: 999px; padding: 0 8px; font-size: .8rem; color: var(--dim); }
+  .back { display: inline-block; margin-bottom: 8px; }
+  .small { color: var(--dim); font-size: .85rem; }
+  table { border-collapse: collapse; width: 100%; font-size: .9rem; }
+  th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--dim); font-weight: 600; }
+</style>
+</head>
+<body>
+<main id="app">
+<noscript><p>This page needs JavaScript switched on to show the languages.</p></noscript>
+</main>
+<script src="vscode-angel-languages-20261208.js"></script>
+<script src="vscode-angel-in-tool-20261208.js"></script>
+<script>
+(function () {
+  'use strict';
+  var LANGS = (window.HaloListLanguages && window.HaloListLanguages.LANGUAGES) || [];
+  var app = document.getElementById('app');
+  var TIER_ORDER = { 'Very common': 0, 'Common': 1, 'Less common': 2, 'Rare': 3 };
+  var LEVEL = ['', 'Very easy', 'Easy', 'Medium', 'Hard', 'Very hard'];
+
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  function add(parent) { for (var i = 1; i < arguments.length; i++) if (arguments[i]) parent.appendChild(arguments[i]); return parent; }
+  function dots(n) { var s = ''; for (var i = 1; i <= 5; i++) s += i <= n ? '●' : '○'; return s; }
+  function fact(label, value, pre) {
+    var d = el('div', 'fact');
+    add(d, el('dt', null, label));
+    var dd = el('dd');
+    if (pre) add(dd, el('pre', null, value)); else dd.textContent = value;
+    return add(d, dd);
+  }
+  function difficultyFact(l) {
+    var d = el('div', 'fact');
+    add(d, el('dt', null, 'Difficulty'));
+    var dd = el('dd');
+    add(dd, el('span', 'dots', dots(l.difficulty)));
+    dd.appendChild(document.createTextNode(' ' + LEVEL[l.difficulty] + ' (' + l.difficulty + ' of 5)'));
+    return add(d, dd);
+  }
+
+  function showOne(l) {
+    document.title = l.name + ' learning tool · VSCode Angel';
+    var inTool = document.documentElement.classList.contains('in-tool');
+    if (!inTool) { var back = el('a', 'back', '← All languages'); back.href = '?'; add(app, back); }
+    add(app, el('h1', null, l.name + ' learning tool'));
+    add(app, el('p', 'sub', l.kind));
+
+    var sum = el('section', 'card');
+    sum.setAttribute('aria-label', 'Summary');
+    var facts = el('dl', 'facts');
+    add(facts,
+      difficultyFact(l),
+      fact('What it is for', l.usedFor),
+      fact('How common', l.commonTier + '. ' + l.common),
+      fact('Came out', String(l.year)),
+      fact('Made by', l.madeBy),
+      fact('Runs on', l.runsOn),
+      fact('Files', l.files),
+      fact('How it reads', l.style),
+      fact('Where you use it', l.youUse)
+    );
+    add(sum, facts);
+    add(app, sum);
+
+    var start = el('section', 'card');
+    add(start, el('h2', null, 'Your first program'));
+    add(start, el('pre', null, l.hello));
+    add(start, el('p', null, 'How to run it: ' + l.run));
+    add(start, el('p', null, 'Learn next: ' + l.learnNext));
+    add(start, el('p', null, 'Tip: ' + l.tip));
+    var docs = el('p');
+    docs.appendChild(document.createTextNode('Official guide: '));
+    var a = el('a', null, l.docs); a.href = l.docs; a.target = '_blank'; a.rel = 'noopener noreferrer';
+    add(docs, a);
+    add(start, docs);
+    add(app, start);
+
+    var list = el('section', 'card');
+    add(list, el('h2', null, 'Commands and what they do'));
+    var search = el('input', 'search');
+    search.type = 'search';
+    search.placeholder = 'Search ' + l.name + ' commands';
+    search.setAttribute('aria-label', 'Search commands');
+    var count = el('p', 'count');
+    var body = el('div');
+    add(list, search, count, body);
+    add(app, list);
+
+    function draw() {
+      var q = search.value.trim().toLowerCase();
+      while (body.firstChild) body.removeChild(body.firstChild);
+      var shown = 0, lastGroup = null, ul = null;
+      l.commands.forEach(function (c) {
+        if (q && (c.join(' ').toLowerCase().indexOf(q) === -1)) return;
+        if (c[0] !== lastGroup) { lastGroup = c[0]; add(body, el('h3', 'group', c[0])); ul = add(body, el('ul', 'cmds')); }
+        var li = el('li', 'cmd');
+        add(li, el('div', 'cmd-name', c[1]), el('p', 'cmd-does', c[2]), el('pre', null, c[3]));
+        add(ul, li);
+        shown++;
+      });
+      count.textContent = shown + ' of ' + l.commands.length + ' commands' + (q ? ' match' : '');
+    }
+    search.addEventListener('input', draw);
+    draw();
+    add(app, el('p', 'small', 'How common is a rough tier from public developer surveys, not an exact count. Made by Claude for Astra, 2026-12-08.'));
+  }
+
+  function showAll() {
+    add(app, el('h1', null, 'Coding language learning tools'));
+    add(app, el('p', 'sub', 'VSCode Angel looked through your GitHub repos for every coding language they use. Each one has its own learning tool: a summary at the top, then its commands and what they do. Tap one to open it.'));
+    var sorted = LANGS.slice().sort(function (a, b) { return (TIER_ORDER[a.commonTier] - TIER_ORDER[b.commonTier]) || a.name.localeCompare(b.name); });
+    var grid = el('div', 'grid');
+    sorted.forEach(function (l) {
+      var c = el('a', 'card lang-card');
+      c.href = '?lang=' + encodeURIComponent(l.id);
+      add(c, el('h3', null, l.name));
+      var line = el('p');
+      add(line, el('span', 'dots', dots(l.difficulty)));
+      line.appendChild(document.createTextNode(' ' + LEVEL[l.difficulty] + ' · ' + l.year + ' '));
+      add(line, el('span', 'tier', l.commonTier));
+      add(c, line, el('p', 'small', l.usedFor), el('p', 'small', l.commands.length + ' commands'));
+      add(grid, c);
+    });
+    add(app, grid);
+
+    add(app, el('h2', null, 'The audit: where each language is used'));
+    var t = el('table');
+    var head = el('tr');
+    ['Language', 'Difficulty', 'Year', 'How common', 'Where you use it'].forEach(function (h) { add(head, el('th', null, h)); });
+    add(t, head);
+    sorted.forEach(function (l) {
+      var r = el('tr');
+      add(r, el('td', null, l.name), el('td', null, LEVEL[l.difficulty]), el('td', null, String(l.year)), el('td', null, l.commonTier), el('td', null, l.youUse));
+      add(t, r);
+    });
+    var wrap = el('div', 'card'); wrap.style.overflowX = 'auto';
+    add(app, add(wrap, t));
+    add(app, el('p', 'small', 'Sources: the System Map\'s per-repo language measurements and GitHub\'s main language for each repo (2026-12-08). Private repos show only their main language, so a small amount of a language can be missing. Made by Claude for Astra.'));
+  }
+
+  var want = new URLSearchParams(location.search).get('lang');
+  var found = LANGS.filter(function (l) { return l.id === want; })[0];
+  if (want && !found) add(app, el('p', 'card', 'No learning tool called "' + want + '" yet. Here are all of them.'));
+  if (found) showOne(found); else showAll();
+})();
+</script>
+</body>
+</html>
