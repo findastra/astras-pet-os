@@ -68,6 +68,9 @@ flowchart LR
     health_hummy["Health Hummy"]
     finance_finch["Finance Finch"]
   end
+  white_hat_lab["White Hat Weasel *"]
+  server_hearth["Server Salamander *"]
+  kernel_grove["Kernel Koala *"]
   pets["Every pet"]
   astra(["Astra"])
   profile["Profile README"]
@@ -83,7 +86,8 @@ flowchart LR
   evidence_locker["Forensic Ferret"]
   the_threshold["Door Dormouse *"]
   pc_master_race["PC Master *"]
-  kernel_grove["Kernel Koala *"]
+  white_hat_lab ==>|findings| server_hearth
+  server_hearth ==>|findings| kernel_grove
   pets ==>|registry| astras_pet_os
   astras_pet_os ==>|status| pets
   astras_pet_os ==>|status| astra
@@ -143,6 +147,8 @@ flowchart LR
 
 | From | To | Carries | State | Why |
 |---|---|---|---|---|
+| White Hat Weasel * | Server Salamander * | `findings` | now | White Hat Weasel's port watch lists every port open on the PC every 10 minutes; Server Salamander reads that list (never a second scan) to find every server that is not the farm's own (Astra, 2026-12-08, issue #630). |
+| Server Salamander * | Kernel Koala * | `findings` | now | Server Salamander only lists servers and stops nothing; to stop one, he points to Kernel Koala's process-sweep, and for one of our own servers to White Hat Weasel's menu in Startup Star. |
 | Every pet | Friendly Farmer | `registry` | now | Every pet submits changes to its name, job, status, moods and lines through its own pet.json; the Farmer's daily round takes them. |
 | Friendly Farmer | Every pet | `status` | now | The daily round runs each pet's self-audit on its day and writes its mood and bubble. |
 | Friendly Farmer | Astra | `status` | now | Every sick pet's need is listed on the Farmer's desk under Needs you. |
@@ -189,4 +195,4 @@ Health Hummy, Finance Finch. These pets' data never leaves the PC. Other pets do
 
 ### On their own so far
 
-Python Panther, Astra Wisp, Papermon Pet, Voicemeeter Bug, Platform Platypus, Spoonfed Sugarcube, Patch Cat *, Fuzzboi Friend *, Chat Rat *, Workflow Whale *, Linux Penguin *, Inference Iguana *, Skill Scout *, Journal Jellyfish *, AI Dashund *, White Hat Weasel *, Gatekeeper Goddess *, Cipher Owl *, Roaming Raven *, Pet Police Officer *, Flowsheet Flamingo *, Server Salamander *. Every pet still submits to the Farmer and audits itself; these have no links to other pets yet.
+Python Panther, Astra Wisp, Papermon Pet, Voicemeeter Bug, Platform Platypus, Spoonfed Sugarcube, Patch Cat *, Fuzzboi Friend *, Chat Rat *, Workflow Whale *, Linux Penguin *, Inference Iguana *, Skill Scout *, Journal Jellyfish *, AI Dashund *, Gatekeeper Goddess *, Cipher Owl *, Roaming Raven *, Pet Police Officer *, Flowsheet Flamingo *. Every pet still submits to the Farmer and audits itself; these have no links to other pets yet.

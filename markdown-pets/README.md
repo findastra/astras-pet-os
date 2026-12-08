@@ -65,7 +65,7 @@ the pet sleeps. Nothing here reaches your files, accounts or settings.
 | 40 | [Skill Scout](lunas-log-20261019.md) | Luna's Log | Watches the agent and skill files (AGENTS.md, CLAUDE.md, SKILL.md) for every AI assistant and model, and tracks what changed, who changed it and why. | no app yet |
 | 46 | [Gatekeeper Goddess](iron-gates-20261019.md) | Iron Gates | Security and approvals: human-facing approvals and security monitoring. Issues the grants and the short-lived agent keys; never approves her own. | no app yet |
 | 48 | [Log Lynx](log-den-20261019.md) | Log Den | Observability: correlates logs, traces, health and failures. | no app yet |
-| 49 | [Server Salamander](server-hearth-20261019.md) | Server Hearth | Hosts: home servers, uptime, service health. | no app yet |
+| 49 | [Server Salamander](server-hearth-20261019.md) | Server Hearth | Servers: every server on your computers, whether each one is up, and your home servers. | no app yet |
 | 53 | [Packet Piranha](packet-river-20261019.md) | Packet River | Network: packet loss, DNS, latency, routing. | no app yet |
 | 58 | [Linux Penguin](linux-iceberg-20261019.md) | Linux Iceberg | Linux administration, SSH, systemd, packages. | no app yet |
 | 61 | [Journal Jellyfish](journal-lagoon-20261019.md) | Journal Lagoon | Private travel diary and itineraries. | no app yet |
