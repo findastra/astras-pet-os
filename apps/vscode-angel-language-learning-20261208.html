@@ -7,8 +7,9 @@
 <!-- Halo List's coding language learning tools (VSCode Angel, pet program #16). Astra, 2026-12-08: "a tool for each
      programming language. Call it said coding language learning tool, and inside of there, there's basically just a
      list of commands and what they do. And then the top has a summary of what the difficulty of the language, the use
-     and intent, commonality ... what year it came out". One page serves every tool: ?lang=<id> shows one language (as
-     its tool box on Halo List's page does); with no ?lang it shows the audit, every language with its summary.
+     and intent, commonality ... what year it came out". Everything is on this one page, in one tool box (Astra, 2026-12-08:
+     "We want them all to be on one page"): pick a language at the top; only that language is drawn, so it stays fast.
+     "All languages" shows the audit, every language with its summary. ?lang=<id> opens one directly.
      The languages come from the System Map's code audit and GitHub's language field for Astra's repos, 2026-12-08.
      Self-contained, no dependencies, loads nothing from the internet; text goes on screen with textContent only.
      Written with Claude Opus 5.5 (claude-opus-5-5), 2026-12-08. -->
@@ -46,7 +47,10 @@
   .lang-card:hover, .lang-card:focus { border-color: var(--accent); }
   .lang-card h3 { margin: 0 0 4px; font-size: 1.05rem; }
   .tier { display: inline-block; border: 1px solid var(--line); border-radius: 999px; padding: 0 8px; font-size: .8rem; color: var(--dim); }
-  .back { display: inline-block; margin-bottom: 8px; }
+  .picker { position: sticky; top: 0; z-index: 2; background: var(--bg); padding: 8px 0; display: flex; gap: 8px; align-items: center; }
+  html.in-tool .picker { position: static; background: transparent; }
+  .picker label { color: var(--dim); font-size: .9rem; white-space: nowrap; }
+  .picker select { flex: 1; min-width: 0; padding: 12px 14px; border-radius: 999px; border: 1px solid var(--line); background: #0a0b17; color: var(--text); font-size: 1rem; }
   .small { color: var(--dim); font-size: .85rem; }
   table { border-collapse: collapse; width: 100%; font-size: .9rem; }
   th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
@@ -93,8 +97,6 @@
 
   function showOne(l) {
     document.title = l.name + ' learning tool · VSCode Angel';
-    var inTool = document.documentElement.classList.contains('in-tool');
-    if (!inTool) { var back = el('a', 'back', '← All languages'); back.href = '?'; add(app, back); }
     add(app, el('h1', null, l.name + ' learning tool'));
     add(app, el('p', 'sub', l.kind));
 
@@ -160,12 +162,13 @@
 
   function showAll() {
     add(app, el('h1', null, 'Coding language learning tools'));
-    add(app, el('p', 'sub', 'VSCode Angel looked through your GitHub repos for every coding language they use. Each one has its own learning tool: a summary at the top, then its commands and what they do. Tap one to open it.'));
+    add(app, el('p', 'sub', 'VSCode Angel looked through your GitHub repos for every coding language they use, and added the ones your testing, auditing and building pets will need. Pick one at the top, or tap a card: a summary first, then every command and what it does.'));
     var sorted = LANGS.slice().sort(function (a, b) { return (TIER_ORDER[a.commonTier] - TIER_ORDER[b.commonTier]) || a.name.localeCompare(b.name); });
     var grid = el('div', 'grid');
     sorted.forEach(function (l) {
       var c = el('a', 'card lang-card');
       c.href = '?lang=' + encodeURIComponent(l.id);
+      c.addEventListener('click', function (ev) { ev.preventDefault(); go(l.id); });
       add(c, el('h3', null, l.name));
       var line = el('p');
       add(line, el('span', 'dots', dots(l.difficulty)));
@@ -191,10 +194,31 @@
     add(app, el('p', 'small', 'Sources: the System Map\'s per-repo language measurements and GitHub\'s main language for each repo (2026-12-08). Private repos show only their main language, so a small amount of a language can be missing. Made by Claude for Astra.'));
   }
 
-  var want = new URLSearchParams(location.search).get('lang');
-  var found = LANGS.filter(function (l) { return l.id === want; })[0];
-  if (want && !found) add(app, el('p', 'card', 'No learning tool called "' + want + '" yet. Here are all of them.'));
-  if (found) showOne(found); else showAll();
+  var sortedAll = LANGS.slice().sort(function (a, b) { return a.name.localeCompare(b.name); });
+  function picker(current) {
+    var bar = el('div', 'picker');
+    var lab = el('label', null, 'Language');
+    lab.htmlFor = 'lang-pick';
+    var sel = el('select');
+    sel.id = 'lang-pick';
+    var all = el('option', null, 'All languages (' + LANGS.length + ')');
+    all.value = '';
+    add(sel, all);
+    sortedAll.forEach(function (l) { var o = el('option', null, l.name); o.value = l.id; add(sel, o); });
+    sel.value = current || '';
+    sel.addEventListener('change', function () { go(sel.value); });
+    return add(bar, lab, sel);
+  }
+  function go(id) {
+    var found = LANGS.filter(function (l) { return l.id === id; })[0];
+    while (app.firstChild) app.removeChild(app.firstChild);
+    add(app, picker(found ? found.id : ''));
+    if (id && !found) add(app, el('p', 'card', 'No language called "' + id + '" yet. Here are all of them.'));
+    if (found) showOne(found); else { document.title = 'Coding language learning tools · VSCode Angel'; showAll(); }
+    try { history.replaceState(null, '', found ? '?lang=' + encodeURIComponent(found.id) : location.pathname); } catch (e) { /* file:// may refuse */ }
+    window.scrollTo(0, 0);
+  }
+  go(new URLSearchParams(location.search).get('lang'));
 })();
 </script>
 </body>

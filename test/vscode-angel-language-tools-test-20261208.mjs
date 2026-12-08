@@ -57,18 +57,26 @@ test('each language has its summary and at least 15 commands, each with what it 
   }
 });
 
-test('each language is a native tool of vscode-angel that works in its own tool box', () => {
+test('all languages are one native tool of vscode-angel that works in its own tool box', () => {
+  // Astra, 2026-12-08: "Why are you still making other pages for the tools? We want them all to be on one page."
   const map = JSON.parse(read('system-map.json'));
-  for (const l of langs()) {
-    const id = `${l.id}-learning-tool`;
-    const n = map.nodes.find((x) => x.id === id);
-    assert.ok(n, `${id} is not on the System Map`);
-    assert.equal(n.of, 'vscode-angel');
-    assert.equal(n.type, 'tool');
-    assert.equal(n.label, `halo-list-v1.0-${id}-v1.0`);
-    assert.equal(n.embed, `${LIVE}${PAGE}?lang=${l.id}`);
-    assert.equal(n.in_pill, true);
-    assert.ok(n.does && n.job, `${id} needs does and job`);
+  const id = 'coding-language-learning-tool';
+  const n = map.nodes.find((x) => x.id === id);
+  assert.ok(n, `${id} is not on the System Map`);
+  assert.equal(n.of, 'vscode-angel');
+  assert.equal(n.type, 'tool');
+  assert.equal(n.label, `halo-list-v1.0-${id}-v1.0`);
+  assert.equal(n.embed, `${LIVE}${PAGE}`);
+  assert.equal(n.in_pill, true);
+  assert.ok(n.does && n.job, `${id} needs does and job`);
+  const others = map.nodes.filter((x) => x.of === 'vscode-angel' && x.id !== id && String(x.embed || '').includes(PAGE));
+  assert.deepEqual(others.map((x) => x.id), [], 'only one tool box may hold the language page');
+});
+
+test('the languages Astra does not use yet but her testing, auditing and infrastructure pets need are there', () => {
+  const ids = new Set(langs().map((l) => l.id));
+  for (const id of ['regex', 'git', 'json-schema', 'jq', 'docker', 'systemd', 'sigma', 'yara', 'rust']) {
+    assert.ok(ids.has(id), `${id} is missing`);
   }
 });
 
