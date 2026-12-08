@@ -7,6 +7,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { stampDates, fingerprint, LAST_CHANGE, LAST_CHANGE_SHORT, NOT_BUILT, readDates, DATES_FILE } from '../scripts/page-dates-20261208.mjs';
 import { readSpawnerSources, spawnerPages, spawnerFiles, pagePath, DATE } from '../scripts/pet-program-pages-20261018.mjs';
+import { hubPart } from '../scripts/pet-packs-20261020.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url)).replace(/[\\/]$/, '');
 
@@ -55,4 +56,14 @@ test('no page shows a date typed into the spawner, or the day the pet joined as 
   // The page builder never puts a fixed date beside the version again.
   const spawner = readFileSync(`${root}/scripts/pet-program-pages-20261018.mjs`, 'utf8');
   assert.ok(!spawner.includes('ymd(d.added) || DATE'), 'the title date comes from the build, not from pets.json `added`');
+});
+
+test('a pet pack\'s copy of a page shows the day the build recorded, never the marks (Codex\'s review of #628)', () => {
+  const src = readSpawnerSources(root), record = readDates(root);
+  for (const repo of ['evidence-locker', 'drum-dog']) {
+    const path = pagePath(repo), html = String(hubPart(src, repo, root).files.get(path));
+    const day = record.pages[path].changed;
+    assert.ok(!html.includes('\u0000'), `${repo}: the pack's page still holds a date mark`);
+    assert.ok(html.includes(` // ${day.replace(/-/g, '')}</span></h1>`) && html.includes(`last changed ${day} `), `${repo}: the pack's page shows ${day}`);
+  }
 });

@@ -1678,6 +1678,12 @@ export function datedSpawnerFiles(src, { day = null } = {}) {
   return stampDates(undatedSpawnerFiles(src), src.pageDates, { day });
 }
 export const spawnerFiles = (src) => datedSpawnerFiles(src).files;
+/** The day a page last changed, as the build recorded it, for a page drawn on its own (a pet pack's copy, Codex's review
+ *  of #628): `{ short, long }` to put in its data as `lastChange`. A page the build never dated says so. */
+export function recordedChange(src, repo) {
+  const day = src.pageDates?.pages?.[pagePath(repo)]?.changed;
+  return day ? { short: day.replace(/-/g, ''), long: day } : { short: 'date not recorded', long: 'not recorded' };
+}
 
 export function writePetProgramPages(root = '.') {
   const src = readSpawnerSources(root);
