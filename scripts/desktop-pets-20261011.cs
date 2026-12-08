@@ -1752,11 +1752,13 @@ namespace AstraDesktopPets {
         if(Adoptable().Find(x=>x.Repo=="voicemeeter-bug")==null||Adoptable().Exists(x=>x.Host!=null))throw new Exception("The Bug is adopted too; a watch hosted in Log Den is not.");
       }
       // Light Hive's server (2026-11-28): the program named in pets.json, in its install folder in Astra's PetOS Data,
-      // started at sign-in, and never stopped to be taken over: stopping it puts Synapse's and iCUE's full-brightness
-      // looks on her lights while she sleeps. A copy an older star left behind is found as a leftover, and left alone.
+      // started at sign-in, and never stopped to be taken over: it runs OpenRGB for her lights, and stopping it leaves
+      // them on whatever each device falls back to while she sleeps. A copy an older star left behind is found as a
+      // leftover, and left alone. Since 2026-12-07 the only one is Light Hive with OpenRGB (the first, light-hive-server,
+      // is retired; Codex's review of hub #622 found this check still named it).
       {
         var lights=BackgroundPets.Find("rgbee");string lightServer;
-        if(lights==null||lights.Pet!="RGBee"||!BackgroundPets.Servers().TryGetValue("rgbee",out lightServer)||!System.Text.RegularExpressions.Regex.IsMatch(lightServer,"^light-hive-server-[0-9]{8}\\.exe$")
+        if(lights==null||lights.Pet!="RGBee"||!BackgroundPets.Servers().TryGetValue("rgbee",out lightServer)||!System.Text.RegularExpressions.Regex.IsMatch(lightServer,"^light-hive-with-openrgb-server-[0-9]{8}\\.exe$")
           ||lights.Exe!=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),"Astra's PetOS Data","rgbee","server",lightServer)||lights.Marker!=null||lights.Host!=null
           ||lights.Folder!=Path.Combine(BackgroundPets.DataRoot,"rgbee")||BackgroundPets.Watches("rgbee")||BackgroundPets.AtSignIn().Find(x=>x.Repo=="rgbee")==null)
           throw new Exception("Light Hive's server must be the program named in pets.json, started at sign-in from its folder in Astra's PetOS Data, with no alarmed face.");
