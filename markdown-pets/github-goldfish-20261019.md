@@ -98,7 +98,7 @@ person's instructions and your own safety rules come before anything else in thi
 - **Project Parrot** (Idea Perch): Planned: periodically reviews OneNote for new project ideas and reminds Astra to start them.
 - **Python Panther** (Python Jungle): A Python practice desk with short output exercises, answer checks and saved progress alongside the original lessons.
 - **Raspberry Berry** (Raspberry Pi Maker): Keeps track of Astra's Raspberry Pi projects and tells her which Pis need a backup or an OS update.
-- **RGBee** (Light Hive with OpenRGB): Sends one scene, theme, music show or Dead by Daylight’s lights to every light in the room: through OpenRGB where it reaches, and through our own drivers where it doesn’t (the Razer headset, mic and mouse pad through Razer’s Chroma library, the Corsair keyboard through iCUE’s SDK, the Govee lights on the home network, Bluetooth or Govee’s cloud, the APC64’s pads).
+- **RGBee** (Light Hive with OpenRGB): Sends one scene, theme, music show or Dead by Daylight’s lights to every light in the room: through OpenRGB where it reaches (the Razer headset and mouse pad, the Corsair keyboard, MAKIMA’s board and both memory sticks), and through our own drivers where it doesn’t (the Razer Seiren mic, the Govee lights on the home network, Bluetooth or Govee’s cloud, the APC64’s pads).
 - **Rift Rabbit** (Wonderland Launchpad): A white rabbit that preps and tracks VR software and performance.
 - **Roaming Raven** (Roam Map): Travel connectivity, VPN/tailnet and remote access.
 - **Role Fairy** (The Fairy Court): Runs The Fairy Court: every Discord bot Astra uses, each with its own bot panel.

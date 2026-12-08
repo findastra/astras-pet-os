@@ -271,23 +271,6 @@
       "in_pill": true
     },
     {
-      "id": "dbd-sync-tool",
-      "name": "dbd-survivor-led-sync",
-      "type": "tool",
-      "of": "rgbee",
-      "state": "now",
-      "layer": 6,
-      "category": "Tool",
-      "version": "v1.0",
-      "label": "light-hive-v1.0-dbd-sync-tool-v1.0",
-      "url": "https://findastra.github.io/astras-pet-os/apps/rgbee-dbd-sync-20261129.html",
-      "job": "Light Hive’s own DBD page (the original, apps/rgbee-dbd-sync-20261129.html), kept as it was: it talks to whichever Light Hive server runs, so today it reaches Light Hive with OpenRGB too. DBD Survivor LED Sync with Open RGB, above it, is the one made for OpenRGB (its device list and add-a-device steps are OpenRGB’s).",
-      "does": "Light Hive’s original DBD page; DBD Survivor LED Sync with Open RGB is the OpenRGB one.",
-      "embed": "https://findastra.github.io/astras-pet-os/apps/rgbee-dbd-sync-20261129.html",
-      "frame": "wide",
-      "in_pill": true
-    },
-    {
       "id": "dbd-sync-openrgb-tool",
       "name": "dbd-survivor-led-sync-with-open-rgb",
       "type": "tool",
@@ -298,7 +281,7 @@
       "version": "v1.0",
       "label": "light-hive-v1.0-dbd-sync-openrgb-tool-v1.0",
       "url": "https://findastra.github.io/astras-pet-os/apps/rgbee-dbd-sync-openrgb-20261201.html",
-      "job": "Dead by Daylight’s lights for playing Survivor in Light Hive with OpenRGB (Astra, 2026-12-01: “name this one DBD Survivor LED Sync with Open RGB. So they’re both clones of each other”): every light dim red by itself while the game runs, a show for each game moment read from the screen (never the game’s memory, safe with Easy Anti-Cheat), the chart of every effect with Test buttons. It plays only while a Light Hive page is open; this page holds that open even behind the game and says when it is paused. Lights: OpenRGB plus our own drivers (Razer Chroma, iCUE, Govee, the APC64); tested 2026-12-01 with a Test moment: the keyboard read back dim red, Chroma, Govee (home network and cloud) and the APC64 answered.",
+      "job": "Dead by Daylight’s lights for playing Survivor in Light Hive with OpenRGB (Astra, 2026-12-01: “name this one DBD Survivor LED Sync with Open RGB. So they’re both clones of each other”): every light dim red by itself while the game runs, a show for each game moment read from the screen (never the game’s memory, safe with Easy Anti-Cheat), the chart of every effect with Test buttons. It plays only while a Light Hive page is open; this page holds that open even behind the game and says when it is paused. Lights: OpenRGB plus our own drivers (since 2026-12-07 the Seiren mic, Govee and the APC64; no Razer Chroma or iCUE); tested 2026-12-01 with a Test moment: the keyboard read back dim red, Chroma, Govee (home network and cloud) and the APC64 answered.",
       "does": "Dead by Daylight’s Survivor lights on every light, with a show for each game moment.",
       "embed": "https://findastra.github.io/astras-pet-os/apps/rgbee-dbd-sync-openrgb-20261201.html",
       "frame": "wide",
@@ -315,7 +298,7 @@
       "version": "v1.0",
       "label": "light-hive-v1.0-openrgb-hookup-tool-v1.0",
       "url": "https://findastra.github.io/astras-pet-os/apps/rgbee-openrgb-hookup-20261201.html",
-      "job": "How each light in the room is hooked up (Astra, 2026-12-01: “Give me the instructions for how to hook everything up with the OpenRGB”), checked against OpenRGB’s source and our build: one card per light saying which route reaches it (OpenRGB, or our own driver where OpenRGB has none), whether it answers right now (from the running server), and the steps to get it there. MSI’s board stays with MSI Center.",
+      "job": "How each light in the room is hooked up (Astra, 2026-12-01: “Give me the instructions for how to hook everything up with the OpenRGB”), checked against OpenRGB’s source and our build: one card per light saying which route reaches it (OpenRGB, or our own driver where OpenRGB has none), whether it answers right now (from the running server), and the steps to get it there.",
       "does": "Each light’s route (OpenRGB or our own driver), its steps, and whether it answers right now.",
       "embed": "https://findastra.github.io/astras-pet-os/apps/rgbee-openrgb-hookup-20261201.html",
       "frame": "wide",
@@ -365,8 +348,8 @@
       "version": "v1.0",
       "label": "light-hive-v1.0-rgbee-color-corrector-v1.0",
       "url": "https://findastra.github.io/astras-pet-os/apps/rgbee-color-corrector-20261120.html",
-      "job": "Finds the Light Strip sections whose LEDs lost a colour and has the server send them only the colours they can still show, so each section matches its spot. Shared with Light Hive (the same corrections file), through Light Hive’s own Bluetooth driver for the strip’s sections.",
-      "does": "Works around the Light Strip’s two broken colour spots.",
+      "job": "Finds the Light Strip sections whose LEDs lost a color and has Light Hive with OpenRGB’s server leave that color out of every color the strip gets, from every Light Hive tool, over the home network and Bluetooth (not Govee’s cloud; Light Hive with OpenRGB 1.8.0). Automatic (the default), On or Off decides how, and each section’s drop-down which color it lost (Astra, 2026-12-07: “default it for automatic? Make sure this one overrides all of the other RGB light tools”); Find (blinks it) shows which section is which on the wall. Only the guest sleeper’s dark guest-room end wins over it.",
+      "does": "Each marked Light Strip section takes the color its broken spot can still show: Automatic, On or Off.",
       "embed": "https://findastra.github.io/astras-pet-os/apps/rgbee-color-corrector-20261120.html",
       "frame": "wide",
       "in_pill": true
@@ -389,21 +372,6 @@
       "in_pill": true
     },
     {
-      "id": "light-hive-server",
-      "name": "light-hive-server",
-      "type": "own-program",
-      "of": "rgbee",
-      "state": "now",
-      "layer": 6,
-      "category": "Made by Astra",
-      "version": "v1.0",
-      "label": "light-hive-v1.0-light-hive-server-v1.0",
-      "url": "https://github.com/findastra/rgbee/tree/claude/light-hive-corsair-20261126/server",
-      "job": "Light Hive’s own server (light-hive-server-YYYYMMDD.exe, port 38780), switched off 2026-12-01: Astra tried it in a Dead by Daylight match, found it unreliable and chose its OpenRGB copy (“shut Light Hive down and go with the OpenRGB copy”). It reached every light through each brand’s own app (Razer’s Chroma SDK, Corsair’s iCUE SDK, Govee by Bluetooth, home network or cloud, the APC64 over MIDI). Its source stays on rgbee’s working branch, and light-hive-with-openrgb-server is written from it, so its effects and its drivers (Razer Chroma, iCUE, Govee, the APC64) live on there. Startup Star starts light-hive-with-openrgb-server at sign-in (pets.json). One at a time (Astra, 2026-12-06: “make sure these buttons turn it on/off, and you cant operate both at once”): its ON/OFF light on Light Hive’s page starts it (light-hive-server 1.89.0), and each of the two switches the other off as it starts; Light Hive with OpenRGB no longer stops it every 10 s.",
-      "server_switch": "original",
-      "does": "Light Hive’s own server, one at a time with Light Hive with OpenRGB: its light switches to it."
-    },
-    {
       "id": "light-hive-with-openrgb-server",
       "name": "light-hive-with-openrgb-server",
       "type": "own-program",
@@ -414,7 +382,7 @@
       "version": "v1.0",
       "label": "light-hive-v1.0-light-hive-with-openrgb-server-v1.0",
       "url": "https://github.com/findastra/rgbee/tree/claude/light-hive-corsair-20261126/openrgb-server",
-      "job": "Light Hive with OpenRGB’s server (light-hive-with-openrgb-server-20261201.exe in Astra’s PetOS Data\\rgbee\\server, port 38781, this PC only; its settings in rgbee\\openrgb-dbd): light-hive-server’s own code, written by openrgb-server/make-openrgb-fork-20261201.ps1, with OpenRGB added. Every theme, the spotify-sync show, Dead by Daylight’s effects and rgb-experimenter work the same. Lights: OpenRGB (it starts it hidden as an SDK server, port 6742) for every device OpenRGB reaches; our own drivers for the rest (Astra, 2026-12-01: “we were going to make our own drivers for all of this stuff if it wasn’t available”): Razer’s Chroma library while Synapse runs (headset, Seiren V3 mic, mouse pad; OpenRGB then leaves the Razers alone, since Synapse undoes its direct writes), iCUE’s SDK while iCUE runs (the K65 PLUS), Govee on the home network, Bluetooth or Govee’s cloud (the Mirror, Squiggle and Light Strip), the APC64 in DAW mode. Each falls back cleanly when its app isn’t running. MSI’s board is never sent anything (it ignores OpenRGB, card 002). One at a time with light-hive-server (1.4.0, Astra 2026-12-06): each stops the other as it starts, and the ON/OFF light on Light Hive’s page switches between them. Dead by Daylight’s lights play only while a Light Hive page is open (Astra, 2026-11-30). Serves Light Hive’s pages itself under /light-hive/ (RGBee’s Stream Deck key opens them).",
+      "job": "Light Hive with OpenRGB’s server, Light Hive’s only server (light-hive-with-openrgb-server-20261201.exe in Astra’s PetOS Data\\rgbee\\server, this PC only; its settings in rgbee\\openrgb-dbd). It was written from Light Hive’s first server, light-hive-server, with OpenRGB added, so every theme, the spotify-sync show, Dead by Daylight’s effects and rgb-experimenter work the same; the first server was retired 2026-12-07 (Astra: “can you get rid of the old program without OpenRGB”). Lights: OpenRGB, which it starts hidden as an SDK server through the Windows task “OpenRGB for Light Hive”, for the Razer headset and mouse pad, the K65 PLUS, MAKIMA’s board (fans and back panel) and both memory sticks; our own drivers for the rest (Astra, 2026-12-01: “we were going to make our own drivers for all of this stuff if it wasn’t available”): the Seiren V3 mic over USB, Govee on the home network, Bluetooth or Govee’s cloud (the Mirror, Squiggle and Light Strip), the APC64 in DAW mode. Razer Synapse, the Chroma App and iCUE are never used (2026-12-07). The color corrector works on every color the Light Strip gets (1.8.0). Dead by Daylight’s lights play only while a Light Hive page is open (Astra, 2026-11-30). Serves Light Hive’s pages itself under /light-hive/ (RGBee’s Stream Deck key opens them); its ON/OFF light on Light Hive’s page turns it off.",
       "server_switch": "openrgb",
       "does": "Sends Light Hive’s colours, themes, shows and Dead by Daylight’s effects to every light, through OpenRGB and our own drivers, from this PC only."
     },
@@ -2458,7 +2426,7 @@
       "state": "now",
       "layer": 6,
       "category": "Desktop app",
-      "job": "Open-source RGB control (openrgb.org, GPL-2.0, by Adam Honse and contributors). Astra’s PC runs a local build (master 664118d plus one MSI board line, Documents\\Astra’s PetOS Data\\rgbee\\openrgb-build-20261127); Light Hive with OpenRGB starts it hidden as an SDK server on port 6742.",
+      "job": "Open-source RGB control (openrgb.org, GPL-2.0, by Adam Honse and contributors). Astra’s PC runs a local build (master 664118d plus our own fixes, among them the K65 PLUS on its cable, Documents\\Astra’s PetOS Data\\rgbee\\openrgb-build-20261127); Light Hive with OpenRGB starts it hidden as an SDK server through the Windows task “OpenRGB for Light Hive”, with administrator rights for the memory sticks.",
       "does": "Controls many brands’ RGB lights from one program, with an SDK server other programs use."
     },
     {
@@ -4193,7 +4161,7 @@
       "state": "now",
       "layer": 6,
       "category": "Lights",
-      "job": "Astra’s RGB mouse pad on the Desktop PC, on USB (seen by Windows 2026-11-27). Light Hive lights it through Razer’s Chroma SDK as its own light since light-hive-server 1.9.0."
+      "job": "Astra’s RGB mouse pad on the Desktop PC, on USB (seen by Windows 2026-11-27). Light Hive lights it as its own light: through OpenRGB since 2026-12-07, before that through Razer’s Chroma SDK (from light-hive-server 1.9.0)."
     },
     {
       "id": "razer-seiren-v3-chroma",
@@ -4202,7 +4170,7 @@
       "state": "now",
       "layer": 6,
       "category": "Audio",
-      "job": "Astra’s desk microphone (2026-11-08): USB, with a headphone jack and Chroma RGB lights. Windows sees it as Razer Seiren V3 Chroma 32-Bit DSP and uses it as the default mic. Razer Synapse sets its gain, mute and lights."
+      "job": "Astra’s desk microphone (2026-11-08): USB, with a headphone jack and Chroma RGB lights. Windows sees it as Razer Seiren V3 Chroma 32-Bit DSP and uses it as the default mic. Razer Synapse sets its gain and mute; since 2026-12-07 Light Hive sets its lights with its own driver."
     },
     {
       "id": "govee-mirror",
@@ -4238,7 +4206,7 @@
       "state": "now",
       "layer": 6,
       "category": "Keyboard",
-      "job": "Astra’s RGB keyboard on the Desktop PC (seen 2026-11-08, by cable and by its wireless receiver). Light Hive sets its lights through iCUE’s SDK since 2026-11-26 (light-hive-server 1.2.0), so iCUE must be running; OpenRGB can’t reach it (tried 2026-11-11)."
+      "job": "Astra’s RGB keyboard on the Desktop PC (seen 2026-11-08, by cable and by its wireless receiver). Light Hive sets its lights through OpenRGB since 2026-12-07: our own OpenRGB build reaches it on its cable, so iCUE stays closed. From 2026-11-26 to then it went through iCUE’s SDK (light-hive-server 1.2.0), since OpenRGB couldn’t reach it (tried 2026-11-11)."
     },
     {
       "id": "dell-monitor",
@@ -8160,28 +8128,28 @@
       "to": "msi-center",
       "carries": "manages",
       "state": "planned",
-      "why": "MSI Center keeps MAKIMA’s board and memory. The board needs no PawnIO (its chip is on USB, 0DB0:0076): our OpenRGB build finds it but the chip ignored every colour (card 002). The memory would need PawnIO and administrator rights (SMBus). Light Hive with OpenRGB sends MSI nothing."
+      "why": "Not used by Light Hive since 2026-12-07: MAKIMA’s board (fans and back panel) and both memory sticks go through OpenRGB. The board answers OpenRGB only while Mystic Light’s “override other RGB programs” is off (Astra switched it off 2026-12-07)."
     },
     {
       "from": "rgbee",
       "to": "corsair-icue",
       "carries": "manages",
       "state": "now",
-      "why": "Our own driver for the Corsair K65 PLUS (OpenRGB doesn’t support it): iCUE’s SDK, Light Hive’s own code, so iCUE must be running; without it the keyboard keeps iCUE’s lighting."
+      "why": "Not used by Light Hive since 2026-12-07: the Corsair K65 PLUS goes through OpenRGB (our own build reaches it on its cable), with iCUE closed."
     },
     {
       "from": "rgbee",
       "to": "openrgb",
       "carries": "manages",
       "state": "now",
-      "why": "Light Hive with OpenRGB sends every colour through OpenRGB’s SDK server (port 6742), which it starts itself, hidden, with MSI’s detectors off (card 002)."
+      "why": "Light Hive with OpenRGB sends every color through OpenRGB’s SDK server, which it starts itself, hidden, through the Windows task “OpenRGB for Light Hive”. Since 2026-12-07 OpenRGB reaches the Razer headset and mouse pad, the K65 PLUS, MAKIMA’s board and both memory sticks."
     },
     {
       "from": "rgbee",
       "to": "razer-synapse",
       "carries": "manages",
       "state": "now",
-      "why": "Razer’s lighting runs inside Synapse: while it runs, Light Hive with OpenRGB reaches the headset, the Seiren V3 mic and the mouse pad through Razer’s Chroma library, and OpenRGB leaves them alone (Synapse undoes OpenRGB’s direct writes). Without Synapse, OpenRGB drives the headset and the mouse pad."
+      "why": "Not used by Light Hive since 2026-12-07: the Razer headset and mouse pad go through OpenRGB, and the Seiren V3 mic through Light Hive’s own driver. While Synapse runs it puts its own lighting back over OpenRGB’s, so Astra chose OpenRGB and closed Synapse (2026-12-06)."
     },
     {
       "from": "rgbee",
@@ -9026,10 +8994,10 @@
     },
     {
       "from": "astras-pet-os-mcp",
-      "to": "light-hive-server",
+      "to": "light-hive-with-openrgb-server",
       "carries": "opens",
       "state": "now",
-      "why": "The Farm's MCP server carries the Light Hive server's tools as light_hive_ for Light Hive (one connector, Astra, 2026-11-28). A Claude chat called its read-only list_lights through it on 2026-11-30 (card 461)."
+      "why": "The Farm's MCP server carries the Light Hive server's tools as light_hive_ for Light Hive (one connector, Astra, 2026-11-28). A Claude chat called its read-only list_lights through it on 2026-11-30 (card 461), when the server was light-hive-server; since 2026-12-07 Light Hive with OpenRGB's server is the only one."
     },
     {
       "from": "white-hat-lab",
@@ -9365,28 +9333,14 @@
       "to": "razer-chroma",
       "carries": "manages",
       "state": "now",
-      "why": "Our own Razer driver (Light Hive’s code): Razer’s Chroma library, RzChromaSDK64.dll, reaches the headset, the Seiren V3 mic (Chroma Link) and the mouse pad while Synapse runs."
-    },
-    {
-      "from": "rgbee",
-      "to": "light-hive-server",
-      "carries": "opens",
-      "state": "now",
-      "why": "One at a time with light-hive-with-openrgb-server: its ON/OFF light switches to it (Astra, 2026-12-06), and starting it switches Light Hive with OpenRGB off. Switched off 2026-12-01 when Astra chose Light Hive with OpenRGB; light-hive-with-openrgb-server is written from its code."
+      "why": "Not used since 2026-12-07 (Light Hive with OpenRGB 1.7.0): Light Hive never asks Razer’s Chroma library, so it never starts Synapse. The headset and mouse pad go through OpenRGB, the Seiren V3 mic through Light Hive’s own driver."
     },
     {
       "from": "rgbee",
       "to": "light-hive-with-openrgb-server",
       "carries": "opens",
       "state": "now",
-      "why": "Light Hive with OpenRGB’s tools send colours, themes, the spotify-sync show and Dead by Daylight’s effects through it; it answers only pages on this PC. One at a time with light-hive-server: its ON/OFF light switches it on or off (Astra, 2026-12-06)."
-    },
-    {
-      "from": "light-hive-server",
-      "to": "razer-chroma",
-      "carries": "manages",
-      "state": "now",
-      "why": "Sets the Razer lights through Razer’s Chroma SDK while Razer Synapse runs, and gives them back to Razer’s own effect when Light Hive lets go."
+      "why": "Light Hive with OpenRGB’s tools send colors, themes, the spotify-sync show and Dead by Daylight’s effects through it; it answers only pages on this PC. Light Hive’s only server since 2026-12-07; its ON/OFF light turns it off (Astra, 2026-12-06)."
     },
     {
       "from": "rgbee",
@@ -9407,42 +9361,42 @@
       "to": "govee-lightstrip",
       "carries": "manages",
       "state": "now",
-      "why": "Our own driver: Govee’s LAN API on the home network (H619E), Bluetooth for its sections and the colour corrector, or the cloud."
+      "why": "Our own driver: Govee’s LAN API on the home network (H619E), Bluetooth for its sections, or the cloud. The color corrector fixes its broken sections on the home network and Bluetooth, not the cloud (1.8.0)."
     },
     {
       "from": "rgbee",
       "to": "corsair-k65-plus",
       "carries": "manages",
       "state": "now",
-      "why": "Not in OpenRGB (OpenRGB issue 4320): our own driver, iCUE’s SDK, while iCUE runs. Tested 2026-12-01: all 81 keys read back the colour."
+      "why": "Through OpenRGB since 2026-12-07: our own OpenRGB build reaches it on its cable (OpenRGB issue 4320 kept it out before), with iCUE closed. Checked by eye 2026-12-07: white on the keys."
     },
     {
       "from": "corsair-icue",
       "to": "corsair-k65-plus",
       "carries": "opens",
       "state": "now",
-      "why": "Corsair iCUE sets the keyboard’s lights today."
+      "why": "Corsair iCUE can set the keyboard’s lights, but it stays closed since 2026-12-07: Light Hive sets them through OpenRGB."
     },
     {
       "from": "rgbee",
       "to": "razer-seiren-v3-chroma",
       "carries": "manages",
       "state": "now",
-      "why": "Not in OpenRGB: our own driver, Razer’s Chroma library (Chroma Link), while Synapse runs."
+      "why": "Not in OpenRGB: Light Hive’s own driver since 2026-12-07, which sends the mic the same lighting frame Synapse does, over USB, with Synapse and Chroma closed."
     },
     {
       "from": "rgbee",
       "to": "razer-kraken",
       "carries": "manages",
       "state": "now",
-      "why": "Through Razer’s Chroma library while Synapse runs, else OpenRGB’s Razer controller (1532:0527)."
+      "why": "Through OpenRGB’s Razer controller (1532:0527) since 2026-12-07; Razer’s Chroma library is never asked."
     },
     {
       "from": "rgbee",
       "to": "razer-goliathus-chroma",
       "carries": "manages",
       "state": "now",
-      "why": "Through Razer’s Chroma library while Synapse runs (its own light, the tempo in the shows), else OpenRGB’s Razer controller (1532:0C02). Astra saw it “not synced” while OpenRGB drove it with Synapse running: Synapse undoes OpenRGB’s writes, so since 1.2.0 Chroma has it."
+      "why": "Through OpenRGB’s Razer controller (1532:0C02) since 2026-12-07, as its own light (the tempo in the shows); Razer’s Chroma library is never asked. Synapse undoes OpenRGB’s writes while it runs (Astra saw it “not synced”), so Astra closed Synapse (2026-12-06)."
     },
     {
       "from": "rgbee",

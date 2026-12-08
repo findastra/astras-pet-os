@@ -52,10 +52,10 @@ a{color:var(--cyan)}
   <details class="start" id="start">
     <summary>Start here: how Light Hive with OpenRGB runs</summary>
     <ol>
-      <li>Light Hive with OpenRGB is <code>light-hive-with-openrgb-server-20261201.exe</code> in <code>%USERPROFILE%\Documents\Astra's PetOS Data\rgbee\server</code> (its settings in <code>rgbee\openrgb-dbd</code>), on port 38781; Startup Star starts it at sign-in. It serves Light Hive's pages itself, under <code>/light-hive/</code> on that port (this PC only); RGBee's Stream Deck key opens them.</li>
-      <li>It starts OpenRGB itself, hidden, as an SDK server on port 6742, from the local build in <code>rgbee\openrgb-build-20261127</code> (with MSI's detectors off). Don't also open OpenRGB's own window: two OpenRGBs fight over the USB devices.</li>
-      <li>Our own drivers need their brand's app running: Razer Synapse for the Razer lights, Corsair iCUE for the keyboard. Each falls back cleanly when its app isn't there (the Razers go to OpenRGB; the keyboard keeps iCUE's own lighting).</li>
-      <li>One at a time: it stops Light Hive's own server (port 38780) when it starts, and leaves it off when it stops.</li>
+      <li>Light Hive with OpenRGB is <code>light-hive-with-openrgb-server-20261201.exe</code> in <code>%USERPROFILE%\Documents\Astra's PetOS Data\rgbee\server</code> (its settings in <code>rgbee\openrgb-dbd</code>); Startup Star starts it at sign-in. It serves Light Hive's pages itself, under <code>/light-hive/</code> (this PC only); RGBee's Stream Deck key opens them.</li>
+      <li>It starts OpenRGB itself, hidden, as an SDK server, through the Windows task “OpenRGB for Light Hive” (administrator rights, for the memory sticks), from the local build in <code>rgbee\openrgb-build-20261127</code>. Don't also open OpenRGB's own window: two OpenRGBs fight over the USB devices.</li>
+      <li>Since 2026-12-07 Razer Synapse, the Chroma App and Corsair iCUE stay closed: the Razer headset and mouse pad, the keyboard, MAKIMA's board and both memory sticks go through OpenRGB, and the Seiren mic through our own driver. While Synapse runs, it puts its own lighting back over OpenRGB's.</li>
+      <li>It is Light Hive's only server: the first one, without OpenRGB, was retired on 2026-12-07.</li>
       <li>Dead by Daylight's lights play only while a Light Hive page is open (Astra, 2026-11-30). Keep this page or DBD Survivor LED Sync with Open RGB open; it can sit behind the game.</li>
     </ol>
   </details>

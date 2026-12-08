@@ -9,13 +9,16 @@
 // goes there. A page not served by one of them (a file, the website) shows both off and only says so. Text goes in with
 // textContent only, and nothing is saved.
 // Claude Opus 5.5 (claude-opus-5-5), 2026-12-06.
+// 2026-12-07: Light Hive has one server now, light-hive-with-openrgb-server ("openrgb"); the first one ("original",
+// light-hive-server) was retired (Astra: "can you get rid of the old program without OpenRGB"). Its light is green
+// while that server runs and turns it off; the switching code stays for any pet that has two servers again.
 (function () {
   'use strict';
   var lights = document.querySelectorAll('button.light.onoff[data-server-switch]');
   if (!lights.length) return;
   var served = /^https?:$/.test(location.protocol) && /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
   var SWITCH_PAGE = /^http:\/\/127\.0\.0\.1:\d{2,5}\/light-hive\/apps\/pet-programs\/[a-z0-9-]+\.html$/;
-  var switchOn = null; // the one on: 'original', 'openrgb', '' for none answering this page, null while checking
+  var switchOn = null; // the one on: 'openrgb', '' for none answering this page, null while checking
   var tipTimer;
 
   // The page's own bubble (pet-program-page-20261018.js makes it), placed under the light the same way.
@@ -44,7 +47,7 @@
     if (!served) { switchOn = ''; paint(); return; }
     fetch('/switch', { cache: 'no-store', credentials: 'omit' })
       .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (a) { switchOn = a && a.ok === true && /^(original|openrgb)$/.test(a.server) ? a.server : ''; paint(); },
+      .then(function (a) { switchOn = a && a.ok === true && /^openrgb$/.test(a.server) ? a.server : ''; paint(); },
         function () { switchOn = ''; paint(); });
   }
   function post(path, body) {
@@ -69,7 +72,7 @@
     if (switchOn === null) { sayLight(b, 'still checking which server is on. Press again in a moment.'); return; }
     if (!switchOn) { sayLight(b, 'no Light Hive server served this page, so there is nothing here to switch. Open Light Hive from its Stream Deck key, or start it from Startup Star, then press again.'); return; }
     if (switchOn === want) {
-      if (!window.confirm('Turn ' + name + ' off? Neither Light Hive server will drive the lights, and this page loses its server until you start one again (Startup Star starts Light Hive with OpenRGB at sign-in).')) return;
+      if (!window.confirm('Turn ' + name + ' off? Light Hive stops driving the lights, and this page loses its server until you start it again (Startup Star starts it at sign-in).')) return;
       sayAt(b, 'Turning ' + name + ' off…');
       var gone = function () { switchOn = ''; paint(); sayAt(b, name + ' is off.'); };
       post('/quit').then(gone, gone);
