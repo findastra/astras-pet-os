@@ -51,7 +51,6 @@ param(
     [string]$SetupWindowPicture
 )
 $ErrorActionPreference = 'Stop'
-$Version = 'v0.4.0-beta'
 
 # A locked-down computer (Astra, 2026-10-19): when its administrator does not allow what this installer needs, stop
 # before anything is copied and say how to use Astra's PetOS with nothing to install. Never work around its security.
@@ -71,6 +70,16 @@ $json.MaxJsonLength = 16777216
 function Read-Json([string]$Path) { $json.DeserializeObject([IO.File]::ReadAllText($Path, [Text.Encoding]::UTF8)) }
 function Write-Json([string]$Path, $Value) { [IO.File]::WriteAllText($Path, $json.Serialize($Value), (New-Object Text.UTF8Encoding $false)) }
 function Get-Field($Entry, [string]$Key) { if ($Entry -and $Entry.ContainsKey($Key)) { $Entry[$Key] } }
+
+# Which version this is and the day it was built (Astra, 2026-12-08, #623 part B): the build stamp npm run build writes
+# from package.json, never a number kept in this installer. A copy without the stamp falls back to package.json.
+$buildInfo = $null
+try { $buildInfo = Read-Json (Join-Path $source 'build-info-20261208.json') } catch { }
+$stampVersion = [string](Get-Field $buildInfo 'version')
+if (-not $stampVersion) { try { $stampVersion = [string](Get-Field (Read-Json (Join-Path $source 'package.json')) 'version') } catch { } }
+$Version = if ($stampVersion) { 'v' + $stampVersion.TrimStart('v') } else { 'v?' }
+$Built = [string](Get-Field $buildInfo 'date')
+$BuildCommit = [string](Get-Field $buildInfo 'commit')
 
 # Every pet this release can put on a farm: the registered pets, then the desktop draft pets. DevName is the pet's
 # name in developer mode (its agent, from developer-words-20261019.json), or its own name when it has none yet.
@@ -498,7 +507,7 @@ function Show-Message([string]$Text, [string]$Icon = 'Information') {
     [void][System.Windows.Forms.MessageBox]::Show($Text, "Astra's PetOS $Version", 'OK', $Icon)
 }
 
-Write-Host "Astra's PetOS $Version installer"
+Write-Host "Astra's PetOS $Version installer$(if ($Built) { " (built $Built)" })"
 $windowUsed = $false
 try {
     # 1. Check what we need (the C# compiler only for the desktop pets, so after the choice: developer mode has none)
@@ -655,8 +664,10 @@ try {
 
     # 8. Install receipt (a Pet ID stamp)
     $commit = $null; if (Test-Path -LiteralPath (Join-Path $source '.git')) { try { $commit = (& git -C $source rev-parse HEAD 2>$null) } catch { } }
+    # built and build_commit come from the build stamp: the day and commit of the build that first made this version.
+    # source_commit stays the copy's own commit (none for a release zip, which has no .git).
     [pscustomobject]@{
-        product = "Astra's PetOS"; version = $Version; installed = (Get-Date).ToString('s'); install_dir = $InstallDir
+        product = "Astra's PetOS"; version = $Version; built = $Built; build_commit = $BuildCommit; installed = (Get-Date).ToString('s'); install_dir = $InstallDir
         mode = $(if ($dev) { 'developer' } else { 'farm' })
         farm = $Farm.ToLowerInvariant(); pets = @($onFarm | ForEach-Object { $_.Id })
         source_commit = $commit; built_from_source = (-not $dev)

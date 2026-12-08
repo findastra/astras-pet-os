@@ -1,0 +1,7 @@
+{
+  "about": "Astra's PetOS build stamp: the version (package.json's), the commit the build ran on and the day it ran (Denver). npm run build writes it when the version changes; the installer, Startup Star's menu and the pet chat helper read it. Never edit it by hand: raise package.json's version and run npm run build.",
+  "product": "Astra's PetOS",
+  "version": "0.5.0-beta",
+  "commit": "cc03c972532f75384b1c783548309e466a0da898",
+  "date": "20261208"
+}

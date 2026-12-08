@@ -718,6 +718,7 @@ namespace AstrasPetOs.PetChat
             var data = new Dictionary<string, object> {
                 { "schema", Program.Schema }, { "tool", Program.Tool }, { "on", on }, { "url", on ? Url : "" }, { "code", on ? code : "" },
                 { "time", DateTimeOffset.Now.ToString("o") }, { "agents", on ? Agents.Look(places, false).Select(a => (object)a.Row()).ToList() : new List<object>() },
+                { "version", BuildLine(places) },
                 { "about", "The pet chat helper's address on this PC. This PC only: never commit or share the code." } };
             try
             {
@@ -727,7 +728,17 @@ namespace AstrasPetOs.PetChat
             catch (Exception) { }
         }
 
-        // Startup Star's menu for the helper: its own commands only (BackgroundPets in desktop-pets-20261011.cs).
+        // Which version this is and the day it was built (Astra, 2026-12-08, #623 part B), from the build stamp npm run
+        // build writes in the hub, never a number kept in this program: "v0.5.0-beta built 20261208".
+        static string BuildLine(Places places)
+        {
+            var info = Json.ReadFile(Path.Combine(places.Hub, "build-info-20261208.json"));
+            string version = (Json.Str(info, "version") ?? "").TrimStart('v'), date = Json.Str(info, "date") ?? "";
+            return version.Length == 0 ? "Version not recorded" : "v" + version + (date.Length > 0 ? " built " + date : "");
+        }
+
+        // Startup Star's menu for the helper: its own commands only (BackgroundPets in desktop-pets-20261011.cs). The
+        // last line has no command, so the star shows it greyed out: the version and build day.
         void WriteMenu()
         {
             try
@@ -736,7 +747,8 @@ namespace AstrasPetOs.PetChat
                     { "schema", "astras-pet-os-menu-v1" }, { "pet", "Pet chat" },
                     { "items", new List<object> {
                         new Dictionary<string, object> { { "text", "Stop pet chat" }, { "args", new List<object> { "--quit" } } },
-                        new Dictionary<string, object> { { "text", "Open the pet chat folder (its log and worktrees)" }, { "args", new List<object> { "--open-folder" } } } } } });
+                        new Dictionary<string, object> { { "text", "Open the pet chat folder (its log and worktrees)" }, { "args", new List<object> { "--open-folder" } } },
+                        new Dictionary<string, object> { { "text", BuildLine(places) } } } } });
             }
             catch (Exception) { }
         }

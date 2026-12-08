@@ -92,6 +92,20 @@ namespace AstraDesktopPets {
       throw new FileNotFoundException("Private draft art is not in the "+repo+" folder next to the hub: "+path);
     }
     internal static string Text(Dictionary<string,object> obj,string key,string fallback="") { object value; return obj.TryGetValue(key,out value)&&value!=null?Convert.ToString(value,CultureInfo.InvariantCulture):fallback; }
+    // Which version this is and the day it was built (Astra, 2026-12-08, #623 part B: the star's menu shows "v… built …"),
+    // from the build stamp npm run build writes next to pets.json, never a number kept in this program.
+    internal const string BuildInfoFile="build-info-20261208.json";
+    internal static string BuildLine() {
+      try {
+        var info=Json.Deserialize<Dictionary<string,object>>(File.ReadAllText(Path.Combine(Root,BuildInfoFile)));
+        string version=info==null?"":Text(info,"version").TrimStart('v'),date=info==null?"":Text(info,"date");
+        if(version.Length==0)return "Version not recorded";
+        return "v"+version+(date.Length>0?" built "+date:"");
+      } catch(Exception error) {
+        if(error is IOException||error is UnauthorizedAccessException||error is ArgumentException||error is InvalidOperationException||error is NotSupportedException)return "Version not recorded";
+        throw;
+      }
+    }
     // The newest idle and awake drawings in a hub folder: the latest YYYYMMDD with both idle-<date>.png and
     // blink-<date>.png. False when the folder has no such pair.
     internal static bool NewestDrawing(string folder,out string idle,out string blink) {
@@ -1140,6 +1154,11 @@ namespace AstraDesktopPets {
       var startup=new ToolStripMenuItem("Start desktop pets when I sign in") { Checked=PetFiles.StartupEnabled(),CheckOnClick=true };
       startup.Click+=delegate { if(!test)PetFiles.Startup(startup.Checked);WriteStatus(); };menu.Items.Add(startup);
       menu.Items.Add("Quit desktop pets (audio recovery keeps running)",null,delegate { Close(); });
+      // The version and the day it was built, from the build stamp (Astra, 2026-12-08, #623 part B), read again each
+      // time the menu opens, since the live sync can bring a new build while the star runs.
+      menu.Items.Add(new ToolStripSeparator());
+      var built=new ToolStripMenuItem(PetFiles.BuildLine()) { Enabled=false };menu.Items.Add(built);
+      menu.Opening+=delegate { built.Text=PetFiles.BuildLine(); };
       menu.Opening+=delegate { CancelClicks();toggle.Text=petsOut?"Hide the pets":"Show the pets";startup.Checked=PetFiles.StartupEnabled(); };
       var launcherToggle=new ToolStripMenuItem("Hide desktop star");
       launcherToggle.Click+=delegate { ToggleLauncher(); };menu.Items.Insert(0,launcherToggle);
