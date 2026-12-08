@@ -116,6 +116,23 @@
       "in_pill": true
     },
     {
+      "id": "coding-language-learning-tool",
+      "name": "coding-language-learning-tool",
+      "type": "tool",
+      "of": "vscode-angel",
+      "state": "now",
+      "layer": 6,
+      "category": "Tool",
+      "version": "v1.0",
+      "label": "halo-list-v1.0-coding-language-learning-tool-v1.0",
+      "url": "https://findastra.github.io/astras-pet-os/apps/vscode-angel-language-learning-20261208.html",
+      "job": "One tool for every coding language Astra uses, and the ones her testing, auditing and infrastructure pets need (Astra, 2026-12-08: \"a tool for each programming language ... a list of commands and what they do. And then the top has a summary\"; then \"We want them all to be on one page\"). Pick a language at the top: its summary (difficulty, what it is for, how common, the year it came out, who made it, where Astra uses it), a first program, then every command with what it does and an example, with a search box. Only the chosen language is drawn, so the page stays fast.",
+      "does": "Every coding language on one page: pick one, read its summary, search its commands.",
+      "embed": "https://findastra.github.io/astras-pet-os/apps/vscode-angel-language-learning-20261208.html",
+      "frame": "wide",
+      "in_pill": true
+    },
+    {
       "id": "hash-lab-tool",
       "name": "hash-lab-tool",
       "type": "tool",
