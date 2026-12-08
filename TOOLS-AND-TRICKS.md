@@ -127,7 +127,7 @@ runs, by pet program number. Generated from `system-map.json` and `pet-programs.
 data, never this table. Private pets (Health Hummy, Finance Finch) and private repos are left out.
 
 <!-- registry:start (generated from system-map.json by scripts/system-map-20261012.mjs; do not edit by hand) -->
-503 rows: 25 native programs, 214 native tools, 36 native tricks, 228 third-party programs. A pet program itself is listed in [PET-PROGRAMS.md](PET-PROGRAMS.md); a third-party program is listed once for each pet program that runs it.
+501 rows: 24 native programs, 213 native tools, 36 native tricks, 228 third-party programs. A pet program itself is listed in [PET-PROGRAMS.md](PET-PROGRAMS.md); a third-party program is listed once for each pet program that runs it.
 
 | # | Pet | Pet program | Kind | Name | Label | State |
 |---|---|---|---|---|---|---|
@@ -368,10 +368,8 @@ data, never this table. Private pets (Health Hummy, Finance Finch) and private r
 | 19 | Voicemeeter Bug | Audio Rescue | third-party program | Steam Streaming audio |  | Works today |
 | 19 | Voicemeeter Bug | Audio Rescue | third-party program | Voicemeeter |  | Works today |
 | 20 | Spoonfed Sugarcube | Spoonfed | third-party program | Yelp |  | Planned |
-| 22 | RGBee | Light Hive with OpenRGB | native program | light-hive-server | `light-hive-v1.0-light-hive-server-v1.0` | Works today |
 | 22 | RGBee | Light Hive with OpenRGB | native program | light-hive-with-openrgb-server | `light-hive-v1.0-light-hive-with-openrgb-server-v1.0` | Works today |
 | 22 | RGBee | Light Hive with OpenRGB | native tool | apc64-light-player-tool | `light-hive-v1.0-apc64-light-player-tool-v1.0` | Works today |
-| 22 | RGBee | Light Hive with OpenRGB | native tool | dbd-survivor-led-sync | `light-hive-v1.0-dbd-sync-tool-v1.0` | Works today |
 | 22 | RGBee | Light Hive with OpenRGB | native tool | dbd-survivor-led-sync-with-open-rgb | `light-hive-v1.0-dbd-sync-openrgb-tool-v1.0` | Works today |
 | 22 | RGBee | Light Hive with OpenRGB | native tool | guest-sleeper-tool | `light-hive-v1.0-guest-sleeper-tool-v1.0` | Works today |
 | 22 | RGBee | Light Hive with OpenRGB | native tool | openrgb-hookup-tool | `light-hive-v1.0-openrgb-hookup-tool-v1.0` | Works today |

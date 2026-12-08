@@ -48,7 +48,7 @@ A pet changes its own lines by submitting `moods` (and `audit`) in `hub.submit` 
 | **Packet Piranha** | the network: loss, latency, DNS and routes | weekly, Sunday | a host to trace |
 | **Forensic Ferret** | cases and their chains of custody | weekly, Monday | what you saw at a moment with no crash record |
 | **Role Fairy** | every Discord bot: its servers, roles, permissions and health | weekly, Tuesday | a bot's access to its server, or your OK for a new bot |
-| **RGBee** | your RGB lights and scenes | weekly, Wednesday | whether iCUE should start with the star at sign-in (the keyboard needs it), and the MSI board (it ignores OpenRGB; MSI Center keeps it, rgbee card 002) |
+| **RGBee** | your RGB lights and scenes | weekly, Wednesday | your OK to run the OpenRGB admin task script again after each OpenRGB rebuild (one administrator click), and how the Light Strip's two broken spots look (your rule, 2026-12-07: dark when a spot can't show the right colour) |
 | **Spoonfed Sugarcube** | Spoonfed’s restaurant discovery, saved spots, and sample-data labels | weekly, Thursday | review of Spoonfed Sugarcube draft artwork and a live restaurant provider before real recommendations |
 | **Claude Bot** * | the Claude Bot plan and build | weekly, Friday | a decision on the plan |
 | **Mine Mole** * | the crypto mining research | weekly, Saturday | your power price and graphics card model |

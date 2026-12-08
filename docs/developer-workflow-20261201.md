@@ -43,6 +43,10 @@ Steps marked **(waits on Astra)** hold until she answers that question; until th
 - The title says what changes. The body gives bullets per change: which files, what is different before and after,
   what Astra will see, what it does not touch. When the board is on Issues, it says `Closes #N`, so the task closes
   itself when the pull request merges.
+- Review before merging, by tier (Astra, 2026-12-07, #619): docs get the author's self-check and a one-line risk
+  note; code gets one reviewer from another provider; security, public and AI-server changes get two, then Astra's
+  OK. At most three rounds, only what changed after round 1, stop on nits, and anything still failing goes to Astra.
+  The full rule is in [WORKFLOW.md](../WORKFLOW.md), section 4.
 - Right before merging, check the repo's other open pull requests for the same files, and wait for the checks
   (CodeQL and tests) to pass. Never use `--auto`, which merges before the checks run.
 - Who approves (Astra, 2026-12-03, finding F1): docs, cards and `changes/` notes merge by themselves once the tests
