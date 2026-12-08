@@ -1164,6 +1164,24 @@
       "in_pill": true
     },
     {
+      "id": "server-list-tool",
+      "name": "server-list-tool",
+      "type": "tool",
+      "of": "program-49",
+      "state": "now",
+      "layer": 6,
+      "category": "Tool",
+      "version": "v0.1.0",
+      "label": "server-hearth-v0.2.0-server-list-tool-v0.1.0",
+      "cadence": "every 10 minutes",
+      "url": "https://findastra.github.io/astras-pet-os/apps/server-hearth-server-list-20261208.html",
+      "job": "A tool of Server Hearth (Astra, 2026-12-08: \"I want to see all the servers that I run on my computer there, including the ones my pets make, and some kind of thing that automatically checks for servers\"; issue #630). Server Salamander's server watch (scripts/server-hearth-server-20261208.mjs, Server Hearth's server), started by Startup Star at sign-in, looks every 10 minutes: every pet's server and every helper the farm places on this computer (pets.json server and helpers), each checked against the running programs by its command line (Win32_Process, no administrator), and every other program answering on a port, read from White Hat Weasel's port list (one copy, one owner: it never looks at ports itself). It keeps first and last seen, so it can say what is new this week and what went away. Its mood turns worried when a server that Startup Star should have started is down, curious when a new program starts answering on a port. It stops nothing. The list stays on Astra's computer (server-hearth folder of Astra's PetOS Data); the public page says only that it is private.",
+      "does": "Every server on your computer: the farm's own, whether each is running, and every other program answering on a port.",
+      "embed": "https://findastra.github.io/astras-pet-os/apps/server-hearth-server-list-20261208.html",
+      "frame": "wide",
+      "in_pill": true
+    },
+    {
       "id": "port-watch-tool",
       "name": "port-watch-tool",
       "type": "tool",
@@ -5705,6 +5723,20 @@
       "cadence": "daily (06:47 Denver)",
       "job": "A trick of The Farm (Astra, 2026-11-20: \"they need to be, this was the whole point of the tricks part of Astra's PetOS\"): the profile round's steps, carried out by the profile-round tool on GitHub's schedule; when something is wrong that it cannot fix, the pet-organizer trick (skills/pet-organizer) is what an AI follows.",
       "does": "The profile round: every morning, the steps that keep your profile's pet list in order."
+    },
+    {
+      "id": "server-check-round",
+      "name": "server-check-round",
+      "type": "trick",
+      "of": "program-49",
+      "state": "now",
+      "layer": 6,
+      "category": "Trick",
+      "version": "v1.0",
+      "label": "server-hearth-v0.2.0-server-check-round-trick-v1.0",
+      "cadence": "weekly (Sundays, 11:00)",
+      "job": "A trick of Server Hearth (Astra, 2026-12-08: \"You'll have to make the weekly audit on Claude, the trick or whatever\"; issue #630): once a week, read the digest Server Salamander's server watch rewrites every 10 minutes and tell Astra which farm servers are down that should be running, which programs started answering on a port this week, and which went away. It changes nothing: starting a server is Startup Star, closing one of our own is White Hat Weasel's menu, stopping any other program is Kernel Koala's process-sweep, each by Astra's click. A Claude scheduled task on Astra's PC that only reads the digest (finding E4), so no permission prompt stops it (master: astras-pet-os scheduled-tasks/server-hearth-check-weekly/SKILL.md, installed by Luna's Log's skill-install-tool).",
+      "does": "Once a week: tells you which servers are down, which are new and which went away."
     },
     {
       "id": "click-check-round",
@@ -11258,6 +11290,28 @@
         "status": "written",
         "how": "Program-watch's own code: its listener answers on 127.0.0.1 only, at a port and with a random code it picks at each start and writes only to its page file in Documents. The random code is what keeps web pages out: the listener also refuses any Origin that is not this PC or none, but a file page sends Origin null, and so can a sandboxed frame or a data: page on any website, so the Origin check alone keeps nothing out. It checks the Host header and opens or closes only an id in its own table whose kind is window; the pages send only that id, and only to the address in that file (test/program-buttons-test-20261107.mjs checks the page side only). Nothing enforces this: Benchmark Rock runs as you, so nothing outside its own code stops it doing more. Asked for by Astra on 2026-11-07; she approves it by merging. Not run on Windows yet: the listener is on a benchmark-rock branch, not merged.",
         "next": "Iron Gates issues the grant; The Police Station watches every open and close."
+      },
+      {
+        "id": "server-salamander-look",
+        "who": "Server Salamander (Server Hearth: server-list-tool, server-check-round)",
+        "level": [
+          "L1",
+          "L2"
+        ],
+        "subjects": [
+          "id:server-hearth"
+        ],
+        "on": "the list of running programs and their command lines (no administrator), and White Hat Weasel's port list, read only",
+        "resources": [
+          "ring:5",
+          "ring:6"
+        ],
+        "r": "yes",
+        "w": "no",
+        "x": "no",
+        "status": "written",
+        "how": "Server Hearth's server reads the running programs with Win32_Process every 10 minutes and reads White Hat Lab's port-watch page data; it never scans ports and stops nothing. It writes only its own data folders (Astra's PetOS Data\\server-hearth and its LocalAppData folder). The weekly server-check-round only reads its digest. Nothing enforces this: it runs as you. Asked for on 2026-12-08 (issue #630); Astra approves this record by merging.",
+        "next": "Iron Gates issues the grant; The Police Station watches that Server Hearth writes only its own folders."
       },
       {
         "id": "white-hat-weasel-look",

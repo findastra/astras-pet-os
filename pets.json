@@ -240,6 +240,20 @@
     },
     "links": [
       {
+        "from": "white-hat-lab",
+        "to": "server-hearth",
+        "carries": "findings",
+        "state": "now",
+        "why": "White Hat Weasel's port watch lists every port open on the PC every 10 minutes; Server Salamander reads that list (never a second scan) to find every server that is not the farm's own (Astra, 2026-12-08, issue #630)."
+      },
+      {
+        "from": "server-hearth",
+        "to": "kernel-grove",
+        "carries": "findings",
+        "state": "now",
+        "why": "Server Salamander only lists servers and stops nothing; to stop one, he points to Kernel Koala's process-sweep, and for one of our own servers to White Hat Weasel's menu in Startup Star."
+      },
+      {
         "from": "pets",
         "to": "astras-pet-os",
         "carries": "registry",
@@ -4789,15 +4803,22 @@
       "pet": "Server Salamander",
       "visibility": "private",
       "status": "hatching",
-      "job": "Hosts: home servers, uptime, service health.",
+      "job": "Servers: every server on your computers, whether each one is up, and your home servers.",
       "added": "2026-11-12",
-      "version": "v0.1.0",
+      "version": "v0.2.0",
+      "server": "scripts/server-hearth-server-20261208.mjs",
+      "host": "windows-pc",
       "audit": {
         "cadence": "weekly",
         "subject": "your home servers: what runs on each, whether it is up, and its health",
         "needs": "a server to look after"
       },
-      "note": "Astra, 2026-11-12: \"I'm about to buy one [a server] ... let's make programs for both\": moved from the roadmap to the pipeline for the server she is buying. He is the farm's server pet: Astra, 2026-11-12: \"selfless sweetheart is not a thing and server salamander is the thing\" (no Self-host Sweetheart pet, no rename). A starter repo; no pet art registered yet.",
+      "note": "Astra, 2026-11-12: \"I'm about to buy one [a server] ... let's make programs for both\": moved from the roadmap to the pipeline for the server she is buying. He is the farm's server pet: Astra, 2026-11-12: \"selfless sweetheart is not a thing and server salamander is the thing\" (no Self-host Sweetheart pet, no rename). Astra, 2026-12-08: \"I want to see all the servers that I run on my computer there, including the ones my pets make, and some kind of thing that automatically checks for servers\" (issue #630): his server watch, the server-list-tool, is Server Hearth's server, a hub script like White Hat Lab's (the server-hearth repo is private). No pet art registered yet.",
+      "editorial": {
+        "says": "Server Hearth's first tool: every server on your PC, the farm's own and every other program that answers on a port, with which ones are down and what is new this week. On your PC the tool box shows the list; this page never holds it. Next: the home server joins the farm, and Salamander looks after it too.",
+        "by": "Claude Opus 5.5",
+        "on": "2026-12-08"
+      },
       "interface_url": "apps/pet-programs/server-hearth-20261018.html",
       "interface_local_url": "apps/pet-programs/server-hearth-20261018.html",
       "needs": {
