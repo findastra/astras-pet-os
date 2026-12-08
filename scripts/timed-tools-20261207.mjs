@@ -21,10 +21,10 @@
 // it when it is back. One tool at a time, never during a full Flash Audit Run. A run that fails is tried again an hour
 // later, three times at most that week. One that runs past two hours, or is going when the helper stops, is stopped
 // with every process below its first one, and the next may start only once that first process has ended; a run that
-// a stopped helper left is waited on while its first process is still going ("Stopping a run" below; Codex's review of
-// hub #618, and Astra's answer on it). Only the helper that holds the port runs them, and only on the device the walk
-// is placed on, so two computers never both run them. What each run did is kept in TIMED_STATE beside The Farm's other
-// files on this PC, never in a repo.
+// a stopped helper left is waited on while its first process is still going, or while the timed tools cannot tell
+// ("Stopping a run" below; Codex's review of hub #618, and Astra's answer on it). Only the helper that holds the port
+// runs them, and only on the device the walk is placed on, so two computers never both run them. What each run did is
+// kept in TIMED_STATE beside The Farm's other files on this PC, never in a repo.
 // Developer term: a cron-like scheduler with catch-up (anacron), run in-process by a supervised daemon.
 // Node's built-in modules only (AGENTS.md). Claude Opus 5.5 (claude-opus-5-5), 2026-12-07.
 import { spawn, execFile, execFileSync } from 'node:child_process';
@@ -225,25 +225,42 @@ export function sweepDigestText({ plan, previous = null, written, run = {}, plan
 // Astra's answer on hub #618 (2026-12-07): keep this simple ("Just make sure this makes sense"). The timed tools watch
 // only their own run's first process, its root:
 //   Stopping a run, past its time limit or when the helper stops: taskkill /pid <root> /t /f, the way Pet Chat's helper
-//     stops its agent (scripts/pet-chat-helper-20261103.cs, Run.Kill). It stops the root and every process below it
-//     that is still running, found through the parent each process keeps. Elsewhere (only the tests on GitHub) the root
-//     is started in a process group of its own, and the group is stopped. The run is noted as over only once its root
-//     has ended; until then it is stopped again every STOP_WAIT_MS, and nothing else starts.
-//   After a helper restart: only the saved root is checked, by its number, its start time and the tool's script on its
-//     command line. Still running, or the process list cannot be read: the run stays "running", nothing starts, and the
-//     tool's digest says it is waiting on the last run. Gone: the run is over. Nothing is stopped then. On Windows the
-//     root ends with its helper anyway: Node starts it inside the helper's own job object, and Windows ends what is in
-//     that job when the helper ends.
-// Known gap: a root that ends, by itself or with its helper, can leave running a program it started, or one that program
-// started, and the timed tools do not track it. Kernel Grove's leftover watch and PC Master Race's Process Explorer (the
-// process tree tool, in C:\Program Files\Sysinternals, on the farm since 11-03) show it, and Kernel Grove's Stop button
-// stops it. And taskkill finds a process's children by the parent number each one keeps, so an older process whose
-// parent once had the root's number could be stopped with it; Pet Chat's helper has the same limit.
+//     stops its agent (scripts/pet-chat-helper-20261103.cs, Run.Kill). It tries to stop the root and every process
+//     below it that is still running, found through the parent each process keeps. When taskkill has finished or
+//     failed and the root goes on, Node stops the root alone. Elsewhere (only the tests on GitHub) the root is started
+//     in a process group of its own, and the group is stopped. The run is noted as over only once its root has ended;
+//     until then it is stopped again every STOP_WAIT_MS, and nothing else starts.
+//   After a helper restart: only the saved root is checked, by its number, then its start time and the tool's script
+//     on its command line (rootState). Three answers:
+//       ended         no process has the number; or the one that has it started outside the minute after the run
+//                     started its root; or its command line can be read and lacks the script. The run is over, and
+//                     nothing is stopped.
+//       still going   it started in that minute, with the script on its command line.
+//       cannot tell   the process list, or that process's start time or command line, cannot be read; or the record
+//                     lacks the start time or the script to compare it with.
+//     Still going or cannot tell: the run stays "running", nothing starts, and the tool's digest says it is waiting on
+//     the last run, and why. Which records are checked, and which are let go at once: lastRoot. On Windows the root
+//     ends with its helper anyway: Node starts it inside the helper's own job object, and Windows ends what is in that
+//     job when the helper ends.
+// Known gaps and limits:
+//   - A root that ends, by itself or with its helper, can leave running a program it started, or one that program
+//     started, and the timed tools do not track it. Kernel Grove's leftover watch and PC Master Race's Process
+//     Explorer (the process tree tool, in C:\Program Files\Sysinternals, on the farm since 11-03) show it, and Kernel
+//     Grove's Stop button stops it.
+//   - taskkill works from process numbers, not from the handle this helper holds, which gives it two limits (Pet Chat's
+//     helper has the same). It finds a process's children by the parent number each one keeps, so an older process
+//     whose parent once had the root's number could be stopped with it. And it looks the root up by number a moment
+//     after the helper starts it, so if the root ends in that moment and Windows gives its number to a new process at
+//     once, that process could be stopped instead (Codex's review of hub #618, round 4).
+//   - After a restart, a process that took the root's number within that minute, with the script on its command line,
+//     reads as the run: the run waits until it ends, and nothing is stopped. A tool that rewrote its own command line
+//     (Linux) would read as ended; none of the timed tools' tools does (none sets process.title).
 
 const system32 = () => join(process.env.SystemRoot || process.env.windir || 'C:/Windows', 'System32');
 
-/** Stops a run's root and every process below it (above). Settles once the stop is sent: on Windows when taskkill has
- *  finished (STOP_WAIT_MS at most), elsewhere at once. It never fails: whether the root ended is what counts. */
+/** Tries to stop a run's root and every process below it (above). Settles once the stop is sent: on Windows when
+ *  taskkill has finished, failed or run out of time (STOP_WAIT_MS), elsewhere at once. It never fails: whether the root
+ *  ended is what counts, and a root that goes on is stopped by Node itself (launch). */
 export function stopTool(pid, { platform = process.platform, execFileImpl = execFile } = {}) {
   return new Promise((done) => {
     if (!(pid > 0)) { done(); return; }
@@ -258,13 +275,15 @@ export function stopTool(pid, { platform = process.platform, execFileImpl = exec
   });
 }
 
-// One process from Windows' own process list (no administrator needed): its command line and when it started. Written
-// as base64, so a path with letters outside ASCII is not changed by PowerShell's console code page.
-const PS_ONE = (pid) => String.raw`$ErrorActionPreference='Stop'; $p = Get-CimInstance Win32_Process -Filter 'ProcessId=${pid}'; if ($p) { $j = [pscustomobject]@{ cmd = [string]$p.CommandLine; created = ([DateTimeOffset]$p.CreationDate).ToUnixTimeMilliseconds() } | ConvertTo-Json -Compress; [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($j)) }`;
+// One process from Windows' own process list (no administrator needed): its command line and when it started, each
+// null when Windows does not give it (it gives no command line for some processes it protects). Written as base64, so a
+// path with letters outside ASCII is not changed by PowerShell's console code page.
+const PS_ONE = (pid) => String.raw`$ErrorActionPreference='Stop'; $p = Get-CimInstance Win32_Process -Filter 'ProcessId=${pid}'; if ($p) { $made = $null; if ($p.CreationDate) { $made = ([DateTimeOffset]$p.CreationDate).ToUnixTimeMilliseconds() }; $j = [pscustomobject]@{ cmd = $p.CommandLine; created = $made } | ConvertTo-Json -Compress; [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($j)) }`;
 
 /** The process numbered `pid` now: { cmd (its command line), created (when it started, in ms) }, or null when there is
- *  none (on Linux an ended process that is not yet reaped counts as none). Rejects when the process list cannot be read,
- *  so "cannot tell" is never taken for "gone". */
+ *  none (on Linux an ended process that is not yet reaped counts as none). `cmd` or `created` is null when the process
+ *  list does not give it. Rejects when the process list cannot be read. Either way rootState says "cannot tell", never
+ *  "gone". */
 export function processInfo(pid, { platform = process.platform, execFileImpl = execFile } = {}) {
   return new Promise((done, fail) => {
     if (!(Number.isInteger(pid) && pid > 0)) { done(null); return; }
@@ -277,7 +296,7 @@ export function processInfo(pid, { platform = process.platform, execFileImpl = e
           if (!text) { done(null); return; }
           try {
             const j = JSON.parse(Buffer.from(text, 'base64').toString('utf8'));
-            done({ cmd: String(j.cmd || ''), created: Number(j.created) });
+            done({ cmd: typeof j?.cmd === 'string' && j.cmd.trim() ? j.cmd : null, created: Number.isFinite(j?.created) ? j.created : null });
           } catch { fail(new Error(`Windows' process list said: ${clip(text, 200)}`)); }
         });
         return;
@@ -288,21 +307,68 @@ export function processInfo(pid, { platform = process.platform, execFileImpl = e
         // ps ends with 1, and says nothing, when there is no such process.
         if (err && !(err.code === 1 && !text)) { fail(new Error(`ps could not read the process list: ${clip(err.message, 200)}`)); return; }
         if (!text) { done(null); return; }
-        const m = /^(\S+)\s+(\d+)\s+([\s\S]*)$/.exec(text);
+        const m = /^(\S+)\s+(\d+)\s*([\s\S]*)$/.exec(text);
         if (!m) { fail(new Error(`ps said: ${clip(text, 200)}`)); return; }
-        done(m[1].startsWith('Z') ? null : { cmd: m[3], created: at - Number(m[2]) * 1000 });
+        // ps gives the program's name in brackets when it cannot read a process's arguments.
+        const args = m[3].trim();
+        done(m[1].startsWith('Z') ? null : { cmd: args && !/^\[.*\]$/.test(args) ? args : null, created: at - Number(m[2]) * 1000 });
       });
     } catch (e) { fail(e); }
   });
 }
 
-/** Whether `info` (processInfo) is the run noted in `js`: the tool's script on its command line, and started within a
- *  minute after the run was (five seconds before, too, for clocks that round). A number Windows or Linux gave to a
- *  later process does not pass. */
-export function sameTool(info, js) {
-  if (!info || !js?.script || !Number.isFinite(js.spawned) || !Number.isFinite(info.created)) return false;
+// The keys a helper from before hub #618 (#617) writes in a run's record.
+const OLD_KEYS = new Set(['slot', 'tries', 'running', 'started', 'finished', 'code', 'ok', 'error', 'digest', 'log', 'summary', 'next']);
+// Why a run from a helper older than hub #618 is let go at once: that helper noted no process number, and it started
+// its tool inside its own job object, so Windows ended the tool with it (hub #617).
+const OLD_RUN = 'the helper stopped before the run finished (a helper from before hub #618, which noted no process number; Windows ended its tool with it)';
+// The same for a run noted by an earlier build of hub #618 (fced4bc4, never merged; `box: 'job'`): it kept each run in
+// a job object that ended everything in it when closed, held only by a keeper that ended with its helper.
+const JOB_RUN = 'the helper stopped before the run finished (a helper that kept the run in a job object and noted no process number; Windows ended the run with that job)';
+
+/** What a record of a run the last helper left gives the check after a restart:
+ *  - { pid, spawned, script }: that process is checked (rootState). `spawned` is when the run started it, in ms (NaN
+ *    when not noted), and `script` the tool's script (null when not noted). This helper notes all three. Earlier builds
+ *    of hub #618 (never merged) noted the number with its time as an ISO time and no script (eae6393e), or on Linux a
+ *    process group, whose number is its root's (fced4bc4, `box: 'group'`).
+ *  - { letGo: why }: the run ended with its helper (OLD_RUN, JOB_RUN), only for those two records exactly.
+ *  - { why }: the record cannot be read, so the run waits. */
+export function lastRoot(js) {
+  const spawned = typeof js.spawned === 'number' ? js.spawned : typeof js.spawned === 'string' ? Date.parse(js.spawned) : NaN;
+  const script = typeof js.script === 'string' && js.script ? js.script : null;
+  const at = (n) => (Number.isInteger(n) && n > 0 ? { pid: n, spawned, script } : { why: "the last run's record has a process number the timed tools cannot read" });
+  if ('pid' in js) return at(js.pid);
+  if (js.box === 'group') return at(js.group);
+  const rest = Object.keys(js).filter((k) => !OLD_KEYS.has(k));
+  if (js.box === 'job' && rest.length === 1) return { letGo: JOB_RUN };
+  if (!rest.length) return { letGo: OLD_RUN };
+  return { why: "the last run's record is in a shape the timed tools do not read" };
+}
+
+/** What `info`, the process numbered root.pid now (processInfo), says about the run noted in `root` (lastRoot), as
+ *  { state, why } ("Stopping a run" above):
+ *  - 'gone': no process has the number; or the one that has it started outside the minute after the run started its
+ *    root (five seconds before, too, for clocks that round), so the number went to a later process; or its command line
+ *    can be read and lacks the tool's script.
+ *  - 'going': it started in that minute, with the script on its command line.
+ *  - 'unknown', and why: its start time or command line cannot be read, or the record lacks the start time or the
+ *    script to compare it with. The run waits then, as it does when the process list cannot be read. */
+export function rootState(info, root) {
+  if (!info) return { state: 'gone', why: null };
   const plain = (s) => String(s).replace(/\\/g, '/').toLowerCase();
-  return plain(info.cmd).includes(plain(js.script)) && info.created >= js.spawned - 5000 && info.created <= js.spawned + 60000;
+  const timed = Number.isFinite(info.created) && Number.isFinite(root.spawned);
+  const lined = typeof info.cmd === 'string' && info.cmd.length > 0;
+  const when = timed ? info.created >= root.spawned - 5000 && info.created <= root.spawned + 60000 : null;
+  const what = lined && root.script ? plain(info.cmd).includes(plain(root.script)) : null;
+  if (when === false || what === false) return { state: 'gone', why: null };
+  if (when && what) return { state: 'going', why: null };
+  const missing = [
+    !Number.isFinite(root.spawned) && "the last run's record does not say when its tool started",
+    !root.script && "the last run's record does not name its tool's script",
+    !Number.isFinite(info.created) && `the process list does not say when process ${root.pid} started`,
+    !lined && `the process list does not give process ${root.pid}'s command line`,
+  ].filter(Boolean);
+  return { state: 'unknown', why: `${missing.join('; ')}, so process ${root.pid} may still be its tool` };
 }
 
 // ---------- The timed tools ----------
@@ -383,20 +449,20 @@ export function failedDigestText(tool, { error, written, tries, next }) {
 }
 
 /** What the weekly task reads while a run the last helper left is still going, or while the timed tools cannot tell
- *  (`why`: what kept them from reading the process list). */
-export function waitingDigestText(tool, { written, started, pid, why = null }) {
+ *  (`why`: what keeps them from telling). `pid` is null when the record names no process they can check. */
+export function waitingDigestText(tool, { written, started, pid = null, why = null }) {
+  const its = pid ? `its tool (process ${pid})` : 'its tool';
   return [`# ${tool.name}: waiting on the last run`, '',
     `- Written: ${denverWords(written)}.`,
     `- The last run started ${started ? denverWords(started) : 'at a time it does not say'}, and the Flash Audit helper restarted before it finished.`,
     why
-      ? `- The timed tools could not read the process list (${clip(why, 300)}), so they cannot tell whether its tool (process ${pid}) is still running. Until they can, it counts as running, and nothing else starts.`
-      : `- Its tool (process ${pid}) is still running, so the timed tools wait for it: nothing else starts until it ends.`,
-    '- When it ends, the run counts as one that did not finish, and this file is written again.', ''].join('\n');
+      ? `- The timed tools cannot tell whether ${its} is still running: ${clip(why, 300).replace(/\.$/, '')}. Until they can, it counts as running, and nothing else starts.`
+      : `- ${its[0].toUpperCase()}${its.slice(1)} is still running, so the timed tools wait for it: nothing else starts until it ends.`,
+    pid
+      ? '- When it ends, the run counts as one that did not finish, and this file is written again.'
+      : `- This does not change by itself: the record names no process to check. A chat can look at it in the timed tools' state file (${TIMED_STATE.join('\\')}, in Astra's PetOS Data).`,
+    ''].join('\n');
 }
-
-// Why a run from a helper older than hub #618 is let go at once: that helper noted no process number, and it started
-// its tool inside its own job object, so Windows ended the tool with it (hub #617).
-const OLD_RUN = 'the helper stopped before the run finished (a helper from before hub #618, which noted no process number; Windows ended its tool with it)';
 
 /**
  * The timed tools' clock: every `everyMs` it looks whether a tool is due and runs it (one at a time), then writes its
@@ -411,8 +477,8 @@ export function createTimedTools({ root = ROOT, dataRoot = DATA_ROOT, node = pro
   stopImpl = stopTool, infoImpl = processInfo, stopWaitMs = STOP_WAIT_MS, platform = process.platform } = {}) {
   const stateFile = join(dataRoot, ...TIMED_STATE);
   // `run` is the run going now: { id, halting, halt(why), done }. `pending` settles once the last run is noted.
-  // `waitedOn`: what a tool's digest last said about a run the last helper left ('going', or 'unknown' when the
-  // process list could not be read), so it is written once, not at every look.
+  // `waitedOn`: what a tool's digest last said about a run the last helper left (still going, or cannot tell and why),
+  // so it is written once, not at every look.
   let first = null, timer = null, run = null, current = null, looking = false, stopped = false, pending = Promise.resolve();
   const waitedOn = new Map();
   const read = () => {
@@ -529,8 +595,8 @@ export function createTimedTools({ root = ROOT, dataRoot = DATA_ROOT, node = pro
     log(`${id}: ${why}`);
   }
 
-  /** One look. A run the last helper left "running" is checked, only its root ("Stopping a run"): still going, or the
-   *  process list cannot be read, and nothing starts; gone, and it is over. Then the first due tool starts. A tool from
+  /** One look. A run the last helper left "running" is checked, only its root ("Stopping a run"; lastRoot, rootState):
+   *  still going, or cannot tell, and nothing starts; gone, and it is over. Then the first due tool starts. A tool from
    *  another pet's folder that is not on this PC is skipped. What it returns settles once the look is done. */
   async function look() {
     if (looking || run || current) return;
@@ -539,17 +605,22 @@ export function createTimedTools({ root = ROOT, dataRoot = DATA_ROOT, node = pro
       let held = false;
       for (const [id, js] of Object.entries(read().tools)) {
         if (!js?.running) continue;
-        if (!(js.pid > 0)) { letGo(id, OLD_RUN); continue; }
-        let going = 'gone', why = null;
-        try { if (sameTool(await infoImpl(js.pid, { platform }), js)) going = 'going'; } catch (e) { going = 'unknown'; why = e.message || String(e); }
-        if (going === 'gone') { letGo(id, 'the helper stopped before the run finished'); continue; }
+        const left = lastRoot(js);
+        if (left.letGo) { letGo(id, left.letGo); continue; }
+        let state = 'unknown', why = left.why || null;
+        if (left.pid) {
+          try { ({ state, why } = rootState(await infoImpl(left.pid, { platform }), left)); } catch (e) { state = 'unknown'; why = e.message || String(e); }
+        }
+        if (state === 'gone') { letGo(id, 'the helper stopped before the run finished'); continue; }
         held = true;
-        if (waitedOn.get(id) === going) continue;
-        waitedOn.set(id, going);
-        log(going === 'going' ? `${id}: a run the last helper left is still going (process ${js.pid}); nothing starts until it ends`
+        // Its digest is written when what it says changes, not at every look.
+        const says = `${state}: ${why || ''}`;
+        if (waitedOn.get(id) === says) continue;
+        waitedOn.set(id, says);
+        log(state === 'going' ? `${id}: a run the last helper left is still going (process ${left.pid}); nothing starts until it ends`
           : `${id}: cannot tell whether a run the last helper left is still going (${clip(why, 200)}); nothing starts until it can`);
         const tool = tools.find((t) => t.id === id);
-        if (tool) writeDigest(tool, waitingDigestText(tool, { written: new Date(now()).toISOString(), started: js.started, pid: js.pid, why }));
+        if (tool) writeDigest(tool, waitingDigestText(tool, { written: new Date(now()).toISOString(), started: js.started, pid: left.pid || null, why: state === 'going' ? null : why }));
       }
       if (held || stopped || busy()) return;
       const at = now();
