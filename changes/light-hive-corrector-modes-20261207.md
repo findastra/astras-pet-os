@@ -107,7 +107,7 @@ the pages, both "changes needed". Every finding is fixed here:
   - rainforest-storm: the light pills (OpenRGB's lights, the mic, an iCUE warning) and "Where it comes from".
   - spotify-sync: "While it runs" and the Stop line say what the server does: Stop is dark; a closed page lets the
     lights go (OpenRGB's keep their last colour, the Govee lights go back to how they were).
-  - rgb-experimenter: each row's route; MAKIMA's row says it takes the Razer row's colour (the server's Razer row is
+  - rgb-experimenter: each row's route; MAKIMA's row says it takes the Razer row's color (the server's Razer row is
     OpenRGB's main lights, the board and RAM included).
   - `pet-programs.json` (RGBee's mini descriptor, shown in PET-PROGRAMS.md and the Markdown pets) and RGBee's
     `audit.needs` in `pets.json` (shown in MOOD-KEY.md): the same routes, and what the audit asks now.
@@ -122,5 +122,37 @@ taken out and the safety, switch and corrector tests pass (30 of 30). Every edit
 pane, on this worktree's copy against the running Light Hive with OpenRGB 1.9.0: openrgb-hookup shows all ten cards
 answering through their real routes (the RAM as 2 of 2 sticks), and the corrector page loads with no errors, its 15
 Find buttons named per section. The Startup Star was not rebuilt (its self-test runs from a built star).
+
+Claude Opus 5.5 (claude-opus-5-5), 2026-12-07.
+
+## Round 2 of review, fixed (same night)
+
+Two more Codex reviews of what round 1 changed (OpenAI gpt-6-astra, read only; posted on the pull request), both
+"changes needed":
+
+- **The corrector page** (code review, three mediums). A request with no answer in 10 seconds now counts as no answer
+  and is called off, so one request that never ends can't hold up the presses and looks behind it. A press made before
+  the server is known asks first, and when that ask gets no answer, or an answer without corrections, it sends nothing.
+  A press whose answer is lost may still have been saved, so the next press asks the server first and is built from
+  what it really holds (before, it could erase a section the server had saved).
+- **Server Switch** (code review, medium). One missed look no longer turns the light off: off takes two misses in a
+  row. Five seconds later the page looks once more, and if the server answers again, the light goes back on and says
+  so.
+- **The tests** (code review, low). The corrector's pretend server holds each request until the test lets it go, and
+  the page's clock and timers are pretend, so no test waits for a length of time. New tests: a server whose answer has
+  no corrections, a first ask that never answers, a press that never answers, and a press whose answer is lost. The
+  switch tests record every wait (250 ms between looks, 5 s to the last look) and add a missed look and a server that
+  answers again. The four new corrector tests fail on round 1's page, the two new switch tests fail on round 1's
+  script, and the race tests still fail on the first page.
+- **spotify-sync** (pages review, low). Stop says what really happens: every light goes dark, unless a color was set by
+  hand or Dead by Daylight's lights are on. After Stop, the line says which ("Dead by Daylight's lights keep playing"
+  when they are on).
+- American spelling in the lines this pull request wrote (color, not colour): openrgb-hookup, rgb-experimenter,
+  spotify-sync and this note.
+
+Checked: `npm run build` (no built file changed), then `npm test`: 688 tests, 672 pass, 0 fail, 16 skipped. Every
+edited page's script parses. In the browser pane, this worktree's corrector page loads with no errors against the
+running Light Hive with OpenRGB and shows what the server holds (Off, sections 4 red and 11 green). No button was
+pressed, because the lights were in use.
 
 Claude Opus 5.5 (claude-opus-5-5), 2026-12-07.

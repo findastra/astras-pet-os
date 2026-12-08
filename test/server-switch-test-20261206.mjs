@@ -5,6 +5,8 @@
 // Claude Opus 5.5 (claude-opus-5-5), 2026-12-07.
 // Later 2026-12-07 (Codex's review of hub #622: the tests read the source, so they missed "off" being said after a
 // failed /quit): the script also runs against a pretend server, in a pretend page.
+// Round 2 of that review: pretend timers that record each wait (250 ms between looks, 5 s to the last look), one missed
+// look that is not off, and a server that answers again after "off".
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -54,11 +56,15 @@ test('turning a server off asks first', () => {
 });
 
 // The script in a pretend page served by Light Hive with OpenRGB on 127.0.0.1. quit is what POST /quit does: 'stops'
-// (answers ok, then nothing answers), 'refuses' (answers {"ok": false}), 'stays' (answers ok and keeps answering) or
-// 'drops' (the connection closes mid-answer, then nothing answers). Timers run at once; returns what the bubble said.
-async function turnOff(quit, { confirm = true } = {}) {
-  let up = true;
-  const said = [], calls = [];
+// (answers ok; the first look still finds the server, then nothing answers), 'refuses' (answers {"ok": false}), 'stays'
+// (answers ok and keeps answering) or 'drops' (the connection closes mid-answer, then nothing answers). probes(n), when
+// given, says whether the nth look at /switch after the press is answered. The page's timers are pretend: each one runs
+// when the page has nothing else to do, earliest first, and `waits` lists their lengths in that order (the bubble's 6 s
+// hide timer never runs). Nothing waits in real time. Returns what the bubble said.
+async function turnOff(quit, { confirm = true, probes } = {}) {
+  const answers = probes || { stops: (n) => n === 1, drops: () => false, stays: () => true, refuses: () => true }[quit];
+  let pressed = false, looks = 0, now = 0;
+  const said = [], calls = [], timers = [], waits = [];
   const light = {
     dataset: { serverSwitch: 'openrgb', name: 'light-hive-with-openrgb-server' }, attrs: {}, off: null,
     classList: { toggle(c, v) { if (c === 'is-off') light.off = v; } },
@@ -70,11 +76,13 @@ async function turnOff(quit, { confirm = true } = {}) {
   const answer = (body) => Promise.resolve({ ok: true, json: () => Promise.resolve(body) });
   const fetch = (path, opts = {}) => {
     calls.push((opts.method || 'GET') + ' ' + path);
-    if (path === '/switch' && !opts.method) return up ? answer({ ok: true, server: 'openrgb' }) : Promise.reject(new TypeError('Failed to fetch'));
+    if (path === '/switch' && !opts.method) {
+      const up = !pressed || answers(++looks);
+      return up ? answer({ ok: true, server: 'openrgb' }) : Promise.reject(new TypeError('Failed to fetch'));
+    }
     if (path === '/quit') {
       if (quit === 'refuses') return answer({ ok: false, said: 'Not from this page.' });
-      if (quit === 'drops') { up = false; return Promise.reject(new TypeError('Failed to fetch')); }
-      if (quit === 'stops') setTimeout(() => { up = false; }, 0);
+      if (quit === 'drops') return Promise.reject(new TypeError('Failed to fetch'));
       return answer({ ok: true, said: 'Light Hive with OpenRGB is stopping.' });
     }
     return Promise.reject(new Error('unexpected ' + path));
@@ -88,44 +96,77 @@ async function turnOff(quit, { confirm = true } = {}) {
     },
     location: { protocol: 'http:', hostname: '127.0.0.1' },
     window: { confirm: () => confirm, scrollX: 0, scrollY: 0 },
-    fetch, setTimeout: (f) => setTimeout(f, 0), clearTimeout: () => {},
+    fetch, setTimeout: (f, ms) => timers.push({ f, ms, at: now + ms, done: false }), clearTimeout: () => {},
   };
   vm.runInNewContext(js, context);
-  const settle = async () => { for (let i = 0; i < 30; i++) await new Promise((r) => setTimeout(r, 1)); };   // 30 timer turns
-  await settle();
+  const flush = async () => { for (let i = 0; i < 3; i++) await new Promise((r) => setImmediate(r)); };
+  const run = async () => {
+    for (let i = 0; i < 100; i++) {
+      await flush();
+      const next = timers.filter((t) => !t.done && t.ms !== 6000).sort((a, b) => a.at - b.at)[0];
+      if (!next) return;
+      next.done = true; now = next.at; waits.push(next.ms); next.f();
+    }
+    assert.fail('the page kept setting timers');
+  };
+  await run();
   assert.equal(light.attrs['aria-pressed'], 'true', 'the light starts on: the server answers /switch');
+  pressed = true;
   click({ target: { closest: () => light }, preventDefault() {} });
-  await settle();
-  return { said, calls, light };
+  await run();
+  return { said, calls, light, waits };
 }
+const looksAt = (calls) => calls.filter((c) => c === 'GET /switch').length - 1;   // after the first check
 
-test('the light says off only once the server has stopped answering', async () => {
-  const { said, light } = await turnOff('stops');
+test('the light says off only once the server has stopped answering, two misses in a row', async () => {
+  const { said, light, calls, waits } = await turnOff('stops');
   assert.equal(said.at(-1), 'light-hive-with-openrgb-server is off.');
   assert.equal(light.attrs['aria-pressed'], 'false');
   assert.equal(light.off, true);
+  assert.deepEqual(waits, [250, 250, 5000], 'looks 250 ms apart, then one more look 5 s after "off"');
+  assert.equal(looksAt(calls), 3 + 1);
 });
 
 test('a refused /quit leaves the light on and says so', async () => {
-  const { said, light, calls } = await turnOff('refuses');
+  const { said, light, calls, waits } = await turnOff('refuses');
   assert.ok(!said.some((t) => / is off\.$/.test(t)), 'never says off');
   assert.match(said.at(-1), /is still on: it did not stop/);
   assert.equal(light.attrs['aria-pressed'], 'true');
-  assert.equal(calls.filter((c) => c === 'GET /switch').length, 1, 'no looking after a refusal');
+  assert.equal(looksAt(calls), 0, 'no looking after a refusal');
+  assert.deepEqual(waits, []);
 });
 
 test('a server that answers /quit but keeps running stays on after about 3 s of looking', async () => {
-  const { said, light, calls } = await turnOff('stays');
+  const { said, light, calls, waits } = await turnOff('stays');
   assert.ok(!said.some((t) => / is off\.$/.test(t)));
   assert.match(said.at(-1), /is still on/);
   assert.equal(light.attrs['aria-pressed'], 'true');
-  assert.equal(calls.filter((c) => c === 'GET /switch').length, 1 + 12, 'the first check, then twelve looks 250 ms apart');
+  assert.equal(looksAt(calls), 12, 'twelve looks');
+  assert.deepEqual(waits, Array(11).fill(250), '250 ms apart');
 });
 
 test('a /quit whose answer is cut off still counts as off once nothing answers', async () => {
-  const { said, light } = await turnOff('drops');
+  const { said, light, waits } = await turnOff('drops');
   assert.equal(said.at(-1), 'light-hive-with-openrgb-server is off.');
   assert.equal(light.attrs['aria-pressed'], 'false');
+  assert.deepEqual(waits, [250, 5000]);
+});
+
+// Round 2 of the review (2026-12-07): one failed look turned the light off for good, even with the server still running.
+test('one missed look is not off: a server still running stays on', async () => {
+  const { said, light, calls } = await turnOff('stays', { probes: (n) => n !== 3 });
+  assert.ok(!said.some((t) => / is off\.$/.test(t)), 'never says off');
+  assert.match(said.at(-1), /is still on/);
+  assert.equal(light.attrs['aria-pressed'], 'true');
+  assert.equal(looksAt(calls), 12);
+});
+
+test('a server that answers again 5 s after "off" turns the light back on and says so', async () => {
+  const { said, light } = await turnOff('stops', { probes: (n) => n === 1 || n >= 4 });   // gone for looks 2 and 3
+  assert.ok(said.includes('light-hive-with-openrgb-server is off.'));
+  assert.equal(said.at(-1), 'light-hive-with-openrgb-server is on again: it answered after it seemed to stop. To keep it off, quit it from Startup Star.');
+  assert.equal(light.attrs['aria-pressed'], 'true');
+  assert.equal(light.off, false);
 });
 
 test('saying no to the question changes nothing', async () => {

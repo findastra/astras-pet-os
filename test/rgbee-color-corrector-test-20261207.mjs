@@ -5,6 +5,9 @@
 // list and its Find (blinks it) posts {"section"}. Runs the page's own script against a small pretend page and a pretend
 // server at a made-up address (no real lights, no local port). Node's built-in modules only.
 // Claude Opus 5.5 (claude-opus-5-5), 2026-12-07.
+// Round 2 of Codex's review of hub #622, same night: the pretend server holds requests until a test lets them go, and
+// the page's clock and timers are pretend, so no test waits for a length of time; new tests for a first ask that tells
+// nothing, a request that never answers and a press whose answer is lost.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -36,15 +39,29 @@ class El {
   async fire(type) { for (const f of this.listeners[type] || []) await f({ type, target: this }); }
 }
 
-// A pretend Light Hive server: the same reply shape as GET and POST /corrections; `older` leaves out "mode". `slow(body)`
-// gives a request a delay in ms (body is null for a look), so answers can cross the way they can on a real network: a
-// look's answer is what the server held when the look arrived; a press is saved when its delay is over.
-function server({ mode = 'auto', lost = {}, older = false, down = false, slow = () => 0 } = {}) {
-  const s = { mode, lost: { ...lost }, posts: [], finds: [], gets: 0, postsOut: 0, mostPostsOut: 0 };
+// A pretend Light Hive server: the same reply shape as GET and POST /corrections; `older` leaves out "mode"; `refuse`
+// answers {"ok": false} (a server from before corrections). `hold(body)` keeps a request waiting until the test lets it
+// go with release() (body is null for a look), so each test decides the order answers arrive in, with no real waiting:
+// a look's answer is what the server held when the look arrived; a press is saved when it is let go. A held request the
+// page calls off (its signal aborts) is never saved. `drop(body)` saves a press but loses its answer, like a connection
+// cut just after the server did it. `sent` is every press that reached the server; `posts` is the ones it saved.
+function server({ mode = 'auto', lost = {}, older = false, down = false, refuse = false, hold = () => false, drop = () => false } = {}) {
+  const s = { mode, lost: { ...lost }, sent: [], posts: [], finds: [], gets: 0, postsOut: 0, mostPostsOut: 0, held: [], aborted: [] };
   s.reply = () => {
+    if (refuse) return { ok: false, said: 'Not found.' };
     const r = { ok: true, light: 'H619E', sections: 15, on: s.mode !== 'off', lost: { ...s.lost } };
     return older ? r : { ...r, mode: s.mode };
   };
+  const wait = (body, signal) => new Promise((go, no) => {
+    const h = { body, go };
+    s.held.push(h);
+    if (signal) signal.addEventListener('abort', () => {
+      const i = s.held.indexOf(h);
+      if (i < 0) return;
+      s.held.splice(i, 1); s.aborted.push(body); no(new Error('The page called the request off.'));
+    });
+  });
+  s.release = () => { const h = s.held.shift(); assert.ok(h, 'a request is waiting to be let go'); h.go(); };
   s.fetch = async (url, opt = {}) => {
     if (down) throw new TypeError('Failed to fetch');
     if (url === ORIGIN + '/find') {
@@ -53,18 +70,21 @@ function server({ mode = 'auto', lost = {}, older = false, down = false, slow = 
     }
     assert.equal(url, ORIGIN + '/corrections');
     const b = opt.method === 'POST' ? JSON.parse(opt.body) : null;
-    const ms = slow(b);
     if (!b) {
-      s.gets++; const held = s.reply();
-      if (ms) await new Promise((r) => setTimeout(r, ms));
-      return { json: async () => held };
+      s.gets++; const at = s.reply();
+      if (hold(null)) await wait(null, opt.signal);
+      return { json: async () => at };
     }
+    s.sent.push(b);
     s.postsOut++; s.mostPostsOut = Math.max(s.mostPostsOut, s.postsOut);
-    if (ms) await new Promise((r) => setTimeout(r, ms));
-    s.postsOut--; s.posts.push(b);
-    if (!older && typeof b.mode === 'string') s.mode = b.mode;
-    if (older && typeof b.on === 'boolean') s.mode = b.on ? 'on' : 'off';
-    if (b.lost) s.lost = { ...b.lost };
+    try { if (hold(b)) await wait(b, opt.signal); } finally { s.postsOut--; }
+    if (!refuse) {
+      s.posts.push(b);
+      if (!older && typeof b.mode === 'string') s.mode = b.mode;
+      if (older && typeof b.on === 'boolean') s.mode = b.on ? 'on' : 'off';
+      if (b.lost) s.lost = { ...b.lost };
+    }
+    if (drop(b)) throw new TypeError('Failed to fetch');   // saved, but the answer never arrives
     const reply = s.reply();
     return { json: async () => reply };
   };
@@ -84,8 +104,14 @@ function boot(srv, { inTool = false } = {}) {
     querySelectorAll: (sel) => (sel === '#modes [data-mode]' ? chips : []),
     createElement: (tag) => new El(tag),
   };
+  // The page's clock and timers are pretend too: tick(ms) moves the clock on and runs the timers that are due (the page's
+  // 10-second limit on a request), so nothing waits in real time.
+  const clock = { now: 1e6 }, timers = [];
+  class PageDate extends Date { static now() { return clock.now; } }
   const ctx = {
-    document, console, fetch: srv.fetch, setInterval: () => 0,
+    document, console, fetch: srv.fetch, setInterval: () => 0, AbortController, Date: PageDate,
+    setTimeout: (f, ms = 0) => timers.push({ f, at: clock.now + ms, on: true }),
+    clearTimeout: (id) => { if (timers[id - 1]) timers[id - 1].on = false; },
     location: { protocol: 'http:', hostname: 'light-hive.test', origin: ORIGIN, pathname: '/light-hive/apps/rgbee-color-corrector-20261120.html' },
     parent: { postMessage: (m) => posted.push(m) },
   };
@@ -96,10 +122,21 @@ function boot(srv, { inTool = false } = {}) {
   const pressed = () => chips.filter((b) => b.getAttribute('aria-pressed') === 'true').map((b) => b.dataset.mode);
   const card = (i) => ids.sections.children.find((c) => c.dataset.section === String(i));
   const findOf = (i) => card(i).children.find((c) => c.tagName === 'BUTTON');
-  return { ids, chips, chip, pressed, card, findOf, ctx, posted, document };
+  const tick = async (ms) => {
+    clock.now += ms;
+    for (const t of timers) if (t.on && t.at <= clock.now) { t.on = false; t.f(); }
+    await settle();
+  };
+  const due = () => timers.filter((t) => t.on).map((t) => t.at - clock.now);   // ms left on each timer still set
+  return { ids, chips, chip, pressed, card, findOf, ctx, posted, document, tick, due };
 }
-const settle = async () => { for (let i = 0; i < 4; i++) await new Promise((r) => setImmediate(r)); };
-const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+// Runs what the page and the pretend server have ready, a few turns of the event loop (no timers are real).
+const settle = async () => { for (let i = 0; i < 10; i++) await new Promise((r) => setImmediate(r)); };
+// Waits turn by turn until cond() is true: the tests wait for something to happen, never for a length of time.
+async function until(cond, what) {
+  for (let i = 0; i < 500; i++) { if (cond()) return; await new Promise((r) => setImmediate(r)); }
+  assert.fail('never happened: ' + what);
+}
 
 test('the page is Automatic, On and Off on its title row (Automatic first and pressed) and the sections; nothing else', () => {
   assert.match(html, /<div class="top"><h1 class="alone">rgbee-color-corrector<\/h1><div class="chips" id="modes" role="group"/);
@@ -211,12 +248,19 @@ test('with no server the page still previews, Automatic pressed', async () => {
 // Codex's review of #622 (round 1, 2026-12-07): presses raced each other, looks could land backwards, a press before the
 // first answer sent "mode" to an older server, and two drop-down changes could undo each other.
 test('two quick presses reach the server one at a time, in order, and the last one stays', async () => {
-  // Off is slow on its way and On quick: sent together, On would be saved first and Off would win.
-  const srv = server({ mode: 'auto', slow: (b) => (b && b.mode === 'off' ? 30 : 0) });
+  // Sent together, the two could be saved in either order; here each waits until the test lets it go.
+  const srv = server({ mode: 'auto', hold: (b) => !!b });
   const p = boot(srv);
   await settle();
   p.chip('off').fire('click'); p.chip('on').fire('click');
-  await wait(90); await settle();
+  await until(() => srv.held.length === 1, 'Off on its way');
+  await settle();
+  assert.deepEqual(srv.sent, [{ mode: 'off' }], 'On waits until Off is answered');
+  srv.release();
+  await until(() => srv.held.length === 1, 'On on its way');
+  assert.deepEqual(srv.sent, [{ mode: 'off' }, { mode: 'on' }]);
+  srv.release();
+  await until(() => p.pressed()[0] === 'on', 'On lit');
   assert.deepEqual(srv.posts, [{ mode: 'off' }, { mode: 'on' }]);
   assert.equal(srv.mostPostsOut, 1, 'never two presses on their way at once');
   assert.equal(srv.mode, 'on');
@@ -224,46 +268,120 @@ test('two quick presses reach the server one at a time, in order, and the last o
 });
 
 test('two drop-down changes made before either is saved both stay saved', async () => {
-  const srv = server({ mode: 'on', slow: (b) => (b ? 20 : 0) });
+  const srv = server({ mode: 'on', hold: (b) => !!b });
   const p = boot(srv);
   await settle();
   const four = p.card(4).querySelector('select'), eleven = p.card(11).querySelector('select');
   four.value = 'red'; four.fire('change');
   eleven.value = 'green'; eleven.fire('change');
-  await wait(90); await settle();
-  assert.deepEqual(srv.posts, [{ lost: { 4: 'red' } }, { lost: { 4: 'red', 11: 'green' } }]);
+  await until(() => srv.held.length === 1, 'the first change on its way');
+  srv.release();
+  await until(() => srv.held.length === 1, 'the second change on its way');
+  assert.deepEqual(srv.sent, [{ lost: { 4: 'red' } }, { lost: { 4: 'red', 11: 'green' } }], 'the second is built from the first one’s answer');
+  srv.release();
+  await until(() => p.card(11).dataset.lost === 'green', 'both drawn');
   assert.deepEqual(srv.lost, { 4: 'red', 11: 'green' });
-  assert.equal(p.card(4).dataset.lost, 'red'); assert.equal(p.card(11).dataset.lost, 'green');
+  assert.equal(p.card(4).dataset.lost, 'red');
 });
 
 test('a press made before the first answer sends an older server {"on"}, never "mode"', async () => {
-  const srv = server({ mode: 'on', older: true, slow: (b) => (b ? 0 : 20) });   // looks are slow
+  const srv = server({ mode: 'on', older: true, hold: (b) => !b });   // looks wait until let go
   const p = boot(srv);
-  p.chip('off').fire('click');                        // the first look has not answered yet
-  await wait(90); await settle();
+  await until(() => srv.held.length === 1, 'the first look on its way');
+  p.chip('off').fire('click');                         // the first look has not answered yet
+  await until(() => srv.held.length === 2, 'the press asks first');
+  assert.deepEqual(srv.sent, [], 'nothing is sent before the server is known');
+  srv.release(); srv.release();
+  await until(() => p.pressed()[0] === 'off', 'Off lit');
   assert.deepEqual(srv.posts, [{ on: false }]);
   assert.equal(srv.mode, 'off');
-  assert.deepEqual(p.pressed(), ['off']);
 });
 
 test('a look that answers after a press never draws the older state', async () => {
-  const srv = server({ mode: 'auto', slow: (b) => (b ? 0 : 30) });   // looks slow, presses quick
+  const srv = server({ mode: 'auto', hold: (b) => !b });   // looks wait, presses don't
   const p = boot(srv);
-  await wait(60); await settle();                     // the first look has answered
-  const late = p.ctx.look();                          // holds "auto", on its way
-  await p.chip('off').fire('click'); await settle();
+  await until(() => srv.held.length === 1, 'the first look');
+  srv.release(); await settle();
+  const late = p.ctx.look();                           // holds "auto", on its way
+  await until(() => srv.held.length === 1, 'the late look on its way');
+  await p.chip('off').fire('click');
   assert.deepEqual(p.pressed(), ['off']);
-  await late; await settle();
+  srv.release(); await late; await settle();
   assert.deepEqual(p.pressed(), ['off'], 'the look that left before the press is ignored');
 });
 
 test('only one look is out at a time', async () => {
-  const srv = server({ slow: (b) => (b ? 0 : 20) });
+  const srv = server({ hold: (b) => !b });
   const p = boot(srv);
-  await wait(50); await settle();
+  await until(() => srv.held.length === 1, 'the first look');
+  srv.release(); await settle();
   const before = srv.gets;
-  await Promise.all([p.ctx.look(), p.ctx.look(), p.ctx.look()]);
+  const looks = [p.ctx.look(), p.ctx.look(), p.ctx.look()];
+  await settle();
   assert.equal(srv.gets - before, 1);
+  srv.release(); await Promise.all(looks);
+});
+
+// Round 2 of the review (2026-12-07): a press after a first ask that told nothing still sent "mode", one request that
+// never answered held up every press and look behind it, and a press whose answer was lost left the next press building
+// on an old list (it could erase what the server had saved).
+test('a server whose answer has no corrections gets nothing from a press', async () => {
+  const srv = server({ refuse: true });
+  const p = boot(srv);
+  await settle();
+  assert.equal(p.ids.said.textContent, 'This server is older: rebuild it for corrections.');
+  await p.chip('off').fire('click'); await settle();
+  assert.deepEqual(srv.sent, [], 'no {"mode"} and no {"on"}');
+  assert.equal(srv.gets, 2, 'the press asked first');
+  assert.equal(p.ids.said.textContent, 'This server is older: rebuild it for corrections.');
+  assert.deepEqual(p.pressed(), ['auto']);
+});
+
+test('a press whose first ask never answers sends nothing, gives up after 10 s, and the next press still goes', async () => {
+  let looks = 0;
+  const srv = server({ mode: 'on', older: true, hold: (b) => !b && ++looks <= 2 });   // the first two looks never answer
+  const p = boot(srv);
+  await until(() => srv.held.length === 1, 'the first look');
+  p.chip('off').fire('click');
+  await until(() => srv.held.length === 2, 'the press asks first');
+  assert.deepEqual(p.due(), [10000, 10000], 'each request has 10 s');
+  await p.tick(10000);
+  assert.deepEqual(srv.aborted, [null, null], 'both asks were called off');
+  assert.deepEqual(srv.sent, [], 'nothing sent: this could be an older server');
+  assert.equal(p.ids.said.textContent, 'Live page: preview only.');
+  assert.deepEqual(p.pressed(), ['auto']);
+  await p.chip('off').fire('click'); await settle();
+  assert.deepEqual(srv.posts, [{ on: false }], 'the next press asks first, then sends what this server knows');
+  assert.deepEqual(p.pressed(), ['off']);
+});
+
+test('a press that never answers is given up after 10 s, and the press behind it still goes', async () => {
+  const srv = server({ mode: 'auto', hold: (b) => !!b && b.mode === 'off' });   // Off never answers
+  const p = boot(srv);
+  await settle();
+  p.chip('off').fire('click'); p.chip('on').fire('click');
+  await until(() => srv.held.length === 1, 'Off on its way');
+  await p.tick(10000);
+  await until(() => p.pressed()[0] === 'on', 'On lit');
+  assert.deepEqual(srv.aborted, [{ mode: 'off' }], 'Off was called off, so the server never saved it');
+  assert.deepEqual(srv.posts, [{ mode: 'on' }]);
+  assert.equal(srv.mode, 'on');
+});
+
+test('a press whose answer is lost makes the next press ask first, so it never erases what the server saved', async () => {
+  let drops = 0;
+  const srv = server({ mode: 'on', drop: () => ++drops === 1 });   // the first press is saved; its answer is lost
+  const p = boot(srv);
+  await settle();
+  const four = p.card(4).querySelector('select'), eleven = p.card(11).querySelector('select');
+  four.value = 'red'; await four.fire('change'); await settle();
+  assert.deepEqual(srv.lost, { 4: 'red' }, 'the server saved it');
+  assert.equal(p.ids.said.textContent, 'Live page: preview only.');
+  await p.tick(5001);                                  // a lost server is looked for again after 5 s
+  eleven.value = 'green'; await eleven.fire('change'); await settle();
+  assert.deepEqual(srv.sent.at(-1), { lost: { 4: 'red', 11: 'green' } }, 'built from what the server holds, not the old list');
+  assert.deepEqual(srv.lost, { 4: 'red', 11: 'green' });
+  assert.equal(p.card(4).dataset.lost, 'red'); assert.equal(p.card(11).dataset.lost, 'green');
 });
 
 test('the line under the buttons is written only when it changes, so a screen reader doesn’t repeat it', async () => {

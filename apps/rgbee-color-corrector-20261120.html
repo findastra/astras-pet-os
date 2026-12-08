@@ -17,7 +17,10 @@
      Automatic / On / Off, the 15 sections and Find (blinks it).
      The server is Light Hive with OpenRGB's (findastra/rgbee openrgb-server/, 1.8.0 and later), which fixes every color
      the strip gets, from every tool. An older server (no "mode" in its reply) still works as On and Off.
-     Claude Opus 5.5 (claude-opus-5-5), 2026-12-07. -->
+     Claude Opus 5.5 (claude-opus-5-5), 2026-12-07.
+     Round 2 of Codex's review of hub #622, same night: a request with no answer in 10 s counts as no answer, a press
+     whose first ask can't tell which server it is sends nothing, and a press whose answer is lost makes the next press
+     ask the server first. Claude Opus 5.5 (claude-opus-5-5), 2026-12-07. -->
 <style>
 :root{color-scheme:dark;--bg:#050507;--card:rgba(255,255,255,.045);--card-line:rgba(255,255,255,.10);--ink:#f2f5f8;--soft:#c3ccd5;--dim:#9aa6b2;
   --green:#39ff88;--cyan:#00e5ff;--pink:#ff2bd6;--red:#ff4d5e}
@@ -93,14 +96,19 @@ document.querySelector('.about').addEventListener('toggle', tell);
 const ON_THIS_PC = location.protocol === 'file:' || /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
 const HELPER_DATA = "../../../Astra's PetOS Data/rgbee/light-hive-helper-data.js";
 let HELPER = null, lastFind = 0;
+// No answer in 10 seconds counts as no answer, so one request that never ends can't hold up the presses and looks
+// behind it (Codex's review of #622, round 2). Light Hive answers in well under a second; 10 s leaves room for a slow
+// Bluetooth send before it answers.
+const WAIT_MS = 10000;
 function findHelper() {
   lastFind = Date.now();
   return new Promise((done) => {
     if (location.pathname.startsWith('/light-hive/')) { HELPER = location.origin; done(); return; } // served by Light Hive's server (this PC or Astra's phone)
     if (!ON_THIS_PC) { HELPER = null; done(); return; }
     const s = document.createElement('script'); s.src = HELPER_DATA + '?t=' + Date.now();
-    s.onload = () => { s.remove(); const d = window.lightHiveHelper; HELPER = d && d.schema === 'light-hive-helper-v1' && Date.now() - new Date(d.time).getTime() < 60000 && /^http:\/\/(127\.0\.0\.1|localhost):\d+$/.test(d.control) ? d.control : null; done(); };
-    s.onerror = () => { s.remove(); HELPER = null; done(); };
+    const late = setTimeout(() => { s.remove(); HELPER = null; done(); }, WAIT_MS);
+    s.onload = () => { clearTimeout(late); s.remove(); const d = window.lightHiveHelper; HELPER = d && d.schema === 'light-hive-helper-v1' && Date.now() - new Date(d.time).getTime() < 60000 && /^http:\/\/(127\.0\.0\.1|localhost):\d+$/.test(d.control) ? d.control : null; done(); };
+    s.onerror = () => { clearTimeout(late); s.remove(); HELPER = null; done(); };
     document.head.appendChild(s);
   });
 }
@@ -108,8 +116,14 @@ function findHelper() {
 async function ask(path, body) {
   if (!HELPER && Date.now() - lastFind > 5000) await findHelper();
   if (!HELPER) return null;
-  try { const r = await fetch(HELPER + path, body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : {}); return await r.json(); }
+  const stop = typeof AbortController === 'function' ? new AbortController() : null;
+  const opts = body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : {};
+  if (stop) opts.signal = stop.signal;
+  let timer = 0;
+  const late = new Promise((_, no) => { timer = setTimeout(() => { if (stop) stop.abort(); no(new Error('no answer')); }, WAIT_MS); });
+  try { return await Promise.race([fetch(HELPER + path, opts).then((r) => r.json()), late]); }
   catch (e) { HELPER = null; return null; }
+  finally { clearTimeout(timer); }
 }
 const offline = () => ON_THIS_PC ? 'Server not running: preview only.' : 'Live page: preview only.';
 const OLDER = 'This server is older: rebuild it for corrections.';
@@ -182,15 +196,23 @@ function draw() {
 }
 
 // make() builds the message when its turn comes. A press made before the server's first answer asks first, so an older
-// server gets {"on"} and never a "mode" it doesn't know.
+// server gets {"on"} and never a "mode" it doesn't know. When that first ask gets no answer, or an answer without
+// corrections, nothing is sent (Codex's review of #622, round 2). A press whose answer is lost may still have been
+// saved, so the next press asks first again and is built from what the server really holds, never from an old list.
 function save(make) {
   waiting++;
   const turn = queue.then(async () => {
     sends++;
-    if (!known) { const k = await ask('/corrections'); if (k && k.ok) take(k); }
-    const r = await ask('/corrections', make());
-    sends++;
-    return r;
+    try {
+      if (!known) {
+        const k = await ask('/corrections');
+        if (!k || !k.ok) return k;
+        take(k);
+      }
+      const r = await ask('/corrections', make());
+      if (!r) known = false;
+      return r;
+    } finally { sends++; }
   });
   queue = turn.catch(() => null);
   return turn.then((r) => {

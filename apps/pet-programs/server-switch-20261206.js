@@ -12,7 +12,8 @@
 // 2026-12-07: Light Hive has one server now, light-hive-with-openrgb-server ("openrgb"); the first one ("original",
 // light-hive-server) was retired (Astra: "can you get rid of the old program without OpenRGB"). Its light is green
 // while that server runs and turns it off; the switching code stays for any pet that has two servers again.
-// Later 2026-12-07 (Codex's review of hub #622): "off" only once the server has stopped answering.
+// Later 2026-12-07 (Codex's review of hub #622): "off" only once the server has stopped answering; after round 2, only
+// after two misses in a row, with one more look 5 s later that turns the light back on if the server answers again.
 (function () {
   'use strict';
   var lights = document.querySelectorAll('button.light.onoff[data-server-switch]');
@@ -77,14 +78,29 @@
       if (!window.confirm('Turn ' + name + ' off? Light Hive stops driving the lights, and this page loses its server until you start it again (Startup Star starts it at sign-in).')) return;
       sayAt(b, 'Turning ' + name + ' off…');
       // Off only once it has really stopped (2026-12-07, Codex's review of hub #622: "off" was said even when /quit
-      // failed). The server answers /quit before it exits, so the page asks /switch until nothing answers there: no
-      // answer is off, still answering after about 3 s is still on. A refusal ({"ok": false}) is still on at once.
+      // failed). The server answers /quit before it exits, so the page asks /switch every 250 ms: two misses in a row
+      // are off (one miss can be a blip, round 2 of the review); still answering at the twelfth look (about 3 s) is
+      // still on; a refusal ({"ok": false}) is still on at once. Five seconds after "off" it asks once more, and if the
+      // server answers again (it was started again, or never stopped), the light goes back on and says so.
       var stillOn = function () { switchOn = want; paint(); sayAt(b, name + ' is still on: it did not stop. Press its light again, or quit it from Startup Star.'); };
+      var lookAgainLater = function () {
+        askSwitch()
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (a) {
+            if (switchOn !== '' || !a || a.ok !== true || a.server !== want) return;
+            switchOn = want; paint(); sayAt(b, name + ' is on again: it answered after it seemed to stop. To keep it off, quit it from Startup Star.');
+          }, function () {});
+      };
       var offOnceGone = function () {
-        var looks = 0;
+        var looks = 0, misses = 0;
         (function look() {
-          askSwitch().then(function () { if (++looks < 12) setTimeout(look, 250); else stillOn(); },
-            function () { switchOn = ''; paint(); sayAt(b, name + ' is off.'); });
+          looks++;
+          askSwitch().then(function () { misses = 0; if (looks < 12) setTimeout(look, 250); else stillOn(); },
+            function () {
+              if (++misses < 2) { setTimeout(look, 250); return; }
+              switchOn = ''; paint(); sayAt(b, name + ' is off.');
+              setTimeout(lookAgainLater, 5000);
+            });
         })();
       };
       post('/quit').then(function (a) { if (a && a.ok === false) stillOn(); else offOnceGone(); }, offOnceGone);
