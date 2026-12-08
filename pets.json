@@ -604,7 +604,7 @@
       "name": "Flash Audit helper",
       "kind": "tool",
       "host": "windows-pc",
-      "job": "Walks the Flash Audit over every pet program, one every 3 minutes, and runs it again when you press Run. It also runs two weekly tools by themselves, list only: the click test (Saturdays, 08:00) and GitHub Aquarium's branch sweep (Sundays, 08:00)."
+      "job": "Walks the Flash Audit over every pet program, one every 3 minutes, and runs it again when you press Run. It also runs three weekly tools by themselves, list only: the click test (Saturdays, 08:00), GitHub Aquarium's branch sweep (Sundays, 08:00) and File Kingdom's file scan (Sundays, 17:00)."
     },
     "pet-moods": {
       "owner": "astras-pet-os",

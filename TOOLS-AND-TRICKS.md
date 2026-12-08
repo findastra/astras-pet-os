@@ -127,7 +127,7 @@ runs, by pet program number. Generated from `system-map.json` and `pet-programs.
 data, never this table. Private pets (Health Hummy, Finance Finch) and private repos are left out.
 
 <!-- registry:start (generated from system-map.json by scripts/system-map-20261012.mjs; do not edit by hand) -->
-500 rows: 24 native programs, 212 native tools, 36 native tricks, 228 third-party programs. A pet program itself is listed in [PET-PROGRAMS.md](PET-PROGRAMS.md); a third-party program is listed once for each pet program that runs it.
+501 rows: 24 native programs, 213 native tools, 36 native tricks, 228 third-party programs. A pet program itself is listed in [PET-PROGRAMS.md](PET-PROGRAMS.md); a third-party program is listed once for each pet program that runs it.
 
 | # | Pet | Pet program | Kind | Name | Label | State |
 |---|---|---|---|---|---|---|
@@ -297,6 +297,7 @@ data, never this table. Private pets (Health Hummy, Finance Finch) and private r
 | 12 | File Master | File Kingdom | native tool | cleanup-plan | `file-kingdom-v1.0-cleanup-plan-v1.0` | Works today |
 | 12 | File Master | File Kingdom | native tool | everything-search | `pet-program-12-v1.0-everything-search-v1.0` | Works today |
 | 12 | File Master | File Kingdom | native tool | file-scan | `file-kingdom-v1.0-file-scan-v1.0` | Works today |
+| 12 | File Master | File Kingdom | native tool | file-scan-digest | `file-kingdom-v1.0-file-scan-digest-v1.0` | Works today |
 | 12 | File Master | File Kingdom | native tool | folder-blockers | `file-kingdom-v1.0-folder-blockers-v1.0` | Works today |
 | 12 | File Master | File Kingdom | native tool | New-programs watch | `pet-program-12-v1.0-new-programs-watch-v1.0` | Works today |
 | 12 | File Master | File Kingdom | native tool | out-of-place | `file-kingdom-v1.0-out-of-place-v1.0` | Works today |
