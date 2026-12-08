@@ -14,6 +14,7 @@
 // that account. Claude Opus 5.5 (claude-opus-5-5), 2026-10-20.
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { farmOwner, ownerOf, sameAccount } from './farm-owner-20261020.mjs';
+import { compareVersions } from './version-check-20261208.mjs';
 
 export const HUB_REPO = 'astras-pet-os'; // renamed by Astra, 2026-10-12
 // The nine moods, most urgent first: when several apply, the first one shows. Meanings are Astra's sketch of
@@ -211,11 +212,14 @@ export function adoptSubmission(registry, entry, petJson, notes = []) {
  * The pet program's version, from the pet's own pet.json (Astra, 2026-10-21: "remember to assign version #s"); its
  * page shows it beside the title. A pet whose pet.json has none keeps the hub's starting version, 0.1.0
  * (`version_assigned`). Only a plain version string is taken: it is data written by a pet. Returns true on a change.
+ * A version is never lowered (Codex, #633 round 1): `npm test`'s version check has a pet's version raised here when
+ * its tools in the hub change, so an older pet.json version is left alone until the pet's own is newer.
  */
 export function adoptVersion(entry, petJson) {
   const v = petJson && petJson.version;
   if (typeof v !== 'string' || v.length > 40 || !/^v?\d+\.\d+(\.\d+)?([-+][0-9A-Za-z.-]+)?$/.test(v)) return false;
   if (entry.version === v && !entry.version_assigned) return false;
+  if (!entry.version_assigned && (compareVersions(v, entry.version) ?? 1) <= 0) return false;
   entry.version = v;
   delete entry.version_assigned;
   return true;

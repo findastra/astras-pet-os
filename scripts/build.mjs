@@ -17,6 +17,8 @@
 //   markdown-pets/               every pet as one Markdown file, for computers that cannot install (markdown-pets-20261019.mjs)
 //   pet-teams/                   several Markdown pets that work together, as one folder to give someone (pet-teams-20261120.mjs)
 //   apps/developer-words-20261019.js  developer mode's words for every page: agents and control hubs (developer-words-20261019.mjs)
+//   build-info-20261208.json     the build stamp: version, commit and day, written when package.json's version changes;
+//                                the installer, Startup Star and the pet chat helper read it (build-info-20261208.mjs)
 //
 // This replaces build-art.mjs, which drew the original 32x32 pets by hand.
 // Generating new art is separate and costs money: see generate-pets.mjs.
@@ -40,8 +42,13 @@ import { writePetTeams } from './pet-teams-20261120.mjs';
 import { writeDeveloperWords } from './developer-words-20261019.mjs';
 import { applyStages } from './pet-stages-20261102.mjs';
 import { writeDraftList } from './prepare-desktop-drafts-20261011.mjs';
+import { writeBuildInfo, buildLine, BUILD_INFO } from './build-info-20261208.mjs';
 
 process.chdir(fileURLToPath(new URL('..', import.meta.url)));
+
+// The build stamp (Astra, 2026-12-08, #623 part B): a new version in package.json is a new build.
+{ const { info, written } = writeBuildInfo('.');
+  if (written) console.log(`Build stamp: ${buildLine(info)} in ${BUILD_INFO}.`); }
 
 const metadataOnly = process.argv.includes('--metadata-only');
 // The desktop pets' draft list: every pet on the Friendly Farmer's list (Astra, 2026-11-27: "make sure all 85 or so
