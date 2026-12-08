@@ -813,14 +813,21 @@ ${about('outstanding-items (<code>github-aquarium-v1.0-outstanding-items-v1.0</c
 
 
 // By Astra. OpenAI Codex (GPT-6), 2026-10-20. No private archive state enters the hub.
+// While the viewer is planned (its system-map node is not `now`) there is nothing to download: its page is not in
+// discord-tower on any branch, so the click test found the button a dead end (2026-12-08, #629). The box says so
+// instead, and the button comes back once the node is `now`. Claude Opus 5.5 (claude-opus-5-5), 2026-12-08.
 function dmArchiveBody(d) {
-  const source = d.programs.find(p => p.id === 'dm-archive-review')?.url;
+  const program = d.programs.find(p => p.id === 'dm-archive-review');
+  const source = program?.url;
   if (!source) return '';
+  const open = program.unmade
+    ? `<p class="small" id="dm-archive-open-note">Not built yet: the viewer is planned, and its page is not in Discord Tower's repository, so there is nothing to download. This public page cannot read your computer's files.</p>`
+    : `<p><a class="button" id="dm-archive-open" href="${esc(source)}">Get the local viewer</a></p>
+<p class="small" id="dm-archive-open-note">Download Damsel's repository after the archive review change is merged, then open discord-damsel-archive-review-20261020.html. This public page cannot read your computer's files.</p>`;
   return `<fieldset class="tool-box"><legend>discord-tower-v1.0-dm-archive-v0.1</legend>
 <h3>DM archive review</h3><p>Check and search a conversation saved with DiscordChatExporter. Messages and media stay in the review tab on your computer.</p>
-<p class="small">Source prepared · adoption pending. No archive is loaded here. Export and deletion are separate.</p>
-<p><a class="button" id="dm-archive-open" href="${esc(source)}">Get the local viewer</a></p>
-<p class="small" id="dm-archive-open-note">Download Damsel's repository after the archive review change is merged, then open discord-damsel-archive-review-20261020.html. This public page cannot read your computer's files.</p>
+<p class="small">${program.unmade ? 'Planned · adoption pending' : 'Source prepared · adoption pending'}. No archive is loaded here. Export and deletion are separate.</p>
+${open}
 </fieldset>`;
 }
 
