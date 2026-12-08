@@ -19,11 +19,13 @@
 // is here but whose script is not fails, and its digest says so (Codex's review of hub #618, round 1).
 // A tool whose time has passed runs at the next look (every five minutes), so a PC that was off on Saturday morning runs
 // it when it is back. One tool at a time, never during a full Flash Audit Run. A run that fails is tried again an hour
-// later, three times at most that week. One that runs past two hours is stopped, together with every process it started
-// (Windows does not stop those with it), and the next run waits until none of them is left. A run a stopped helper left
-// going (Startup Star restarts helpers without the programs they started) is stopped the same way at the next look.
-// Only the helper that holds the port runs them, and only on the device the walk is placed on, so two computers never
-// both run them. What each run did is kept in TIMED_STATE beside The Farm's other files on this PC, never in a repo.
+// later, three times at most that week. Each run goes in a box of its own that holds every process it starts (on
+// Windows a job object, scripts/timed-tools-box-20261207.ps1; elsewhere a process group). One that runs past two hours
+// is stopped with everything in its box; a tool that ends but leaves programs running has them stopped too; and a run
+// ends, so the next may start, only once its box is empty. When the helper stops, Windows ends the box with it (Codex's
+// review of hub #618, rounds 1 and 2). Only the helper that holds the port runs them, and only on the device the walk is
+// placed on, so two computers never both run them. What each run did is kept in TIMED_STATE beside The Farm's other
+// files on this PC, never in a repo.
 // Developer term: a cron-like scheduler with catch-up (anacron), run in-process by a supervised daemon.
 // Node's built-in modules only (AGENTS.md). Claude Opus 5.5 (claude-opus-5-5), 2026-12-07.
 import { spawn, execFileSync } from 'node:child_process';
@@ -46,8 +48,11 @@ export const FIRST_LOOK_MS = 2 * 60 * 1000;
 export const TRY_AGAIN_MS = 60 * 60 * 1000;
 export const MAX_TRIES = 3;
 export const RUN_LIMIT_MS = 2 * 60 * 60 * 1000;
-// How long stopping a run may take before the run counts as one that would not stop.
+// How long stopping a run may take before the run counts as one that would not stop (yet).
 export const STOP_WAIT_MS = 15 * 1000;
+// The box on Windows: its keeper, and the gate the run starts through (both beside this file).
+export const BOX_KEEPER = fileURLToPath(new URL('./timed-tools-box-20261207.ps1', import.meta.url));
+export const BOX_GATE = fileURLToPath(new URL('./timed-tools-gate-20261207.mjs', import.meta.url));
 const HOUR = 60 * 60 * 1000;
 const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
@@ -219,79 +224,142 @@ export function sweepDigestText({ plan, previous = null, written, run = {}, plan
   return `${lines.join('\n')}\n`;
 }
 
-// ---------- A run's processes ----------
+// ---------- A run's box ----------
 
-// On Windows, child.kill() stops only the process it is given, not the ones that process started (PowerShell, Edge,
-// git). So a run is stopped as a tree, found by parent process numbers. Process numbers are reused, so a process counts
-// as the run's only when it began no earlier than its parent and, if another process holds the parent's number now,
-// before that one began. A run's first process counts when this helper started it and has not seen it end (its number
-// cannot be reused until then), or when it began within a minute of the spawn and has the tool's script on its command
-// line. A process whose parent ended before it was seen can no longer be tied to the run, and is left alone.
-const SLACK_MS = 1000; // ps gives start times to the second
-const FIRST_WITHIN_MS = 60 * 1000;
-const PS_TABLE = String.raw`$ErrorActionPreference='Stop'; $rows=@(Get-CimInstance Win32_Process | ForEach-Object { [pscustomobject]@{id=[int]$_.ProcessId; ppid=[int]$_.ParentProcessId; created=$(if ($_.CreationDate) { ([DateTimeOffset]$_.CreationDate).ToUnixTimeMilliseconds() } else { 0 }); cmd=[string]$_.CommandLine} }); ConvertTo-Json -InputObject $rows -Compress`;
+// Stopping a program does not stop the programs it started: on Windows not at all, and Node's own job, which ends a Node
+// program's children with it, lets their children leave (git under PowerShell, Edge's helpers). So each run goes in a
+// box that holds the run's tool and every process it starts, and which processes are the run's is never guessed from
+// process numbers: the box keeps that list (Codex's review of hub #618, rounds 1 and 2).
+//   Windows: a job object that nothing in it may leave, held by a keeper (BOX_KEEPER) this helper starts for the run.
+//     Closing the box ends every process in it. The keeper is this helper's child, so Node's own job ends it when the
+//     helper ends, however the helper ends; the box ends with its keeper, which holds its only handle; and the keeper
+//     also closes the box when this helper stops answering. So a run never outlives its helper.
+//   Elsewhere: a process group of the run's own (the tool is started detached). A process that makes itself a new
+//     session leaves it. kill(-group, 0) says whether any process is left in it, and a group's number is not given to
+//     another group while any process of it is left.
 
-/** Every running process on this PC as { pid, ppid, created (ms), cmd }; null when they cannot be listed. Windows:
- *  Win32_Process through PowerShell (no administrator). Elsewhere: ps, without ended (zombie) processes. */
-export function processTable() {
+const ascii = (s) => s.replace(/[\u007f-\uffff]/g, (c) => `\\u${c.charCodeAt(0).toString(16).padStart(4, '0')}`);
+const envValue = (env, name) => { const k = Object.keys(env).find((x) => x.toLowerCase() === name.toLowerCase()); return k === undefined ? null : env[k]; };
+
+/** Whether any process is left in process group `group` (not on Windows). A group that cannot be signalled counts. */
+export function groupAlive(group) {
+  if (!(group > 0)) return false;
+  try { process.kill(-group, 0); return true; } catch (e) { return e.code !== 'ESRCH'; }
+}
+
+/**
+ * Starts a run (node `script` `args`, in `cwd`, with `env`, its output in the log) in a box of its own. `on` hears, each
+ * at most once and in this order: started(); then one end: ended({ code, left, why }) when the tool ended by itself,
+ * stopped() after stop(), or failed(why) when the run could not start in a box (then nothing of it ran). An end comes
+ * only once nothing of the run is left in its box; before it, stuck(n) says that n of its processes (null: some) would
+ * not stop yet. `left`: how many processes the tool left running when it ended, which were stopped (null: some).
+ * Returns { kind ('job' or 'group'), group, stop(), retry() }: stop() stops the run with everything in its box; retry()
+ * tries again to empty a box that would not empty (a job's keeper keeps trying by itself).
+ */
+export function openBox({ node, script, args = [], cwd, env = process.env, logFile = null, fd = null, platform = process.platform, spawnImpl = spawn, waitMs = STOP_WAIT_MS }, on) {
+  return (platform === 'win32' ? jobBox : groupBox)({ node, script, args, cwd, env, logFile, fd, spawnImpl, waitMs }, on);
+}
+
+function jobBox({ node, script, args, cwd, env, logFile, fd, spawnImpl, waitMs }, on) {
+  let done = false, started = false, asked = false, said = null, fallback = null, keeper = null;
+  const finish = (kind, value) => {
+    if (done) return;
+    done = true;
+    if (fallback) clearTimeout(fallback);
+    on[kind](value);
+  };
+  const box = {
+    kind: 'job', group: null,
+    stop() {
+      if (done || asked) return;
+      asked = true;
+      try { keeper.stdin.write('stop\n'); } catch { /* it ended: its end says how */ }
+      // A keeper that does not answer is ended. That closes the box, and Windows ends every process in it.
+      fallback = setTimeout(() => { if (!done && !said) { try { keeper.kill(); } catch { /* gone */ } } }, waitMs + 10000);
+      fallback.unref?.();
+    },
+    retry() {},
+  };
   try {
-    if (process.platform === 'win32') {
-      const out = execFileSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', PS_TABLE], { encoding: 'utf8', windowsHide: true, maxBuffer: 64 * 1024 * 1024, timeout: 60000 });
-      const rows = JSON.parse(out);
-      return (Array.isArray(rows) ? rows : [rows]).map((r) => ({ pid: Number(r.id), ppid: Number(r.ppid), created: Number(r.created), cmd: String(r.cmd || '') }));
+    // The keeper starts in its own folder, so it holds no folder of the run's (the gate starts the tool in `cwd`).
+    keeper = spawnImpl('powershell.exe', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File', BOX_KEEPER, node, BOX_GATE],
+      { cwd: dirname(BOX_KEEPER), env, windowsHide: true, stdio: ['pipe', 'pipe', fd ?? 'ignore'] });
+  } catch (e) { finish('failed', `the run's box could not be made: ${e.message}`); return box; }
+  // PowerShell changes these two for the programs it starts; the gate puts the helper's own back.
+  const restore = { PSModulePath: envValue(env, 'PSModulePath'), PSExecutionPolicyPreference: envValue(env, 'PSExecutionPolicyPreference') };
+  keeper.stdin.on('error', () => { /* it ended: its end says how */ });
+  keeper.stdin.write(`${ascii(JSON.stringify({ log: logFile, cwd, script, args, env: restore }))}\n`);
+  let heardSoFar = '';
+  const heard = (line) => {
+    let m;
+    try { m = JSON.parse(line); } catch { return; }
+    if (!m || typeof m.box !== 'string' || done) return;
+    if (m.box === 'started') { started = true; on.started(); return; }
+    if (m.box === 'failed') { finish('failed', `the run's box could not be made: ${m.why}`); return; }
+    if (m.box === 'ended' || m.box === 'stopped') {
+      said = m.box === 'ended' ? ['ended', { code: m.code, left: m.left >= 0 ? m.left : null }] : ['stopped', {}];
+      if (m.still === 0) finish(...said); else on.stuck(m.still > 0 ? m.still : null);
+      return;
     }
-    const at = Date.now();
-    const out = execFileSync('ps', ['-A', '-o', 'pid=,ppid=,etimes=,stat=,args='], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, timeout: 60000 });
-    return out.split('\n').map((l) => /^\s*(\d+)\s+(\d+)\s+(\d+)\s+(\S+)\s?(.*)$/.exec(l)).filter((m) => m && !m[4].startsWith('Z'))
-      .map((m) => ({ pid: Number(m[1]), ppid: Number(m[2]), created: at - Number(m[3]) * 1000, cmd: m[5] }));
-  } catch { return null; }
+    if (m.box === 'empty' && said) finish(...said);
+  };
+  keeper.stdout.setEncoding('utf8');
+  keeper.stdout.on('data', (chunk) => {
+    heardSoFar += chunk;
+    for (let i = heardSoFar.indexOf('\n'); i >= 0; i = heardSoFar.indexOf('\n')) { heard(heardSoFar.slice(0, i)); heardSoFar = heardSoFar.slice(i + 1); }
+  });
+  keeper.on('error', (e) => { if (!started) finish('failed', `the run's box could not be made: ${e.message}`); });
+  keeper.on('close', (code) => {
+    if (done) return;
+    // The keeper ended before it said its box was empty. The box ended with it, and Windows ended what was in it.
+    if (said) { finish(...said); return; }
+    if (!started) {
+      let why = '';
+      try { why = lastLines(logFile ? readFileSync(logFile, 'utf8') : '', 1)[0] || ''; } catch { why = ''; }
+      finish('failed', `the run's box could not be made: ${why || `its keeper ended (${code})`}`);
+      return;
+    }
+    if (asked) { finish('stopped', {}); return; }
+    finish('ended', { code: -1, left: null, why: 'its box keeper ended before the run did, and Windows ended the run with its box' });
+  });
+  return box;
 }
 
-/** The processes of a run that are in `rows` (processTable): its first process `run.pid` (spawned at `run.spawned` ms,
- *  running `run.script`; `run.own` when this helper started it and has not seen it end), the ones `seen` before (pid →
- *  start ms) that are still the same processes, and every process started under any of them, by the rules above.
- *  Pure: the test gives it made-up rows. */
-export function runTree(rows, run, seen = new Map()) {
-  const live = new Map(rows.map((r) => [r.pid, r]));
-  const same = (r, created) => Math.abs(r.created - created) <= SLACK_MS;
-  const found = new Map();
-  const first = live.get(run.pid);
-  const isFirst = (r) => (seen.has(r.pid) ? same(r, seen.get(r.pid))
-    : run.own || (r.created >= run.spawned - SLACK_MS && r.created <= run.spawned + FIRST_WITHIN_MS && r.cmd.includes(run.script)));
-  if (first && isFirst(first)) found.set(first.pid, first);
-  for (const [pid, created] of seen) { const r = live.get(pid); if (r && same(r, created)) found.set(pid, r); }
-  // Look under every process of the run, still there or ended, from the time it began.
-  const queue = [...new Map([[run.pid, run.spawned], ...seen, ...[...found.values()].map((r) => [r.pid, r.created])])];
-  for (let i = 0; i < queue.length; i++) {
-    const [pid, created] = queue[i];
-    const holder = live.get(pid);
-    const before = holder && !found.has(pid) ? holder.created : Infinity; // another process has that number now
-    for (const r of rows) {
-      if (r.ppid !== pid || r.pid === pid || found.has(r.pid) || r.created < created - SLACK_MS || r.created >= before) continue;
-      found.set(r.pid, r);
-      queue.push([r.pid, r.created]);
-    }
+function groupBox({ node, script, args, cwd, env, fd, spawnImpl, waitMs }, on) {
+  let done = false, asked = false, said = null, emptying = false, child = null;
+  const finish = (kind, value) => { if (!done) { done = true; on[kind](value); } };
+  const box = {
+    kind: 'group', group: null,
+    // A tool that already ended by itself keeps its own end while what it left is being stopped.
+    stop() { if (done || asked) return; asked = true; if (!said) said = ['stopped', {}]; empty(); },
+    retry() { if (!done && said) empty(); },
+  };
+  // Stops every process left in the group and looks again, every 100 ms for up to waitMs, until none is left.
+  function empty() {
+    if (emptying || done) return;
+    emptying = true;
+    const until = Date.now() + waitMs;
+    const tick = () => {
+      if (!groupAlive(box.group)) { emptying = false; finish(...said); return; }
+      try { process.kill(-box.group, 'SIGKILL'); } catch { /* it ended meanwhile */ }
+      if (Date.now() >= until) { emptying = false; on.stuck(null); return; }
+      setTimeout(tick, 100);
+    };
+    tick();
   }
-  return [...found.values()];
-}
-
-const alive = (pid) => { try { process.kill(pid, 0); return true; } catch (e) { return e.code === 'EPERM'; } };
-const pause = (ms) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
-
-/** Stops a run's processes (runTree), parents first, then looks again, until none is left or `waitMs` has passed.
- *  Returns { stopped, left }: how many it stopped, and the ones still running (none when all stopped); null when the
- *  processes cannot be listed. `seen` keeps the run's processes between tries. Synchronous, so a helper that is
- *  closing finishes it; it takes a second or two. */
-export function stopTree(run, { table = processTable, kill = (pid) => process.kill(pid, 'SIGKILL'), isAlive = alive, waitMs = STOP_WAIT_MS, seen = new Map() } = {}) {
-  const until = Date.now() + waitMs;
-  for (let round = 0; ; round++) {
-    const rows = table();
-    if (!rows) return null;
-    const left = runTree(rows, run, seen).filter((r) => isAlive(r.pid));
-    if (!left.length || (round > 0 && Date.now() >= until)) return { stopped: [...seen.keys()].filter((pid) => !left.some((r) => r.pid === pid)).length, left };
-    for (const r of left) { seen.set(r.pid, r.created); try { kill(r.pid); } catch { /* it ended already */ } }
-    pause(200);
-  }
+  try {
+    child = spawnImpl(node, [script, ...args], { cwd, env, detached: true, stdio: ['ignore', fd ?? 'ignore', fd ?? 'ignore'] });
+  } catch (e) { finish('failed', e.message); return box; }
+  box.group = child.pid > 0 ? child.pid : null;
+  child.on('spawn', () => { if (!done) on.started(); });
+  child.on('error', (e) => { if (!box.group) finish('failed', e.message); });
+  child.on('exit', (code) => {
+    if (asked) return;
+    const leftovers = groupAlive(box.group);
+    said = ['ended', { code: code ?? -1, left: leftovers ? null : 0 }];
+    if (leftovers) empty(); else finish(...said);
+  });
+  return box;
 }
 
 // ---------- The timed tools ----------
@@ -372,16 +440,20 @@ export function failedDigestText(tool, { error, written, tries, next }) {
 }
 
 /**
- * The timed tools' clock: every `everyMs` it looks whether a tool is due and runs it (one at a time), then writes its
- * digest. `busy()` holds a run back (a full Flash Audit Run is going). `spawnImpl`, `now`, `tokenOf`, `tools` and
- * `stopOptions` (stopTree's) are for the test. start() begins looking (the helper calls it once it holds its port);
- * stop() ends it and stops a run with everything it started.
+ * The timed tools' clock: every `everyMs` it looks whether a tool is due and runs it (one at a time) in a box of its own
+ * (openBox), then writes its digest. `busy()` holds a run back (a full Flash Audit Run is going). `now`, `tokenOf`,
+ * `tools`, `after` (the timer for a run's time limit), `boxImpl` and `spawnImpl` are for the test. start() begins
+ * looking (the helper calls it once it holds its port); stop() ends it and stops a run with everything in its box, and
+ * what it returns settles once that run is noted.
  */
 export function createTimedTools({ root = ROOT, dataRoot = DATA_ROOT, node = process.execPath, log = () => {}, busy = () => false, tools = TIMED_TOOLS,
-  now = () => Date.now(), spawnImpl = spawn, tokenOf = ghToken, everyMs = LOOK_EVERY_MS, firstMs = FIRST_LOOK_MS, limitMs = RUN_LIMIT_MS, stopOptions = {} } = {}) {
+  now = () => Date.now(), spawnImpl = spawn, boxImpl = openBox, tokenOf = ghToken, everyMs = LOOK_EVERY_MS, firstMs = FIRST_LOOK_MS, limitMs = RUN_LIMIT_MS,
+  after = (ms, fn) => { const t = setTimeout(fn, ms); return () => clearTimeout(t); } } = {}) {
   const stateFile = join(dataRoot, ...TIMED_STATE);
-  // `run` is the run going now: { id, halt, stuck }; `stuck` says why it is being stopped, while some of it will not stop.
-  let first = null, timer = null, run = null, current = null, looking = false;
+  // `run` is the run going now: { id, halt, retry, stuck, done }; `stuck` while some of its box would not empty yet.
+  // `pending` settles once the last run is noted. `waiting`: runs a stopped helper left, whose group is still going.
+  let first = null, timer = null, run = null, current = null, looking = false, pending = Promise.resolve();
+  const waiting = new Set();
   const read = () => {
     try { const s = readJson(stateFile); if (s?.schema === TIMED_SCHEMA && s.tools && typeof s.tools === 'object') return s; } catch { /* a new one */ }
     return { schema: TIMED_SCHEMA, tools: {} };
@@ -401,59 +473,55 @@ export function createTimedTools({ root = ROOT, dataRoot = DATA_ROOT, node = pro
     try {
       mkdirSync(folder, { recursive: true });
       logFile = join(folder, `${tool.id}-run-${stamp}.log`);
-      fd = openSync(logFile, 'w');
+      writeFileSync(logFile, '');
+      // Opened to add at its end: on Windows the gate writes the tool's output into it too.
+      fd = openSync(logFile, 'a');
     } catch (e) { log(`${tool.id}: could not open its log: ${e.message}`); }
     const env = { ...process.env };
     if (tool.token) { const t = tokenOf(); if (t) env.GITHUB_TOKEN = t; }
     s.tools[tool.id] = { slot, tries, running: true, started: ctx.started, finished: null, code: null, ok: false, error: null, digest: join(...tool.folder, tool.digest), log: logFile ? basename(logFile) : null };
     write(s);
-    let done = false, limit = null, halting = null;
+    let over = false, cancel = null, settle = null;
+    const mine = { id: tool.id, stuck: false, halting: null, halt() {}, retry() {}, done: new Promise((r) => { settle = r; }) };
+    pending = mine.done;
     const end = (code, why = null) => {
-      if (done) return;
-      done = true;
-      if (limit) clearTimeout(limit);
+      if (over) return;
+      over = true;
+      if (cancel) cancel();
       run = null;
       if (fd !== null) { try { closeSync(fd); } catch { /* already closed */ } }
-      finishRun(tool, ctx, code, why, logFile, tries);
+      finishRun(tool, ctx, code, why, logFile, tries).then(settle, settle);
     };
     // Its folder is on this PC (look() skips a pet's folder that is not), so a missing script is a failure to report.
     const script = join(home, tool.script);
     if (!existsSync(script)) { end(-1, `its script is missing: ${tool.script} in the ${tool.home ? `${basename(home)} folder` : 'hub folder'}`); return; }
     log(`${tool.id}: started (${tool.when}, try ${tries} of ${MAX_TRIES})`);
-    const spawned = Date.now(); // the real clock (now() is the test's), to tell this run's processes from others later
-    let child;
-    try {
-      child = spawnImpl(node, [script, ...tool.args(ctx)], { cwd: home, windowsHide: true, stdio: ['ignore', fd ?? 'ignore', fd ?? 'ignore'], env });
-    } catch (e) { end(-1, e.message); return; }
     current = tool.id;
-    const mine = { id: tool.id, stuck: null, seen: new Map() };
-    // `own` until its exit is seen: after that its number may go to another program.
-    const me = { pid: child.pid, spawned, script: basename(tool.script), own: true };
-    // Stops the run and every process it started. The run ends, and the next may start, only once none of them is left;
-    // until then it stays "running", and each look tries again.
-    mine.halt = (why) => {
-      halting = why;
-      const r = child.pid ? stopTree(me, { ...stopOptions, seen: mine.seen }) : { stopped: 0, left: [] };
-      if (!r) {
-        log(`${tool.id}: the processes on this PC could not be listed, so only the run's first process was stopped`);
-        try { child.kill(); } catch { /* gone */ }
-        return end(-1, why);
-      }
-      if (r.left.length) {
-        if (!mine.stuck) log(`${tool.id}: ${plural(r.left.length, 'process', 'processes')} it started would not stop (${r.left.map((p) => p.pid).join(', ')}); the next run waits until they are gone`);
-        mine.stuck = why;
-        return;
-      }
-      end(-1, why);
-    };
     run = mine;
-    if (child.pid) { s.tools[tool.id] = { ...s.tools[tool.id], pid: child.pid, spawned: new Date(spawned).toISOString() }; write(s); }
-    limit = setTimeout(() => {
-      log(`${tool.id}: still going after ${Math.round(limitMs / 60000)} minutes, so it is stopped with everything it started`);
-      mine.halt(`it was still going after ${Math.round(limitMs / 60000)} minutes, so it was stopped`);
-    }, limitMs);
-    child.on('error', (e) => { if (halting === null) end(-1, e.message); });
-    child.on('exit', (code) => { me.own = false; if (halting === null) end(code); });
+    // The run ends, and the next may start, only once its box is empty; until then it stays "running".
+    const box = boxImpl({ node, script, args: tool.args(ctx), cwd: home, env, logFile, fd, spawnImpl }, {
+      started() {},
+      ended({ code, left, why }) {
+        if (left !== 0 && !why) log(`${tool.id}: it ended, and ${left > 0 ? plural(left, 'process', 'processes') : 'some processes'} it started ${left === 1 ? 'was' : 'were'} still running; ${left === 1 ? 'it was' : 'they were'} stopped with its box`);
+        end(code, why || null);
+      },
+      stopped() { end(-1, mine.halting || 'it was stopped'); },
+      failed(why) { end(-1, why); },
+      stuck(n) {
+        if (!mine.stuck) log(`${tool.id}: ${n > 0 ? plural(n, 'process', 'processes') : 'some processes'} of the run would not stop yet; nothing else starts until its box is empty`);
+        mine.stuck = true;
+      },
+    });
+    mine.halt = (why) => { if (mine.halting === null) mine.halting = why; box.stop(); };
+    mine.retry = () => box.retry();
+    if (over) return;
+    const kept = read();
+    if (kept.tools[tool.id]?.running) { kept.tools[tool.id] = { ...kept.tools[tool.id], box: box.kind, ...(box.group ? { group: box.group } : {}) }; write(kept); }
+    const minutes = Math.round(limitMs / 60000);
+    cancel = after(limitMs, () => {
+      log(`${tool.id}: still going after ${minutes} minutes, so it is stopped with everything in its box`);
+      mine.halt(`it was still going after ${minutes} minutes, so it was stopped`);
+    });
   }
 
   async function finishRun(tool, ctx, code, why, logFile, tries) {
@@ -473,12 +541,12 @@ export function createTimedTools({ root = ROOT, dataRoot = DATA_ROOT, node = pro
     log(`${tool.id}: ${result.ok ? `done, ${result.summary}` : `did not finish: ${clip(result.error, 200)}`}`);
   }
 
-  /** One look: a run that would not stop is stopped again; a run left "running" by a helper that stopped is stopped,
-   *  with whatever it started that is still going, and noted; then the first due tool starts. A tool from another pet's
-   *  folder that is not on this PC is skipped. */
+  /** One look: a run whose box would not empty is tried again; a run a stopped helper left "running" is noted (on
+   *  Windows its box ended with that helper; elsewhere nothing starts while its process group is still going); then
+   *  the first due tool starts. A tool from another pet's folder that is not on this PC is skipped. */
   function look() {
     if (looking) return;
-    if (run) { if (run.stuck) run.halt(run.stuck); return; }
+    if (run) { if (run.stuck) run.retry(); return; }
     if (current) return;
     looking = true;
     try {
@@ -486,18 +554,18 @@ export function createTimedTools({ root = ROOT, dataRoot = DATA_ROOT, node = pro
       let changed = false, held = false;
       for (const [id, js] of Object.entries(s.tools)) {
         if (!js?.running) continue;
-        // Startup Star restarts a helper without the programs it started, so that run may still be going.
-        const tool = tools.find((t) => t.id === id);
-        const r = tool && js.pid && js.spawned ? stopTree({ pid: js.pid, spawned: Date.parse(js.spawned), script: basename(tool.script), own: false }, stopOptions) : { stopped: 0, left: [] };
-        if (!r) log(`${id}: the processes on this PC could not be listed, so a run the last helper left may still be going`);
-        if (r?.left.length) {
-          log(`${id}: a run the last helper left is still going and would not stop (${r.left.map((p) => p.pid).join(', ')}); nothing starts until it is gone`);
+        // A run the last helper left. On Windows its box ended with that helper: Node's own job ends the box keeper
+        // with the helper, and the box ends with its keeper. Elsewhere its process group may still be going; nothing
+        // here can show that the group is still that run's, so it is left alone, and nothing starts until it is gone.
+        if (js.box === 'group' && groupAlive(js.group)) {
+          if (!waiting.has(id)) log(`${id}: a run the last helper left is still going (process group ${js.group}); nothing starts until it ends`);
+          waiting.add(id);
           held = true;
           continue;
         }
-        if (r?.stopped) log(`${id}: a run the last helper left was still going; ${plural(r.stopped, 'process was', 'processes were')} stopped`);
+        waiting.delete(id);
         s.tools[id] = { ...js, running: false, finished: new Date(now()).toISOString(), ok: false,
-          error: r?.stopped ? 'the helper stopped before the run finished, and what was left of the run was stopped' : 'the helper stopped before the run finished' };
+          error: js.box === 'job' ? 'the helper stopped before the run finished, and Windows ended the run with its box' : 'the helper stopped before the run finished' };
         changed = true;
       }
       if (changed) write(s);
@@ -517,8 +585,8 @@ export function createTimedTools({ root = ROOT, dataRoot = DATA_ROOT, node = pro
     clearTimeout(first);
     clearInterval(timer);
     first = timer = null;
-    // Whatever would not stop stays "running" with its process number, for the next helper's first look.
-    if (run) run.halt(run.stuck || 'the Flash Audit helper stopped, so the run was stopped too');
+    if (run) run.halt('the Flash Audit helper stopped, so the run was stopped too');
+    return pending;
   }
   /** For GET /timed: each tool's time and its last run. */
   function status() {
