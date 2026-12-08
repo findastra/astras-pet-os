@@ -36,7 +36,7 @@ test('every language in the code audit has a learning tool', () => {
   }
 });
 
-test('each language has its summary and at least 15 commands, each with what it does and an example', () => {
+test('each language has its summary and at least 75 commands (the whole language, not a sample), each with what it does and an example', () => {
   const seen = new Set();
   for (const l of langs()) {
     assert.match(l.id, /^[a-z0-9-]+$/, `bad id ${l.id}`);
@@ -49,7 +49,7 @@ test('each language has its summary and at least 15 commands, each with what it 
     assert.ok(['Very common', 'Common', 'Less common', 'Rare'].includes(l.commonTier), `${l.id} commonTier`);
     assert.match(String(l.year), /^\d{4}$/, `${l.id} year`);
     assert.match(l.docs, /^https:\/\//, `${l.id} docs link`);
-    assert.ok(Array.isArray(l.commands) && l.commands.length >= 15, `${l.id} has only ${l.commands?.length} commands`);
+    assert.ok(Array.isArray(l.commands) && l.commands.length >= 75, `${l.id} has only ${l.commands?.length} commands`);
     for (const c of l.commands) {
       assert.equal(c.length, 4, `${l.id}: each command is [group, command, what it does, example]`);
       for (const part of c) assert.ok(typeof part === 'string' && part.trim(), `${l.id}: empty part in ${JSON.stringify(c)}`);
@@ -81,13 +81,19 @@ test('the languages Astra does not use yet but her testing, auditing and infrast
 });
 
 test('the page loads nothing from the internet, never writes data as HTML and says who wrote it', () => {
-  for (const f of [PAGE, DATA, IN_TOOL]) {
+  // The page's own code is checked; the language list is data shown with textContent, and it rightly teaches
+  // commands such as innerHTML and <script src="https://...">, so it is checked as data below.
+  for (const f of [PAGE, IN_TOOL]) {
     const src = read(f);
     assert.doesNotMatch(src, /<script[^>]+src=["']https?:/i, `${f} loads a remote script`);
     assert.doesNotMatch(src, /<link[^>]+href=["']https?:/i, `${f} loads a remote stylesheet`);
     assert.doesNotMatch(src, /innerHTML|outerHTML|insertAdjacentHTML|document\.write/, `${f} writes HTML from data`);
     assert.match(src, /claude-opus-5-5/, `${f} does not say who wrote it`);
   }
+  assert.match(read(DATA), /claude-opus-5-5/, `${DATA} does not say who wrote it`);
+  // Outside its quoted strings, the list holds no code that runs (no eval, no new Function, no fetch).
+  const code = read(DATA).replace(/"(?:[^"\\]|\\.)*"/g, '""').replace(/'(?:[^'\\]|\\.)*'/g, "''").replace(/\/\/.*$/gm, '');
+  assert.doesNotMatch(code, /\beval\s*\(|new Function|\bfetch\s*\(|XMLHttpRequest/, `${DATA} must stay data`);
   const html = read(PAGE);
   assert.match(html, /vscode-angel-languages-20261208\.js/);
   assert.match(html, /vscode-angel-in-tool-20261208\.js/);
