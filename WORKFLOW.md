@@ -66,6 +66,19 @@ it (with Astra's OK); for the board, this page wins.
   the pull request merges.
 - Run the tests first (`npm test` in the hub). Every hub pull request gets two checks, CodeQL and `test` (the Hub tests
   workflow, the same `npm test` on GitHub). `test` is required, so nothing merges until it passes.
+- **Review before merging** (Astra, 2026-12-07, #619; adapted from a review-gate diagram a friend shared). How much
+  review a pull request gets follows the same tiers as who merges, below:
+  - **Docs, cards and `changes/` notes:** no outside reviewer. The author checks its own work and writes a one-line
+    risk note in the pull request body: why this change is safe.
+  - **Code:** one reviewer from a different provider than the one that built it. Claude's work is reviewed by Codex
+    or another non-Anthropic model; Codex's by Claude. A model misses its own mistakes.
+  - **Security, anything public, and Astra's AI server:** two reviewers, each from a provider other than the
+    builder's, then Astra's OK. For a private repo, only reviewers already allowed to read it.
+  - **Every tier:** at most three rounds. Rounds 2 and 3 review only what changed since the last round. Review stops
+    when only nits are left. Still failing after round 3: stop, add `waiting-on-astra`, and say what is stuck.
+  - A change made after a review needs that change reviewed. No reviewer available? Say so on the issue; the pull
+    request waits and is never merged without its review.
+  - Findings and each round's verdict go in the pull request's comments, so the next chat can see them.
 - Right before merging, check the repo's other open pull requests for the same files. Never `gh pr merge --auto`: it
   merges before the checks run.
 - Who merges (Astra, 2026-12-03, finding F1):
