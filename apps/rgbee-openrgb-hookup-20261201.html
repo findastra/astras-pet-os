@@ -14,6 +14,9 @@
   Controllers/), its 1.1 release (2026-10-16) and the local build in Documents\Astra's PetOS Data\rgbee\
   openrgb-build-20261127 (master 664118d plus one MSI board line, card 002). Not from memory.
   Claude Opus 5.5 (claude-opus-5-5), 2026-12-01.
+  2026-12-07: every card brought up to date with Light Hive with OpenRGB 1.9 (its GET /lights and rgbee's change notes):
+  the Razers, the K65, the board and the RAM through OpenRGB, the Seiren mic through our own driver, and Synapse, Chroma
+  and iCUE closed (Codex's review of hub #622). Claude Opus 5.5 (claude-opus-5-5).
 -->
 <style>
 :root{--bg:#0b0c10;--ink:#f3f3f7;--soft:#b9bbc6;--dim:#7d8090;--pink:#ff2bd6;--cyan:#00e5ff;--green:#39ff88;--amber:#ffb020;--line:#2a2c36}
@@ -52,16 +55,16 @@ a{color:var(--cyan)}
   <details class="start" id="start">
     <summary>Start here: how Light Hive with OpenRGB runs</summary>
     <ol>
-      <li>Light Hive with OpenRGB is <code>light-hive-with-openrgb-server-20261201.exe</code> in <code>%USERPROFILE%\Documents\Astra's PetOS Data\rgbee\server</code> (its settings in <code>rgbee\openrgb-dbd</code>), on port 38781; Startup Star starts it at sign-in. It serves Light Hive's pages itself, under <code>/light-hive/</code> on that port (this PC only); RGBee's Stream Deck key opens them.</li>
-      <li>It starts OpenRGB itself, hidden, as an SDK server on port 6742, from the local build in <code>rgbee\openrgb-build-20261127</code> (with MSI's detectors off). Don't also open OpenRGB's own window: two OpenRGBs fight over the USB devices.</li>
-      <li>Our own drivers need their brand's app running: Razer Synapse for the Razer lights, Corsair iCUE for the keyboard. Each falls back cleanly when its app isn't there (the Razers go to OpenRGB; the keyboard keeps iCUE's own lighting).</li>
-      <li>One at a time: it stops Light Hive's own server (port 38780) when it starts, and leaves it off when it stops.</li>
+      <li>Light Hive with OpenRGB is <code>light-hive-with-openrgb-server-20261201.exe</code> in <code>%USERPROFILE%\Documents\Astra's PetOS Data\rgbee\server</code> (its settings in <code>rgbee\openrgb-dbd</code>); Startup Star starts it at sign-in. It serves Light Hive's pages itself, under <code>/light-hive/</code> (this PC only); RGBee's Stream Deck key opens them.</li>
+      <li>It starts OpenRGB itself, hidden, as an SDK server, through the Windows task “OpenRGB for Light Hive” (administrator rights, for the memory sticks), from the local build in <code>rgbee\openrgb-build-20261127</code>. Don't also open OpenRGB's own window: two OpenRGBs fight over the USB devices.</li>
+      <li>Since 2026-12-07 Razer Synapse, the Chroma App and Corsair iCUE stay closed: the Razer headset and mouse pad, the keyboard, MAKIMA's board and both memory sticks go through OpenRGB, and the Seiren mic through our own driver. While Synapse runs, it puts its own lighting back over OpenRGB's.</li>
+      <li>It is Light Hive's only server: the first one, without OpenRGB, was retired on 2026-12-07.</li>
       <li>Dead by Daylight's lights play only while a Light Hive page is open (Astra, 2026-11-30). Keep this page or DBD Survivor LED Sync with Open RGB open; it can sit behind the game.</li>
     </ol>
   </details>
 
   <div class="cards" id="cards"></div>
-  <p class="src">OpenRGB facts checked 2026-12-01 against OpenRGB's source code (master, <code>Controllers/</code>), its 1.1 release of 2026-10-16 and our own build, not memory. OpenRGB's <a href="https://openrgb.org/devices.html" target="_blank" rel="noopener">devices page</a> still shows the old 1.0rc3 list, so the source is the better guide.</p>
+  <p class="src">Routes checked 2026-12-07 against Light Hive with OpenRGB 1.9's own list of what answers. OpenRGB facts checked 2026-12-01 against OpenRGB's source code (master, <code>Controllers/</code>), its 1.1 release of 2026-10-16 and our own build, not memory. OpenRGB's <a href="https://openrgb.org/devices.html" target="_blank" rel="noopener">devices page</a> still shows the old 1.0rc3 list, so the source is the better guide.</p>
 </main>
 <script>
 const $ = (id) => document.getElementById(id);
@@ -96,8 +99,10 @@ async function ask(path) {
 // What answers right now, from GET /lights (and /sync for the APC64). Every field is checked before use.
 const arr = (v) => (Array.isArray(v) ? v : []);
 const str = (v) => (typeof v === 'string' ? v : '');
-function chromaLive(L) { const c = L && L.razer && L.razer.chroma; return !!(c && c.ok === true && c.session === true); }
-function openrgbHas(L, re) { return arr(L && L.razer && L.razer.devices).some((d) => d && re.test(str(d.model))); }
+// Every OpenRGB light is in /lights' razer.devices (the name is older than the route), the RAM sticks and the board too.
+function openrgbCount(L, re) { return arr(L && L.razer && L.razer.devices).filter((d) => d && re.test(str(d.model))).length; }
+function openrgbHas(L, re) { return openrgbCount(L, re) > 0; }
+const viaOpenrgb = (re) => (L) => (openrgbHas(L, re) ? 'OpenRGB' : '');
 function goveeSays(L, sku) {
   const out = [];
   if (arr(L && L.govee).some((g) => g && g.sku === sku)) out.push('home network');
@@ -105,25 +110,22 @@ function goveeSays(L, sku) {
   if (arr(L && L.cloud).some((g) => g && g.sku === sku && g.state === 'ok')) out.push('cloud');
   return out;
 }
-function razer(re, chromaOnly) {
-  return (L) => chromaLive(L) ? 'Razer’s Chroma library (Synapse)' : !chromaOnly && openrgbHas(L, re) ? 'OpenRGB (Synapse’s Chroma isn’t open)' : '';
-}
-
-// One card per light. route: openrgb, own (our driver) or held (left to its own app).
+// One card per light. route: openrgb, own (our driver) or held (left to its own app; none since 2026-12-07).
+// Routes checked 2026-12-07 against Light Hive with OpenRGB 1.9's own GET /lights and rgbee's change notes.
 const LIGHTS = [
-  { name: 'Razer Kraken Ultimate', what: 'headset · USB 1532:0527', route: 'own', label: 'Chroma, else OpenRGB', live: razer(/kraken/i),
-    steps: ['Keep Razer Synapse running (it starts at sign-in, or the server starts it the sign-in way).', 'Without Synapse, OpenRGB drives it directly (Razer controller, no driver needed).'],
-    note: 'While Synapse runs, its lighting engine owns the Razer lights and undoes OpenRGB\'s direct writes, so the server uses Razer\'s Chroma library then, as Light Hive did.' },
-  { name: 'Razer Goliathus Chroma Extended', what: 'mouse pad · USB 1532:0C02', route: 'own', label: 'Chroma, else OpenRGB', live: razer(/goliathus/i),
-    steps: ['Keep Razer Synapse running.', 'Without Synapse, OpenRGB drives it ("Razer Goliathus Extended").'],
-    note: 'It looked "not synced" while OpenRGB drove it with Synapse running: Synapse kept putting its own effect back. Since 1.2.0 it goes through Chroma while Synapse runs. It is its own light in the shows (the tempo).' },
-  { name: 'Razer Seiren V3 Chroma', what: 'microphone ring · Chroma Link', route: 'own', label: 'Our driver: Chroma', live: razer(/seiren/i, true),
-    steps: ['Keep Razer Synapse running: the mic is reached through Razer\'s Chroma library (Chroma Link).'],
-    note: 'Not in OpenRGB (its Razer list has the Seiren Emote, not the V3 Chroma). Without Synapse, the mic stays dark to Light Hive.' },
-  { name: 'Corsair K65 PLUS Wireless', what: 'keyboard · dongle 1B1C:2B07, cable 1B1C:2B11', route: 'own', label: 'Our driver: iCUE SDK',
-    live: (L) => arr(L && L.corsair && L.corsair.devices).some((d) => d && /k65/i.test(str(d.model))) ? 'iCUE\'s SDK (' + str(L.corsair.icue) + ')' : '',
-    steps: ['Keep Corsair iCUE running (it doesn\'t start at sign-in yet: Start Menu, or iCUE Launcher).', 'Corsair\'s SDK file, iCUESDK.x64_2019.dll, sits next to the server in rgbee\\server (already there).'],
-    note: 'Not in OpenRGB in any mode (OpenRGB issue 4320), so the server uses Corsair\'s own iCUE SDK, as Light Hive did, on a layer above iCUE\'s own effect. Without iCUE the keyboard keeps iCUE\'s lighting. Tested 2026-12-01: all 81 keys read back the colour.' },
+  { name: 'Razer Kraken Ultimate', what: 'headset · USB 1532:0527', route: 'openrgb', label: 'OpenRGB', live: viaOpenrgb(/kraken/i),
+    steps: ['Nothing to do: OpenRGB\'s Razer controller drives it, with no Razer program.', 'Not answering? Plug it in: OpenRGB lists only what is connected.'],
+    note: 'Razer Synapse stays closed: while it runs, its lighting engine puts its own effect back over OpenRGB\'s. Since 1.7.0 Light Hive never asks Razer\'s Chroma library, so it never starts Synapse either.' },
+  { name: 'Razer Goliathus Chroma Extended', what: 'mouse pad · USB 1532:0C02', route: 'openrgb', label: 'OpenRGB', live: viaOpenrgb(/goliathus/i),
+    steps: ['Nothing to do: OpenRGB drives it ("Razer Goliathus Extended").'],
+    note: 'It is its own light in the shows (the tempo). It looked "not synced" while Synapse ran beside OpenRGB: Synapse kept putting its own effect back, which is why Synapse stays closed.' },
+  { name: 'Razer Seiren V3 Chroma', what: 'microphone ring · USB 1532:05A6', route: 'own', label: 'Our driver: Seiren',
+    live: (L) => (L && L.razer && L.razer.seiren_mic === 'ok' ? 'our own driver (USB)' : ''),
+    steps: ['Nothing to do: Light Hive\'s own driver sends the mic its color over USB.', 'Keep Synapse closed: if it runs, it takes the mic back.'],
+    note: 'Not in OpenRGB, and it doesn\'t answer Razer\'s usual report, so we wrote our own driver (1.6.0, 2026-12-07) from a USB recording of what Synapse sends: one 64-byte frame with the color of its 10 LEDs, sent again every 3 seconds.' },
+  { name: 'Corsair K65 PLUS Wireless', what: 'keyboard · dongle 1B1C:2B07, cable 1B1C:2B10', route: 'openrgb', label: 'OpenRGB (our build)', live: viaOpenrgb(/k65/i),
+    steps: ['Nothing to do: our own OpenRGB build drives it, key by key.', 'Keep Corsair iCUE closed: while it runs, it puts its own lighting back.'],
+    note: 'Released OpenRGB doesn\'t drive the K65 PLUS (OpenRGB issue 4320). Our build on this PC does: the wired ID on its cable, its lighting handles closed first, and endpoint 0x22. Checked by eye on 2026-12-07: white at 25% on the keys.' },
   { name: 'Mirror (Govee H6159)', what: 'Wi-Fi + Bluetooth light', route: 'own', label: 'Our driver: Govee',
     live: (L) => goveeSays(L, 'H6159').join(', '),
     steps: ['Nothing to do: Govee\'s cloud reaches it with API Fairy\'s key (about once a second).', 'For faster changes: close the Govee Home app on your phone so Bluetooth can reach it, or turn on LAN Control for it in Govee Home.'],
@@ -140,12 +142,13 @@ const LIGHTS = [
     live: (L, S) => S && S.live && S.live.now && S.live.now.apc64 === 'showing' ? 'its DAW port (DAW mode)' : '',
     steps: ['Plug it into a back USB port on the PC (not a hub).', 'Only one program can use its DAW port: Ableton Live\'s APC64 control surface and the server take turns.'],
     note: 'Not an OpenRGB device (it is a MIDI controller). The server drives its pads in DAW mode with Light Hive\'s own code and switches DAW mode off whenever the show stops or the server quits.' },
-  { name: 'MSI board (MAKIMA, PRO B840-VC WIFI)', what: 'motherboard lights · USB HID 0DB0:0076', route: 'held', label: 'MSI Center',
-    live: () => '', steps: ['Leave it to MSI Center.'],
-    note: 'No PawnIO needed (its chip is on USB). Our OpenRGB build finds the chip, but on 2026-11-27 it ignored every colour (card 002), and MSI\'s own SDK doesn\'t know this board. The server never sends it anything. Next step, if you want it: a USB capture of what MSI Center sends (USBPcap is a driver install, so your OK first).' },
-  { name: 'G.Skill Trident Z memory', what: 'RAM lights · SMBus', route: 'held', label: 'MSI Center',
-    live: () => '', steps: ['Leave it to MSI Center.'],
-    note: 'OpenRGB reaches memory lights over SMBus, which on Windows takes the PawnIO driver and OpenRGB as administrator (OpenRGB 1.0 and 1.1 release notes). Not installed, not OK\'d.' },
+  { name: 'MSI board (MAKIMA, PRO B840-VC WIFI)', what: 'fans and back panel · USB HID 0DB0:0076', route: 'openrgb', label: 'OpenRGB', live: viaOpenrgb(/mystic/i),
+    steps: ['Nothing to do: OpenRGB\'s MSI Mystic Light driver drives its four light headers (JAF and JARGB 1 to 3: the fans and the back panel).', 'Keep "override other RGB programs" off in MSI Center\'s Mystic Light: with it on, the board ignores OpenRGB.'],
+    note: 'A USB recording of MSI Center (2026-12-07) showed the board speaks the newer Mystic Light protocol OpenRGB already has; it ignored OpenRGB (card 002) only while Mystic Light\'s override was on. Each empty header is sized to 30 lights. Seen by eye: the fans and back panel went magenta.' },
+  { name: 'G.Skill Trident Z memory', what: 'RAM lights, two sticks · SMBus', route: 'openrgb', label: 'OpenRGB (administrator)',
+    live: (L) => { const n = openrgbCount(L, /dram/i); return n ? 'OpenRGB (' + n + ' of 2 sticks)' : ''; },
+    steps: ['Nothing to do: OpenRGB reaches both sticks over the memory bus (SMBus), through the PawnIO driver (installed 2026-12-06, with your yes).', 'That takes administrator rights, so OpenRGB runs through the Windows task "OpenRGB for Light Hive".'],
+    note: 'MSI Center\'s services use the same memory bus, so OpenRGB sometimes finds only one stick; Light Hive then restarts OpenRGB, up to twice per run.' },
 ];
 
 function build(L, S) {
@@ -176,7 +179,7 @@ async function look() {
   const S = ok ? await ask('/sync') : null;
   const helper = ok ? str(L.helper) : '';
   $('live').textContent = !ok ? (ON_THIS_PC ? 'Light Hive with OpenRGB isn\'t running, so this page can\'t check what answers. The steps below still apply.' : 'Live page: the steps only. On the PC, this page also shows what answers right now.')
-    : !helper.startsWith('openrgb-') ? 'The server answering is Light Hive\'s own, not Light Hive with OpenRGB, so these ticks are for that one.'
+    : !helper.startsWith('openrgb-') ? 'An older Light Hive server is answering (retired on 2026-12-07), not Light Hive with OpenRGB, so these ticks are for that one.'
     : 'Light Hive with OpenRGB ' + helper.split(' ')[0].replace('openrgb-', '') + ' is running. Each card says what answers.';
   build(ok ? L : null, S);
 }

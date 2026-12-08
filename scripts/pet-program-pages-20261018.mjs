@@ -468,10 +468,12 @@ export const PROGRAM_WATCH = 'program-watch';
 // A server that really switches (Astra, 2026-12-06, Light Hive's two servers: "make sure these buttons turn it on/off,
 // and you cant operate both at once, so if you turn one on and the other is on, the other automatically switches off").
 // The System Map node's `server_switch` names which of a pet's one-at-a-time servers it is; the page asks the server
-// that served it (`/switch`, `/quit`), which starts the other one's program, and that one stops it as it starts. Only
-// Light Hive's two today: "original" (light-hive-server) and "openrgb" (light-hive-with-openrgb-server).
-export const SERVER_SWITCH = /^(original|openrgb)$/;
-export const SERVER_SWITCH_SAYS = 'ON/OFF: really switches this server. Only one runs at a time: turning one on switches the other off.';
+// that served it (`/switch`, `/quit`), which starts the other one's program, and that one stops it as it starts.
+// Since 2026-12-07 Light Hive has one server, "openrgb" (light-hive-with-openrgb-server): the first one, "original"
+// (light-hive-server), was retired (Astra: "can you get rid of the old program without OpenRGB"), so the light is
+// green while that server runs and turns it off.
+export const SERVER_SWITCH = /^openrgb$/;
+export const SERVER_SWITCH_SAYS = 'ON/OFF: green while this server runs; pressing it turns the server off, after you say yes. Startup Star starts it at sign-in.';
 export const WATCH_KINDS = ['window', 'tool', 'driver'];
 const isSite = (u) => typeof u === 'string' && /^https:\/\/[^\s"'<>\\]+$/.test(u);
 // A device's light (Astra, 2026-11-12): a VR device is green while SteamVR has it on. A USB device is green while
