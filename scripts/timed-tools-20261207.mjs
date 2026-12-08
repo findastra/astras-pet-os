@@ -15,12 +15,15 @@
 //                 Sundays 17:00 (its task reads at 19:00). The scan's report stays in file-master's reports\ folder and
 //                 the digest in Documents\Astra's PetOS Data\file-master. Git runs with its optional locks off. It moves,
 //                 renames and deletes nothing: the plan waits for Astra's yes in chat.
-// A tool from another pet's folder runs only where that folder is on this PC; elsewhere it is skipped.
+// A tool from another pet's folder runs only where that folder is on this PC; elsewhere it is skipped. A tool whose folder
+// is here but whose script is not fails, and its digest says so (Codex's review of hub #618, round 1).
 // A tool whose time has passed runs at the next look (every five minutes), so a PC that was off on Saturday morning runs
 // it when it is back. One tool at a time, never during a full Flash Audit Run. A run that fails is tried again an hour
-// later, three times at most that week; one that runs past two hours is stopped and noted. Only the helper that holds
-// the port runs them, and only on the device the walk is placed on, so two computers never both run them. What each run
-// did is kept in TIMED_STATE beside The Farm's other files on this PC, never in a repo.
+// later, three times at most that week. One that runs past two hours is stopped, together with every process it started
+// (Windows does not stop those with it), and the next run waits until none of them is left. A run a stopped helper left
+// going (Startup Star restarts helpers without the programs they started) is stopped the same way at the next look.
+// Only the helper that holds the port runs them, and only on the device the walk is placed on, so two computers never
+// both run them. What each run did is kept in TIMED_STATE beside The Farm's other files on this PC, never in a repo.
 // Developer term: a cron-like scheduler with catch-up (anacron), run in-process by a supervised daemon.
 // Node's built-in modules only (AGENTS.md). Claude Opus 5.5 (claude-opus-5-5), 2026-12-07.
 import { spawn, execFileSync } from 'node:child_process';
@@ -43,6 +46,8 @@ export const FIRST_LOOK_MS = 2 * 60 * 1000;
 export const TRY_AGAIN_MS = 60 * 60 * 1000;
 export const MAX_TRIES = 3;
 export const RUN_LIMIT_MS = 2 * 60 * 60 * 1000;
+// How long stopping a run may take before the run counts as one that would not stop.
+export const STOP_WAIT_MS = 15 * 1000;
 const HOUR = 60 * 60 * 1000;
 const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
@@ -214,11 +219,93 @@ export function sweepDigestText({ plan, previous = null, written, run = {}, plan
   return `${lines.join('\n')}\n`;
 }
 
+// ---------- A run's processes ----------
+
+// On Windows, child.kill() stops only the process it is given, not the ones that process started (PowerShell, Edge,
+// git). So a run is stopped as a tree, found by parent process numbers. Process numbers are reused, so a process counts
+// as the run's only when it began no earlier than its parent and, if another process holds the parent's number now,
+// before that one began. A run's first process counts when this helper started it and has not seen it end (its number
+// cannot be reused until then), or when it began within a minute of the spawn and has the tool's script on its command
+// line. A process whose parent ended before it was seen can no longer be tied to the run, and is left alone.
+const SLACK_MS = 1000; // ps gives start times to the second
+const FIRST_WITHIN_MS = 60 * 1000;
+const PS_TABLE = String.raw`$ErrorActionPreference='Stop'; $rows=@(Get-CimInstance Win32_Process | ForEach-Object { [pscustomobject]@{id=[int]$_.ProcessId; ppid=[int]$_.ParentProcessId; created=$(if ($_.CreationDate) { ([DateTimeOffset]$_.CreationDate).ToUnixTimeMilliseconds() } else { 0 }); cmd=[string]$_.CommandLine} }); ConvertTo-Json -InputObject $rows -Compress`;
+
+/** Every running process on this PC as { pid, ppid, created (ms), cmd }; null when they cannot be listed. Windows:
+ *  Win32_Process through PowerShell (no administrator). Elsewhere: ps, without ended (zombie) processes. */
+export function processTable() {
+  try {
+    if (process.platform === 'win32') {
+      const out = execFileSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', PS_TABLE], { encoding: 'utf8', windowsHide: true, maxBuffer: 64 * 1024 * 1024, timeout: 60000 });
+      const rows = JSON.parse(out);
+      return (Array.isArray(rows) ? rows : [rows]).map((r) => ({ pid: Number(r.id), ppid: Number(r.ppid), created: Number(r.created), cmd: String(r.cmd || '') }));
+    }
+    const at = Date.now();
+    const out = execFileSync('ps', ['-A', '-o', 'pid=,ppid=,etimes=,stat=,args='], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, timeout: 60000 });
+    return out.split('\n').map((l) => /^\s*(\d+)\s+(\d+)\s+(\d+)\s+(\S+)\s?(.*)$/.exec(l)).filter((m) => m && !m[4].startsWith('Z'))
+      .map((m) => ({ pid: Number(m[1]), ppid: Number(m[2]), created: at - Number(m[3]) * 1000, cmd: m[5] }));
+  } catch { return null; }
+}
+
+/** The processes of a run that are in `rows` (processTable): its first process `run.pid` (spawned at `run.spawned` ms,
+ *  running `run.script`; `run.own` when this helper started it and has not seen it end), the ones `seen` before (pid →
+ *  start ms) that are still the same processes, and every process started under any of them, by the rules above.
+ *  Pure: the test gives it made-up rows. */
+export function runTree(rows, run, seen = new Map()) {
+  const live = new Map(rows.map((r) => [r.pid, r]));
+  const same = (r, created) => Math.abs(r.created - created) <= SLACK_MS;
+  const found = new Map();
+  const first = live.get(run.pid);
+  const isFirst = (r) => (seen.has(r.pid) ? same(r, seen.get(r.pid))
+    : run.own || (r.created >= run.spawned - SLACK_MS && r.created <= run.spawned + FIRST_WITHIN_MS && r.cmd.includes(run.script)));
+  if (first && isFirst(first)) found.set(first.pid, first);
+  for (const [pid, created] of seen) { const r = live.get(pid); if (r && same(r, created)) found.set(pid, r); }
+  // Look under every process of the run, still there or ended, from the time it began.
+  const queue = [...new Map([[run.pid, run.spawned], ...seen, ...[...found.values()].map((r) => [r.pid, r.created])])];
+  for (let i = 0; i < queue.length; i++) {
+    const [pid, created] = queue[i];
+    const holder = live.get(pid);
+    const before = holder && !found.has(pid) ? holder.created : Infinity; // another process has that number now
+    for (const r of rows) {
+      if (r.ppid !== pid || r.pid === pid || found.has(r.pid) || r.created < created - SLACK_MS || r.created >= before) continue;
+      found.set(r.pid, r);
+      queue.push([r.pid, r.created]);
+    }
+  }
+  return [...found.values()];
+}
+
+const alive = (pid) => { try { process.kill(pid, 0); return true; } catch (e) { return e.code === 'EPERM'; } };
+const pause = (ms) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
+
+/** Stops a run's processes (runTree), parents first, then looks again, until none is left or `waitMs` has passed.
+ *  Returns { stopped, left }: how many it stopped, and the ones still running (none when all stopped); null when the
+ *  processes cannot be listed. `seen` keeps the run's processes between tries. Synchronous, so a helper that is
+ *  closing finishes it; it takes a second or two. */
+export function stopTree(run, { table = processTable, kill = (pid) => process.kill(pid, 'SIGKILL'), isAlive = alive, waitMs = STOP_WAIT_MS, seen = new Map() } = {}) {
+  const until = Date.now() + waitMs;
+  for (let round = 0; ; round++) {
+    const rows = table();
+    if (!rows) return null;
+    const left = runTree(rows, run, seen).filter((r) => isAlive(r.pid));
+    if (!left.length || (round > 0 && Date.now() >= until)) return { stopped: [...seen.keys()].filter((pid) => !left.some((r) => r.pid === pid)).length, left };
+    for (const r of left) { seen.set(r.pid, r.created); try { kill(r.pid); } catch { /* it ended already */ } }
+    pause(200);
+  }
+}
+
 // ---------- The timed tools ----------
 
 /** The folder a tool runs from: the hub, or (with `home`) a pet's folder beside it, such as ../file-master. */
 export const homeOf = (tool, root = ROOT) => (tool.home ? resolve(root, tool.home) : root);
 const scriptOf = (tool, root) => join(homeOf(tool, root), tool.script);
+/** Whether a tool can run on this PC: 'here'; 'absent' when it runs from another pet's folder and that folder is not on
+ *  this PC (it is skipped, and nothing is noted); 'missing' when its folder is here but its script is not (it fails,
+ *  and its digest says so). */
+export function placeOf(tool, root = ROOT) {
+  if (existsSync(scriptOf(tool, root))) return 'here';
+  return tool.home && !existsSync(homeOf(tool, root)) ? 'absent' : 'missing';
+}
 
 /** The weekly tools, in the order they are looked at. `args` and `finish` get the run's context. */
 export const TIMED_TOOLS = [
@@ -286,13 +373,15 @@ export function failedDigestText(tool, { error, written, tries, next }) {
 
 /**
  * The timed tools' clock: every `everyMs` it looks whether a tool is due and runs it (one at a time), then writes its
- * digest. `busy()` holds a run back (a full Flash Audit Run is going). `spawnImpl`, `now`, `tokenOf` and `tools` are for
- * the test. start() begins looking (the helper calls it once it holds its port); stop() ends it and stops a run.
+ * digest. `busy()` holds a run back (a full Flash Audit Run is going). `spawnImpl`, `now`, `tokenOf`, `tools` and
+ * `stopOptions` (stopTree's) are for the test. start() begins looking (the helper calls it once it holds its port);
+ * stop() ends it and stops a run with everything it started.
  */
 export function createTimedTools({ root = ROOT, dataRoot = DATA_ROOT, node = process.execPath, log = () => {}, busy = () => false, tools = TIMED_TOOLS,
-  now = () => Date.now(), spawnImpl = spawn, tokenOf = ghToken, everyMs = LOOK_EVERY_MS, firstMs = FIRST_LOOK_MS, limitMs = RUN_LIMIT_MS } = {}) {
+  now = () => Date.now(), spawnImpl = spawn, tokenOf = ghToken, everyMs = LOOK_EVERY_MS, firstMs = FIRST_LOOK_MS, limitMs = RUN_LIMIT_MS, stopOptions = {} } = {}) {
   const stateFile = join(dataRoot, ...TIMED_STATE);
-  let first = null, timer = null, child = null, current = null, looking = false;
+  // `run` is the run going now: { id, halt, stuck }; `stuck` says why it is being stopped, while some of it will not stop.
+  let first = null, timer = null, run = null, current = null, looking = false;
   const read = () => {
     try { const s = readJson(stateFile); if (s?.schema === TIMED_SCHEMA && s.tools && typeof s.tools === 'object') return s; } catch { /* a new one */ }
     return { schema: TIMED_SCHEMA, tools: {} };
@@ -318,23 +407,53 @@ export function createTimedTools({ root = ROOT, dataRoot = DATA_ROOT, node = pro
     if (tool.token) { const t = tokenOf(); if (t) env.GITHUB_TOKEN = t; }
     s.tools[tool.id] = { slot, tries, running: true, started: ctx.started, finished: null, code: null, ok: false, error: null, digest: join(...tool.folder, tool.digest), log: logFile ? basename(logFile) : null };
     write(s);
-    log(`${tool.id}: started (${tool.when}, try ${tries} of ${MAX_TRIES})`);
-    let done = false, limit = null;
+    let done = false, limit = null, halting = null;
     const end = (code, why = null) => {
       if (done) return;
       done = true;
       if (limit) clearTimeout(limit);
-      child = null;
+      run = null;
       if (fd !== null) { try { closeSync(fd); } catch { /* already closed */ } }
       finishRun(tool, ctx, code, why, logFile, tries);
     };
+    // Its folder is on this PC (look() skips a pet's folder that is not), so a missing script is a failure to report.
+    const script = join(home, tool.script);
+    if (!existsSync(script)) { end(-1, `its script is missing: ${tool.script} in the ${tool.home ? `${basename(home)} folder` : 'hub folder'}`); return; }
+    log(`${tool.id}: started (${tool.when}, try ${tries} of ${MAX_TRIES})`);
+    const spawned = Date.now(); // the real clock (now() is the test's), to tell this run's processes from others later
+    let child;
     try {
-      child = spawnImpl(node, [join(home, tool.script), ...tool.args(ctx)], { cwd: home, windowsHide: true, stdio: ['ignore', fd ?? 'ignore', fd ?? 'ignore'], env });
+      child = spawnImpl(node, [script, ...tool.args(ctx)], { cwd: home, windowsHide: true, stdio: ['ignore', fd ?? 'ignore', fd ?? 'ignore'], env });
     } catch (e) { end(-1, e.message); return; }
     current = tool.id;
-    limit = setTimeout(() => { log(`${tool.id}: still going after ${Math.round(limitMs / 60000)} minutes, stopped`); try { child?.kill(); } catch { /* gone */ } end(-1, `it was still going after ${Math.round(limitMs / 60000)} minutes, so it was stopped`); }, limitMs);
-    child.on('error', (e) => end(-1, e.message));
-    child.on('exit', (code) => end(code));
+    const mine = { id: tool.id, stuck: null, seen: new Map() };
+    // `own` until its exit is seen: after that its number may go to another program.
+    const me = { pid: child.pid, spawned, script: basename(tool.script), own: true };
+    // Stops the run and every process it started. The run ends, and the next may start, only once none of them is left;
+    // until then it stays "running", and each look tries again.
+    mine.halt = (why) => {
+      halting = why;
+      const r = child.pid ? stopTree(me, { ...stopOptions, seen: mine.seen }) : { stopped: 0, left: [] };
+      if (!r) {
+        log(`${tool.id}: the processes on this PC could not be listed, so only the run's first process was stopped`);
+        try { child.kill(); } catch { /* gone */ }
+        return end(-1, why);
+      }
+      if (r.left.length) {
+        if (!mine.stuck) log(`${tool.id}: ${plural(r.left.length, 'process', 'processes')} it started would not stop (${r.left.map((p) => p.pid).join(', ')}); the next run waits until they are gone`);
+        mine.stuck = why;
+        return;
+      }
+      end(-1, why);
+    };
+    run = mine;
+    if (child.pid) { s.tools[tool.id] = { ...s.tools[tool.id], pid: child.pid, spawned: new Date(spawned).toISOString() }; write(s); }
+    limit = setTimeout(() => {
+      log(`${tool.id}: still going after ${Math.round(limitMs / 60000)} minutes, so it is stopped with everything it started`);
+      mine.halt(`it was still going after ${Math.round(limitMs / 60000)} minutes, so it was stopped`);
+    }, limitMs);
+    child.on('error', (e) => { if (halting === null) end(-1, e.message); });
+    child.on('exit', (code) => { me.own = false; if (halting === null) end(code); });
   }
 
   async function finishRun(tool, ctx, code, why, logFile, tries) {
@@ -354,23 +473,37 @@ export function createTimedTools({ root = ROOT, dataRoot = DATA_ROOT, node = pro
     log(`${tool.id}: ${result.ok ? `done, ${result.summary}` : `did not finish: ${clip(result.error, 200)}`}`);
   }
 
-  /** One look: a run left "running" by a helper that stopped is noted; then the first due tool starts. A tool whose
-   *  script is not on this PC (another pet's folder that is not here) is skipped. */
+  /** One look: a run that would not stop is stopped again; a run left "running" by a helper that stopped is stopped,
+   *  with whatever it started that is still going, and noted; then the first due tool starts. A tool from another pet's
+   *  folder that is not on this PC is skipped. */
   function look() {
-    if (looking || child || current) return;
+    if (looking) return;
+    if (run) { if (run.stuck) run.halt(run.stuck); return; }
+    if (current) return;
     looking = true;
     try {
       const s = read();
-      let changed = false;
+      let changed = false, held = false;
       for (const [id, js] of Object.entries(s.tools)) {
         if (!js?.running) continue;
-        s.tools[id] = { ...js, running: false, finished: new Date(now()).toISOString(), ok: false, error: 'the helper stopped before the run finished' };
+        // Startup Star restarts a helper without the programs it started, so that run may still be going.
+        const tool = tools.find((t) => t.id === id);
+        const r = tool && js.pid && js.spawned ? stopTree({ pid: js.pid, spawned: Date.parse(js.spawned), script: basename(tool.script), own: false }, stopOptions) : { stopped: 0, left: [] };
+        if (!r) log(`${id}: the processes on this PC could not be listed, so a run the last helper left may still be going`);
+        if (r?.left.length) {
+          log(`${id}: a run the last helper left is still going and would not stop (${r.left.map((p) => p.pid).join(', ')}); nothing starts until it is gone`);
+          held = true;
+          continue;
+        }
+        if (r?.stopped) log(`${id}: a run the last helper left was still going; ${plural(r.stopped, 'process was', 'processes were')} stopped`);
+        s.tools[id] = { ...js, running: false, finished: new Date(now()).toISOString(), ok: false,
+          error: r?.stopped ? 'the helper stopped before the run finished, and what was left of the run was stopped' : 'the helper stopped before the run finished' };
         changed = true;
       }
       if (changed) write(s);
-      if (busy()) return;
+      if (held || busy()) return;
       const at = now();
-      const tool = tools.find((t) => isDue(t, s.tools[t.id], at) && existsSync(scriptOf(t, root)));
+      const tool = tools.find((t) => isDue(t, s.tools[t.id], at) && placeOf(t, root) !== 'absent');
       if (tool) launch(tool, at);
     } catch (e) { log(`timed tools could not look: ${e.message}`); } finally { looking = false; }
   }
@@ -384,12 +517,16 @@ export function createTimedTools({ root = ROOT, dataRoot = DATA_ROOT, node = pro
     clearTimeout(first);
     clearInterval(timer);
     first = timer = null;
-    if (child) { try { child.kill(); } catch { /* gone */ } }
+    // Whatever would not stop stays "running" with its process number, for the next helper's first look.
+    if (run) run.halt(run.stuck || 'the Flash Audit helper stopped, so the run was stopped too');
   }
   /** For GET /timed: each tool's time and its last run. */
   function status() {
     const s = read();
-    return { running: current, tools: tools.map((t) => ({ id: t.id, name: t.name, owner: t.owner, when: t.when, task: t.task, digest: join(...t.folder, t.digest), here: existsSync(scriptOf(t, root)), last: s.tools[t.id] || null })) };
+    return { running: current, tools: tools.map((t) => {
+      const place = placeOf(t, root);
+      return { id: t.id, name: t.name, owner: t.owner, when: t.when, task: t.task, digest: join(...t.folder, t.digest), here: place === 'here', place, last: s.tools[t.id] || null };
+    }) };
   }
   return { start, stop, look, status, stateFile };
 }

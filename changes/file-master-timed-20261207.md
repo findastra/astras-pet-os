@@ -18,6 +18,18 @@ Flash Audit.
   - It moves, renames and deletes nothing: the plan waits for Astra's yes in chat.
 - **A tool from another pet's folder** (`home`) runs in that folder. Where the folder is not on the PC, the tool is
   skipped and nothing is noted. `GET /timed` shows each tool's `here`.
+- **After the first review round** (OpenAI Codex, read only, on `cc28875f`; both findings fixed):
+  - **A stopped run stops everything it started.** On Windows, `child.kill()` stops only the node process, not the
+    PowerShell, Edge or git it started. A run past its two hours, or one going when the helper closes, is now stopped
+    as a whole tree, found by parent process numbers with start-time checks, because Windows reuses process numbers.
+  - The run is released only once none of it is left. Until then it stays "running", nothing else starts, and each
+    look tries again.
+  - A run a stopped helper left going is stopped the same way at the next look, before anything else starts. Startup
+    Star restarts helpers without the programs they started, as it did on 2026-12-07 at 10:30 UTC. The state now keeps
+    each run's process number and spawn time for this.
+  - **A missing script is a failure, not a skip.** Only a pet folder that is not on the PC is skipped. A tool whose
+    folder is here but whose script is not fails like any run: noted, its digest says so, and it is tried again an
+    hour later. `GET /timed` also shows each tool's `place` (`here`, `absent` or `missing`).
 - **Words:**
   - The System Map's `file-scan` tool has its time.
   - A new `file-scan-digest` tool sits under File Kingdom.
@@ -31,9 +43,19 @@ Flash Audit.
   - The Farm's helper running File Kingdom's code is a reach outside The Farm's grant. It is written into
     `farm-own-tools`' "how", beside the branch sweep and the auditor running GitHub Goldfish's preflight, until it gets
     its own grant with Astra's OK.
+  - Stopping a run reads the PC's process list (Win32_Process through PowerShell, no administrator) and stops only the
+    processes of the helper's own runs. A process counts as the run's when it began no earlier than its parent, and
+    before whatever holds the parent's number now. The first process also needs the tool's script and a start within a
+    minute of the spawn, unless this helper started it and has not seen it end.
 - **Checked:**
-  - `test/timed-tools-test-20261207.mjs`, 14 tests, 2 of them new: File Kingdom's tool (its time, folder, arguments and
-    finish), and a tool from another pet's folder that runs there or is skipped.
+  - `test/timed-tools-test-20261207.mjs`, 20 tests:
+    - 2 new with the third tool: File Kingdom's tool (its time, folder, arguments and finish), and a tool from another
+      pet's folder that runs there or is skipped.
+    - After the review, the time-limit test's run starts a long-running process of its own, and 6 tests are new. With
+      real processes: a run cut by stop(), a run whose processes will not stop, and a run a stopped helper left going,
+      beside a program that only has its old number. On made-up process lists: the tree rules, and stopping with a
+      look afterwards. And a missing script.
+  - On this PC, the process list takes about a second (433 processes), and stopping a run about two.
   - One real scan through File Master's tool, written to a scratch folder: 1 minute 38 seconds over 130 repos. Its
     digest: 218 lines.
 - **Astra's step:** the task's folder no longer exists, so on 2026-12-06 it did not start (`folder_missing`). On the
