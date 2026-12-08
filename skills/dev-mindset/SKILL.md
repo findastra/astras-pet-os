@@ -1,12 +1,32 @@
 ---
 name: dev-mindset
-description: Keep Astra's PetOS in a software-engineering mindset. Warn Astra plainly when a term or structure she uses is a blatant programming nomenclature or structure error, give the standard term, and keep the glossary below in sync. Use in every conversation about Astra's PetOS design, naming, docs or code.
+description: Keep Astra's PetOS in a software-engineering mindset. Whenever something Astra describes or builds already has a standard name, practice or ready-made tool, say so at that moment (in chat, bold italics), label it on the pages, and warn plainly when a term she uses is a blatant programming nomenclature or structure error. Keep the glossary below in sync. Use in every conversation about Astra's PetOS design, naming, docs or code.
 ---
 
 # Dev mindset (Astra, 2026-10-13)
 
 Astra wants other software developers to read her build without frustration. She asked:
 **warn me when I make a blatant programming nomenclature or structure error.**
+
+## Name it, don't reinvent it (Astra, 2026-12-08)
+
+Astra: "as I'm programming and I need things, they already exist, and I don't want to reinvent the wheel. So whenever
+there's something that exists already as a term, you should tell me, and you should also label that on any of the
+programs anywhere." And: "If it's a term that's real, I want it bolded and italicized."
+
+- **Every time, not only on errors.** When an idea, feature or structure she describes already exists under a real
+  name (a term, a pattern, a protocol, a standard, or a ready-made library or tool), say so in the same reply, before
+  building: `Standard term: ***<term>***: <one plain line on what it means>.` If a ready-made tool or library already
+  does it, name that too, so she can choose to use it instead of building it.
+- **In chat, a real term is written in bold italics:** `***per-device channel***`. Only real, standard terms get that
+  style; Astra's PetOS's own words (Farm, pet, trick) do not. Not sure a term is the standard one? Say so, and do not
+  style it.
+- **On the pages and programs, label it.** Wherever an Astra's PetOS word names something that has a standard term,
+  the page shows the standard term next to it, on a small line below or in brackets, the way the System Map's ring key
+  already does (`changes/system-map-developer-switch-20261117.md`). In Markdown docs, write it in bold italics the
+  first time it appears. New pages get the labels when they are built; older pages get them when they are next
+  changed.
+- **Glossary:** add the pair to the table below when Astra decides her word, so every chat finds it.
 
 ## How to warn
 - One short line per error, at the moment it happens: `⚠️ Naming: <her word> means <x> to developers; the standard term is <y>.`

@@ -127,7 +127,7 @@ runs, by pet program number. Generated from `system-map.json` and `pet-programs.
 data, never this table. Private pets (Health Hummy, Finance Finch) and private repos are left out.
 
 <!-- registry:start (generated from system-map.json by scripts/system-map-20261012.mjs; do not edit by hand) -->
-500 rows: 24 native programs, 212 native tools, 36 native tricks, 228 third-party programs. A pet program itself is listed in [PET-PROGRAMS.md](PET-PROGRAMS.md); a third-party program is listed once for each pet program that runs it.
+501 rows: 24 native programs, 213 native tools, 36 native tricks, 228 third-party programs. A pet program itself is listed in [PET-PROGRAMS.md](PET-PROGRAMS.md); a third-party program is listed once for each pet program that runs it.
 
 | # | Pet | Pet program | Kind | Name | Label | State |
 |---|---|---|---|---|---|---|
@@ -356,6 +356,7 @@ data, never this table. Private pets (Health Hummy, Finance Finch) and private r
 | 15 | Drum Dog | Bass & Biscuits | third-party program | Voicemeeter |  | Works today |
 | 15 | Drum Dog | Bass & Biscuits | third-party program | Web browser (WebGL) |  | Works today |
 | 15 | Drum Dog | Bass & Biscuits | third-party program | Spotify |  | Idea |
+| 16 | VSCode Angel | Halo List | native tool | coding-language-learning-tool | `halo-list-v1.0-coding-language-learning-tool-v1.0` | Works today |
 | 16 | VSCode Angel | Halo List | third-party program | Visual Studio Community 2022 |  | Idea |
 | 17 | Gone Ghost | Am I a Ghost? | native program | Ghost Protocol |  | Works today |
 | 17 | Gone Ghost | Am I a Ghost? | native tool | Internet scrub | `am-i-a-ghost-v1.0-internet-scrub-v1.0` | Planned |

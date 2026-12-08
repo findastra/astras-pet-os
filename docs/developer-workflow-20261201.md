@@ -28,6 +28,9 @@ Steps marked **(waits on Astra)** hold until she answers that question; until th
 
 ## 3. Make the change small
 
+- Before building, check whether it already exists: if it has a standard name or a ready-made tool, tell Astra with
+  the term in ***bold italics*** and label the standard term on the page next to her word (Astra, 2026-12-08;
+  `skills/dev-mindset`, "Name it, don't reinvent it").
 - One task per pull request. If two pull requests would wait on each other, make them independent or ask first.
 - Follow the repo's rules (its AGENTS.md) and the farm's naming rule: lowercase, hyphens, `-YYYYMMDD`.
 - Record the change in `changes/<topic>-YYYYMMDD.md` with your model name and version.
