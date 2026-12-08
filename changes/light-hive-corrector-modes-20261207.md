@@ -73,12 +73,54 @@ Astra, 2026-12-07:
 
 ## Left as is
 
-- RGBee's `audit.needs` still asks about iCUE and MSI Center.
 - The System Map links to Razer Synapse, the Chroma App and iCUE keep their state; only their whys changed.
-- spotify-sync's "While it runs" still says each light goes back to Synapse or iCUE.
-- openrgb-hookup's per-light cards still describe Synapse, the iCUE SDK and MSI Center.
-- Version notes in page comments that name light-hive-server's versions (history).
-- The Startup Star's self-test in `scripts/desktop-pets-20261011.cs` expects a `light-hive-server-<date>.exe` server,
-  but RGBee's `server` line names Light Hive with OpenRGB's on main already (draft #554 also edits that file).
+- Version notes in page comments that name light-hive-server's versions (history), and dated test records such as the
+  DBD tool's "tested 2026-12-01" line on RGBee's page.
+
+Claude Opus 5.5 (claude-opus-5-5), 2026-12-07.
+
+## Round 1 of review, fixed (same evening)
+
+Two Codex reviews of b3cd573b (OpenAI gpt-6-astra, read only; posted on the pull request), one on the code and one on
+the pages, both "changes needed". Every finding is fixed here:
+
+- **The corrector page's presses raced** (code review, four mediums). Presses now go to the server one at a time, in
+  the order they were made, and each one is built from the server's newest answer when its turn comes, so two quick
+  presses end on the last one and two drop-down edits both stay (sections 4 and 11 kept both). A press made before
+  the first answer asks first, so an older server gets `{"on": false}`, never a `mode` it doesn't know. A look that
+  started before a press, or while one is waiting, is thrown away, and only one look runs at a time. Find's buttons
+  are named per section ("Find section 4 (blinks it)"), and the mode line is written only when it changes, so a
+  screen reader doesn't read it again every 5 seconds. Seven new tests in `test/rgbee-color-corrector-test-20261207.mjs`
+  use a pretend server with slow answers; six of them fail on b3cd573b's page.
+- **Server Switch said "off" when `/quit` failed** (code review). `apps/pet-programs/server-switch-20261206.js` now
+  says off only once nothing answers `/switch` any more; a refusal, or a server still answering after about 3 s, keeps
+  the light on and says it is still on. `test/server-switch-test-20261206.mjs` runs the script against a pretend
+  server: stops, refuses, keeps running, the answer cut off, and No to the question (the refusal and keeps-running
+  tests fail on the old script).
+- **Pages that still sent you to Chroma, iCUE or MSI Center** (pages review), now as Light Hive with OpenRGB 1.9's
+  own `/lights` reports them: the Razer headset and mouse pad, the K65 (our own OpenRGB build), MAKIMA's board and both
+  RAM sticks through OpenRGB, the Seiren mic through our own driver.
+  - openrgb-hookup: every card rewritten (no "keep Synapse running", no iCUE SDK, no "held by MSI Center"); the K65's
+    cable ID corrected to 1B1C:2B10 (read from the plugged-in keyboard).
+  - sync-my-lights: the lights' states come from OpenRGB's list and the mic driver; the RAM is a light on the list
+    and in the desk drawing; iCUE running is a warning ("Close iCUE: it fights OpenRGB"); Sent says what OpenRGB did.
+  - rainforest-storm: the light pills (OpenRGB's lights, the mic, an iCUE warning) and "Where it comes from".
+  - spotify-sync: "While it runs" and the Stop line say what the server does: Stop is dark; a closed page lets the
+    lights go (OpenRGB's keep their last colour, the Govee lights go back to how they were).
+  - rgb-experimenter: each row's route; MAKIMA's row says it takes the Razer row's colour (the server's Razer row is
+    OpenRGB's main lights, the board and RAM included).
+  - `pet-programs.json` (RGBee's mini descriptor, shown in PET-PROGRAMS.md and the Markdown pets) and RGBee's
+    `audit.needs` in `pets.json` (shown in MOOD-KEY.md): the same routes, and what the audit asks now.
+  - `INTELLIGENCE-LEVELS.md`: Dead by Daylight's effects play only while a Light Hive page is open, not with every page
+    closed.
+- **The Startup Star's self-test** (code review) expected the retired `light-hive-server-<date>.exe`; it now expects
+  `light-hive-with-openrgb-server-<date>.exe`, the name in `pets.json`. Draft #554 edits another part of that file.
+
+Checked: `npm run build` (only RGBee's lines changed in the built files), then `npm test`: 682 tests, 665 pass, 16
+skipped, 1 fail, the public-safety test, for a made-up page address with a port in the new switch test; that line was
+taken out and the safety, switch and corrector tests pass (30 of 30). Every edited page's script parses. In the browser
+pane, on this worktree's copy against the running Light Hive with OpenRGB 1.9.0: openrgb-hookup shows all ten cards
+answering through their real routes (the RAM as 2 of 2 sticks), and the corrector page loads with no errors, its 15
+Find buttons named per section. The Startup Star was not rebuilt (its self-test runs from a built star).
 
 Claude Opus 5.5 (claude-opus-5-5), 2026-12-07.

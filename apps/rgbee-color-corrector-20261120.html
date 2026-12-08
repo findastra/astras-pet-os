@@ -125,7 +125,12 @@ const COLORS = ['red', 'green', 'blue'];
 
 let state = { mode: 'auto', lost: {}, sections: 15 };
 let older = false;            // a server from before Automatic: its reply has "on" and no "mode"
-let saving = 0, presses = 0;  // a look never draws over a press that is on its way
+let known = false;            // the server has answered once, so it is known whether it takes "mode"
+// Presses reach the server one at a time, in the order they were made (2026-12-07, Codex's review of #622: two quick
+// presses could land in the wrong order, and two drop-down changes could each send a list without the other's change).
+// Each press makes its message only when its turn comes, from the server's newest answer. A look never draws over a
+// press that is waiting or on its way, and only one look is out at a time.
+let queue = Promise.resolve(), waiting = 0, sends = 0, looking = false;
 
 const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
 // The server's reply, checked: only the three modes, sections 1 to its count and the three colors get in.
@@ -138,7 +143,7 @@ function take(r) {
     const i = Number(k);
     if (Number.isInteger(i) && i >= 1 && i <= sections && COLORS.includes(r.lost[k])) lost[i] = r.lost[k];
   }
-  state = { mode, lost, sections };
+  state = { mode, lost, sections }; known = true;
 }
 
 // The section cards are made once (again only if the count changes), so a look never closes an open drop-down.
@@ -150,9 +155,10 @@ function build() {
     const name = document.createElement('b'); name.textContent = 'Section ' + i + (i === 1 ? ' (plug)' : '');
     const pick = document.createElement('select'); pick.setAttribute('aria-label', 'Section ' + i + ': color it lost');
     for (const [v, t] of [['', 'OK'], ['red', 'Lost red'], ['green', 'Lost green'], ['blue', 'Lost blue']]) { const o = document.createElement('option'); o.value = v; o.textContent = t; pick.appendChild(o); }
-    pick.addEventListener('change', () => { const lost = { ...state.lost }; if (pick.value) lost[i] = pick.value; else delete lost[i]; save({ lost }); });
+    pick.addEventListener('change', () => { const v = pick.value; save(() => { const lost = { ...state.lost }; if (v) lost[i] = v; else delete lost[i]; return { lost }; }); });
     // Find makes that section blink on the wall (Astra, 2026-12-07: "FIND should make it flash so I know what segment it is").
     const find = document.createElement('button'); find.className = 'quiet'; find.type = 'button'; find.textContent = 'Find (blinks it)';
+    find.setAttribute('aria-label', 'Find section ' + i + ' (blinks it)');   // each one says which section it finds
     find.addEventListener('click', async () => { const r = await ask('/find', { section: i }); $('said').textContent = r ? r.said : offline(); });
     card.append(name, pick, find); box.appendChild(card);
   }
@@ -165,7 +171,9 @@ function draw() {
     b.disabled = older && b.dataset.mode === 'auto';
   }
   const m = MODES.find((x) => x[0] === state.mode);
-  $('modeSaid').textContent = m[1] + ': ' + m[2] + (older ? ' This server is older, so only On and Off work.' : '');
+  const line = m[1] + ': ' + m[2] + (older ? ' This server is older, so only On and Off work.' : '');
+  // Written only when it changes, so a screen reader doesn't read it out again at every look.
+  if ($('modeSaid').textContent !== line) $('modeSaid').textContent = line;
   for (const card of $('sections').children) {
     const v = own(state.lost, card.dataset.section) ? state.lost[card.dataset.section] : '';
     card.dataset.lost = v; card.querySelector('select').value = v;
@@ -173,24 +181,37 @@ function draw() {
   tell();
 }
 
-async function save(change) {
-  const mine = ++presses; saving++;
-  let r = null;
-  try { r = await ask('/corrections', change); } finally { saving--; }
-  if (mine !== presses) return;   // a newer press is on its way; its answer draws
-  if (!r) { $('said').textContent = offline(); draw(); return; }
-  if (!r.ok) { $('said').textContent = OLDER; draw(); return; }
-  take(r); draw();
-  const n = Object.keys(state.lost).length;
-  $('said').textContent = state.mode === 'off' ? 'Corrections off.' : n ? 'Correcting ' + n + ' section' + (n > 1 ? 's' : '') + '.' : 'No sections to correct.';
+// make() builds the message when its turn comes. A press made before the server's first answer asks first, so an older
+// server gets {"on"} and never a "mode" it doesn't know.
+function save(make) {
+  waiting++;
+  const turn = queue.then(async () => {
+    sends++;
+    if (!known) { const k = await ask('/corrections'); if (k && k.ok) take(k); }
+    const r = await ask('/corrections', make());
+    sends++;
+    return r;
+  });
+  queue = turn.catch(() => null);
+  return turn.then((r) => {
+    waiting--;
+    if (r && r.ok) take(r);
+    if (waiting) return;   // more presses are on their way; the last answer draws
+    draw();
+    if (!r) { $('said').textContent = offline(); return; }
+    if (!r.ok) { $('said').textContent = OLDER; return; }
+    const n = Object.keys(state.lost).length;
+    $('said').textContent = state.mode === 'off' ? 'Corrections off.' : n ? 'Correcting ' + n + ' section' + (n > 1 ? 's' : '') + '.' : 'No sections to correct.';
+  }, () => { waiting--; if (!waiting) { draw(); $('said').textContent = offline(); } });
 }
 // What the server holds now, every 5 seconds while the page is on screen (another page or Astra's phone can change it).
 let lastSaid = null;
 async function look() {
-  if (saving || document.hidden) return;
-  const before = presses;
-  const r = await ask('/corrections');
-  if (before !== presses || saving) return;
+  if (waiting || looking || document.hidden) return;
+  looking = true; const at = sends;
+  let r = null;
+  try { r = await ask('/corrections'); } finally { looking = false; }
+  if (waiting || at !== sends) return;   // a press was made or answered meanwhile: its answer is the newer one
   if (r && r.ok) { take(r); draw(); }
   const say = !r ? offline() : r.ok ? '' : OLDER;
   if (say !== lastSaid) { if (say || $('said').textContent === lastSaid) $('said').textContent = say; lastSaid = say; }
@@ -199,8 +220,8 @@ async function look() {
 for (const b of document.querySelectorAll('#modes [data-mode]')) {
   const m = MODES.find((x) => x[0] === b.dataset.mode);
   b.title = m[1] + ': ' + m[2];
-  // An older server knows only on and off.
-  b.addEventListener('click', () => save(older ? { on: m[0] !== 'off' } : { mode: m[0] }));
+  // An older server knows only on and off (decided when the press's turn comes).
+  b.addEventListener('click', () => save(() => (older ? { on: m[0] !== 'off' } : { mode: m[0] })));
 }
 draw(); look(); setInterval(look, 5000);
 </script>

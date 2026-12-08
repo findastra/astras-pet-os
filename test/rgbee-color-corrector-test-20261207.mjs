@@ -36,9 +36,11 @@ class El {
   async fire(type) { for (const f of this.listeners[type] || []) await f({ type, target: this }); }
 }
 
-// A pretend Light Hive server: the same reply shape as GET and POST /corrections; `older` leaves out "mode".
-function server({ mode = 'auto', lost = {}, older = false, down = false } = {}) {
-  const s = { mode, lost: { ...lost }, posts: [], finds: [] };
+// A pretend Light Hive server: the same reply shape as GET and POST /corrections; `older` leaves out "mode". `slow(body)`
+// gives a request a delay in ms (body is null for a look), so answers can cross the way they can on a real network: a
+// look's answer is what the server held when the look arrived; a press is saved when its delay is over.
+function server({ mode = 'auto', lost = {}, older = false, down = false, slow = () => 0 } = {}) {
+  const s = { mode, lost: { ...lost }, posts: [], finds: [], gets: 0, postsOut: 0, mostPostsOut: 0 };
   s.reply = () => {
     const r = { ok: true, light: 'H619E', sections: 15, on: s.mode !== 'off', lost: { ...s.lost } };
     return older ? r : { ...r, mode: s.mode };
@@ -50,12 +52,19 @@ function server({ mode = 'auto', lost = {}, older = false, down = false } = {}) 
       return { json: async () => ({ ok: true, said: 'Section ' + b.section + ' is blinking.' }) };
     }
     assert.equal(url, ORIGIN + '/corrections');
-    if (opt.method === 'POST') {
-      const b = JSON.parse(opt.body); s.posts.push(b);
-      if (!older && typeof b.mode === 'string') s.mode = b.mode;
-      if (older && typeof b.on === 'boolean') s.mode = b.on ? 'on' : 'off';
-      if (b.lost) s.lost = { ...b.lost };
+    const b = opt.method === 'POST' ? JSON.parse(opt.body) : null;
+    const ms = slow(b);
+    if (!b) {
+      s.gets++; const held = s.reply();
+      if (ms) await new Promise((r) => setTimeout(r, ms));
+      return { json: async () => held };
     }
+    s.postsOut++; s.mostPostsOut = Math.max(s.mostPostsOut, s.postsOut);
+    if (ms) await new Promise((r) => setTimeout(r, ms));
+    s.postsOut--; s.posts.push(b);
+    if (!older && typeof b.mode === 'string') s.mode = b.mode;
+    if (older && typeof b.on === 'boolean') s.mode = b.on ? 'on' : 'off';
+    if (b.lost) s.lost = { ...b.lost };
     const reply = s.reply();
     return { json: async () => reply };
   };
@@ -90,6 +99,7 @@ function boot(srv, { inTool = false } = {}) {
   return { ids, chips, chip, pressed, card, findOf, ctx, posted, document };
 }
 const settle = async () => { for (let i = 0; i < 4; i++) await new Promise((r) => setImmediate(r)); };
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
 test('the page is Automatic, On and Off on its title row (Automatic first and pressed) and the sections; nothing else', () => {
   assert.match(html, /<div class="top"><h1 class="alone">rgbee-color-corrector<\/h1><div class="chips" id="modes" role="group"/);
@@ -196,6 +206,85 @@ test('with no server the page still previews, Automatic pressed', async () => {
   assert.equal(p.ids.said.textContent, 'Live page: preview only.');
   await p.chip('off').fire('click'); await settle();
   assert.deepEqual(p.pressed(), ['auto'], 'nothing changes that the server did not save');
+});
+
+// Codex's review of #622 (round 1, 2026-12-07): presses raced each other, looks could land backwards, a press before the
+// first answer sent "mode" to an older server, and two drop-down changes could undo each other.
+test('two quick presses reach the server one at a time, in order, and the last one stays', async () => {
+  // Off is slow on its way and On quick: sent together, On would be saved first and Off would win.
+  const srv = server({ mode: 'auto', slow: (b) => (b && b.mode === 'off' ? 30 : 0) });
+  const p = boot(srv);
+  await settle();
+  p.chip('off').fire('click'); p.chip('on').fire('click');
+  await wait(90); await settle();
+  assert.deepEqual(srv.posts, [{ mode: 'off' }, { mode: 'on' }]);
+  assert.equal(srv.mostPostsOut, 1, 'never two presses on their way at once');
+  assert.equal(srv.mode, 'on');
+  assert.deepEqual(p.pressed(), ['on']);
+});
+
+test('two drop-down changes made before either is saved both stay saved', async () => {
+  const srv = server({ mode: 'on', slow: (b) => (b ? 20 : 0) });
+  const p = boot(srv);
+  await settle();
+  const four = p.card(4).querySelector('select'), eleven = p.card(11).querySelector('select');
+  four.value = 'red'; four.fire('change');
+  eleven.value = 'green'; eleven.fire('change');
+  await wait(90); await settle();
+  assert.deepEqual(srv.posts, [{ lost: { 4: 'red' } }, { lost: { 4: 'red', 11: 'green' } }]);
+  assert.deepEqual(srv.lost, { 4: 'red', 11: 'green' });
+  assert.equal(p.card(4).dataset.lost, 'red'); assert.equal(p.card(11).dataset.lost, 'green');
+});
+
+test('a press made before the first answer sends an older server {"on"}, never "mode"', async () => {
+  const srv = server({ mode: 'on', older: true, slow: (b) => (b ? 0 : 20) });   // looks are slow
+  const p = boot(srv);
+  p.chip('off').fire('click');                        // the first look has not answered yet
+  await wait(90); await settle();
+  assert.deepEqual(srv.posts, [{ on: false }]);
+  assert.equal(srv.mode, 'off');
+  assert.deepEqual(p.pressed(), ['off']);
+});
+
+test('a look that answers after a press never draws the older state', async () => {
+  const srv = server({ mode: 'auto', slow: (b) => (b ? 0 : 30) });   // looks slow, presses quick
+  const p = boot(srv);
+  await wait(60); await settle();                     // the first look has answered
+  const late = p.ctx.look();                          // holds "auto", on its way
+  await p.chip('off').fire('click'); await settle();
+  assert.deepEqual(p.pressed(), ['off']);
+  await late; await settle();
+  assert.deepEqual(p.pressed(), ['off'], 'the look that left before the press is ignored');
+});
+
+test('only one look is out at a time', async () => {
+  const srv = server({ slow: (b) => (b ? 0 : 20) });
+  const p = boot(srv);
+  await wait(50); await settle();
+  const before = srv.gets;
+  await Promise.all([p.ctx.look(), p.ctx.look(), p.ctx.look()]);
+  assert.equal(srv.gets - before, 1);
+});
+
+test('the line under the buttons is written only when it changes, so a screen reader doesn’t repeat it', async () => {
+  const srv = server({ mode: 'on' });
+  const p = boot(srv);
+  let writes = 0, text = '';
+  Object.defineProperty(p.ids.modeSaid, 'textContent', { get: () => text, set: (v) => { writes++; text = v; } });
+  await settle();
+  const after = writes;
+  await p.ctx.look(); await p.ctx.look(); await settle();
+  assert.equal(writes, after, 'answers that change nothing leave the line alone');
+  srv.mode = 'off'; await p.ctx.look(); await settle();
+  assert.equal(writes, after + 1);
+  assert.match(text, /^Off: /);
+});
+
+test('each Find button names its section for screen readers', async () => {
+  const p = boot(server());
+  await settle();
+  assert.equal(p.findOf(7).getAttribute('aria-label'), 'Find section 7 (blinks it)');
+  assert.equal(p.findOf(7).textContent, 'Find (blinks it)');
 });
 
 test('in Light Hive’s tool box the page tells the box its height', async () => {

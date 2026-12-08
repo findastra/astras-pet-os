@@ -12,6 +12,7 @@
 // 2026-12-07: Light Hive has one server now, light-hive-with-openrgb-server ("openrgb"); the first one ("original",
 // light-hive-server) was retired (Astra: "can you get rid of the old program without OpenRGB"). Its light is green
 // while that server runs and turns it off; the switching code stays for any pet that has two servers again.
+// Later 2026-12-07 (Codex's review of hub #622): "off" only once the server has stopped answering.
 (function () {
   'use strict';
   var lights = document.querySelectorAll('button.light.onoff[data-server-switch]');
@@ -43,9 +44,10 @@
       b.setAttribute('aria-label', b.dataset.name + ': ' + (switchOn === null ? 'checking' : on ? 'on' : 'off'));
     });
   }
+  function askSwitch() { return fetch('/switch', { cache: 'no-store', credentials: 'omit' }); }
   function check() {
     if (!served) { switchOn = ''; paint(); return; }
-    fetch('/switch', { cache: 'no-store', credentials: 'omit' })
+    askSwitch()
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (a) { switchOn = a && a.ok === true && /^openrgb$/.test(a.server) ? a.server : ''; paint(); },
         function () { switchOn = ''; paint(); });
@@ -74,8 +76,18 @@
     if (switchOn === want) {
       if (!window.confirm('Turn ' + name + ' off? Light Hive stops driving the lights, and this page loses its server until you start it again (Startup Star starts it at sign-in).')) return;
       sayAt(b, 'Turning ' + name + ' off…');
-      var gone = function () { switchOn = ''; paint(); sayAt(b, name + ' is off.'); };
-      post('/quit').then(gone, gone);
+      // Off only once it has really stopped (2026-12-07, Codex's review of hub #622: "off" was said even when /quit
+      // failed). The server answers /quit before it exits, so the page asks /switch until nothing answers there: no
+      // answer is off, still answering after about 3 s is still on. A refusal ({"ok": false}) is still on at once.
+      var stillOn = function () { switchOn = want; paint(); sayAt(b, name + ' is still on: it did not stop. Press its light again, or quit it from Startup Star.'); };
+      var offOnceGone = function () {
+        var looks = 0;
+        (function look() {
+          askSwitch().then(function () { if (++looks < 12) setTimeout(look, 250); else stillOn(); },
+            function () { switchOn = ''; paint(); sayAt(b, name + ' is off.'); });
+        })();
+      };
+      post('/quit').then(function (a) { if (a && a.ok === false) stillOn(); else offOnceGone(); }, offOnceGone);
       return;
     }
     sayAt(b, 'Turning ' + name + ' on; the other server switches off…');
