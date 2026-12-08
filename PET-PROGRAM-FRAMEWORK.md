@@ -177,7 +177,9 @@ but to a developer a module is a file of code (every `.mjs` script in this repo 
    until too collapsed, version line then goes below"), and the name, always one line, gets smaller again (down to
    14px, then "…"). **The version is real** (Astra, 2026-10-21: "remember to assign version #s"): `v<major.minor.patch>`
    from the pet's own `pet.json` `version`, copied into pets.json by the Farmer's round (`adoptVersion`); a pet whose
-   pet.json has none starts at **v0.1.0**, assigned by the hub (`version_assigned`). **Nothing is listed under the title**: the "<pet>'s pet program · #N
+   pet.json has none starts at **v0.1.0**, assigned by the hub (`version_assigned`). **The date is real too** (Astra, 2026-12-08, hub #623: "the dates are not getting updated"): it is the day the
+   page last changed, which `npm run build` keeps in `status/page-dates-20261208.json` (scripts/page-dates-20261208.mjs);
+   nobody types it. The day the pet joined the hub is the Pet ID's **Born**. **Nothing is listed under the title**: the "<pet>'s pet program · #N
    · stage · status" line is gone (crossed out in the same screenshot); a private pet says its data never leaves the
    PC in the L2 status line and the footer instead. The name comes only from `pet-programs.json` (AGENTS.md, "One list of names"): the sketch's title
    reads "The Unity Den", and Astra kept the home's name, **Unity Stable** (2026-10-18).
@@ -410,7 +412,8 @@ everything about that tool inside it.
 2. **Status line** (always visible):
    - **Data:** whose data is showing (the user's handle, never a legal name).
    - **Last entry:** date of the user's last entry.
-   - **Updated:** date of this pet program's last update to itself, with its version.
+   - **Updated:** date of this pet program's last update to itself, with its version. The build keeps the date: each
+     time the page changes, it gets that day (hub #623). **Born** above it is the day the pet joined the hub.
    - **Seat:** whether an AI is in the harness now, which one (Claude Code, Codex, ChatGPT, a local model) and its
      task: a tool of this pet program, or a chat, Codex task or project name. It reuses the presence structure of
      `anthropic-discord-presence` and `openai-discord-presence` (app, model, project, task, since). "Seat: empty"
