@@ -1192,7 +1192,7 @@
       "assigned": true,
       "icon": "Intel Owl",
       "idea": null,
-      "stage": "seed",
+      "stage": "pipeline",
       "repo": "threat-observatory",
       "repo_exists": true,
       "mini_descriptor": {

@@ -111,10 +111,6 @@
   "from": "desktop-art/health-hummy/idle-20261114.png",
   "blob": "15c7a3d43d4d47c80502630313edb053ae2d1e73"
  },
- "art/icons/intel-owl-20261012.png": {
-  "from": "desktop-art/intel-owl/idle-20261114.png",
-  "blob": "fa23349d43743e6809fe65d61276dd2e86969e01"
- },
  "art/icons/iron-gates-20261012.png": {
   "from": "desktop-art/gatekeeper-goddess/idle-20261114.png",
   "blob": "dcc3c614be6199e18854d2f1f95dfd0ad4ed3c9e"
@@ -294,6 +290,10 @@
  "art/icons/the-threshold-20261012.png": {
   "from": "desktop-art/door-dormouse/idle-20261114.png",
   "blob": "79faeb39e2c03f7e8b7d00a37a38ffbef4a0e876"
+ },
+ "art/icons/threat-observatory-20261012.png": {
+  "from": "desktop-art/intel-owl/idle-20261114.png",
+  "blob": "fa23349d43743e6809fe65d61276dd2e86969e01"
  },
  "art/icons/token-toucan-20261012.png": {
   "from": "desktop-art/token-toucan/idle-20261114.png",
