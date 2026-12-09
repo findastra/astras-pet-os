@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Journals · Journal Lagoon</title>
+<!-- Journal Lagoon's three journals (Journal Jellyfish, pet program #61). Astra, 2026-12-09: "find journal jelly and
+     make 3 tools - Dream Journal, Invisible Strings Journal, and Regular Journal, make it so I can put entries and
+     expand/collapse the history for all". One page for all three: ?journal=dream, ?journal=invisible-strings or
+     ?journal=regular shows one journal (each is its own tool box on Journal Lagoon's page); with none, all three.
+     Write an entry and save it; the history folds open and shut, each entry folds on its own, with Expand all and
+     Collapse all. Entries stay in this browser (localStorage, one key per journal, schema journal-lagoon-journal-v1)
+     and move by Export and Import; unsaved typing is kept as a draft. Nothing is sent anywhere.
+     Self-contained, no dependencies, loads nothing from the internet; text goes on screen with textContent only.
+     Written with Claude Opus 5.5 (claude-opus-5-5), 2026-12-09. -->
+<style>
+  :root { --bg: #151a29; --card: #1b2233; --line: #59617c; --text: #eceefb; --soft: #b5bfd8; --mint: #b4f1df;
+          --pink: #efb4dc; --field: #121a2b; --warn: #ffb5bd; }
+  * { box-sizing: border-box; }
+  html { background: var(--bg); color: var(--text); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color-scheme: dark; }
+  html.in-tool, html.in-tool body { background: transparent; overflow: hidden; }
+  body { margin: 0; }
+  main { max-width: 860px; margin: 0 auto; padding: 20px 16px 28px; }
+  html.in-tool main { max-width: none; padding: 2px 2px 6px; }
+  html.in-tool .page { display: none; }
+  h1 { font: 400 2rem/1.15 Georgia, serif; margin: 0 0 4px; }
+  h2 { font: 400 1.35rem/1.2 Georgia, serif; margin: 0; color: var(--pink); }
+  p { margin: 4px 0; }
+  .sub, .about, .term, .hint, .meta, .empty { color: var(--soft); }
+  .sub { margin-bottom: 16px; }
+  .term, .hint, .meta { font-size: .84rem; }
+  .journal { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px; margin: 0 0 16px; }
+  html.in-tool .journal { background: transparent; border: 0; border-radius: 0; padding: 0; margin: 0; }
+  fieldset { border: 1px solid var(--line); border-radius: 12px; margin: 10px 0 0; padding: 8px 12px 12px; min-width: 0; }
+  legend { font: 12px/1.4 ui-monospace, "Cascadia Code", Consolas, monospace; color: var(--mint); padding: 0 6px; }
+  label { display: block; font-size: .92rem; color: #d8deee; margin: 6px 0; }
+  input[type=date], textarea { font: inherit; color: var(--text); background: var(--field); border: 1px solid #69738f; border-radius: 8px; padding: 8px 10px; max-width: 100%; }
+  input[type=date] { margin-left: 6px; }
+  textarea { display: block; width: 100%; min-height: 7.5em; resize: vertical; margin-top: 4px; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; }
+  button, .file { font: inherit; font-size: .92rem; cursor: pointer; border: 1px solid #78829e; background: #2a334b; color: #f0efff; border-radius: 999px; padding: 7px 14px; min-height: 40px; }
+  button:hover, .file:hover { background: #394662; }
+  button:disabled { opacity: .5; cursor: default; }
+  button.primary { background: var(--mint); border-color: var(--mint); color: #142c31; font-weight: 650; }
+  button.primary:hover { background: #cef7eb; }
+  button.armed { background: #5c2632; border-color: var(--warn); }
+  .file { display: inline-flex; align-items: center; margin: 0; }
+  .file input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+  .file:focus-within { outline: 2px solid var(--mint); outline-offset: 3px; }
+  :focus-visible { outline: 2px solid var(--mint); outline-offset: 3px; }
+  summary { cursor: pointer; list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  summary::before { content: "▸"; display: inline-block; width: 1.1em; flex: none; color: var(--mint); transition: transform .15s; }
+  details[open] > summary::before { transform: rotate(90deg); }
+  details.history, details.keep { border: 1px solid var(--line); border-radius: 12px; margin: 10px 0 0; padding: 0 12px; }
+  details.history > summary, details.keep > summary { padding: 10px 0; font-weight: 600; }
+  details.keep > summary { font-weight: 400; color: var(--soft); font-size: .92rem; }
+  .count { color: var(--soft); font-weight: 400; }
+  .entries { list-style: none; margin: 4px 0 10px; padding: 0; }
+  .entry { border-top: 1px solid #3b445e; }
+  .entry > details > summary { display: flex; gap: 10px; align-items: baseline; padding: 9px 0; }
+  .entry-day { color: var(--mint); white-space: nowrap; font-size: .9rem; font-variant-numeric: tabular-nums; }
+  .entry-first { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .entry-body { padding: 0 0 12px 1.1em; }
+  .entry-words { white-space: pre-wrap; overflow-wrap: anywhere; margin: 0 0 6px; }
+  .msg { min-height: 1.4em; margin: 6px 0 0; font-size: .92rem; color: var(--mint); }
+  .msg.error { color: var(--warn); }
+  .warn { border: 1px solid var(--warn); border-radius: 10px; padding: 8px 12px; margin: 10px 0 0; color: var(--warn); }
+  @media (max-width: 560px) {
+    .entry > details > summary { flex-wrap: wrap; gap: 0 10px; }
+    .entry-first { white-space: normal; flex-basis: 100%; padding-left: 1.1em; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<main>
+<header class="page">
+<h1>Journals</h1>
+<p class="sub">Journal Jellyfish's Dream Journal, Invisible Strings Journal and Regular Journal. Entries stay in this browser.</p>
+</header>
+<div id="journals"></div>
+<noscript><p class="warn">The journals need JavaScript to save entries in this browser.</p></noscript>
+</main>
+
+<template id="journal-template">
+<section class="journal">
+  <h2 class="journal-name"></h2>
+  <p class="about"></p>
+  <p class="warn unreadable" hidden><span class="unreadable-words"></span>
+    <span class="row"><button type="button" class="download-raw">Download the unreadable copy</button>
+    <button type="button" class="set-aside">Set it aside and start again</button></span></p>
+  <fieldset class="write">
+    <legend>new-entry</legend>
+    <label class="date-label">Date <input type="date" class="entry-date" required></label>
+    <label class="text-label">Entry <textarea class="entry-text" rows="5" maxlength="50000"></textarea></label>
+    <div class="row"><button type="button" class="primary save">Save entry</button>
+      <span class="hint">Ctrl+Enter saves. Your typing is kept as a draft (autosave) until you save.</span></div>
+    <p class="msg" role="status" aria-live="polite"></p>
+  </fieldset>
+  <details class="history">
+    <summary>History <span class="count"></span></summary>
+    <div class="row history-tools"><button type="button" class="expand-all">Expand all</button>
+      <button type="button" class="collapse-all">Collapse all</button></div>
+    <p class="term">Newest first. Each entry folds open and shut on its own: a disclosure widget (HTML details and
+      summary); Expand all and Collapse all open or close every entry at once, as an accordion's do.</p>
+    <ol class="entries"></ol>
+    <p class="empty">No entries yet. Your first one shows up here.</p>
+  </details>
+  <details class="keep">
+    <summary>Saved in this browser only · Export or Import</summary>
+    <p class="term">Entries live in this browser's localStorage, on this device only, and are never sent anywhere.
+      Another browser, phone or private window has its own. Export makes a JSON backup file; Import merges one back
+      in by entry id and never deletes anything.</p>
+    <div class="row"><button type="button" class="export">Export (JSON)</button>
+      <label class="file">Import a backup <input type="file" class="import" accept="application/json,.json"></label></div>
+  </details>
+</section>
+</template>
+
+<template id="entry-template">
+<li class="entry"><details>
+  <summary><span class="entry-day"></span><span class="entry-first"></span></summary>
+  <div class="entry-body">
+    <p class="entry-words"></p>
+    <p class="meta"></p>
+    <div class="row"><button type="button" class="edit">Edit</button><button type="button" class="delete">Delete</button></div>
+  </div>
+</details></li>
+</template>
+
+<template id="edit-template">
+<div class="entry-body editing">
+  <label>Date <input type="date" class="edit-date" required></label>
+  <label>Entry <textarea class="edit-text" rows="5" maxlength="50000"></textarea></label>
+  <div class="row"><button type="button" class="primary keep-edit">Save changes</button><button type="button" class="cancel-edit">Cancel</button></div>
+</div>
+</template>
+
+<script src="journal-lagoon-journals-core-20261209.js"></script>
+<script>
+(function () {
+  'use strict';
+  var J = window.JournalLagoon;
+  // localStorage itself can be refused (a private window, blocked site data): the core reports it on every call.
+  var store;
+  try { store = window.localStorage; } catch (e) { store = null; }
+  if (!store) store = { getItem: function () { throw new Error('blocked'); }, setItem: function () { throw new Error('blocked'); }, removeItem: function () {} };
+
+  var only = J.journalFor(new URLSearchParams(location.search).get('journal') || '');
+  var host = document.getElementById('journals');
+  (only ? [only] : J.JOURNALS).forEach(function (j) { host.appendChild(mount(j)); });
+  if (only) document.title = only.name + ' · Journal Lagoon';
+
+  function clone(id) { return document.getElementById(id).content.firstElementChild.cloneNode(true); }
+  function q(el, sel) { return el.querySelector(sel); }
+  function entriesWords(n) { return n === 1 ? '1 entry' : n + ' entries'; }
+  function dayWords(date) {
+    var d = new Date(+date.slice(0, 4), +date.slice(5, 7) - 1, +date.slice(8, 10));
+    return d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+  }
+  function timeWords(iso) {
+    return new Date(iso).toLocaleString('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' });
+  }
+  function download(text, name) {
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
+    a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+  }
+  var askedToKeep = false;
+  // Asks the browser to keep this site's storage when space runs low (best effort; some browsers ask you first).
+  function askToKeep() {
+    if (askedToKeep || !navigator.storage || !navigator.storage.persist) return;
+    askedToKeep = true;
+    navigator.storage.persisted().then(function (yes) { return yes || navigator.storage.persist(); }).catch(function () {});
+  }
+
+  function mount(j) {
+    var root = clone('journal-template');
+    var dateIn = q(root, '.entry-date'), textIn = q(root, '.entry-text'), msg = q(root, '.msg');
+    var save = q(root, '.save'), history = q(root, '.history'), list = q(root, '.entries');
+    var importIn = q(root, '.import');
+    var openIds = {}, state = null, editing = null, pending = false, draftTimer = null;
+    var historyKey = j.key + '-history-open';
+
+    root.id = j.id;
+    q(root, '.journal-name').textContent = j.name;
+    q(root, '.about').textContent = j.about;
+    q(root, '.about').hidden = !j.about;
+    dateIn.id = j.id + '-date';
+    q(root, '.date-label').htmlFor = dateIn.id;
+    textIn.id = j.id + '-text';
+    q(root, '.text-label').htmlFor = textIn.id;
+    textIn.placeholder = j.placeholder;
+    dateIn.value = J.todayString();
+    try { history.open = store.getItem(historyKey) === '1'; } catch (e) { /* remembered only where storage works */ }
+
+    function say(words, bad) { msg.textContent = words; msg.classList.toggle('error', !!bad); }
+    function fresh() { state = J.loadBook(store, j.id); return state; }
+
+    function render() {
+      var s = state, entries = J.sortedEntries(s.book);
+      q(root, '.count').textContent = '· ' + entriesWords(entries.length);
+      q(root, '.empty').hidden = entries.length > 0;
+      var warn = q(root, '.unreadable');
+      warn.hidden = !s.unreadable;
+      q(root, '.unreadable-words').textContent = s.unreadable ? s.error : '';
+      save.disabled = !!(s.unreadable || s.blocked);
+      importIn.disabled = !!(s.unreadable || s.blocked);
+      if (s.blocked) say(s.error, true);
+      while (list.firstChild) list.removeChild(list.firstChild);
+      entries.forEach(function (e) { list.appendChild(entryItem(e)); });
+    }
+
+    function entryItem(e) {
+      var li = clone('entry-template'), d = q(li, 'details');
+      q(li, '.entry-day').textContent = dayWords(e.date);
+      q(li, '.entry-first').textContent = J.firstLine(e.text);
+      q(li, '.entry-words').textContent = e.text;
+      q(li, '.meta').textContent = 'Written ' + timeWords(e.created) + (e.updated !== e.created ? ' · edited ' + timeWords(e.updated) : '');
+      d.open = !!openIds[e.id];
+      d.addEventListener('toggle', function () { if (d.open) openIds[e.id] = true; else delete openIds[e.id]; });
+      q(li, '.edit').addEventListener('click', function () { startEdit(li, e); });
+      var del = q(li, '.delete'), armed = null;
+      del.addEventListener('click', function () {
+        // Confirmations stay on the page (a confirm() box is refused inside some frames): press Delete twice.
+        if (!armed) {
+          del.textContent = 'Press again to delete'; del.classList.add('armed');
+          armed = setTimeout(function () { armed = null; del.textContent = 'Delete'; del.classList.remove('armed'); }, 5000);
+          return;
+        }
+        clearTimeout(armed); armed = null;
+        try {
+          var r = J.removeEntry(fresh().book, e.id);
+          if (r.removed) J.saveBook(store, r.book);
+          delete openIds[e.id];
+          fresh(); render(); say(r.removed ? 'Entry deleted.' : 'That entry was already gone.');
+        } catch (err) { say(err.message, true); }
+      });
+      return li;
+    }
+
+    function startEdit(li, e) {
+      if (editing) return say('Finish the entry you are editing first.', true);
+      var body = q(li, '.entry-body'), form = clone('edit-template');
+      var d = q(form, '.edit-date'), t = q(form, '.edit-text');
+      d.value = e.date; t.value = e.text;
+      d.setAttribute('aria-label', 'Date of this entry'); t.setAttribute('aria-label', 'This entry');
+      body.replaceWith(form);
+      editing = e.id;
+      t.focus();
+      // Back to the history, redrawn from storage, so a change another tab made meanwhile shows too.
+      function stop() { editing = null; pending = false; fresh(); render(); }
+      q(form, '.cancel-edit').addEventListener('click', stop);
+      q(form, '.keep-edit').addEventListener('click', function () {
+        try {
+          var r = J.editEntry(fresh().book, e.id, { date: d.value, text: t.value });
+          J.saveBook(store, r.book);
+          openIds[e.id] = true;
+          stop(); say('Changes saved.');
+        } catch (err) { say(err.message, true); }
+      });
+    }
+
+    function saveEntry() {
+      if (save.disabled) return;
+      try {
+        var r = J.addEntry(fresh().book, { date: dateIn.value, text: textIn.value });
+        J.saveBook(store, r.book);
+        J.clearDraft(store, j.id);
+        textIn.value = ''; dateIn.value = J.todayString();
+        fresh(); render(); askToKeep();
+        say('Saved to your ' + j.name + ' (' + dayWords(r.entry.date) + '). It is at the top of the history.');
+        textIn.focus();
+      } catch (err) { say(err.message, true); }
+    }
+    save.addEventListener('click', saveEntry);
+    textIn.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' && (ev.ctrlKey || ev.metaKey)) { ev.preventDefault(); saveEntry(); } });
+    function keepDraft() {
+      clearTimeout(draftTimer);
+      draftTimer = setTimeout(function () { J.saveDraft(store, j.id, { date: dateIn.value, text: textIn.value }); }, 300);
+    }
+    textIn.addEventListener('input', keepDraft);
+    dateIn.addEventListener('change', keepDraft);
+
+    history.addEventListener('toggle', function () { try { store.setItem(historyKey, history.open ? '1' : '0'); } catch (e) { /* not remembered */ } });
+    q(root, '.expand-all').addEventListener('click', function () {
+      history.open = true;
+      state.book.entries.forEach(function (e) { openIds[e.id] = true; });
+      list.querySelectorAll('details').forEach(function (d) { d.open = true; });
+    });
+    q(root, '.collapse-all').addEventListener('click', function () {
+      openIds = {};
+      list.querySelectorAll('details').forEach(function (d) { d.open = false; });
+    });
+
+    q(root, '.export').addEventListener('click', function () {
+      if (state.unreadable) return say('This journal could not be read; use Download the unreadable copy above.', true);
+      download(J.exportText(fresh().book), J.exportName(j.id));
+      say('Exported ' + entriesWords(state.book.entries.length) + '. Keep the file to move them to another browser or device.');
+    });
+    importIn.addEventListener('change', function () {
+      var f = importIn.files && importIn.files[0];
+      importIn.value = '';
+      if (!f) return;
+      if (f.size > 40 * 1048576) return say('That file is too big to be a journal backup.', true);
+      f.text().then(function (text) {
+        var r = J.mergeBooks(fresh().book, J.parseBook(text, j.id));
+        J.saveBook(store, r.book);
+        fresh(); render();
+        say('Imported ' + f.name + ': ' + r.added + ' new, ' + r.updated + ' updated. Nothing was deleted.');
+      }).catch(function (err) { say('Not imported: ' + err.message, true); });
+    });
+
+    q(root, '.download-raw').addEventListener('click', function () {
+      if (state.raw != null) download(state.raw, j.key + '-unreadable-' + J.todayString().replace(/-/g, '') + '.json');
+    });
+    q(root, '.set-aside').addEventListener('click', function () {
+      try {
+        var aside = J.setAsideUnreadable(store, j.id);
+        fresh(); render();
+        say(aside ? 'The unreadable copy is kept in this browser as ' + aside + '. You can write new entries now.' : 'Nothing to set aside.');
+      } catch (err) { say(err.message, true); }
+    });
+
+    // Another tab or window changed this journal: show it, unless an entry is being edited here.
+    window.addEventListener('storage', function (ev) {
+      if (ev.key !== null && ev.key !== j.key) return; // null: the whole storage was cleared
+      if (editing) { pending = true; return; }
+      fresh(); render();
+    });
+
+    fresh(); render();
+    var draft = J.loadDraft(store, j.id);
+    if (draft) {
+      textIn.value = draft.text;
+      if (J.isDateString(draft.date)) dateIn.value = draft.date;
+      say('Your unsaved draft is back.');
+    }
+    return root;
+  }
+})();
+</script>
+<script src="journal-lagoon-in-tool-20261209.js"></script>
+</body>
+</html>
