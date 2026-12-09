@@ -1087,6 +1087,20 @@
       "job": "A tool of Benchmark Rock (Astra, 2026-10-23): in the background, one look every two minutes: curious when a card's own memory is 90% full, or when a program with no window keeps a card 80% busy for ten minutes (the hung Blender render of 2026-10-23). No tray icon and no pop-ups: its last look and its menu are in Startup Star's menu under Inference Iguana. Never stops anything. Merged 2026-10-23 (findastra/benchmark-rock#4)."
     },
     {
+      "id": "advisory-watch",
+      "name": "advisory-watch",
+      "type": "tool",
+      "of": "program-81",
+      "state": "now",
+      "layer": 6,
+      "category": "Tool",
+      "version": "v0.1",
+      "label": "threat-observatory-v0.1-advisory-watch-v0.1",
+      "cadence": "once a day and when Astra presses it (no schedule yet)",
+      "job": "A tool of Threat Observatory (Astra, 2026-12-08, \"all recommended\" on Intel Owl's deck): reads CISA's Known Exploited Vulnerabilities list (one file from www.cisa.gov, its only network use), keeps the entries it has not seen before, puts first the ones that name a program on Astra's watchlist and writes a short report. The watchlist and the reports stay on her PC. Defensive only: no scanning, logging in or sending. Merged 2026-12-08 (findastra/threat-observatory#4); not run on her PC yet.",
+      "does": "Reads CISA's list of holes attackers are using and tells you which touch your programs."
+    },
+    {
       "id": "process-sweep",
       "name": "Process sweep",
       "type": "tool",
@@ -12287,6 +12301,15 @@
             "language": "Python",
             "percent": 2.3,
             "why": "Allowlisted source and native download packaging."
+          }
+        ]
+      },
+      "threat-observatory": {
+        "languages": [
+          {
+            "language": "JavaScript",
+            "percent": 100,
+            "why": "advisory-watch and its tests: Node's built-in modules only, run with node --test, no network and no AI in the tests. Measured by GitHub on 2026-12-09 (findastra/threat-observatory#4)."
           }
         ]
       }
