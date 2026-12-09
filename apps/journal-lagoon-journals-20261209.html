@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="color-scheme" content="dark">
 <title>Journals · Journal Lagoon</title>
+<script src="journal-lagoon-in-tool-20261209.js"></script>
 <!-- Journal Lagoon's three journals (Journal Jellyfish, pet program #61). Astra, 2026-12-09: "find journal jelly and
      make 3 tools - Dream Journal, Invisible Strings Journal, and Regular Journal, make it so I can put entries and
      expand/collapse the history for all". One page for all three: ?journal=dream, ?journal=invisible-strings or
@@ -18,7 +18,12 @@
   :root { --bg: #151a29; --card: #1b2233; --line: #59617c; --text: #eceefb; --soft: #b5bfd8; --mint: #b4f1df;
           --pink: #efb4dc; --field: #121a2b; --warn: #ffb5bd; }
   * { box-sizing: border-box; }
-  html { background: var(--bg); color: var(--text); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color-scheme: dark; }
+  html { background: var(--bg); color: var(--text); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  /* Dark controls everywhere, but a dark page only on its own: inside a tool box the page stays see-through, and a page
+     whose colour scheme differs from the page around it gets an opaque backdrop from the browser. The tool-box script
+     is in <head> so in-tool is set before the first paint. */
+  html:not(.in-tool) { color-scheme: dark; }
+  input, textarea, button { color-scheme: dark; }
   html.in-tool, html.in-tool body { background: transparent; overflow: hidden; }
   body { margin: 0; }
   main { max-width: 860px; margin: 0 auto; padding: 20px 16px 28px; }
@@ -51,8 +56,8 @@
   :focus-visible { outline: 2px solid var(--mint); outline-offset: 3px; }
   summary { cursor: pointer; list-style: none; }
   summary::-webkit-details-marker { display: none; }
-  summary::before { content: "▸"; display: inline-block; width: 1.1em; flex: none; color: var(--mint); transition: transform .15s; }
-  details[open] > summary::before { transform: rotate(90deg); }
+  summary::before { content: "▸"; display: inline-block; width: 1.1em; flex: none; color: var(--mint); }
+  details[open] > summary::before { content: "▾"; }
   details.history, details.keep { border: 1px solid var(--line); border-radius: 12px; margin: 10px 0 0; padding: 0 12px; }
   details.history > summary, details.keep > summary { padding: 10px 0; font-weight: 600; }
   details.keep > summary { font-weight: 400; color: var(--soft); font-size: .92rem; }
@@ -71,7 +76,6 @@
     .entry > details > summary { flex-wrap: wrap; gap: 0 10px; }
     .entry-first { white-space: normal; flex-basis: 100%; padding-left: 1.1em; }
   }
-  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
 </head>
 <body>
@@ -103,8 +107,8 @@
     <summary>History <span class="count"></span></summary>
     <div class="row history-tools"><button type="button" class="expand-all">Expand all</button>
       <button type="button" class="collapse-all">Collapse all</button></div>
-    <p class="term">Newest first. Each entry folds open and shut on its own: a disclosure widget (HTML details and
-      summary); Expand all and Collapse all open or close every entry at once, as an accordion's do.</p>
+    <p class="term">Newest first. Each entry is a disclosure widget (HTML details and summary) that folds open and
+      shut on its own; Expand all and Collapse all work like an accordion's.</p>
     <ol class="entries"></ol>
     <p class="empty">No entries yet. Your first one shows up here.</p>
   </details>
@@ -200,6 +204,12 @@
 
     function say(words, bad) { msg.textContent = words; msg.classList.toggle('error', !!bad); }
     function fresh() { state = J.loadBook(store, j.id); return state; }
+    // Redrawing the history would throw away an edit in progress, so anything that redraws waits for it.
+    function stillEditing() {
+      if (!editing) return false;
+      say('Save or cancel the entry you are editing first.', true);
+      return true;
+    }
 
     function render() {
       var s = state, entries = J.sortedEntries(s.book);
@@ -233,6 +243,7 @@
           return;
         }
         clearTimeout(armed); armed = null;
+        if (stillEditing()) { del.textContent = 'Delete'; del.classList.remove('armed'); return; }
         try {
           var r = J.removeEntry(fresh().book, e.id);
           if (r.removed) J.saveBook(store, r.book);
@@ -266,7 +277,7 @@
     }
 
     function saveEntry() {
-      if (save.disabled) return;
+      if (save.disabled || stillEditing()) return;
       try {
         var r = J.addEntry(fresh().book, { date: dateIn.value, text: textIn.value });
         J.saveBook(store, r.book);
@@ -305,7 +316,7 @@
     importIn.addEventListener('change', function () {
       var f = importIn.files && importIn.files[0];
       importIn.value = '';
-      if (!f) return;
+      if (!f || stillEditing()) return;
       if (f.size > 40 * 1048576) return say('That file is too big to be a journal backup.', true);
       f.text().then(function (text) {
         var r = J.mergeBooks(fresh().book, J.parseBook(text, j.id));
@@ -319,6 +330,7 @@
       if (state.raw != null) download(state.raw, j.key + '-unreadable-' + J.todayString().replace(/-/g, '') + '.json');
     });
     q(root, '.set-aside').addEventListener('click', function () {
+      if (stillEditing()) return;
       try {
         var aside = J.setAsideUnreadable(store, j.id);
         fresh(); render();
@@ -344,6 +356,5 @@
   }
 })();
 </script>
-<script src="journal-lagoon-in-tool-20261209.js"></script>
 </body>
 </html>
