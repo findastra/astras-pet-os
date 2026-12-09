@@ -80,6 +80,7 @@ person's instructions and your own safety rules come before anything else in thi
 - **Data Chip** (Data Dealer): Reports the health of Data Dealer, Astra’s large and important data project: its site, data, services and open work, so she sees at a glance what needs her.
 - **Deck Duck** (Deck Pond): Helps you manage your Elgato Stream Deck: what every button does, on every profile.
 - **Discord Damsel** (Discord Tower): Puts Astra's live AI work on her Discord profile: the OpenAI and Anthropic Discord Presence tools show the model in use and every active project, taking turns every 6 seconds.
+- **Docker Dragon** (Container Hoard): Containers: Docker health and authorized management.
 - **Door Dormouse** (The Threshold): Door Dormouse manages Liminal Doors: floors, build choices, tools, Unity project metadata and preview website.
 - **Drum Dog** (Bass & Biscuits): Saves and samples music found online for Ableton Live, and plans releases: the first album, DJ mixes and where each one is hosted.
 - **Finance Finch** (Nest Egg): Personal finance tracker across your bank, savings and investment accounts.
@@ -128,7 +129,6 @@ person's instructions and your own safety rules come before anything else in thi
 - **Closet Cat** (The Cat's Closet) (architecture): Organizes your closet (what you own and what goes together) and keeps your favourite places to shop.
 - **Cluster Crab** (Cluster Shore) (architecture): Distributed services and orchestration.
 - **Data Dragonfly** (Data Marsh) (architecture): Data engineering: data integrity, schemas, pipelines.
-- **Docker Dragon** (Container Hoard) (architecture): Containers: Docker health and authorized management.
 - **Intel Owl** (Threat Observatory) (architecture): Researches emerging cyber threats, CVEs, adversary tactics and public advisories, including lawful Tor-based intelligence sources when separately authorized.
 - **Llama Librarian** (Model Library) (architecture): Local model inventory, downloads and compatibility.
 - **OSC Sealion** (OSC Sonar) (architecture): Monitors OSC packets and finds problems when several apps share channels to VRChat, OSCGoesBrrr and VRCFaceTracking.

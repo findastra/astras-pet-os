@@ -4812,6 +4812,48 @@
         ],
         "programs": []
       }
+    },
+    {
+      "repo": "container-hoard",
+      "pet": "Docker Dragon",
+      "visibility": "private",
+      "status": "hatching",
+      "job": "Containers: Docker health and authorized management.",
+      "added": "2026-12-09",
+      "version": "v0.1.0",
+      "audit": {
+        "cadence": "weekly",
+        "subject": "your Docker containers and the sandbox: their health, unused images and disk use",
+        "needs": "your OK before a container is stopped or removed"
+      },
+      "note": "Astra, 2026-12-09: \"register Docker Dragon in the pipeline\": moved from the roadmap to the pipeline for hoard-check, its first tool (container-hoard#4, merged 2026-12-08). It watches Astra's Desktop PC (Docker Desktop), runs only when she asks, and only reads (her answers, 2026-12-08: \"all recommended\"). Who keeps the sandbox is decided later. Its desktop drawing stays a draft; no pet art registered yet.",
+      "interface_url": "apps/pet-programs/container-hoard-20261018.html",
+      "interface_local_url": "apps/pet-programs/container-hoard-20261018.html",
+      "needs": {
+        "os": [
+          "windows",
+          "linux"
+        ],
+        "pets": [],
+        "core": [
+          {
+            "part": "startup-star",
+            "how": "optional",
+            "why": "Startup Star shows Docker Dragon on the desktop; Container Hoard's tool and page work without it."
+          }
+        ],
+        "programs": []
+      },
+      "tools": [
+        {
+          "name": "hoard-check",
+          "label": "container-hoard-v0.1-hoard-check-v0.1",
+          "use": "One read-only look at Docker on this computer: is it here and running, which containers are unhealthy, restarting or crashed, and how much disk Docker uses. Runs only when Astra asks (2026-12-08). Changes nothing, sends nothing; the report stays on the PC.",
+          "entry": "tools/hoard-check/hoard-check-20261208.mjs",
+          "visibility": "public",
+          "version": "v0.1"
+        }
+      ]
     }
   ],
   "seeds": {

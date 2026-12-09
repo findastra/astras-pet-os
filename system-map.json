@@ -2018,17 +2018,17 @@
       }
     },
     {
-      "id": "docker-dragon",
-      "name": "Docker Dragon",
-      "type": "roadmap",
-      "state": "planned",
-      "job": "Containers: Docker health and authorized management. Security role: keeps the sandbox, where anything untrusted runs first.",
-      "layer": 4,
-      "audit": {
-        "cadence": "weekly",
-        "subject": "your Docker containers and the sandbox: their health, unused images and disk use",
-        "needs": "your OK before a container is stopped or removed"
-      }
+      "id": "hoard-check",
+      "name": "hoard-check",
+      "type": "tool",
+      "of": "program-50",
+      "state": "now",
+      "layer": 6,
+      "category": "Tool",
+      "version": "v0.1",
+      "label": "container-hoard-v0.1-hoard-check-v0.1",
+      "job": "A tool of Container Hoard (Astra, 2026-12-08: \"all recommended\"): one read-only look at Docker on this computer: whether Docker is here and running, which containers are unhealthy, restarting or crashed, and how much disk Docker uses. Three allowlisted Docker commands, no shell; changes nothing, sends nothing; runs only when Astra asks, and its report stays on the PC. Merged (container-hoard PR #4), 32 tests.",
+      "does": "Looks at Docker on this PC and says which containers are sick."
     },
     {
       "id": "test-tortoise",
@@ -7371,7 +7371,7 @@
       "why": "Correlates failures behind stalled tasks."
     },
     {
-      "from": "docker-dragon",
+      "from": "container-hoard",
       "to": "server-hearth",
       "carries": "status",
       "state": "architecture",
@@ -11232,6 +11232,28 @@
         "next": "Iron Gates issues the grant; The Police Station watches that Kernel Grove writes only its own folder."
       },
       {
+        "id": "docker-dragon-look",
+        "who": "Docker Dragon (Container Hoard: hoard-check)",
+        "level": [
+          "L1",
+          "L2"
+        ],
+        "subjects": [
+          "id:container-hoard"
+        ],
+        "on": "the Docker engine on the computer it runs on: its version, every container (name, image, state, status, health, exit code, ports) and Docker's disk use; never a container's command, labels, mounts, environment, logs or files",
+        "resources": [
+          "ring:5",
+          "ring:6"
+        ],
+        "r": "yes",
+        "w": "no",
+        "x": "yes",
+        "status": "written",
+        "how": "hoard-check runs only the docker program, with one of three fixed read-only commands (version, ps --all, system df), no shell and a 15-second limit, drops DOCKER_HOST and DOCKER_CONTEXT, and writes only its report in its own data folder (Astra's PetOS Data\\container-hoard). Its tests check that code (container-hoard test/docker-runner-test-20261208.mjs), but nothing outside it enforces it: it runs as you, and whoever can talk to the Docker engine can do anything on that computer. Asked for on 2026-12-08; Astra approves it by merging.",
+        "next": "Iron Gates issues the grant; The Police Station watches that Container Hoard writes only its own folder. Stopping or removing a container (hoard-tidy) gets its own grant, each action on Astra's click."
+      },
+      {
         "id": "inference-iguana-look",
         "who": "Inference Iguana (Benchmark Rock: gpu-watch, busy-watch)",
         "level": [
@@ -11580,6 +11602,15 @@
       "white-hat-lab": {
         "languages": [],
         "note": "No code on main yet (GitHub measures none): a starter repo (README and pet.json), its private scan log (merged with findastra/white-hat-lab#3) and the port-check reports that were Port Spider's (Astra, 2026-11-17: folded in); the newest scan is 2026-11-17."
+      },
+      "container-hoard": {
+        "languages": [
+          {
+            "language": "JavaScript",
+            "percent": 100,
+            "why": "hoard-check and its tests: Node.js .mjs files with Node's built-in modules only, tested with node --test. Docker answers in JSON lines it reads. Measured from main on 2026-12-09 (findastra/container-hoard#4)."
+          }
+        ]
       },
       "server-hearth": {
         "languages": [],
@@ -12301,7 +12332,7 @@
     "github-goldfish": "blue",
     "cipher-hollow": "blue",
     "proxy-axolotl": "blue",
-    "docker-dragon": "blue",
+    "container-hoard": "blue",
     "update-urchin": "blue",
     "patch-cat": "blue",
     "ghost-protocol": "blue",

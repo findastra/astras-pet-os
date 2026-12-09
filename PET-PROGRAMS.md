@@ -58,7 +58,7 @@ Generated from [pet-programs.json](pet-programs.json) by `npm run build`. Do not
 | 47 | Queue Quokka | **Task Island** | [task-island](https://github.com/findastra/task-island) | Roadmap | Tasks: watches retries, stalled jobs and agent handoffs. *(draft)* |
 | 48 | Log Lynx | **Log Den** | [log-den](https://github.com/findastra/log-den) | Registered | Observability: correlates logs, traces, health and failures. *(draft)* |
 | 49 | Server Salamander | **Server Hearth** | [server-hearth](https://github.com/findastra/server-hearth) | Pipeline | Hosts: home servers, uptime, service health. *(draft)* |
-| 50 | Docker Dragon | **Container Hoard** | [container-hoard](https://github.com/findastra/container-hoard) | Roadmap | Containers: Docker health and authorized management. *(draft)* |
+| 50 | Docker Dragon | **Container Hoard** | [container-hoard](https://github.com/findastra/container-hoard) | Pipeline | Containers: Docker health and authorized management. *(draft)* |
 | 51 | Test Tortoise | **Test Track** | [test-track](https://github.com/findastra/test-track) | Roadmap | Quality: tests and release verification. *(draft)* |
 | 52 | Token Toucan | **Token Canopy** | [token-canopy](https://github.com/findastra/token-canopy) | Roadmap | AI cost: model tokens, budgets and inference usage. *(draft)* |
 | 53 | Packet Piranha | **Packet River** | [packet-river](https://github.com/findastra/packet-river) | Registered | Network: packet loss, DNS, latency, routing. *(draft)* |

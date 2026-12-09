@@ -742,7 +742,7 @@
       "assigned": true,
       "icon": "Docker Dragon",
       "idea": null,
-      "stage": "roadmap",
+      "stage": "pipeline",
       "repo": "container-hoard",
       "repo_exists": true,
       "mini_descriptor": {
