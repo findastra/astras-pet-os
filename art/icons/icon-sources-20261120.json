@@ -55,6 +55,10 @@
   "from": "desktop-art/cluster-crab/idle-20261114.png",
   "blob": "07bcb0472ae4619e89c4fa75b877259ddaaf5200"
  },
+ "art/icons/container-hoard-20261012.png": {
+  "from": "desktop-art/docker-dragon/idle-20261114.png",
+  "blob": "839e4576ae067e32c1edd682f42a74e5f30df8c9"
+ },
  "art/icons/data-dealer-20261012.png": {
   "from": "desktop-art/chip/idle-20261011.png",
   "blob": "f01f98641e9a82f210795e0af537db9155e3e298"
@@ -70,10 +74,6 @@
  "art/icons/discord-tower-20261012.png": {
   "from": "desktop-art/discord-damsel/idle-20261114.png",
   "blob": "e461983221573528e660cdefe66c294f54f223bf"
- },
- "art/icons/docker-dragon-20261012.png": {
-  "from": "desktop-art/docker-dragon/idle-20261114.png",
-  "blob": "839e4576ae067e32c1edd682f42a74e5f30df8c9"
  },
  "art/icons/drum-dog-20261012.png": {
   "from": "desktop-art/drum-dog/idle-20261114.png",
