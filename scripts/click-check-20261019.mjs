@@ -908,7 +908,11 @@ export async function checkPage(browser, pageAbs, ctx) {
     const { requestId, request, resourceType, frameId } = p;
     const u = request.url, m = request.method;
     const stop = (errorReason) => tab.send('Fetch.failRequest', { requestId, errorReason }).catch(() => {});
-    if (isLocalUrl(u) && !ctx.liveLocal) { ev.blocked.push({ kind: 'local', method: m, url: u }); local.add(u); return stop('BlockedByClient'); }
+    // A page that goes to a program on this PC by itself, not after a click (Light Hive's pages opened from their
+    // files go to the server's own copy of themselves, 2026-12-08), stays where it is, so its own buttons are still
+    // clicked: a blocked navigation would leave only the browser's error page to click.
+    const own = phase !== 'click' && resourceType === 'Document' && frameId === tab.targetId;
+    if (isLocalUrl(u) && !ctx.liveLocal) { ev.blocked.push({ kind: 'local', method: m, url: u, own }); local.add(u); return stop(own ? 'Aborted' : 'BlockedByClient'); }
     if (!['GET', 'HEAD', 'OPTIONS'].includes(m)) { ev.blocked.push({ kind: 'send', method: m, url: u }); return stop('BlockedByClient'); }
     // Where a click goes is noted and the page stays put (files too): the destination is checked on its own.
     if (phase === 'click' && resourceType === 'Document' && frameId === tab.targetId) { ev.navs.push(u); ev.stopped.add(u); ev.navPending = false; return stop('Aborted'); }
@@ -1000,9 +1004,11 @@ export async function checkPage(browser, pageAbs, ctx) {
       } else finding({ verdict: 'dead-end', label: '(a picture or file the page loads)', target, why: `it is not there (${f.text})`, effects: [] });
     }
     const loadLocal = [...new Set(first.seen.blocked.filter((b) => b.kind === 'local').map((b) => b.url))];
+    const goesLocal = new Set(first.seen.blocked.filter((b) => b.kind === 'local' && b.own).map((b) => b.url));
     for (const u of loadLocal) {
       const r = await ctx.dests.check(u);
-      finding({ verdict: r.verdict === 'service-off' ? 'service-off' : 'unsure', label: '(the page itself, when it opens)', target: u, why: r.verdict === 'service-off' ? r.why : `it asks a program on this PC; ${r.why}`, effects: [] });
+      const asks = goesLocal.has(u) ? 'it goes to a program on this PC by itself (the tester keeps it here)' : 'it asks a program on this PC';
+      finding({ verdict: r.verdict === 'service-off' ? 'service-off' : 'unsure', label: '(the page itself, when it opens)', target: u, why: r.verdict === 'service-off' ? r.why : `${asks}; ${r.why}`, effects: [] });
     }
 
     // What the page does by itself, and what any click anywhere does: never counted for a button.

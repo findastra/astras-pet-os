@@ -108,6 +108,8 @@ const WAIT_MS = 10000;
 // ?query and #place. Claude Opus 5.5 (claude-opus-5-5), 2026-12-08.
 const SERVED_COPY = '/light-hive/apps/rgbee-color-corrector-20261120.html';
 let leaving = false;
+// Fresh means the server wrote the address in the last minute, and not "in the future" (a clock set back since).
+function writtenLately(time) { const age = Date.now() - new Date(time).getTime(); return age >= 0 && age < 60000; }
 function servedCopy(control) {
   if (!control || location.protocol !== 'file:') return control;
   if (!leaving) { leaving = true; location.replace(control + SERVED_COPY + location.search + location.hash); }
@@ -124,14 +126,15 @@ function findHelper() {
     const mine = ++finding;
     const s = document.createElement('script'); s.src = HELPER_DATA + '?t=' + Date.now();
     let over = false;
+    // Only the newest look that is not over may send a file page to the server's copy (Codex's review of #638).
     const end = (control) => {
       if (over) return;
       over = true; clearTimeout(late); s.onload = s.onerror = null; s.remove();
-      if (mine === finding) HELPER = control;
+      if (mine === finding) HELPER = servedCopy(control);
       done();
     };
     const late = setTimeout(() => end(null), WAIT_MS);
-    s.onload = () => { const d = window.lightHiveHelper; end(servedCopy(d && d.schema === 'light-hive-helper-v1' && Date.now() - new Date(d.time).getTime() < 60000 && /^http:\/\/(127\.0\.0\.1|localhost):\d+$/.test(d.control) ? d.control : null)); };
+    s.onload = () => { const d = window.lightHiveHelper; end(d && d.schema === 'light-hive-helper-v1' && writtenLately(d.time) && /^http:\/\/(127\.0\.0\.1|localhost):\d+$/.test(d.control) ? d.control : null); };
     s.onerror = () => end(null);
     document.head.appendChild(s);
   });

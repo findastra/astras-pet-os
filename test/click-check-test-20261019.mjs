@@ -211,3 +211,26 @@ k.addEventListener('click', () => { localStorage.setItem('k', '1'); k.setAttribu
     fs.rmSync(dir, { recursive: true, force: true });
   }
 });
+
+// Light Hive's pages opened from their files go to the server's own copy of themselves as they open (2026-12-08). The
+// tester never lets a page reach a program on this PC; it keeps such a page where it is, so its own buttons are still
+// clicked, instead of clicking the browser's error page.
+test('in a real browser: a page that goes to a program on this PC by itself stays, and its buttons are clicked', { skip: !runBrowser && 'no Edge or Chrome here, or on CI', timeout: 120000 }, async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'click-check-test-'));
+  try {
+    fs.writeFileSync(path.join(dir, 'moves.html'), `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>moves</title></head><body>
+<h1>Moves</h1>
+<button onclick="document.getElementById('out').textContent='clicked'">Works</button>
+<p id="out"></p>
+<script>setTimeout(() => location.replace('http://127.0.0.1:9/served-copy.html' + location.search + location.hash), 0);</script>
+</body></html>`);
+    const report = await run([path.join(dir, 'moves.html')], { offline: true, tabs: 1, quiet: true, shots: false });
+    const page = report.pages[0];
+    const own = page.findings.find((f) => f.label === '(the page itself, when it opens)');
+    assert.equal(own && own.target, 'http://127.0.0.1:9/served-copy.html', JSON.stringify(page.findings));
+    assert.equal(page.findings.find((f) => f.label === 'Works')?.verdict, 'ok', 'its own button is still clicked');
+    assert.deepEqual(page.findings.filter((f) => f.label && !f.label.startsWith('(')).map((f) => f.label), ['Works'], 'nothing else, such as an error page\'s button, is clicked');
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});

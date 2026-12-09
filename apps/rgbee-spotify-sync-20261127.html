@@ -365,6 +365,8 @@ let HELPER = null, lastFind = 0;
 // ?query and #place. Claude Opus 5.5 (claude-opus-5-5), 2026-12-08.
 const SERVED_COPY = '/light-hive/apps/rgbee-spotify-sync-20261127.html';
 let leaving = false;
+// Fresh means the server wrote the address in the last minute, and not "in the future" (a clock set back since).
+function writtenLately(time) { const age = Date.now() - new Date(time).getTime(); return age >= 0 && age < 60000; }
 function servedCopy(control) {
   if (!control || location.protocol !== 'file:') return control;
   if (!leaving) { leaving = true; location.replace(control + SERVED_COPY + location.search + location.hash); }
@@ -377,7 +379,7 @@ function findHelper() {
     if (location.pathname.startsWith('/light-hive/')) { HELPER = location.origin; done(); return; } // served by light-hive-server (this PC or Astra's phone)
     if (!ON_THIS_PC) { HELPER = null; done(); return; }
     const s = document.createElement('script'); s.src = HELPER_DATA + '?t=' + Date.now();
-    s.onload = () => { s.remove(); const d = window.lightHiveHelper; HELPER = servedCopy(d && d.schema === 'light-hive-helper-v1' && Date.now() - new Date(d.time).getTime() < 60000 && /^http:\/\/(127\.0\.0\.1|localhost):\d+$/.test(d.control) ? d.control : null); done(); };
+    s.onload = () => { s.remove(); const d = window.lightHiveHelper; HELPER = servedCopy(d && d.schema === 'light-hive-helper-v1' && writtenLately(d.time) && /^http:\/\/(127\.0\.0\.1|localhost):\d+$/.test(d.control) ? d.control : null); done(); };
     s.onerror = () => { s.remove(); HELPER = null; done(); };
     document.head.appendChild(s);
   });

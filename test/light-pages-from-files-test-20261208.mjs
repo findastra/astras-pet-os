@@ -25,6 +25,15 @@ const ASKS_AT_ONCE = PAGES.filter((f) => f !== 'rgbee-rainforest-storm-20261108.
 const CONTROL = 'http://127.0.0.1:40081';   // a made-up address for Light Hive's server
 const PREVIEW = 'http://127.0.0.1:40082';   // a made-up address for another server on this PC (the editorial preview)
 const ADDRESS_FILE = /^\.\.\/\.\.\/\.\.\/Astra's PetOS Data\/rgbee\/(openrgb-dbd\/light-hive-openrgb-helper-data|light-hive-helper-data)\.js\?t=\d+$/;
+// The one way every page checks the address it read: Light Hive's, on 127.0.0.1 or localhost, and fresh (written in the
+// last minute, and not "in the future", which a clock set back would give).
+const ADDRESS_CHECK = "d && d.schema === 'light-hive-helper-v1' && writtenLately(d.time) && /^http:\\/\\/(127\\.0\\.0\\.1|localhost):\\d+$/.test(d.control) ? d.control : null";
+const WRITTEN_LATELY = 'function writtenLately(time) { const age = Date.now() - new Date(time).getTime(); return age >= 0 && age < 60000; }';
+// Where the hub and the server's address file sit on a PC, under Documents: the pages count up from apps/ to there.
+const HUB_AT = "file:///X:/Documents/Astra's PetOS/astras-pet-os/";
+const DATA_AT = "/X:/Documents/Astra's PetOS Data/rgbee/";
+const landsAt = (src, page) => decodeURIComponent(new URL(src, HUB_AT + page).pathname);
+const count = (text, part) => text.split(part).length - 1;
 
 const read = (file) => readFileSync(new URL(file, APPS), 'utf8');
 const scriptOf = (html) => html.slice(html.lastIndexOf('<script>') + '<script>'.length, html.lastIndexOf('</script>'));
@@ -64,7 +73,7 @@ function startingValues(html) {
     const id = attr(a, 'id');
     if (!id) continue;
     const options = [...inside.matchAll(/<option\b([^>]*)>([^<]*)/g)].map(([, o, text]) => ({ value: attr(o, 'value') ?? text.trim(), chosen: /\bselected\b/.test(o) }));
-    start.set(id, { value: (options.find((o) => o.chosen) || options[0] || { value: '' }).value });
+    start.set(id, { value: (options.find((o) => o.chosen) || options[0] || { value: '' }).value, select: true });
   }
   for (const [, a, text] of html.matchAll(/<textarea\b([^>]*)>([\s\S]*?)<\/textarea>/g)) if (attr(a, 'id')) start.set(attr(a, 'id'), { value: text });
   return start;
@@ -100,6 +109,11 @@ function open(file, where) {
     const e = thing(), s = start.get(id);
     e.id = id;
     if (s) { e.value = s.value; if ('checked' in s) e.checked = s.checked; }
+    // A list the script fills (the DBD page's brands) takes its first option's value, as a browser's <select> does.
+    if (s && s.select) {
+      const pick = (...kids) => { for (const k of kids) if (e.value === '' && k && typeof k.value === 'string') e.value = k.value; return kids[0]; };
+      e.append = pick; e.appendChild = pick; e.add = pick;
+    }
     return e;
   };
   const document = {
@@ -115,7 +129,7 @@ function open(file, where) {
     navigator: thing(), performance: { now: () => clock.now }, localStorage: { getItem: () => null, setItem() {}, removeItem() {} },
     sessionStorage: { getItem: () => null, setItem() {}, removeItem() {} },
     matchMedia: () => ({ matches: false, addEventListener() {}, addListener() {} }), getComputedStyle: () => thing(),
-    requestAnimationFrame: () => 0, cancelAnimationFrame: () => {},
+    requestAnimationFrame: () => 0, cancelAnimationFrame: () => {}, devicePixelRatio: 1, innerWidth: 1280, innerHeight: 900,
     setTimeout: (f, ms) => later(f, ms, 0), setInterval: (f, ms) => later(f, ms, Math.max(1, Number(ms) || 1)),
     clearTimeout: (id) => { if (timers[id - 1]) timers[id - 1].on = false; }, clearInterval: (id) => { if (timers[id - 1]) timers[id - 1].on = false; },
     fetch: (url, opts = {}) => { fetched.push(`${opts.method || 'GET'} ${url}`); return new Promise(() => {}); },
@@ -139,18 +153,30 @@ function open(file, where) {
     clock.now = end;
     await settle();
   };
-  // The address file the server writes, loaded into the page by script element number n (the newest by default).
-  const address = async ({ fresh = true, control = CONTROL, n = scripts.length - 1 } = {}) => {
-    ctx.lightHiveHelper = { schema: 'light-hive-helper-v1', time: new Date(clock.now - (fresh ? 1000 : 120000)).toISOString(), control, helper: 'openrgb-1.10.1-20261207' };
+  // The address file the server writes, run as script element number n (the newest by default) runs it, then that
+  // element's load. `age` is how long ago the server wrote it; a negative age is a time "in the future".
+  const address = async ({ fresh = true, age = fresh ? 1000 : 120000, control = CONTROL, n = scripts.length - 1 } = {}) => {
     const s = scripts[n];
     assert.ok(s && typeof s.onload === 'function', `${file}: the address file's script element is waiting to load`);
+    const written = { schema: 'light-hive-helper-v1', time: new Date(clock.now - age).toISOString(), control, helper: 'openrgb-1.10.1-20261207 (light-hive-server 1.88.0-20261201)' };
+    vm.runInContext(`window.lightHiveHelper = ${JSON.stringify(written)};`, ctx, { filename: 'light-hive-helper-data.js' });
     catching(() => s.onload());
     await settle();
   };
-  return { ctx, moves, fetched, streams, scripts, problems, tick, address, addressFiles: () => scripts.filter((s) => ADDRESS_FILE.test(String(s.src))) };
+  // No address file at all (Light Hive is not on this PC): script element n fails to load.
+  const missing = async (n = scripts.length - 1) => {
+    const s = scripts[n];
+    assert.ok(s && typeof s.onerror === 'function', `${file}: the address file's script element handles a missing file`);
+    catching(() => s.onerror());
+    await settle();
+  };
+  return { ctx, moves, fetched, streams, scripts, problems, tick, address, missing, addressFiles: () => scripts.filter((s) => ADDRESS_FILE.test(String(s.src))) };
 }
 const settle = async () => { for (let i = 0; i < 20; i++) await new Promise((r) => setImmediate(r)); };
 const toServer = (r) => [...r.fetched, ...r.streams.map((u) => 'STREAM ' + u)];
+
+// Every exception the page's script threw, in the sandbox, as it opened or later: none is allowed.
+const noProblems = (p, what) => assert.deepEqual(p.problems.map((e) => String((e && e.stack) || e).split('\n')[0]), [], `${what}: the page's script runs without errors`);
 
 test('every page that reads the server\'s address file goes to its own served copy when opened from a file', () => {
   const readers = readdirSync(APPS).filter((f) => f.endsWith('.html') && /light-hive(-openrgb)?-helper-data\.js/.test(read(f)));
@@ -158,9 +184,19 @@ test('every page that reads the server\'s address file goes to its own served co
   for (const f of PAGES) {
     const html = read(f);
     assert.ok(html.includes(`const SERVED_COPY = '/light-hive/apps/${f}';`), `${f}: its served copy is itself`);
-    assert.equal((html.match(/servedCopy\(d && d\.schema === 'light-hive-helper-v1' && Date\.now\(\) - new Date\(d\.time\)\.getTime\(\) < 60000/g) || []).length, 1, `${f}: the address it reads goes through servedCopy`);
+    assert.equal(count(html, ADDRESS_CHECK), 1, `${f}: the address it reads is checked one way`);
+    assert.ok(html.includes(WRITTEN_LATELY), `${f}: fresh means written in the last minute, never "in the future"`);
+    assert.equal(count(html, 'servedCopy('), 2, `${f}: servedCopy is made once and used once`);
     assert.match(html, /location\.replace\(control \+ SERVED_COPY \+ location\.search \+ location\.hash\)/);
     assert.match(html, /if \(location\.protocol === 'file:'\) findHelper\(\);/, `${f}: a file page looks at once`);
+  }
+});
+
+test('from where the hub sits on a PC, every page reaches the address file the server writes', () => {
+  for (const f of PAGES) {
+    const p = open(f, 'file');
+    const at = landsAt(String(p.addressFiles()[0]?.src || ''), `apps/${f}`);
+    assert.ok(at === `${DATA_AT}light-hive-helper-data.js` || at === `${DATA_AT}openrgb-dbd/light-hive-openrgb-helper-data.js`, `${f}: ${at}`);
   }
 });
 
@@ -179,15 +215,20 @@ for (const file of PAGES) {
     }
     assert.equal(p.moves.length, 1, 'it goes once');
     assert.deepEqual(toServer(p), [], 'nothing is asked from the file, so the server never sees "null"');
+    noProblems(p, file);
   });
 
-  test(`${file}: opened from its file with a stale address (server not running), it stays and asks nothing`, async () => {
-    const p = open(file, 'file');
-    await settle();
-    await p.address({ n: 0, fresh: false });
-    await p.tick(16000);
-    assert.deepEqual(p.moves, []);
-    assert.deepEqual(toServer(p), []);
+  test(`${file}: opened from its file with a stale address, one "from the future" or none at all, it stays and asks nothing`, async () => {
+    for (const how of ['stale', 'from the future', 'no file']) {
+      const p = open(file, 'file');
+      await settle();
+      if (how === 'no file') await p.missing(0);
+      else await p.address({ n: 0, age: how === 'stale' ? 120000 : -120000 });
+      await p.tick(16000);
+      assert.deepEqual(p.moves, [], how);
+      assert.deepEqual(toServer(p), [], how);
+      noProblems(p, `${file} (${how})`);
+    }
   });
 
   test(`${file}: served by the server, it asks its own address and never moves`, async () => {
@@ -197,6 +238,7 @@ for (const file of PAGES) {
     assert.deepEqual(p.addressFiles(), [], 'no address file is read');
     assert.ok(toServer(p).every((r) => r.includes(CONTROL + '/')), toServer(p).join(', '));
     if (ASKS_AT_ONCE.includes(file)) assert.ok(toServer(p).length > 0, 'it asks the server as it opens');
+    noProblems(p, file);
   });
 
   test(`${file}: on another address on this PC (the editorial preview), it asks the server from there and never moves`, async () => {
@@ -208,14 +250,41 @@ for (const file of PAGES) {
     assert.deepEqual(p.moves, []);
     assert.ok(toServer(p).every((r) => r.includes(CONTROL + '/')), toServer(p).join(', '));
     if (ASKS_AT_ONCE.includes(file)) assert.ok(toServer(p).length > 0, 'it asks the server at the address file\'s address');
+    noProblems(p, file);
   });
 }
+
+// The color corrector lets only its newest look that is not over set the address (Codex's review of #622, round 3), so
+// only that look may send a file page on (Codex's review of #638).
+test('the color corrector from its file: an older look that a newer one replaced never moves the page', async () => {
+  const f = 'rgbee-color-corrector-20261120.html';
+  const p = open(f, 'file');
+  await settle();
+  p.ctx.findHelper();                          // a newer look starts while the first one's file is still loading
+  await settle();
+  assert.equal(p.addressFiles().length, 2);
+  await p.address({ n: 0 });                   // the older look's file answers: the server runs
+  assert.deepEqual(p.moves, [], 'the older look moves nothing');
+  await p.address({ n: 1, fresh: false });     // the newer look's file says it stopped
+  assert.deepEqual(p.moves, []);
+  p.ctx.findHelper();
+  await settle();
+  await p.address({ n: 2 });                   // the next look finds it running again
+  assert.deepEqual(p.moves, [`${CONTROL}/light-hive/apps/${f}?tool=from-the-deck#here`]);
+  assert.deepEqual(toServer(p), []);
+  noProblems(p, f);
+});
 
 // RGBee's pet program page, opened from its file by the desktop pet's double click: server-switch-20261206.js reads the
 // address file and goes to the server's copy of the page, so the server's light and every tool box in it work.
 const SWITCH_JS = readFileSync(new URL('../apps/pet-programs/server-switch-20261206.js', import.meta.url), 'utf8');
 function openPetPage({ protocol = 'file:' } = {}) {
   const moves = [], fetched = [], scripts = [], timers = [];
+  const clock = { now: Date.UTC(2026, 11, 8, 20, 0, 0) };
+  class PageDate extends Date {
+    constructor(...a) { super(...(a.length ? a : [clock.now])); }
+    static now() { return clock.now; }
+  }
   const light = {
     dataset: { serverSwitch: 'openrgb', name: 'light-hive-with-openrgb-server' }, attrs: {},
     classList: { toggle() {} }, setAttribute(k, v) { light.attrs[k] = v; },
@@ -233,10 +302,13 @@ function openPetPage({ protocol = 'file:' } = {}) {
     window: { confirm: () => false, scrollX: 0, scrollY: 0 },
     fetch: (u) => { fetched.push(u); return new Promise(() => {}); },
     setTimeout: (f, ms) => { timers.push({ f, ms }); return timers.length; }, clearTimeout: () => {},
+    Date: PageDate,
   };
   vm.runInNewContext(SWITCH_JS, ctx);
-  const load = (address) => { const s = scripts.at(-1); ctx.window.lightHiveHelper = address; s.onload(); };
-  const fresh = (control = CONTROL) => ({ schema: 'light-hive-helper-v1', time: new Date().toISOString(), control });
+  // The address file's own text runs, as its script element would run it, then that element's load.
+  const load = (address) => { const s = scripts.at(-1); vm.runInContext(`window.lightHiveHelper = ${JSON.stringify(address)};`, ctx); s.onload(); };
+  // What the server writes; `age` is how long ago (negative: "in the future").
+  const fresh = (control = CONTROL, age = 1000) => ({ schema: 'light-hive-helper-v1', time: new PageDate(clock.now - age).toISOString(), control });
   return { moves, fetched, scripts, timers, light, load, fresh, fail: () => scripts.at(-1).onerror() };
 }
 
@@ -244,15 +316,20 @@ test('RGBee\'s pet page opened from its file goes to the server\'s copy of itsel
   const p = openPetPage();
   assert.equal(p.scripts.length, 1);
   assert.match(p.scripts[0].src, /^\.\.\/\.\.\/\.\.\/\.\.\/Astra's PetOS Data\/rgbee\/light-hive-helper-data\.js\?t=\d+$/);
+  assert.equal(landsAt(p.scripts[0].src, 'apps/pet-programs/rgbee-20261018.html'), `${DATA_AT}light-hive-helper-data.js`, 'from where the hub sits, it reaches the server\'s file');
   assert.equal(p.light.attrs['aria-pressed'], 'false', 'off until the page is on the server');
   p.load(p.fresh());
   assert.deepEqual(p.moves, [`${CONTROL}/light-hive/apps/pet-programs/rgbee-20261018.html?from=the-desktop#rgbee-L1-control-panel`]);
   assert.deepEqual(p.fetched, [], 'nothing is asked from the file');
 });
 
-test('RGBee\'s pet page from its file waits for the server: a stale or missing address file is read again in 5 s', () => {
+test('RGBee\'s pet page from its file waits for the server: a stale, "future" or missing address file is read again in 5 s', () => {
   const p = openPetPage();
-  p.load({ ...p.fresh(), time: new Date(Date.now() - 120000).toISOString() });
+  p.load(p.fresh(CONTROL, 120000));            // written two minutes ago: the server stopped
+  assert.deepEqual(p.moves, []);
+  assert.deepEqual(p.timers.map((t) => t.ms), [5000]);
+  p.timers.shift().f();
+  p.load(p.fresh(CONTROL, -120000));           // "written" two minutes from now: the clock was set back since
   assert.deepEqual(p.moves, []);
   assert.deepEqual(p.timers.map((t) => t.ms), [5000]);
   p.timers.shift().f();

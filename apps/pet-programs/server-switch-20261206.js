@@ -29,13 +29,15 @@
   // copy of itself, keeping its ?query and #place, where this light and every tool box work. While the server is off it
   // looks again every 5 s. Claude Opus 5.5 (claude-opus-5-5), 2026-12-08.
   var ADDRESS_FILE = "../../../../Astra's PetOS Data/rgbee/light-hive-helper-data.js"; // from apps/pet-programs/ up to Documents
+  // Fresh means the server wrote the address in the last minute, and not "in the future" (a clock set back since).
+  function writtenLately(time) { var age = Date.now() - new Date(time).getTime(); return age >= 0 && age < 60000; }
   function goToServer() {
     var s = document.createElement('script');
     s.src = ADDRESS_FILE + '?t=' + Date.now();
     s.onload = function () {
       s.remove();
       var d = window.lightHiveHelper, name = location.pathname.split('/').pop();
-      var page = d && d.schema === 'light-hive-helper-v1' && Date.now() - new Date(d.time).getTime() < 60000 && typeof d.control === 'string'
+      var page = d && d.schema === 'light-hive-helper-v1' && writtenLately(d.time) && typeof d.control === 'string'
         ? d.control + '/light-hive/apps/pet-programs/' + name : '';
       if (SWITCH_PAGE.test(page)) location.replace(page + location.search + location.hash);
       else setTimeout(goToServer, 5000);
