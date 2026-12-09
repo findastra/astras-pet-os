@@ -175,7 +175,7 @@ input.find{width:100%;background:#11131a;border:1px solid var(--card-line);borde
     <summary>More details</summary>
     <dl>
       <dt>What it is</dt><dd>Light Hive’s place to try new light patterns, one light at a time: the Corsair keyboard, the Razer mic and headset, the Razer mousepad, the Squiggle, the Light Strip, the Mirror and the APC64’s pads. Each row has its own pattern, a moving preview, and the ready-made patterns for that device under it.</dd>
-      <dt>The kinds</dt><dd>Static, breathe, blink, strobe, cycle (through your colours), rainbow, wave (your colours moving across the light), rainbow wave, scanner (a bar going back and forth), rain (twinkles on a dark base), fire, lightning, split (two halves swapping) and ripple (rings from the middle). The keyboard, the APC64 and, over Bluetooth, the Light Strip and Squiggle draw the moving kinds across their LEDs; the others show one colour at a time.</dd>
+      <dt>The kinds</dt><dd>Static, breathe, blink, strobe, cycle (through your colours), rainbow, wave (your colours moving across the light), rainbow wave, spiral rainbow (a rainbow turning around the middle, made for the keyboard), scanner (a bar going back and forth), rain (twinkles on a dark base), fire, lightning, split (two halves swapping) and ripple (rings from the middle). The keyboard, the APC64 and, over Bluetooth, the Light Strip and Squiggle draw the moving kinds across their LEDs; the others show one colour at a time.</dd>
       <dt>Ready-made</dt><dd>Modelled on each brand’s own effects: iCUE’s Rainbow Wave, Color Wave, Color Shift, Color Pulse, Visor, Rain and Spiral Rainbow for the keyboard; Synapse’s Spectrum Cycling and Breathing for the Razer lights; Govee’s gradient and breathe for the Govee lights. They are Light Hive’s own drawings of those effects, so you can change them. The Govee lights also list Govee’s own effects by name, read from Govee: those play exactly as Govee made them, inside the light.</dd>
       <dt>How fast</dt><dd>The keyboard, the Razer lights and the APC64 take about 30 frames a second; the Govee lights over Bluetooth about 10; through Govee’s cloud about one a second, so fast patterns there look slow.</dd>
       <dt>Not here</dt><dd>MAKIMA (the PC’s own MSI lighting: its fans and back panel) and the RAM have no row of their own yet. Light Hive reaches them through OpenRGB, so they take the Razer row’s color.</dd>
@@ -229,7 +229,7 @@ const DEVICES = [
   { id: 'apc64', name: 'APC64 pads', how: '8 × 8 pads over MIDI', spatial: '2d' },
   { id: 'makima', name: 'MAKIMA (MSI)', how: 'no row of its own yet: it takes the Razer row’s color', dead: true } ];
 const TYPES = [['static', 'Static'], ['breathe', 'Breathe'], ['blink', 'Blink'], ['strobe', 'Strobe'], ['cycle', 'Cycle colours'], ['rainbow', 'Rainbow'],
-  ['wave', 'Wave'], ['rainbow-wave', 'Rainbow wave'], ['scanner', 'Scanner'], ['sparkle', 'Rain / twinkle'], ['fire', 'Fire'], ['lightning', 'Lightning'],
+  ['wave', 'Wave'], ['rainbow-wave', 'Rainbow wave'], ['spiral-rainbow', 'Spiral rainbow'], ['scanner', 'Scanner'], ['sparkle', 'Rain / twinkle'], ['fire', 'Fire'], ['lightning', 'Lightning'],
   ['split', 'Split'], ['ripple', 'Ripple'], ['govee-scene', 'Govee’s own effect'], ['calibration-gradient', 'calibration-gradient']];
 const BASE = { type: 'wave', colors: ['#9e00ff', '#ff2bd6', '#00e5ff'], period: 3, bright: 100 };
 let state = { on: false, playing: {}, presets: {}, govee_scenes: {}, mine: [] }, online = false, loadedOnce = false;
@@ -255,6 +255,9 @@ function at(p, t, x, y) {
     case 'rainbow': return hue(ph);
     case 'wave': return along(cols, x - ph);
     case 'rainbow-wave': return hue(x - ph);
+    // spiral-rainbow (light-hive-with-openrgb-server 1.10.0): a rainbow turning around the middle, one turn per period,
+    // the colors ignored, as the server draws it.
+    case 'spiral-rainbow': return hue(Math.atan2((y - 0.5) * 0.4, x - 0.5) / (2 * Math.PI) - ph);
     case 'scanner': { const pos = 0.5 - 0.5 * Math.cos(ph * 2 * Math.PI); return mix(dim(b, 0.15), a, 1 - Math.abs(x - pos) / 0.15); }
     case 'split': return ((x < 0.5) === ((ph % 1) < 0.5)) ? a : b;
     case 'ripple': { const r = Math.hypot(x - 0.5, y - 0.5); const w = (((ph - r * 1.5) % 1) + 1) % 1; return mix(dim(b, 0.1), along(cols, Math.floor(ph - r * 1.5) / cols.length), w < 0.15 ? 1 - w / 0.15 : 0); }
@@ -270,7 +273,7 @@ function at(p, t, x, y) {
   }
 }
 const css = (c, br) => `rgb(${c.map((v) => Math.round(v * br / 100)).join(',')})`;
-const swatch = (p) => p.type === 'govee-scene' || p.type === 'rainbow' || p.type === 'rainbow-wave' || p.type === 'calibration-gradient' ? 'conic-gradient(#ff2a2a,#ff8a00,#ffe600,#00e04c,#2b6bff,#b23cff,#ff4fc8,#ff2a2a)' : p.colors.length > 1 ? `linear-gradient(90deg,${p.colors.join(',')})` : p.colors[0];
+const swatch = (p) => p.type === 'govee-scene' || p.type === 'rainbow' || p.type === 'rainbow-wave' || p.type === 'spiral-rainbow' || p.type === 'calibration-gradient' ? 'conic-gradient(#ff2a2a,#ff8a00,#ffe600,#00e04c,#2b6bff,#b23cff,#ff4fc8,#ff2a2a)' : p.colors.length > 1 ? `linear-gradient(90deg,${p.colors.join(',')})` : p.colors[0];
 const typeName = (t) => (TYPES.find((x) => x[0] === t) || [t, t])[1];
 const patName = (p) => p.type === 'govee-scene' ? 'Govee: ' + (p.scene || '?') : typeName(p.type);
 // Speed slider: 0 = 20 s a round, 100 = 0.15 s a round, even steps to the eye.
