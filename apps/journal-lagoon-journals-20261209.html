@@ -223,6 +223,15 @@
       if (s.blocked) say(s.error, true);
       while (list.firstChild) list.removeChild(list.firstChild);
       entries.forEach(function (e) { list.appendChild(entryItem(e)); });
+      syncFolds();
+    }
+    // Expand all works only while something is shut, Collapse all only while something is open: a button that
+    // could do nothing is greyed out rather than left to look broken (click-check's "goes nowhere").
+    function syncFolds() {
+      var folds = list.querySelectorAll('details'), open = 0;
+      folds.forEach(function (d) { if (d.open) open++; });
+      q(root, '.expand-all').disabled = open === folds.length;
+      q(root, '.collapse-all').disabled = open === 0;
     }
 
     function entryItem(e) {
@@ -232,7 +241,7 @@
       q(li, '.entry-words').textContent = e.text;
       q(li, '.meta').textContent = 'Written ' + timeWords(e.created) + (e.updated !== e.created ? ' · edited ' + timeWords(e.updated) : '');
       d.open = !!openIds[e.id];
-      d.addEventListener('toggle', function () { if (d.open) openIds[e.id] = true; else delete openIds[e.id]; });
+      d.addEventListener('toggle', function () { if (d.open) openIds[e.id] = true; else delete openIds[e.id]; syncFolds(); });
       q(li, '.edit').addEventListener('click', function () { startEdit(li, e); });
       var del = q(li, '.delete'), armed = null;
       del.addEventListener('click', function () {
@@ -302,10 +311,12 @@
       history.open = true;
       state.book.entries.forEach(function (e) { openIds[e.id] = true; });
       list.querySelectorAll('details').forEach(function (d) { d.open = true; });
+      syncFolds();
     });
     q(root, '.collapse-all').addEventListener('click', function () {
       openIds = {};
       list.querySelectorAll('details').forEach(function (d) { d.open = false; });
+      syncFolds();
     });
 
     q(root, '.export').addEventListener('click', function () {
