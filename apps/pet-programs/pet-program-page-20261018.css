@@ -1343,3 +1343,15 @@ input[type="checkbox"] { accent-color: var(--line); }
 :root[data-pet="rgbee"] .panel .panel { animation-duration: 24s; }
 :root[data-pet="rgbee"] fieldset.tool-box { border-color: color-mix(in srgb, var(--rgbee-led) 55%, #1d2228); }
 @media (prefers-reduced-motion: reduce) { :root[data-pet="rgbee"] .panel { animation: none; } }
+/* Cluster Shore's own colours, Cluster Crab's (Astra, 2026-12-08: "pick a color for the background"; Claude picked, she said
+   "yes" to the draft, 2026-12-08): a deep tide-pool teal page (#0e5a63) the crab's orange shell (#fb6034) stands out on,
+   white lettering, sea-foam (#bff0e8) for the panel lines, the pale yellow of his held cube (#ffe9a8) for links and
+   marks, a light coral from his shell (#ffb593, 4.6:1 on the teal) for the working-copy box, and his shell orange for the footer sparkles. */
+:root[data-pet="cluster-crab"] {
+  --slate: #0e5a63; --slate-2: #0a4a52; --chalk: #ffffff; --chalk-dim: #dff4f1; --line: #bff0e8; --line-dim: #7cc7bf;
+  --box: transparent; --surface: var(--slate); --page-ink: var(--chalk); --page-ink-dim: var(--chalk-dim); --accent: #ffe9a8;
+  --editorial: #ffb593; --editorial-ink: #fff1e8; --editorial-glow: rgba(255, 181, 147, .22); --grid: none; --editorial-by: #fff1e8; --serial: #ffe9a8;
+  --link: #ffe9a8; --connection: #bff0e8;
+  --tool-bg: rgba(255, 255, 255, .08); --tool-bg-hover: rgba(191, 240, 232, .16);
+}
+:root[data-pet="cluster-crab"] .footer-group::before, :root[data-pet="cluster-crab"] .footer-sparkle { color: #fb6034; }

@@ -4812,6 +4812,40 @@
         ],
         "programs": []
       }
+    },
+    {
+      "repo": "cluster-shore",
+      "pet": "Cluster Crab",
+      "status": "hatching",
+      "job": "Distributed services and orchestration.",
+      "added": "2026-12-09",
+      "version": "v0.1.0",
+      "audit": {
+        "cadence": "weekly",
+        "subject": "where each pet server and helper runs, and what stops when a device goes down",
+        "needs": "a second device in hosts"
+      },
+      "note": "Astra, 2026-12-08: \"all recommended\" on the Cluster Shore deck (question 8: move to the pipeline once failure-map merges), then \"yes merge it\" (findastra/cluster-shore#4, merged 2026-12-09) and \"yes do both\". Its first tool, failure-map, is read only. Draft desktop art only (desktop-art/cluster-crab).",
+      "interface_url": "apps/pet-programs/cluster-shore-20261018.html",
+      "interface_local_url": "apps/pet-programs/cluster-shore-20261018.html",
+      "needs": {
+        "os": [],
+        "pets": [],
+        "core": [
+          {
+            "part": "startup-star",
+            "how": "optional",
+            "why": "Startup Star shows Cluster Crab on the desktop; failure-map and Cluster Shore's page work without it."
+          }
+        ],
+        "programs": [
+          {
+            "node": "nodejs",
+            "how": "required",
+            "why": "failure-map runs with Node 20 or newer, its built-in modules only."
+          }
+        ]
+      }
     }
   ],
   "seeds": {

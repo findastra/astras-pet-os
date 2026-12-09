@@ -2135,17 +2135,17 @@
       }
     },
     {
-      "id": "cluster-crab",
-      "name": "Cluster Crab",
-      "type": "roadmap",
-      "state": "planned",
-      "job": "Distributed services and orchestration.",
-      "layer": 4,
-      "audit": {
-        "cadence": "weekly",
-        "subject": "the services that run across several machines: which are down or out of step",
-        "needs": "a machine to look after"
-      }
+      "id": "failure-map",
+      "name": "failure-map",
+      "type": "tool",
+      "of": "program-65",
+      "state": "now",
+      "layer": 6,
+      "category": "Tool",
+      "version": "v0.1",
+      "label": "cluster-shore-v0.1-failure-map-v0.1",
+      "url": "https://github.com/findastra/cluster-shore/blob/main/tools/failure-map/failure-map-20261208.mjs",
+      "job": "A tool of Cluster Shore (Astra, 2026-12-08: \"all recommended\"): reads a copy of the hub pets.json and prints, for each device, which pet servers and helpers run there and, if it goes down, what stops, which pets break (required needs) and which work less well (optional needs); warns about one device holding everything and the missing lease (card 451, step 4). Read only: writes no file, sends nothing, starts nothing. Merged (cluster-shore PR #4, 2026-12-09), 21 tests."
     },
     {
       "id": "storage-stoat",
@@ -12111,6 +12111,25 @@
             "language": "Shell",
             "percent": 100,
             "why": "His tools are bash scripts, so they run on any Linux or Mac with nothing to install. Measured from GitHub on 2026-10-19."
+          }
+        ]
+      },
+      "cluster-shore": {
+        "languages": [
+          {
+            "language": "HTML",
+            "percent": 78.5,
+            "why": "The draft of its pet program page in drafts/, built by the hub's spawner (its scripts and styles linked from the hub). Measured from GitHub on 2026-12-09."
+          },
+          {
+            "language": "JavaScript",
+            "percent": 20.4,
+            "why": "failure-map and its tests: Node.js with its built-in modules only, no packages, run with node --test."
+          },
+          {
+            "language": "CSS",
+            "percent": 1.1,
+            "why": "Cluster Crab's page colours, the block this change adds to the hub's page stylesheet."
           }
         ]
       },

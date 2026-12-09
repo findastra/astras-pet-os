@@ -70,6 +70,7 @@ the pet sleeps. Nothing here reaches your files, accounts or settings.
 | 58 | [Linux Penguin](linux-iceberg-20261019.md) | Linux Iceberg | Linux administration, SSH, systemd, packages. | no app yet |
 | 61 | [Journal Jellyfish](journal-lagoon-20261019.md) | Journal Lagoon | Private travel diary and itineraries. | no app yet |
 | 63 | [Kernel Koala](kernel-grove-20261019.md) | Kernel Grove | What runs on your PC: programs, memory and what starts at sign-in. | no app yet |
+| 65 | [Cluster Crab](cluster-shore-20261019.md) | Cluster Shore | Distributed services and orchestration. | no app yet |
 | 67 | [White Hat Weasel](white-hat-lab-20261019.md) | White Hat Lab | Authorized security assessment and remediation. | no app yet |
 | 69 | [Cipher Owl](cipher-hollow-20261019.md) | Cipher Hollow | Encryption, keys, certificates and crypto education. | no app yet |
 | 70 | [Forensic Ferret](evidence-locker-20261019.md) | Evidence Locker | Incident timelines and log analysis. | no app yet |
@@ -83,4 +84,4 @@ the pet sleeps. Nothing here reaches your files, accounts or settings.
 | 86 | [PC Master](pc-master-race-20261019.md) | PC Master Race | Your PC’s core tools and how a computer is organized: every tool’s live preview in its own pill, and lessons with your own parts as the example. | no app yet |
 | 87 | [Flowsheet Flamingo](the-pilot-plant-20261019.md) | The Pilot Plant | Your home engineering, maths and study programs in one place: a process simulator, a calculator, notebooks, graphing, a proof game, your paper library and a plot digitizer, each with a live preview in its own pill. | no app yet |
 
-56 pets: the registered and pipeline pets in the registry. Counts come from the registry, never from memory.
+57 pets: the registered and pipeline pets in the registry. Counts come from the registry, never from memory.
