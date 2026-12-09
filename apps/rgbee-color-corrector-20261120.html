@@ -102,6 +102,18 @@ let HELPER = null, lastFind = 0, finding = 0;
 // behind it (Codex's review of #622, round 2). Light Hive answers in well under a second; 10 s leaves room for a slow
 // Bluetooth send before it answers.
 const WAIT_MS = 10000;
+// Opened from its file (Deck Duck's knob, the desktop pet), the page goes to the server's own copy of itself once the
+// address file says the server runs: Light Hive with OpenRGB 1.10.1 refuses the "null" Origin a file sends, since a
+// sandboxed frame on any website sends it too. From the file it asks the server nothing; it goes once, keeping its
+// ?query and #place. Claude Opus 5.5 (claude-opus-5-5), 2026-12-08.
+const SERVED_COPY = '/light-hive/apps/rgbee-color-corrector-20261120.html';
+let leaving = false;
+function servedCopy(control) {
+  if (!control || location.protocol !== 'file:') return control;
+  if (!leaving) { leaving = true; location.replace(control + SERVED_COPY + location.search + location.hash); }
+  return null;
+}
+if (location.protocol === 'file:') findHelper();   // at once, so a file page goes before anything on it is pressed
 function findHelper() {
   lastFind = Date.now();
   return new Promise((done) => {
@@ -119,7 +131,7 @@ function findHelper() {
       done();
     };
     const late = setTimeout(() => end(null), WAIT_MS);
-    s.onload = () => { const d = window.lightHiveHelper; end(d && d.schema === 'light-hive-helper-v1' && Date.now() - new Date(d.time).getTime() < 60000 && /^http:\/\/(127\.0\.0\.1|localhost):\d+$/.test(d.control) ? d.control : null); };
+    s.onload = () => { const d = window.lightHiveHelper; end(servedCopy(d && d.schema === 'light-hive-helper-v1' && Date.now() - new Date(d.time).getTime() < 60000 && /^http:\/\/(127\.0\.0\.1|localhost):\d+$/.test(d.control) ? d.control : null)); };
     s.onerror = () => end(null);
     document.head.appendChild(s);
   });

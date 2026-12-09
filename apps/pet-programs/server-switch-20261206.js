@@ -6,8 +6,8 @@
 // Only the server that served this page is asked, by relative address: GET /switch says which one it is, POST /switch
 // {"to": ...} starts the other one's program (which switches this one off as it starts), POST /quit turns this one off.
 // The answer names the other server's copy of this page; it must be a Light Hive page on 127.0.0.1 before the page
-// goes there. A page not served by one of them (a file, the website) shows both off and only says so. Text goes in with
-// textContent only, and nothing is saved.
+// goes there. A page opened from its file goes to the server's own copy of itself (below); a page on the website shows
+// both off and only says so. Text goes in with textContent only, and nothing is saved.
 // Claude Opus 5.5 (claude-opus-5-5), 2026-12-06.
 // 2026-12-07: Light Hive has one server now, light-hive-with-openrgb-server ("openrgb"); the first one ("original",
 // light-hive-server) was retired (Astra: "can you get rid of the old program without OpenRGB"). Its light is green
@@ -22,6 +22,27 @@
   var SWITCH_PAGE = /^http:\/\/127\.0\.0\.1:\d{2,5}\/light-hive\/apps\/pet-programs\/[a-z0-9-]+\.html$/;
   var switchOn = null; // the one on: 'openrgb', '' for none answering this page, null while checking
   var tipTimer;
+
+  // A page opened from its file (the desktop pet's double click opens RGBee's page so) can't ask the server: Light Hive
+  // with OpenRGB 1.10.1 refuses the "null" Origin a file sends, since a sandboxed frame on any website sends it too. So
+  // the page reads the address the server writes for pages on this PC (fresh for a minute) and goes to the server's own
+  // copy of itself, keeping its ?query and #place, where this light and every tool box work. While the server is off it
+  // looks again every 5 s. Claude Opus 5.5 (claude-opus-5-5), 2026-12-08.
+  var ADDRESS_FILE = "../../../../Astra's PetOS Data/rgbee/light-hive-helper-data.js"; // from apps/pet-programs/ up to Documents
+  function goToServer() {
+    var s = document.createElement('script');
+    s.src = ADDRESS_FILE + '?t=' + Date.now();
+    s.onload = function () {
+      s.remove();
+      var d = window.lightHiveHelper, name = location.pathname.split('/').pop();
+      var page = d && d.schema === 'light-hive-helper-v1' && Date.now() - new Date(d.time).getTime() < 60000 && typeof d.control === 'string'
+        ? d.control + '/light-hive/apps/pet-programs/' + name : '';
+      if (SWITCH_PAGE.test(page)) location.replace(page + location.search + location.hash);
+      else setTimeout(goToServer, 5000);
+    };
+    s.onerror = function () { s.remove(); setTimeout(goToServer, 5000); };
+    document.head.appendChild(s);
+  }
 
   // The page's own bubble (pet-program-page-20261018.js makes it), placed under the light the same way.
   function sayAt(b, text) {
@@ -47,7 +68,7 @@
   }
   function askSwitch() { return fetch('/switch', { cache: 'no-store', credentials: 'omit' }); }
   function check() {
-    if (!served) { switchOn = ''; paint(); return; }
+    if (!served) { switchOn = ''; paint(); if (location.protocol === 'file:') goToServer(); return; }
     askSwitch()
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (a) { switchOn = a && a.ok === true && /^openrgb$/.test(a.server) ? a.server : ''; paint(); },
