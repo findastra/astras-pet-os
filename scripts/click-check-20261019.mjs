@@ -67,8 +67,13 @@ export function isLocalUrl(u) {
   try {
     const { protocol, hostname } = new URL(u);
     if (!/^(https?|wss?):$/.test(protocol)) return false;
-    const h = hostname.replace(/^\[|\]$/g, '');
-    return h === 'localhost' || h.endsWith('.localhost') || h === '::1' || h === '0.0.0.0' || /^127\./.test(h);
+    // The URL parser writes every IPv4 spelling as four numbers and IPv6 in short hex, so ::ffff:127.0.0.1 arrives as
+    // ::ffff:7f00:1. Loopback is 127.0.0.0/8, ::1, the same addresses mapped into IPv6, and the "any" addresses, which
+    // reach this PC too; localhost may end in a dot (Codex's review of #638, round 3, 2026-12-08). Any name starting
+    // "127." counts, so 127.0.0.1.nip.io, a name that leads back here, does too.
+    const h = hostname.replace(/^\[|\]$/g, '').replace(/\.$/, '').toLowerCase();
+    return h === 'localhost' || h.endsWith('.localhost') || h === '::1' || h === '::' || h === '0.0.0.0' ||
+      /^127\./.test(h) || /^::(ffff:)?(7f[0-9a-f]{2}:[0-9a-f]{1,4}|0:0)$/.test(h);
   } catch { return false; }
 }
 
@@ -710,6 +715,21 @@ const IN_PAGE = String.raw`(() => {
 
 // ---------- Where a click went: is it there? ----------
 
+/**
+ * What the tab that looks where a link goes does with one request: the error to stop it with, or null to let it go.
+ * It never reaches a program on this PC and never sends anything, like the page's own tab; its own page leaving for
+ * this PC is 'Aborted', so the page stays (2026-12-08). It loads no frames either: a frame from another site runs in a
+ * process of its own, which this tab's guard does not reach, and looking where a link goes never needs a frame (Codex's
+ * review of #638, round 3).
+ */
+export function lookerStops({ url, method, resourceType, frameId }, pageId) {
+  const own = resourceType === 'Document' && frameId === pageId;
+  if (isLocalUrl(url)) return own ? 'Aborted' : 'BlockedByClient';
+  if (resourceType === 'Document' && !own) return 'BlockedByClient';
+  if (!['GET', 'HEAD', 'OPTIONS'].includes(method)) return 'BlockedByClient';
+  return null;
+}
+
 /** One checker per run: outside links are looked at once each, however many pages have them. */
 export function destinationChecker({ browser, userAgent, offline = false, root = ROOT }) {
   const cache = new Map();
@@ -727,13 +747,9 @@ export function destinationChecker({ browser, userAgent, offline = false, root =
   let leaving = null;   // set while a page opens in the looking tab: told when that page starts to leave for this PC
   async function guarded(tab) {
     tab.on('Fetch.requestPaused', ({ requestId, request, resourceType, frameId }) => {
-      const stop = (errorReason) => tab.send('Fetch.failRequest', { requestId, errorReason }).catch(() => {});
-      if (isLocalUrl(request.url)) {
-        const own = resourceType === 'Document' && frameId === tab.targetId;
-        if (own && leaving) leaving();
-        return stop(own ? 'Aborted' : 'BlockedByClient');
-      }
-      if (!['GET', 'HEAD', 'OPTIONS'].includes(request.method)) return stop('BlockedByClient');
+      const why = lookerStops({ url: request.url, method: request.method, resourceType, frameId }, tab.targetId);
+      if (why === 'Aborted' && leaving) leaving();
+      if (why) return tab.send('Fetch.failRequest', { requestId, errorReason: why }).catch(() => {});
       return tab.send('Fetch.continueRequest', { requestId }).catch(() => {});
     });
     await tab.send('Fetch.enable', { patterns: [{ urlPattern: '*', requestStage: 'Request' }] });

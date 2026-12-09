@@ -57,7 +57,19 @@ What changed:
   this pull request's first version (requests reach the program), the new guard alone ("the page never finished
   opening"), the opening fix alone (requests reach the program), both without "could not tell", and "could not tell"
   without the pet program page exception.
+- After the last review round (Codex's round 3), in click-check and its test: the tab that looks where a link goes
+  loads no frames, since a frame from another site runs in a process of its own, which that tab's guard does not
+  reach, and looking where a link goes never needs one; and every check knows more spellings of this PC (the same
+  addresses mapped into IPv6, the "any" addresses, localhost ending in a dot). Unit tests cover both and fail on the
+  reviewed version. The page's own tab has the same gap for frames from other sites, as it had before this change.
 - `test/public-safety-test-20261014.mjs`: the new test is a loopback fixture (made-up 400xx ports only).
+
+Not solved here (Codex's round 3): sync my lights keeps its scenes, extra lights and their colors in the browser's
+storage for the address it was opened from, and the DBD page keeps its device list the same way. Light Hive's copy is
+another address, with storage of its own, so what was saved while a page was opened from its file does not show there,
+and while Light Hive runs, the file copy moves on before its "Export backup" can be pressed. Nothing is deleted: the
+file copy shows it again whenever Light Hive has been off for a minute. Deck Duck 0.14.2 opens Light Hive's copy too.
+How to bring it over is Astra's choice.
 
 Reviewed by Codex on the pull request: two reviews a round, at most three rounds, each posted there word for word.
 

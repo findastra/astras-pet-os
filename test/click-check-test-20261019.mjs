@@ -12,7 +12,7 @@ import { pathToFileURL } from 'node:url';
 import {
   LABEL, ROOT, VERDICTS, ORDER, classifyHttp, isLocalUrl, isSignInUrl, actsForReal, githubParts, generalize, groupFindings,
   readExpectations, wrongPlace, shown, sourceFor, judge, renderMarkdown, renderHtml, renderText, findBrowser, run, defaultPages, gitIgnored, KNOWN,
-  openBrowser, destinationChecker,
+  openBrowser, destinationChecker, lookerStops,
 } from '../scripts/click-check-20261019.mjs';
 
 const root = new URL('..', import.meta.url);
@@ -29,11 +29,31 @@ test('an outside page\'s answer means what a person would see', () => {
   assert.equal(classifyHttp({ error: 'ETIMEDOUT' }).verdict, 'unsure');
 });
 
+test('the tab that looks where a link goes reaches nothing on this PC, sends nothing and loads no frame', () => {
+  const page = 'PAGE', frame = 'FRAME';
+  const ask = (url, more = {}) => lookerStops({ url, method: 'GET', resourceType: 'Document', frameId: page, ...more }, page);
+  const here = 'http://' + ['127', '0', '0', '1'].join('.') + '/served-copy.html';
+  assert.equal(ask(here), 'Aborted', 'its own page leaving for this PC is kept, so the page stays');
+  assert.equal(ask(here, { frameId: frame }), 'BlockedByClient');
+  assert.equal(ask(here, { resourceType: 'Fetch' }), 'BlockedByClient');
+  // A frame from another site would run in a process of its own, where this tab's guard does not reach.
+  assert.equal(ask('https://example.com/embed', { frameId: frame }), 'BlockedByClient', 'no frame is loaded');
+  assert.equal(ask('https://example.com/form', { method: 'POST', resourceType: 'XHR' }), 'BlockedByClient', 'nothing is sent');
+  assert.equal(ask('https://example.com/page'), null, 'its own page opens');
+  assert.equal(ask('https://example.com/style.css', { resourceType: 'Stylesheet' }), null, 'and what the page shows');
+});
+
 test('it never opens a program on this PC, and it does not click what says it acts for real', () => {
   // Made-up ports, put together here so this public file never spells out a local address (public-safety test).
   const at = (host, port, rest = '/') => `http://${host}:${port}${rest}`;
   for (const u of [at(['127', '0', '0', '1'].join('.'), 4321, '/api/quit'), at('localhost', 4322), at('[::1]', 4323), 'http://app.localhost/']) assert.ok(isLocalUrl(u), u);
   for (const u of ['https://github.com/findastra', 'file:///C:/x.html', 'mailto:a@example.com']) assert.ok(!isLocalUrl(u), u);
+  // Other spellings of this PC (Codex's review of #638, round 3, 2026-12-08): the same addresses mapped into IPv6,
+  // "any" addresses, localhost ending in a dot, a name that starts "127.".
+  const mapped = ['ffff', ['127', '0', '0', '1'].join('.')].join(':');
+  for (const u of [`http://[::${mapped}]/`, 'http://[::ffff:7fff:1]/', 'http://[::7f00:1]/', 'http://[::ffff:0:0]/', 'http://[::]/',
+    'http://0.0.0.0/', 'http://LOCALHOST./', 'http://app.localhost./', 'http://127.0.0.1.nip.io/']) assert.ok(isLocalUrl(u), u);
+  for (const u of ['http://[::ffff:808:808]/', 'http://[2001:db8::1]/', 'https://localhost.example.com/']) assert.ok(!isLocalUrl(u), u);
   for (const l of ['Delete everything', 'Send', 'Publish to GitHub', 'Sign out', 'Uninstall']) assert.ok(actsForReal(l), l);
   for (const l of ['Open today\'s app', 'Chat Stack: on', 'Export', 'Submit', 'Posted notes']) assert.ok(!actsForReal(l), l);
   assert.ok(isSignInUrl('https://claude.ai/login?next=/new'));
@@ -295,6 +315,7 @@ document.head.appendChild(s);
     }
     assert.deepEqual(reached, [], 'still no request reached the program on this PC');
   } finally {
+    program.closeAllConnections();   // a browser's idle connection would keep close() waiting
     await new Promise((done) => program.close(done));
     fs.rmSync(dir, { recursive: true, force: true });
   }
