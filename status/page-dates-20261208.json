@@ -15,7 +15,7 @@
     },
     "apps/pet-programs/astras-pet-os-20261018.html": {
       "changed": "2026-12-09",
-      "fingerprint": "ac773503406e6a79"
+      "fingerprint": "51327a6e1ea84c0d"
     },
     "apps/pet-programs/backup-beaver-20261018.html": {
       "changed": "2026-12-08",
@@ -62,8 +62,8 @@
       "fingerprint": "0b6173a543590f0e"
     },
     "apps/pet-programs/file-master-20261018.html": {
-      "changed": "2026-12-08",
-      "fingerprint": "7987dbff1b7c6043"
+      "changed": "2026-12-09",
+      "fingerprint": "0607d17d6ebfa954"
     },
     "apps/pet-programs/finance-finch-20261018.html": {
       "changed": "2026-12-08",
@@ -79,7 +79,7 @@
     },
     "apps/pet-programs/github-goldfish-20261018.html": {
       "changed": "2026-12-09",
-      "fingerprint": "5d60621ddd200019"
+      "fingerprint": "dcfa34f9e0d98a15"
     },
     "apps/pet-programs/health-hummy-20261018.html": {
       "changed": "2026-12-08",
@@ -204,6 +204,10 @@
     "apps/pet-programs/the-threshold-20261018.html": {
       "changed": "2026-12-08",
       "fingerprint": "5017fc4ffa84a8ab"
+    },
+    "apps/pet-programs/threat-observatory-20261018.html": {
+      "changed": "2026-12-09",
+      "fingerprint": "195cb6cbbb33c0c6"
     },
     "apps/pet-programs/unity-unicorn-20261018.html": {
       "changed": "2026-12-08",

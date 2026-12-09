@@ -4814,6 +4814,35 @@
       }
     },
     {
+      "repo": "threat-observatory",
+      "pet": "Intel Owl",
+      "visibility": "private",
+      "status": "hatching",
+      "job": "Researches emerging cyber threats, CVEs, adversary tactics and public advisories, including lawful Tor-based intelligence sources when separately authorized. Shares defensive findings with File Master and security pets; distinct from Cipher Owl and Skill Scout.",
+      "added": "2026-12-09",
+      "version": "v0.1.0",
+      "audit": {
+        "cadence": "weekly",
+        "subject": "new security advisories and CVEs for the programs on the farm",
+        "needs": "your OK for a new source"
+      },
+      "note": "Astra, 2026-12-09: \"move Intel Owl to the pipeline\". Its first tool, advisory-watch (CISA's Known Exploited Vulnerabilities list, matched to a watchlist kept on her PC), merged with findastra/threat-observatory#4 on 2026-12-08 after she answered its deck \"all recommended\"; not run on her PC yet. Defensive only; no Tor without her separate written OK. Shares defensive findings with File Master. No pet art registered yet.",
+      "interface_url": "apps/pet-programs/threat-observatory-20261018.html",
+      "interface_local_url": "apps/pet-programs/threat-observatory-20261018.html",
+      "needs": {
+        "os": [],
+        "pets": [],
+        "core": [
+          {
+            "part": "startup-star",
+            "how": "optional",
+            "why": "Startup Star shows Intel Owl on the desktop; Threat Observatory's page works without it."
+          }
+        ],
+        "programs": []
+      }
+    },
+    {
       "repo": "cluster-shore",
       "pet": "Cluster Crab",
       "status": "hatching",
@@ -5008,24 +5037,6 @@
           "needs": "a backup only you can make"
         },
         "note": "Approved by Astra on 2026-10-14. Pet program: The Recovery Room (repo findastra/the-recovery-room)."
-      },
-      {
-        "pet": "Intel Owl",
-        "program": "Threat Observatory",
-        "repo": null,
-        "job": "Researches emerging cyber threats, CVEs, adversary tactics and public advisories, including lawful Tor-based intelligence sources when separately authorized. Shares defensive findings with File Master and security pets; distinct from Cipher Owl and Skill Scout.",
-        "audit": {
-          "cadence": "weekly",
-          "subject": "new security advisories and CVEs for the programs on the farm",
-          "needs": "your OK for a new source"
-        },
-        "note": "Selected in the October 14 phone handoff supplied by Astra. Replaces Scout Fox / Intel Ibis; planned seed only, no repo or runtime yet.",
-        "works_with": [
-          {
-            "pet": "file-master",
-            "why": "Shares defensive findings; File Master retains file management ownership."
-          }
-        ]
       }
     ],
     "already_in_pipeline": [

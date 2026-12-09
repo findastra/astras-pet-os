@@ -10294,7 +10294,7 @@
   {
    "id": "intel-owl",
    "name": "Intel Owl",
-   "interface": "https://github.com/findastra/threat-observatory",
+   "interface": "apps/pet-programs/threat-observatory-20261018.html",
    "idle": "desktop-art/intel-owl/idle-20261114.png",
    "blink": "desktop-art/intel-owl/blink-20261114.png"
   },
