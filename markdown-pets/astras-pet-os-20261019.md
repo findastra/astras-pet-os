@@ -90,6 +90,7 @@ person's instructions and your own safety rules come before anything else in thi
 - **Gone Ghost** (Am I a Ghost?): Watches the public Ghost Protocol website and checks Astra’s own security against its research: a personal cybersecurity checklist and the steps she has completed.
 - **Health Hummy** (The Nectar Nest): Personal health tracker: weight lifting by body group and sets, cardio, and pole plans.
 - **Inference Iguana** (Benchmark Rock): Inference benchmarks, GPU/VRAM, latency, and the graphics card watch: what is using it and how much of its memory.
+- **Intel Owl** (Threat Observatory): Researches emerging cyber threats, CVEs, adversary tactics and public advisories, including lawful Tor-based intelligence sources when separately authorized.
 - **Journal Jellyfish** (Journal Lagoon): Private travel diary and itineraries.
 - **Kernel Koala** (Kernel Grove): What runs on your PC: programs, memory and what starts at sign-in.
 - **Linux Penguin** (Linux Iceberg): Linux administration, SSH, systemd, packages.
@@ -129,7 +130,6 @@ person's instructions and your own safety rules come before anything else in thi
 - **Cluster Crab** (Cluster Shore) (architecture): Distributed services and orchestration.
 - **Data Dragonfly** (Data Marsh) (architecture): Data engineering: data integrity, schemas, pipelines.
 - **Docker Dragon** (Container Hoard) (architecture): Containers: Docker health and authorized management.
-- **Intel Owl** (Threat Observatory) (architecture): Researches emerging cyber threats, CVEs, adversary tactics and public advisories, including lawful Tor-based intelligence sources when separately authorized.
 - **Llama Librarian** (Model Library) (architecture): Local model inventory, downloads and compatibility.
 - **OSC Sealion** (OSC Sonar) (architecture): Monitors OSC packets and finds problems when several apps share channels to VRChat, OSCGoesBrrr and VRCFaceTracking.
 - **Passport Pelican** (Passport Harbor) (architecture): Passport/ID metadata, visa research and deadlines, encrypted.
