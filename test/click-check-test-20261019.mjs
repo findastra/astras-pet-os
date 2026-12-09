@@ -5,12 +5,14 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import {
   LABEL, ROOT, VERDICTS, ORDER, classifyHttp, isLocalUrl, isSignInUrl, actsForReal, githubParts, generalize, groupFindings,
   readExpectations, wrongPlace, shown, sourceFor, judge, renderMarkdown, renderHtml, renderText, findBrowser, run, defaultPages, gitIgnored, KNOWN,
+  openBrowser, destinationChecker,
 } from '../scripts/click-check-20261019.mjs';
 
 const root = new URL('..', import.meta.url);
@@ -213,24 +215,87 @@ k.addEventListener('click', () => { localStorage.setItem('k', '1'); k.setAttribu
 });
 
 // Light Hive's pages opened from their files go to the server's own copy of themselves as they open (2026-12-08). The
-// tester never lets a page reach a program on this PC; it keeps such a page where it is, so its own buttons are still
-// clicked, instead of clicking the browser's error page.
-test('in a real browser: a page that goes to a program on this PC by itself stays, and its buttons are clicked', { skip: !runBrowser && 'no Edge or Chrome here, or on CI', timeout: 120000 }, async () => {
+// tester never lets a page reach a program on this PC, from the page's own tab or from the tab that looks where a link
+// goes. It keeps such a page where it is, so its own buttons are still clicked (not the browser's error page) and a
+// link to one of its #places finds that place. A page kept as it starts to leave never fires its load event, so the
+// tester counts it as opened, without waiting for that event. A program the test runs on a free port counts what
+// reaches it: nothing.
+test('in a real browser: a page that goes to a program on this PC by itself stays, from either tab, and nothing reaches the program', { skip: !runBrowser && 'no Edge or Chrome here, or on CI', timeout: 180000 }, async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'click-check-test-'));
+  const reached = [];
+  const program = http.createServer((req, res) => { reached.push(`${req.method} ${req.url}`); res.writeHead(200, { 'content-type': 'text/html' }); res.end('<!doctype html><title>served copy</title><p>served</p>'); });
+  await new Promise((done) => program.listen(0, '127.0.0.1', done));
+  const at = `http://127.0.0.1:${program.address().port}`;
   try {
+    // Like the light pages: the address file the program writes is read at once, and its load sends the page on, so
+    // the page starts to leave before its own load event.
+    fs.writeFileSync(path.join(dir, 'address.js'), `window.programAt = ${JSON.stringify(at)};`);
     fs.writeFileSync(path.join(dir, 'moves.html'), `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>moves</title></head><body>
 <h1>Moves</h1>
+<h2 id="here">Here</h2>
 <button onclick="document.getElementById('out').textContent='clicked'">Works</button>
+<button onclick="if (window.programAt && location.protocol !== 'file:') fetch(window.programAt + '/sync')">Asks the program</button>
 <p id="out"></p>
-<script>setTimeout(() => location.replace('http://127.0.0.1:9/served-copy.html' + location.search + location.hash), 0);</script>
+<script>
+const s = document.createElement('script'); s.src = 'address.js?t=' + Date.now();
+s.onload = () => location.replace(window.programAt + '/served-copy.html' + location.search + location.hash);
+document.head.appendChild(s);
+</script>
 </body></html>`);
-    const report = await run([path.join(dir, 'moves.html')], { offline: true, tabs: 1, quiet: true, shots: false });
-    const page = report.pages[0];
-    const own = page.findings.find((f) => f.label === '(the page itself, when it opens)');
-    assert.equal(own && own.target, 'http://127.0.0.1:9/served-copy.html', JSON.stringify(page.findings));
-    assert.equal(page.findings.find((f) => f.label === 'Works')?.verdict, 'ok', 'its own button is still clicked');
-    assert.deepEqual(page.findings.filter((f) => f.label && !f.label.startsWith('(')).map((f) => f.label), ['Works'], 'nothing else, such as an error page\'s button, is clicked');
+    fs.writeFileSync(path.join(dir, 'links.html'), `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>links</title></head><body>
+<h1>Links</h1>
+<a href="moves.html#here">To its place</a>
+</body></html>`);
+    // RGBee's pet page holds its tool pages in frames, and each of those goes to the program by itself too.
+    fs.writeFileSync(path.join(dir, 'frames.html'), `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>frames</title></head><body>
+<h1>Frames</h1>
+<iframe src="moves.html" title="moves"></iframe>
+</body></html>`);
+    // A pet program page goes to the program too (RGBee's, server-switch-20261206.js), but does the same from a file as
+    // from the program, so a button that does nothing on it is judged as before.
+    fs.mkdirSync(path.join(dir, 'apps', 'pet-programs'), { recursive: true });
+    fs.writeFileSync(path.join(dir, 'apps', 'pet-programs', 'pet.html'), `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>pet</title></head><body>
+<h1>Pet</h1>
+<button>Does nothing</button>
+<script>
+const s = document.createElement('script'); s.src = '../../address.js?t=' + Date.now();
+s.onload = () => location.replace(window.programAt + '/served-pet.html');
+document.head.appendChild(s);
+</script>
+</body></html>`);
+    const report = await run([path.join(dir, 'moves.html'), path.join(dir, 'links.html'), path.join(dir, 'frames.html'), path.join(dir, 'apps', 'pet-programs', 'pet.html')], { offline: true, tabs: 1, quiet: true, shots: false });
+    assert.deepEqual(reached, [], 'no request reached the program on this PC');
+    const [moves, links, frames, pet] = ['moves.html', 'links.html', 'frames.html', 'pet.html'].map((f) => report.pages.find((p) => p.page.endsWith(f)));
+    const petOwn = pet.findings.find((f) => f.label === '(the page itself, when it opens)');
+    assert.equal(petOwn && petOwn.target, `${at}/served-pet.html`, JSON.stringify(pet.findings));
+    assert.match(petOwn.why, /goes to a program on this PC by itself/);
+    assert.equal(pet.findings.find((f) => f.label === 'Does nothing')?.verdict, 'nowhere', JSON.stringify(pet.findings));
+    assert.ok(frames.findings.some((f) => f.target === `${at}/served-copy.html` && /asks a program on this PC/.test(f.why)), 'the framed page tried to go, and was stopped: ' + JSON.stringify(frames.findings));
+    const own = moves.findings.find((f) => f.label === '(the page itself, when it opens)');
+    assert.equal(own && own.target, `${at}/served-copy.html`, JSON.stringify(moves.findings));
+    assert.match(own.why, /goes to a program on this PC by itself/);
+    assert.deepEqual(moves.findings.filter((f) => f.verdict === 'throws').map((f) => f.why), [], 'it counts as opened, not "never finished opening"');
+    assert.equal(moves.findings.find((f) => f.label === 'Works')?.verdict, 'ok', 'its own button is still clicked');
+    // A button that only asks the program does nothing on the copy kept here; the copy it goes to is never opened.
+    const asks = moves.findings.find((f) => f.label === 'Asks the program');
+    assert.equal(asks?.verdict, 'unsure', JSON.stringify(asks));
+    assert.match(asks.why, /goes to a program on this PC by itself/);
+    assert.deepEqual(moves.findings.filter((f) => f.label && !f.label.startsWith('(')).map((f) => f.label), ['Works', 'Asks the program'], 'nothing else, such as an error page\'s button, is clicked');
+    assert.equal(links.findings.find((f) => f.label === 'To its place')?.verdict, 'ok', 'a link to its #place finds it on the page itself: ' + JSON.stringify(links.findings));
+    // Looking for that #place takes about a second, not the 20 s the tester gives a page that never finishes opening.
+    const looker = await openBrowser(browser);
+    try {
+      const dests = destinationChecker({ browser: looker, offline: true });
+      const started = Date.now();
+      assert.equal((await dests.check(pathToFileURL(path.join(dir, 'moves.html')).href + '#here')).verdict, 'ok');
+      assert.ok(Date.now() - started < 12000, `looking for the #place took ${Date.now() - started} ms`);
+      await dests.close();
+    } finally {
+      await looker.close();
+    }
+    assert.deepEqual(reached, [], 'still no request reached the program on this PC');
   } finally {
+    await new Promise((done) => program.close(done));
     fs.rmSync(dir, { recursive: true, force: true });
   }
 });
