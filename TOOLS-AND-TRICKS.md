@@ -127,7 +127,7 @@ runs, by pet program number. Generated from `system-map.json` and `pet-programs.
 data, never this table. Private pets (Health Hummy, Finance Finch) and private repos are left out.
 
 <!-- registry:start (generated from system-map.json by scripts/system-map-20261012.mjs; do not edit by hand) -->
-502 rows: 24 native programs, 214 native tools, 36 native tricks, 228 third-party programs. A pet program itself is listed in [PET-PROGRAMS.md](PET-PROGRAMS.md); a third-party program is listed once for each pet program that runs it.
+505 rows: 24 native programs, 217 native tools, 36 native tricks, 228 third-party programs. A pet program itself is listed in [PET-PROGRAMS.md](PET-PROGRAMS.md); a third-party program is listed once for each pet program that runs it.
 
 | # | Pet | Pet program | Kind | Name | Label | State |
 |---|---|---|---|---|---|---|
@@ -483,6 +483,9 @@ data, never this table. Private pets (Health Hummy, Finance Finch) and private r
 | 58 | Linux Penguin | Linux Iceberg | native trick | debian-family | `linux-iceberg-v0.1-debian-family-trick-v1.0` | Works today |
 | 58 | Linux Penguin | Linux Iceberg | native trick | kali-on-a-mac | `linux-iceberg-v0.1-kali-on-a-mac-trick-v1.0` | Works today |
 | 58 | Linux Penguin | Linux Iceberg | third-party program | MacAttack |  | Planned |
+| 61 | Journal Jellyfish | Journal Lagoon | native tool | dream-journal-tool | `journal-lagoon-v1.0-dream-journal-tool-v1.0` | Works today |
+| 61 | Journal Jellyfish | Journal Lagoon | native tool | invisible-strings-journal-tool | `journal-lagoon-v1.0-invisible-strings-journal-tool-v1.0` | Works today |
+| 61 | Journal Jellyfish | Journal Lagoon | native tool | regular-journal-tool | `journal-lagoon-v1.0-regular-journal-tool-v1.0` | Works today |
 | 63 | Kernel Koala | Kernel Grove | native tool | Leftover watch | `kernel-grove-v1.0-leftover-watch-v1.0` | Works today |
 | 63 | Kernel Koala | Kernel Grove | native tool | Process sweep | `kernel-grove-v1.0-process-sweep-v1.0` | Works today |
 | 63 | Kernel Koala | Kernel Grove | native tool | Service Host explainer | `kernel-grove-v1.0-service-host-explainer-v1.0` | Works today |
