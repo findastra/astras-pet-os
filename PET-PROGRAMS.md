@@ -68,7 +68,7 @@ Generated from [pet-programs.json](pet-programs.json) by `npm run build`. Do not
 | 57 | Update Urchin | **Update Tidepool** | [update-tidepool](https://github.com/findastra/update-tidepool) | Roadmap | Dependency updates: packages, compatibility, rollback prep. *(draft)* |
 | 58 | Linux Penguin | **Linux Iceberg** | [linux-iceberg](https://github.com/findastra/linux-iceberg) | Pipeline | Linux administration, SSH, systemd, packages. *(draft)* |
 | 59 | Stock Fox | **Market Meadow** | [market-meadow](https://github.com/findastra/market-meadow) | Roadmap | Not decided yet: Stock Fox’s job is Astra’s to choose. *(draft)* |
-| 60 | Passport Pelican | **Passport Harbor** | [passport-harbor](https://github.com/findastra/passport-harbor) | Roadmap | Passport/ID metadata, visa research and deadlines, encrypted. *(draft)* |
+| 60 | Passport Pelican | **Passport Harbor** | [passport-harbor](https://github.com/findastra/passport-harbor) | Roadmap | Helps you get and keep legal visas and residencies in more than one country, so no single government has full control over you (flag theory), and keeps passport and ID dates, visa research and deadlines encrypted. *(draft)* |
 | 61 | Journal Jellyfish | **Journal Lagoon** | [journal-lagoon](https://github.com/findastra/journal-lagoon) | Pipeline | Private travel diary and itineraries. *(draft)* |
 | 62 | Shell Squid | **Shell Trench** | [shell-trench](https://github.com/findastra/shell-trench) | Roadmap | Bash, terminal scripting and guarded automation. *(draft)* |
 | 63 | Kernel Koala | **Kernel Grove** | [kernel-grove](https://github.com/findastra/kernel-grove) | Pipeline | What runs on your PC: programs, memory and what starts at sign-in. *(draft)* |

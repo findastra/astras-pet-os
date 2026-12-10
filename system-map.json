@@ -2231,11 +2231,11 @@
       "name": "Passport Pelican",
       "type": "roadmap",
       "state": "planned",
-      "job": "Passport/ID metadata, visa research and deadlines, encrypted.",
+      "job": "Helps you get and keep legal visas and residencies in more than one country, so no single government has full control over you (flag theory), and keeps passport and ID dates, visa research and deadlines encrypted.",
       "layer": 4,
       "audit": {
         "cadence": "weekly",
-        "subject": "passport and ID expiry dates and visa deadlines (dates only, never the numbers)",
+        "subject": "passport, ID and residency permit expiry dates and visa deadlines (dates only, never the numbers)",
         "needs": "a date only you can check"
       }
     },
