@@ -970,7 +970,6 @@
       "job": "Watches the health of AI Astra, both while she runs and while she is being worked on offline, so problems show up before a session.",
       "added": "2026-10-07",
       "version": "0.1.0-20261008-pets",
-      "note": "DRAFT. The name Wisp is a placeholder.",
       "interface_local_url": "apps/pet-programs/the-astral-plane-20261018.html",
       "interface_url": "apps/pet-programs/the-astral-plane-20261018.html",
       "app_url": "apps/vrchat-ai-astra-20261008.html",

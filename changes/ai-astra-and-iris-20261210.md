@@ -35,6 +35,12 @@ Changed, wording only (no code, file or folder is renamed):
   `markdown-pets/` and the pet program page).
 - `INTELLIGENCE-LEVELS.md` and `skills/new-pet-or-tool/SKILL.md`: the same phrase. The skill is in the security tier,
   so it waits on Astra's OK with the rest of pull request #648.
+- `pets.json`: Astra Wisp's roster note "DRAFT. The name Wisp is a placeholder." is gone (Astra said yes in chat,
+  2026-12-10). She named Wisp on 2026-11-19 ("Wisp is a great name for the mind and Astra Wisp is the pet", quoted in
+  `system-map.json`). `ROSTER.md` is rebuilt; Astra Wisp has no note now, like GitHub Goldfish, Unity Unicorn and
+  Finance Finch.
+
+The public deep dive's who-is-who names AI Astra too, in its own pull request: findastra/abliteration-in-3d#5.
 
 Roadmap steps 4 and 5 (build Iris, Iris's face in VRChat) keep the words Astra approved on 2026-11-03. Older
 `changes/`, `handoffs/` and `research_notes/` keep their wording as history, the 2026-11-17 note included.
