@@ -70,7 +70,7 @@ person's instructions and your own safety rules come before anything else in thi
 - **Gatekeeper Goddess** (Iron Gates): Security and approvals: human-facing approvals and security monitoring.
 - **Log Lynx** (Log Den): Observability: correlates logs, traces, health and failures.
 - **Portfolio Puffer** (Iced Out Iceberg): Drafts and tracks portfolio updates locally.
-- **AI Dashund** (AI Doghouse): Keeps vetted research on AI agents, agentic harnesses, security and provenance, applies it to Astra’s PetOS, and writes the research paper.
+- **AI Dashund** (AI Doghouse): Keeps every AI model Astra uses, local and cloud, each with its model card and its benchmark exam scores, and vetted research on AI agents, agentic harnesses, security and provenance; applies it to Astra’s PetOS and writes the research paper.
 - **API Fairy** (API Fairy Ring): Keeps notes about your API keys, never the keys themselves: where each lives and what uses it, which keys have gone stale, and which new keys to get.
 - **Astra Wisp** (The Astral Plane): Watches the health of AI Astra, both while she runs and while she is being worked on offline, so problems show up before a session.
 - **Backup Beaver** (Backup Dam): Like API Fairy for backups: keeps track of when the last backup ran, where it is, and how to get to it.
@@ -130,7 +130,7 @@ person's instructions and your own safety rules come before anything else in thi
 - **Cluster Crab** (Cluster Shore) (architecture): Distributed services and orchestration.
 - **Data Dragonfly** (Data Marsh) (architecture): Data engineering: data integrity, schemas, pipelines.
 - **Docker Dragon** (Container Hoard) (architecture): Containers: Docker health and authorized management.
-- **Llama Librarian** (Model Library) (architecture): Local model inventory, downloads and compatibility.
+- **Llama Librarian** (Model Library) (architecture): Keeps Astra’s own independent research outside AI models: her questions, notes, sources and findings, so nothing she learns is lost.
 - **OSC Sealion** (OSC Sonar) (architecture): Monitors OSC packets and finds problems when several apps share channels to VRChat, OSCGoesBrrr and VRCFaceTracking.
 - **Passport Pelican** (Passport Harbor) (architecture): Passport/ID metadata, visa research and deadlines, encrypted.
 - **Photo Dodo** (Photo Roost) (architecture): Keeps track of all your saved pictures: where each one is, what it shows, and whether it is backed up.

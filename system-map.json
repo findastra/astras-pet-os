@@ -2179,12 +2179,12 @@
       "name": "Llama Librarian",
       "type": "roadmap",
       "state": "planned",
-      "job": "Local model inventory, downloads and compatibility.",
+      "job": "Keeps Astra’s own independent research outside AI models: her questions, notes, sources and findings, so nothing she learns is lost. Astra, 2026-12-10 (hub #651): AI models moved to AI Dashund.",
       "layer": 4,
       "audit": {
         "cadence": "weekly",
-        "subject": "the local models: which are downloaded, how big they are and which fit the graphics card",
-        "needs": "your OK before a model is downloaded"
+        "subject": "your own research: its questions, notes and sources",
+        "needs": "a research question or a source to keep"
       }
     },
     {
@@ -3754,6 +3754,54 @@
       "label": "file-kingdom-v1.0-temp-copies-check-v1.0",
       "job": "A tool of File Kingdom (file-master scripts/temp-copies-check-20261109.ps1): lists every copy of a project left in the Windows Temp folder and gives each a verdict: in use now, broken link, remains (Windows cleaned its git files away), unknown (git gave no answer, never taken as clean), unsaved work, only copy, or nothing unsaved. It can ask GitHub, through GitHub CLI, whether a commit that is on no remote here is on GitHub anyway. Read only: it leaves each copy’s git index untouched and deletes nothing. It walks Temp itself and does not ask Everything, because a shell started by a Claude chat sees that app’s private copy of Local app data merged over the real one. Temp is not a place to keep work: Windows deletes old files there. On 2026-11-09 the check it comes from found 1,330 copies; 1,083 were remains.",
       "does": "Lists the project copies left in Temp and says which hold work that is saved nowhere else. Read only."
+    },
+    {
+      "id": "ai-doghouse-ollama-shelf",
+      "name": "ollama-shelf",
+      "type": "tool",
+      "of": "ai-doghouse",
+      "state": "planned",
+      "layer": 4,
+      "category": "Tool",
+      "version": "v0.1",
+      "label": "ai-doghouse-v0.1-ollama-shelf-v0.1",
+      "job": "A tool of AI Doghouse, moving from Model Library (Astra, 2026-12-10, hub #651): lists the local models Ollama has, how big each is, which fit the graphics card, and a list of recommended models; downloads one only after Astra's OK. Written 2026-10-26 in findastra/model-library; in findastra/ai-doghouse once its pull request merges."
+    },
+    {
+      "id": "ai-doghouse-model-records",
+      "name": "model-records",
+      "type": "tool",
+      "of": "ai-doghouse",
+      "state": "planned",
+      "layer": 4,
+      "category": "Tool",
+      "version": "v0.1",
+      "label": "ai-doghouse-v0.1-model-records-v0.1",
+      "job": "A tool of AI Doghouse (Astra, 2026-12-10, hub #651): one model card per model Astra uses, local or cloud: who made it, its size, where it runs, its license, whether its refusals were removed (abliterated) and how. Started as findastra/model-library pull request 5, which moves here."
+    },
+    {
+      "id": "ai-doghouse-cloud-models",
+      "name": "cloud-models",
+      "type": "tool",
+      "of": "ai-doghouse",
+      "state": "planned",
+      "layer": 4,
+      "category": "Tool",
+      "version": "v0.1",
+      "label": "ai-doghouse-v0.1-cloud-models-v0.1",
+      "job": "A tool of AI Doghouse (Astra, 2026-12-10: \"put the cloud models on the AI Dashund\"): every cloud model Astra uses (Claude, OpenAI, Gemini and the rest), with its provider, version, where she uses it and its price per token (spending stays Token Toucan's); never holds a key (API Fairy keeps those notes)."
+    },
+    {
+      "id": "ai-doghouse-benchmark-exams",
+      "name": "benchmark-exams",
+      "type": "tool",
+      "of": "ai-doghouse",
+      "state": "planned",
+      "layer": 4,
+      "category": "Tool",
+      "version": "v0.1",
+      "label": "ai-doghouse-v0.1-benchmark-exams-v0.1",
+      "job": "A tool of AI Doghouse (Astra, 2026-12-10: \"we can look at performances and benchmark exams there\"): runs the same written exams on every model, local or cloud (an evaluation harness such as EleutherAI's lm-evaluation-harness), and shows the scores side by side as a leaderboard, with the date and settings of each run. Speed (tokens a second, graphics memory) stays Inference Iguana's."
     },
     {
       "id": "footprint-meter",
@@ -7273,11 +7321,11 @@
       "why": "Tracks OpenAI tokens, budgets and cost."
     },
     {
-      "from": "llama-librarian",
+      "from": "ai-doghouse",
       "to": "local-models",
       "carries": "registry",
-      "state": "architecture",
-      "why": "Catalogs the local models: downloads, storage, compatibility."
+      "state": "planned",
+      "why": "Keeps every local model: downloads, size, which fit the graphics card and its exam scores (Astra, 2026-12-10, hub #651; Llama Librarian until then)."
     },
     {
       "from": "iron-gates",
@@ -7414,10 +7462,24 @@
     },
     {
       "from": "benchmark-rock",
-      "to": "llama-librarian",
+      "to": "ai-doghouse",
       "carries": "findings",
-      "state": "architecture",
-      "why": "Benchmarks the models it catalogs."
+      "state": "planned",
+      "why": "Speed results (tokens a second, graphics memory, latency) for the models AI Dashund keeps; exam scores are AI Dashund's own (Astra, 2026-12-10, hub #651)."
+    },
+    {
+      "from": "ai-doghouse",
+      "to": "claude",
+      "carries": "registry",
+      "state": "planned",
+      "why": "Keeps Claude's models in its cloud model list, with their exam scores (Astra, 2026-12-10, hub #651)."
+    },
+    {
+      "from": "ai-doghouse",
+      "to": "openai",
+      "carries": "registry",
+      "state": "planned",
+      "why": "Keeps OpenAI's models in its cloud model list, with their exam scores (Astra, 2026-12-10, hub #651)."
     },
     {
       "from": "agent-ant",
