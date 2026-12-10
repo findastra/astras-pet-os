@@ -3763,9 +3763,9 @@
       "state": "planned",
       "layer": 4,
       "category": "Tool",
-      "version": "v0.1",
-      "label": "ai-doghouse-v0.1-ollama-shelf-v0.1",
-      "job": "A tool of AI Doghouse, moving from Model Library (Astra, 2026-12-10, hub #651): lists the local models Ollama has, how big each is, which fit the graphics card, and a list of recommended models; downloads one only after Astra's OK. Written 2026-10-26 in findastra/model-library; in findastra/ai-doghouse once its pull request merges."
+      "version": "v1.0",
+      "label": "ai-doghouse-v0.1-ollama-shelf-v1.0",
+      "job": "A tool of AI Doghouse, moving from Model Library (Astra, 2026-12-10, hub #651): lists the local models Ollama has, how big each is, which fit the graphics card, and a list of recommended models. It never downloads: it prints the `ollama pull` line for Astra to run herself. Written 2026-10-26 in findastra/model-library; in findastra/ai-doghouse tools/ollama-shelf once ai-doghouse pull request 31 merges."
     },
     {
       "id": "ai-doghouse-model-records",

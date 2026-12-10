@@ -37,3 +37,6 @@ performances and benchmark exams there. reassign everything and make pushes."
   from one to the other. model-library pull request 5 (model-records) is another chat's branch and is left alone;
   it belongs in ai-doghouse now.
 - **The tools.** cloud-models and benchmark-exams are planned, not built.
+
+Follow-up: the ollama-shelf tool node now carries v1.0 (the tool's real version) and says it never downloads, and it
+names the pet pull requests: ai-doghouse 31 and model-library 6.

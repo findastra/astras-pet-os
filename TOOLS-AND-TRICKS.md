@@ -580,7 +580,7 @@ data, never this table. Private pets (Health Hummy, Finance Finch) and private r
 | 79 | AI Dashund | AI Doghouse | native tool | benchmark-exams | `ai-doghouse-v0.1-benchmark-exams-v0.1` | Planned |
 | 79 | AI Dashund | AI Doghouse | native tool | cloud-models | `ai-doghouse-v0.1-cloud-models-v0.1` | Planned |
 | 79 | AI Dashund | AI Doghouse | native tool | model-records | `ai-doghouse-v0.1-model-records-v0.1` | Planned |
-| 79 | AI Dashund | AI Doghouse | native tool | ollama-shelf | `ai-doghouse-v0.1-ollama-shelf-v0.1` | Planned |
+| 79 | AI Dashund | AI Doghouse | native tool | ollama-shelf | `ai-doghouse-v0.1-ollama-shelf-v1.0` | Planned |
 | 79 | AI Dashund | AI Doghouse | third-party program | Context7 |  | Planned |
 | 79 | AI Dashund | AI Doghouse | third-party program | Zotero |  | Planned |
 | 81 | Intel Owl | Threat Observatory | native tool | advisory-watch | `threat-observatory-v0.1-advisory-watch-v0.1` | Works today |
