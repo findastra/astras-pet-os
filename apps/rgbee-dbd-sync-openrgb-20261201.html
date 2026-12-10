@@ -142,6 +142,10 @@ ul.devices li.add button:hover,ul.devices li.add button:focus-visible{text-decor
 .add-steps{margin:0 0 0 20px;padding:0;font-size:12.5px;line-height:1.45;color:var(--dim)}.add-steps b{color:var(--soft);font-weight:700}
 .add-steps code{background:#11131a;border-radius:4px;padding:0 4px;font-size:12px;color:var(--soft)}
 .add-row{display:flex;gap:6px}
+/* A copy opened from its file that holds devices she added says so before it goes to Light Hive's copy (2026-12-09). */
+.held{border:1px solid var(--amber);border-radius:12px;padding:10px 14px;background:rgba(255,194,61,.06);display:grid;gap:8px;margin:8px 0}
+.held p{margin:0;color:var(--ink);font-size:13px;line-height:1.45}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 /* Blood-red titles in the table (Astra, 2026-12-01: "All of the titles inside of the listing need to be like ... a darker
    red, and like a blood red instead of gray, because I can't differentiate between the effect and then the titles"). */
 .chart tr.section td{color:#d4141c!important;border-bottom-color:rgba(212,20,28,.5)!important}
@@ -232,6 +236,10 @@ table.chart{width:100%;border-collapse:collapse;font-size:14px}
     </div>
   </div>
   <p class="hint" id="dbdModeSaid" hidden></p>
+  <section class="held" id="held" role="note" aria-label="Saved in this copy" hidden>
+    <p id="heldSaid"></p>
+    <div class="row"><button class="quiet" id="heldExport" type="button">Export backup</button><button class="quiet" id="goOn" type="button">Go to Light Hive’s copy</button></div>
+  </section>
 
   <section class="stage off" id="stage" aria-label="dbd-sync and what it is doing" hidden>
     <div class="dot" id="dot" aria-hidden="true"><span id="dotSaid">off</span></div>
@@ -288,6 +296,7 @@ table.chart{width:100%;border-collapse:collapse;font-size:14px}
       <p class="add-say" id="addSay"></p>
       <ol class="add-steps" id="addSteps"></ol>
       <div class="add-row"><button type="button" class="chip" id="addSave">Add to my list</button><button type="button" class="chip" id="addCancel">Cancel</button></div>
+      <div class="add-row"><button type="button" class="chip" id="listExport">Export backup</button><label class="chip" for="listImport" style="cursor:pointer">Import backup</label><input id="listImport" type="file" accept="application/json,.json" class="sr"></div>
     </div>
     <div class="chartwrap"><table class="chart" id="chart" hidden>
       <thead><tr><th scope="col">#</th><th scope="col">Game action</th><th scope="col">Type</th><th scope="col">Color</th><th scope="col">Pattern</th><th scope="col">Pattern frequency</th><th scope="col">Length</th><th scope="col">On</th><th scope="col">Test</th></tr></thead>
@@ -340,13 +349,58 @@ document.querySelector('.about').addEventListener('toggle', tell);
 const ON_THIS_PC = location.protocol === 'file:' || /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
 const HELPER_DATA = "../../../Astra's PetOS Data/rgbee/openrgb-dbd/light-hive-openrgb-helper-data.js"; // from apps/ up to Documents
 let HELPER = null, lastFind = 0;
+// Opened from its file (Deck Duck's knob, the desktop pet), the page goes to the server's own copy of itself once the
+// address file says the server runs: Light Hive with OpenRGB 1.10.1 refuses the "null" Origin a file sends, since a
+// sandboxed frame on any website sends it too. From the file it asks the server nothing; it goes once, keeping its
+// ?query and #place. Claude Opus 5.5 (claude-opus-5-5), 2026-12-08.
+const SERVED_COPY = '/light-hive/apps/rgbee-dbd-sync-openrgb-20261201.html';
+let leaving = false;
+// Fresh means the server wrote the address in the last minute, and not "in the future" (a clock set back since).
+function writtenLately(time) { const age = Date.now() - new Date(time).getTime(); return age >= 0 && age < 60000; }
+function servedCopy(control) {
+  if (!control || location.protocol !== 'file:') return control;
+  const held = heldHere();
+  if (held.length) { showHeld(held); return null; }
+  if (!leaving) { leaving = true; location.replace(control + SERVED_COPY + location.search + location.hash); }
+  return null;
+}
+// Light Hive's copy keeps its own storage, so devices added to the list in a copy opened from its file stay with the
+// file copy. Such a copy stays, says so and offers Export backup (Import backup on Light Hive's copy, under + Add your
+// own device, brings them in). Go on marks what it held, so the same list never stops it again and only a change since
+// does (Astra, 2026-12-09, hub #638: "Yes, add that"). RGBee's pet page (server-switch-20261206.js) reads the same key
+// and marks; inside its tool box the page around it goes on. Claude Opus 5.5 (claude-opus-5-5), 2026-12-09.
+const HELD = [['light-hive-dbd-sync-openrgb-devices', 'device on your list', 'devices on your list']];
+let heldBack = false, wentOn = false;
+function heldHere() {
+  const held = [];
+  for (const [key, one, many] of HELD) {
+    try {
+      const raw = localStorage.getItem(key), list = JSON.parse(raw), n = Array.isArray(list) ? list.length : 0;
+      if (n && !wentOn && raw !== localStorage.getItem('light-hive-carried:' + key)) held.push(n + ' ' + (n === 1 ? one : many));
+    } catch (e) {}
+  }
+  return held;
+}
+function showHeld(held) {
+  heldBack = true;
+  $('heldSaid').textContent = 'Opened from its file. Light Hive is on, but its own copy of this page can’t see the ' + held.join(' and ') + ' saved here. ' +
+    (inTool ? 'Export them before you go on to Light Hive’s copy.' : 'Export them, go on, then Import backup there (+ Add your own device).');
+  $('goOn').hidden = inTool;
+  $('held').hidden = false; tell();
+}
+$('goOn').addEventListener('click', () => {
+  wentOn = true; heldBack = false; $('held').hidden = true; tell();
+  for (const [key] of HELD) try { const raw = localStorage.getItem(key); if (raw !== null) localStorage.setItem('light-hive-carried:' + key, raw); } catch (e) {}
+  findHelper();   // reads the address again: goes if the server still runs, else stays as any file copy does
+});
+if (location.protocol === 'file:') findHelper();   // at once, so a file page goes before anything on it is pressed
 function findHelper() {
   lastFind = Date.now();
   return new Promise((done) => {
     if (location.pathname.startsWith('/light-hive/')) { HELPER = location.origin; done(); return; } // served by light-hive-server (this PC or Astra's phone)
     if (!ON_THIS_PC) { HELPER = null; done(); return; }
     const s = document.createElement('script'); s.src = HELPER_DATA + '?t=' + Date.now();
-    s.onload = () => { s.remove(); const d = window.lightHiveHelper; HELPER = d && d.schema === 'light-hive-helper-v1' && Date.now() - new Date(d.time).getTime() < 60000 && /^http:\/\/(127\.0\.0\.1|localhost):\d+$/.test(d.control) ? d.control : null; done(); };
+    s.onload = () => { s.remove(); const d = window.lightHiveHelper; HELPER = servedCopy(d && d.schema === 'light-hive-helper-v1' && writtenLately(d.time) && /^http:\/\/(127\.0\.0\.1|localhost):\d+$/.test(d.control) ? d.control : null); done(); };
     s.onerror = () => { s.remove(); HELPER = null; done(); };
     document.head.appendChild(s);
   });
@@ -450,7 +504,7 @@ function clean(s) {
 let S = clean(DEFAULTS), r0 = null, online = false, serverKeys = new Set();
 function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
 const said = (text) => { $('said').textContent = text; };
-const offline = () => (ON_THIS_PC ? 'The OpenRGB clone isn\u2019t running: preview only. Start it with light-hive-openrgb-server-20261201.exe in Documents\\Astra\u2019s PetOS Data\\rgbee\\openrgb-dbd.' : 'Live page: preview only.');
+const offline = () => (heldBack ? 'Opened from its file: preview only.' : ON_THIS_PC ? 'The OpenRGB clone isn\u2019t running: preview only. Start it with light-hive-openrgb-server-20261201.exe in Documents\\Astra\u2019s PetOS Data\\rgbee\\openrgb-dbd.' : 'Live page: preview only.');
 const dbdNow = () => (r0 && r0.live && r0.live.dbd && typeof r0.live.dbd === 'object' ? r0.live.dbd : null);
 // On: the lights are doing dbd-sync now (picked as the theme, set to Always on, or the game running By itself).
 const isOn = () => { const d = dbdNow(); return !!r0 && (r0.doing === 'dbd-sync' || !!(d && d.lights)); };
@@ -813,6 +867,33 @@ const DEVICES_KEY = 'light-hive-dbd-sync-openrgb-devices';
 let myList = [];
 try { const v = JSON.parse(localStorage.getItem(DEVICES_KEY)); if (Array.isArray(v)) myList = v.filter((d) => Array.isArray(d) && typeof d[0] === 'string').map((d) => [d[0].slice(0, 40), String(d[1] || '').slice(0, 24)]).slice(0, 40); } catch (e) {}
 const saveList = () => { try { localStorage.setItem(DEVICES_KEY, JSON.stringify(myList)); } catch (e) {} };
+// Export backup and Import backup for the list (2026-12-09), so devices added in a copy opened from its file can go to
+// Light Hive's copy: Import adds the ones not on the list yet, up to the 40 it keeps. The file is named by the day on
+// this PC's clock.
+function exportList() {
+  const blob = new Blob([JSON.stringify({ app: 'light-hive-dbd-sync', schema: 'light-hive-dbd-devices-backup-v1', saved: new Date().toISOString(), devices: myList }, null, 2)], { type: 'application/json' });
+  const d = new Date(), day = d.getFullYear() + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'light-hive-dbd-devices-' + day + '.json';
+  document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+$('listExport').addEventListener('click', exportList);
+$('heldExport').addEventListener('click', exportList);
+$('listImport').addEventListener('change', async () => {
+  const f = $('listImport').files[0]; $('listImport').value = ''; if (!f) return;
+  try {
+    const d = JSON.parse(await f.text()), have = new Set(myList.map(([name]) => name.toLowerCase())), added = [];
+    if (!d || !Array.isArray(d.devices)) throw new Error('not a device list');
+    let full = 0;
+    for (const x of d.devices) {
+      const name = Array.isArray(x) && typeof x[0] === 'string' ? x[0].replace(/[\u0000-\u001f]/g, '').trim().slice(0, 40) : '';
+      if (!name || have.has(name.toLowerCase())) continue;
+      if (myList.length + added.length >= 40) { full++; continue; }
+      have.add(name.toLowerCase()); added.push([name, String(x[1] || '').replace(/[\u0000-\u001f]/g, '').trim().slice(0, 24)]);
+    }
+    myList.push(...added); saveList(); drawMine();
+    said(added.length || full ? added.length + ' added from the backup' + (full ? ', ' + full + ' left out: the list keeps 40' : '') + '.' : 'Every device in that backup is on your list already.');
+  } catch (e) { said('That file isn’t a backup of your device list.'); }
+});
 function drawMine() {
   const ul = $('devices'), own = ul.querySelector('li.add.own');
   for (const li of ul.querySelectorAll('li.mine')) li.remove();

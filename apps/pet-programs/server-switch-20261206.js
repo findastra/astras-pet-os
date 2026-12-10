@@ -6,8 +6,9 @@
 // Only the server that served this page is asked, by relative address: GET /switch says which one it is, POST /switch
 // {"to": ...} starts the other one's program (which switches this one off as it starts), POST /quit turns this one off.
 // The answer names the other server's copy of this page; it must be a Light Hive page on 127.0.0.1 before the page
-// goes there. A page not served by one of them (a file, the website) shows both off and only says so. Text goes in with
-// textContent only, and nothing is saved.
+// goes there. A page opened from its file goes to the server's own copy of itself (below); a page on the website shows
+// both off and only says so. Text goes in with textContent only; the one thing saved is the mark a file copy's Go on
+// leaves on the tools' saved lists (below).
 // Claude Opus 5.5 (claude-opus-5-5), 2026-12-06.
 // 2026-12-07: Light Hive has one server now, light-hive-with-openrgb-server ("openrgb"); the first one ("original",
 // light-hive-server) was retired (Astra: "can you get rid of the old program without OpenRGB"). Its light is green
@@ -22,6 +23,86 @@
   var SWITCH_PAGE = /^http:\/\/127\.0\.0\.1:\d{2,5}\/light-hive\/apps\/pet-programs\/[a-z0-9-]+\.html$/;
   var switchOn = null; // the one on: 'openrgb', '' for none answering this page, null while checking
   var tipTimer;
+
+  // A page opened from its file (the desktop pet's double click opens RGBee's page so) can't ask the server: Light Hive
+  // with OpenRGB 1.10.1 refuses the "null" Origin a file sends, since a sandboxed frame on any website sends it too. So
+  // the page reads the address the server writes for pages on this PC (fresh for a minute) and goes to the server's own
+  // copy of itself, keeping its ?query and #place, where this light and every tool box work. While the server is off it
+  // looks again every 5 s. Claude Opus 5.5 (claude-opus-5-5), 2026-12-08.
+  var ADDRESS_FILE = "../../../../Astra's PetOS Data/rgbee/light-hive-helper-data.js"; // from apps/pet-programs/ up to Documents
+  // Fresh means the server wrote the address in the last minute, and not "in the future" (a clock set back since).
+  function writtenLately(time) { var age = Date.now() - new Date(time).getTime(); return age >= 0 && age < 60000; }
+  function goToServer() {
+    var s = document.createElement('script');
+    s.src = ADDRESS_FILE + '?t=' + Date.now();
+    s.onload = function () {
+      s.remove();
+      var d = window.lightHiveHelper, name = location.pathname.split('/').pop();
+      var page = d && d.schema === 'light-hive-helper-v1' && writtenLately(d.time) && typeof d.control === 'string'
+        ? d.control + '/light-hive/apps/pet-programs/' + name : '';
+      if (!SWITCH_PAGE.test(page)) { setTimeout(goToServer, 5000); return; }
+      var held = heldHere();
+      if (held.length) showHeld(held);
+      else location.replace(page + location.search + location.hash);
+    };
+    s.onerror = function () { s.remove(); setTimeout(goToServer, 5000); };
+    document.head.appendChild(s);
+  }
+
+  // Light Hive's copy keeps its own storage, so what RGBee's tools saved while opened from their files stays with the
+  // files: sync my lights' scenes and lights, DBD Survivor LED Sync's device list. While any of it is not carried yet,
+  // the page stays and says so (those tools' boxes below offer Export backup), and Go on marks what was held, as the
+  // tools' own Go on does, so the same things never stop the page again and only something saved since does (Astra,
+  // 2026-12-09, hub #638: "Yes, add that"). Claude Opus 5.5 (claude-opus-5-5), 2026-12-09.
+  var HELD = [
+    ['light-hive-sync:scenes', 'scene', 'scenes', 'Sync my lights'],
+    ['light-hive-sync:lights', 'light of your own', 'lights of your own', 'Sync my lights'],
+    ['light-hive-dbd-sync-openrgb-devices', 'device on your list', 'devices on your list', 'DBD Survivor LED Sync']
+  ];
+  var wentOn = false;
+  function heldHere() {
+    var tools = [], byTool = {};
+    if (wentOn) return tools;
+    HELD.forEach(function (h) {
+      try {
+        var raw = localStorage.getItem(h[0]), list = JSON.parse(raw), n = Array.isArray(list) ? list.length : 0;
+        if (!n || raw === localStorage.getItem('light-hive-carried:' + h[0])) return;
+        if (!byTool[h[3]]) tools.push(byTool[h[3]] = { tool: h[3], parts: [] });
+        byTool[h[3]].parts.push(n + ' ' + (n === 1 ? h[1] : h[2]));
+      } catch (e) { /* no storage here: nothing held */ }
+    });
+    return tools.map(function (t) { return t.parts.join(' and ') + ' in ' + t.tool; });
+  }
+  function showHeld(held) {
+    var bar = document.getElementById('light-hive-held');
+    if (!bar) {
+      bar = document.createElement('div');
+      bar.id = 'light-hive-held';
+      bar.setAttribute('role', 'note');
+      bar.style.cssText = 'margin:12px var(--gutter, 20px);padding:12px 16px;border:1px solid var(--fix, #e8c547);border-radius:12px;' +
+        'background:var(--tool-bg, rgba(160, 190, 230, .05));color:var(--page-ink, #e3e9f3);font:15px/1.45 var(--text, system-ui, sans-serif);' +
+        'display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center';
+      var text = document.createElement('p');
+      text.style.cssText = 'margin:0;flex:1 1 320px';
+      var go = document.createElement('button');
+      go.type = 'button';
+      go.textContent = 'Go to Light Hive’s copy';
+      go.style.cssText = 'padding:6px 14px;border-radius:999px;border:1px solid var(--fix, #e8c547);background:transparent;color:inherit;font:inherit;cursor:pointer';
+      go.addEventListener('click', function () {
+        wentOn = true;
+        bar.remove();
+        HELD.forEach(function (h) {
+          try { var raw = localStorage.getItem(h[0]); if (raw !== null) localStorage.setItem('light-hive-carried:' + h[0], raw); } catch (e) { /* goes all the same */ }
+        });
+        goToServer();   // reads the address again: goes if the server still runs, else waits for it as before
+      });
+      bar.appendChild(text);
+      bar.appendChild(go);
+      document.body.insertBefore(bar, document.body.firstChild);
+    }
+    bar.firstChild.textContent = 'Opened from its file. Light Hive is on, but its own copy of this page can’t see what was saved here: ' +
+      held.join('; ') + '. Press Export backup in those boxes below, go on, then Import backup there.';
+  }
 
   // The page's own bubble (pet-program-page-20261018.js makes it), placed under the light the same way.
   function sayAt(b, text) {
@@ -47,7 +128,7 @@
   }
   function askSwitch() { return fetch('/switch', { cache: 'no-store', credentials: 'omit' }); }
   function check() {
-    if (!served) { switchOn = ''; paint(); return; }
+    if (!served) { switchOn = ''; paint(); if (location.protocol === 'file:') goToServer(); return; }
     askSwitch()
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (a) { switchOn = a && a.ok === true && /^openrgb$/.test(a.server) ? a.server : ''; paint(); },

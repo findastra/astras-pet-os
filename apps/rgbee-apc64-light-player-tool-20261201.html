@@ -56,13 +56,27 @@ if (window.ResizeObserver) new ResizeObserver(tell).observe(document.querySelect
 const ON_THIS_PC = location.protocol === 'file:' || /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
 const HELPER_DATA = "../../../Astra's PetOS Data/rgbee/light-hive-helper-data.js";
 let HELPER = null, lastFind = 0;
+// Opened from its file (Deck Duck's knob, the desktop pet), the page goes to the server's own copy of itself once the
+// address file says the server runs: Light Hive with OpenRGB 1.10.1 refuses the "null" Origin a file sends, since a
+// sandboxed frame on any website sends it too. From the file it asks the server nothing; it goes once, keeping its
+// ?query and #place. Claude Opus 5.5 (claude-opus-5-5), 2026-12-08.
+const SERVED_COPY = '/light-hive/apps/rgbee-apc64-light-player-tool-20261201.html';
+let leaving = false;
+// Fresh means the server wrote the address in the last minute, and not "in the future" (a clock set back since).
+function writtenLately(time) { const age = Date.now() - new Date(time).getTime(); return age >= 0 && age < 60000; }
+function servedCopy(control) {
+  if (!control || location.protocol !== 'file:') return control;
+  if (!leaving) { leaving = true; location.replace(control + SERVED_COPY + location.search + location.hash); }
+  return null;
+}
+if (location.protocol === 'file:') findHelper();   // at once, so a file page goes before anything on it is pressed
 function findHelper() {
   lastFind = Date.now();
   return new Promise((done) => {
     if (location.pathname.startsWith('/light-hive/')) { HELPER = location.origin; done(); return; }   // served by light-hive-server itself
     if (!ON_THIS_PC) { HELPER = null; done(); return; }
     const s = document.createElement('script'); s.src = HELPER_DATA + '?t=' + Date.now();
-    s.onload = () => { s.remove(); const d = window.lightHiveHelper; HELPER = d && d.schema === 'light-hive-helper-v1' && Date.now() - new Date(d.time).getTime() < 60000 && /^http:\/\/(127\.0\.0\.1|localhost):\d+$/.test(d.control) ? d.control : null; done(); };
+    s.onload = () => { s.remove(); const d = window.lightHiveHelper; HELPER = servedCopy(d && d.schema === 'light-hive-helper-v1' && writtenLately(d.time) && /^http:\/\/(127\.0\.0\.1|localhost):\d+$/.test(d.control) ? d.control : null); done(); };
     s.onerror = () => { s.remove(); HELPER = null; done(); };
     document.head.appendChild(s);
   });
