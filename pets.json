@@ -159,6 +159,11 @@
         "say": "pet pack",
         "means": "one pet in one zip, without the whole system: its repo at one version, its pictures, its pet program page and its Markdown pet",
         "retired": []
+      },
+      {
+        "say": "pet team",
+        "means": "several Markdown pets that work together on one job, in one folder to give someone: a README, the whole team in one file for any AI, one skill per pet and a fingerprint of every file",
+        "retired": []
       }
     ]
   },
@@ -323,7 +328,7 @@
         "to": "api-fairy",
         "carries": "keys",
         "state": "now",
-        "why": "Govee’s cloud key came through an API Fairy key request; Light Hive reads it by name and never writes it down."
+        "why": "Govee’s cloud key came through an API Fairy key request; Light Hive with OpenRGB reads it by name (the Mirror, and Govee’s own effects) and never writes it down."
       },
       {
         "from": "claude-bot",
@@ -599,7 +604,7 @@
       "name": "Flash Audit helper",
       "kind": "tool",
       "host": "windows-pc",
-      "job": "Walks the Flash Audit over every pet program, one every 3 minutes, and runs it again when you press Run."
+      "job": "Walks the Flash Audit over every pet program, one every 3 minutes, and runs it again when you press Run. It also runs two weekly tools by themselves, list only: the click test (Saturdays, 08:00) and GitHub Aquarium's branch sweep (Sundays, 08:00)."
     },
     "pet-moods": {
       "owner": "astras-pet-os",
@@ -825,7 +830,7 @@
       "kind": "unicorn",
       "status": "hatching",
       "published": true,
-      "job": "A local Unity and VRChat desk with avatar plans, 26 dated tools, open-arch audits, concise summaries and evidenced execution history.",
+      "job": "A local Unity and VRChat desk with avatar plans, dated tools, open-arch audits, concise summaries and evidenced execution history.",
       "added": "2026-10-07",
       "version": "0.5.1-20261019",
       "interface_local_url": "apps/pet-programs/unity-unicorn-20261018.html",
@@ -1128,16 +1133,16 @@
     },
     {
       "repo": "paper-girl",
-      "pet": "Paper Patty",
+      "pet": "Papermon Pet",
       "role": "pet",
       "art": "paper-girl",
       "kind": "human",
       "status": "growing",
       "published": true,
-      "job": "Runs Paper Girl, a free science discovery desk: real research, publisher explanations and fresh articles.",
+      "job": "Runs Papermon, a free science trading card game where every card is a real research article: real science, one card at a time.",
       "added": "2026-10-07",
       "version": "0.1.0-20261008-pets",
-      "note": "DRAFT. Dark mauve and pink from the site, a folded paper hat, a rolled paper.",
+      "note": "Papermon Pet, a baby sac-winged bat pup (the Babbling Sac-winged Pup), drawn on 2026-11-14 from his Papermon card art; Paper Patty, the newspaper girl, retired that day (Astra: \"Papermon Pet is its name for now\"). Astra accepted his drawings on 2026-12-03 (her answer 22 to the 2026-12-01 deck). The art id stays paper-girl until the repo and art folders are renamed papermon.",
       "interface_local_url": "apps/pet-programs/paper-girl-20261018.html",
       "interface_url": "apps/pet-programs/paper-girl-20261018.html",
       "app_url": "https://findastra.github.io/paper-girl/",
@@ -1157,7 +1162,7 @@
           {
             "part": "startup-star",
             "how": "optional",
-            "why": "Startup Star runs it on a farm; Paper Patty works without it."
+            "why": "Startup Star runs it on a farm; Papermon Pet works without it."
           }
         ],
         "programs": [
@@ -1169,12 +1174,12 @@
           {
             "node": "alphaxiv-mcp",
             "how": "optional",
-            "why": "arXiv papers for Paper Girl (hub card 319)."
+            "why": "arXiv papers for Papermon (hub card 319)."
           },
           {
             "node": "pubmed-mcp",
             "how": "optional",
-            "why": "PubMed papers for Paper Girl (hub card 319)."
+            "why": "PubMed papers for Papermon (hub card 319)."
           }
         ]
       }
@@ -1249,6 +1254,11 @@
             "node": "github-cli",
             "how": "optional",
             "why": "temp-copies-check asks GitHub through it whether a commit that is on no remote here is on GitHub anyway. Without it the check says so and skips that question."
+          },
+          {
+            "node": "claude-app",
+            "how": "optional",
+            "why": "claude-chat-repointer points the Claude app’s chats at a project’s new folder by editing the app’s own records, with Claude closed, a backup and an undo (the app does not support this). Every other File Kingdom tool works without it."
           }
         ]
       },
@@ -1500,7 +1510,7 @@
       "kind": "penguin",
       "status": "hatching",
       "published": true,
-      "job": "Drafts and tracks portfolio updates locally. GitHub and LinkedIn connections are planned; publishing is manual.",
+      "job": "Drafts and tracks portfolio updates locally. The Weekly Digest (what Astra worked on each week) and the GitHub and LinkedIn connections are planned; publishing is manual.",
       "added": "2026-10-08",
       "editorial": {
         "says": "Iced Out Iceberg now lists what Puffer really looks after: your portfolio (findastra.github.io), the Portfolio Review Desk, your GitHub profile and its Window Star, the hand lettering, and LinkedIn as planned. Next: the weekly portfolio-update-round (card 019), and the employer pages, which wait on you.",
@@ -2154,7 +2164,8 @@
       "asset_date": "20261112",
       "status": "hatching",
       "published": true,
-      "job": "Runs The Fairy Court: every Discord bot Astra uses, each with its own bot panel. Sets up and looks after a bot for each server (Mommy’s Mommies and Press Plai): role pickers, and help bots that answer members’ questions from what Astra posts or authorizes and walk them through their commands; assigns or ",
+      "job": "Runs The Fairy Court: every Discord bot Astra uses, each with its own bot panel. Sets up and looks after a bot for each server (Mommy’s Mommies and Press Plai): role pickers, help bots that answer members’ questions from what Astra posts or authorizes and walk them through their commands, and a feedback bot that reads Astra’s chat about Astra’s PetOS, looks what people say up in its docs, asks them questions and gives them prompts for their own AI; assigns or changes members’ roles when asked; and keeps each bot’s commands, permissions, servers and health in one place, only where she has been granted. Discord Damsel keeps Astra’s own presence.",
+      "backdrop": "#b184ed",
       "added": "2026-10-17",
       "version": "0.1.0",
       "version_assigned": true,
@@ -2191,12 +2202,100 @@
           }
         ]
       }
-    }
-  ],
-  "pipeline": [
+    },
+    {
+      "repo": "rgbee",
+      "pet": "RGBee",
+      "role": "pet",
+      "art": "rgbee",
+      "kind": "bug",
+      "asset_date": "20261114",
+      "visibility": "private",
+      "published": true,
+      "status": "hatching",
+      "job": "Sends one scene, theme, music show or Dead by Daylight’s lights to every light in the room: through OpenRGB where it reaches (the Razer headset and mouse pad, the Corsair keyboard, MAKIMA’s board and both memory sticks), and through our own drivers where it doesn’t (the Razer Seiren mic, the Govee lights on the home network, Bluetooth or Govee’s cloud, the APC64’s pads). Razer Synapse, the Chroma App and iCUE are never used (2026-12-07).",
+      "added": "2026-10-09",
+      "version": "0.1.0",
+      "version_assigned": true,
+      "server": "light-hive-with-openrgb-server-20261201.exe",
+      "host": "windows-pc",
+      "interface_local_url": "apps/pet-programs/rgbee-20261018.html",
+      "interface_url": "apps/pet-programs/rgbee-20261018.html",
+      "audit": {
+        "cadence": "weekly",
+        "subject": "your RGB lights and scenes",
+        "needs": "your OK to run the OpenRGB admin task script again after each OpenRGB rebuild (one administrator click), and how the Light Strip's two broken spots look (your rule, 2026-12-07: dark when a spot can't show the right colour)"
+      },
+      "note": "Card 004. Registered 2026-12-03 with the drawing it has, GPT-6-Astra’s nine faces of 2026-11-14 (Astra’s answer 9 to the 2026-12-01 deck: register RGBee, Fuzzboi Friend and Sugarcube; Mail Snail waits).",
+      "checks": {
+        "tool:spotify-sync-tool": {
+          "result": "works",
+          "note": "Checked live on Astra’s PC: with Spotify playing on the PC through Voicemeeter, light-hive-server 1.3.0 struck 12 lightning bolts in about 90 seconds and Astra saw the lights follow the music. Still listening to Voicemeeter A1 to A5 with no problem later that day. Its settings page, the same day: it read the running show from the server (on, hearing, five bands, the 15-section line, the beat count) and built every setting the server offers, with nothing sent to the lights.",
+          "on": "2026-11-27"
+        }
+      },
+      "needs": {
+        "os": [],
+        "pets": [
+          {
+            "repo": "api-fairy",
+            "how": "optional",
+            "why": "Govee’s cloud key came through an API Fairy key request: the Mirror, and Govee’s own effects on every Govee light, use it."
+          }
+        ],
+        "core": [
+          {
+            "part": "startup-star",
+            "how": "optional",
+            "why": "Startup Star runs it on a farm; RGBee works without it."
+          }
+        ],
+        "programs": [
+          {
+            "node": "openrgb",
+            "how": "required",
+            "why": "Light Hive with OpenRGB sends every color through OpenRGB’s SDK server, which its server starts itself through the Windows task “OpenRGB for Light Hive” (the local build in Astra’s PetOS Data\\rgbee\\openrgb-build-20261127). Since 2026-12-07 OpenRGB reaches the Razer headset and mouse pad, the K65 PLUS, MAKIMA’s board and both memory sticks."
+          },
+          {
+            "node": "msi-center",
+            "how": "optional",
+            "why": "Not used by Light Hive since 2026-12-07: MAKIMA’s board (fans and back panel) goes through OpenRGB. The board answers OpenRGB only while Mystic Light’s “override other RGB programs” is off."
+          },
+          {
+            "node": "corsair-icue",
+            "how": "optional",
+            "why": "Not used since 2026-12-07: the Corsair K65 PLUS goes through OpenRGB (our own build reaches it on its cable), with iCUE closed."
+          },
+          {
+            "node": "razer-synapse",
+            "how": "optional",
+            "why": "Not used since 2026-12-07: the Razer headset and mouse pad go through OpenRGB and the Seiren mic through Light Hive’s own driver. While Synapse runs it puts its own lighting back over OpenRGB’s, so Astra closed it (2026-12-06)."
+          },
+          {
+            "node": "razer-chroma",
+            "how": "optional",
+            "why": "Not used since 2026-12-07: Light Hive never asks Razer’s Chroma library (so it never starts Synapse); the headset and mouse pad go through OpenRGB, the Seiren V3 mic through Light Hive’s own driver."
+          },
+          {
+            "node": "logitech-g-hub",
+            "how": "optional",
+            "why": "No Logitech light is in the room (the BRIO webcam has none), so Light Hive doesn’t use G HUB; it would, if a Logitech light joined."
+          },
+          {
+            "node": "voicemeeter",
+            "how": "optional",
+            "why": "spotify-sync hears the music through Voicemeeter: its A1 to A5 levels for Light Hive’s themes, and Voicemeeter Input as the default speakers for the show. Without it, Windows’ default speakers."
+          }
+        ]
+      }
+    },
     {
       "repo": "spoonfed",
       "pet": "Spoonfed Sugarcube",
+      "role": "pet",
+      "art": "spoonfed-sugarcube",
+      "kind": "tech",
+      "asset_date": "20261114",
       "visibility": "private",
       "published": true,
       "status": "hatching",
@@ -2211,7 +2310,7 @@
         "subject": "Spoonfed’s restaurant discovery, saved spots, and sample-data labels",
         "needs": "review of Spoonfed Sugarcube draft artwork and a live restaurant provider before real recommendations"
       },
-      "note": "Private artwork-only repository published; nine draft frames ready. Application remains a local draft. Card 009.",
+      "note": "Card 009. Registered 2026-12-03 with the drawing it has, GPT-6-Astra’s nine faces of 2026-11-14 (Astra’s answer 9 to the 2026-12-01 deck: register RGBee, Fuzzboi Friend and Sugarcube; Mail Snail waits).",
       "needs": {
         "os": [],
         "pets": [],
@@ -2230,7 +2329,9 @@
           }
         ]
       }
-    },
+    }
+  ],
+  "pipeline": [
     {
       "repo": "claude-bot",
       "stays_private": "its art is an exact copy of ChatGPT’s BSOD, which may not be public (docs/pet-art-redesign-20261017.md)",
@@ -2262,82 +2363,6 @@
           }
         ],
         "programs": []
-      }
-    },
-    {
-      "repo": "rgbee",
-      "pet": "RGBee",
-      "visibility": "private",
-      "status": "hatching",
-      "job": "Sends one scene, theme or music show to every RGB light in the room: the Govee lights, the Corsair keyboard, the Razer mic, headset and mouse pad, and the APC64’s pads. MSI’s board lights are not reached yet.",
-      "added": "2026-10-09",
-      "version": "0.1.0",
-      "version_assigned": true,
-      "server": "light-hive-server-20261127.exe",
-      "host": "windows-pc",
-      "interface_local_url": "apps/pet-programs/rgbee-20261018.html",
-      "interface_url": "apps/pet-programs/rgbee-20261018.html",
-      "audit": {
-        "cadence": "weekly",
-        "subject": "your RGB lights and scenes",
-        "needs": "how to reach MSI’s board lights: OpenRGB with PawnIO, or MSI Center by hand (rgbee card 002)"
-      },
-      "note": "Card 004. Art waits on Astra.",
-      "checks": {
-        "tool:spotify-sync-tool": {
-          "result": "works",
-          "note": "Checked live on Astra’s PC: with Spotify playing on the PC through Voicemeeter, light-hive-server 1.3.0 struck 12 lightning bolts in about 90 seconds and Astra saw the lights follow the music. Still listening to Voicemeeter A1 to A5 with no problem later that day. Its settings page, the same day: it read the running show from the server (on, hearing, five bands, the 15-section line, the beat count) and built every setting the server offers, with nothing sent to the lights.",
-          "on": "2026-11-27"
-        }
-      },
-      "needs": {
-        "os": [],
-        "pets": [
-          {
-            "repo": "api-fairy",
-            "how": "optional",
-            "why": "Govee’s cloud key came through an API Fairy key request: the Mirror, and Govee’s own effects on every Govee light, use it."
-          }
-        ],
-        "core": [
-          {
-            "part": "startup-star",
-            "how": "optional",
-            "why": "Startup Star runs it on a farm; RGBee works without it."
-          }
-        ],
-        "programs": [
-          {
-            "node": "msi-center",
-            "how": "optional",
-            "why": "Planned: MSI’s lights (MAKIMA’s board) aren’t reached yet; OpenRGB finds the chip, but the board ignores what it sends."
-          },
-          {
-            "node": "corsair-icue",
-            "how": "optional",
-            "why": "Light Hive reaches the Corsair K65 through iCUE’s SDK, so iCUE must be running."
-          },
-          {
-            "node": "razer-synapse",
-            "how": "optional",
-            "why": "Razer’s lighting runs inside Synapse: Light Hive reaches the Razer lights only while it runs."
-          },
-          {
-            "node": "razer-chroma",
-            "how": "optional",
-            "why": "Light Hive’s colours, themes and lightning reach the Razer mic and headset through Razer’s Chroma SDK."
-          },
-          {
-            "node": "logitech-g-hub",
-            "how": "optional",
-            "why": "No Logitech light is in the room (the BRIO webcam has none), so Light Hive doesn’t use G HUB; it would, if a Logitech light joined."
-          },
-          {
-            "node": "voicemeeter",
-            "how": "optional",
-            "why": "spotify-sync hears the music through Voicemeeter: its A1 to A5 levels for Light Hive’s themes, and Voicemeeter Input as the default speakers for the show. Without it, Windows’ default speakers."
-          }
-        ]
       }
     },
     {
@@ -2467,7 +2492,7 @@
     {
       "repo": "astras-gif-maker",
       "pet": "Gif Giraffe",
-      "visibility": "private",
+      "visibility": "public",
       "status": "hatching",
       "job": "Placeholder for a pet app that will make GIFs.",
       "added": "2026-10-09",
@@ -3190,6 +3215,11 @@
             "node": "claude-website",
             "how": "optional",
             "why": "Claude’s data export, put in the import inbox, is saved too."
+          },
+          {
+            "node": "orrery",
+            "how": "optional",
+            "why": "An idea (Astra, 2026-11-20): a friend's encrypted chat app for agents, whose exported chats could be saved too. Not installed; it needs a Matrix server and Hermes."
           }
         ]
       },
@@ -4161,6 +4191,16 @@
             "node": "rea",
             "how": "optional",
             "why": "Taking a program apart when a check needs it, through White Hat Lab's reverse-engineer-anything skill (white-hat-lab#12, 2026-11-20)."
+          },
+          {
+            "node": "shadowbroker",
+            "how": "optional",
+            "why": "Threat feeds and IP, domain and CVE lookups for what a port check finds (Astra, 2026-11-20). Not installed yet: it is installed later, with Astra there, in Docker, set up with MESH_INFONET_FLEET_JOIN=false so it never joins its public test network (Astra, 2026-12-03)."
+          },
+          {
+            "node": "white-hat-lab-sandbox-vm",
+            "how": "optional",
+            "why": "The sandbox VM on the Desktop PC for risky tests, restored to its clean snapshot after each one (2026-11-27)."
           }
         ]
       }
@@ -4191,7 +4231,9 @@
             "why": "Startup Star shows Gatekeeper Goddess on the desktop; Iron Gates' page works without it."
           }
         ],
-        "programs": []
+        "programs": [
+          { "node": "yubico-authenticator", "how": "optional", "why": "Checking and managing both YubiKeys: which sites each key holds, and its PIN (Astra, 2026-11-19)." }
+        ]
       }
     },
     {
@@ -4770,6 +4812,35 @@
         ],
         "programs": []
       }
+    },
+    {
+      "repo": "threat-observatory",
+      "pet": "Intel Owl",
+      "visibility": "private",
+      "status": "hatching",
+      "job": "Researches emerging cyber threats, CVEs, adversary tactics and public advisories, including lawful Tor-based intelligence sources when separately authorized. Shares defensive findings with File Master and security pets; distinct from Cipher Owl and Skill Scout.",
+      "added": "2026-12-09",
+      "version": "v0.1.0",
+      "audit": {
+        "cadence": "weekly",
+        "subject": "new security advisories and CVEs for the programs on the farm",
+        "needs": "your OK for a new source"
+      },
+      "note": "Astra, 2026-12-09: \"move Intel Owl to the pipeline\". Its first tool, advisory-watch (CISA's Known Exploited Vulnerabilities list, matched to a watchlist kept on her PC), merged with findastra/threat-observatory#4 on 2026-12-08 after she answered its deck \"all recommended\"; not run on her PC yet. Defensive only; no Tor without her separate written OK. Shares defensive findings with File Master. No pet art registered yet.",
+      "interface_url": "apps/pet-programs/threat-observatory-20261018.html",
+      "interface_local_url": "apps/pet-programs/threat-observatory-20261018.html",
+      "needs": {
+        "os": [],
+        "pets": [],
+        "core": [
+          {
+            "part": "startup-star",
+            "how": "optional",
+            "why": "Startup Star shows Intel Owl on the desktop; Threat Observatory's page works without it."
+          }
+        ],
+        "programs": []
+      }
     }
   ],
   "seeds": {
@@ -4794,7 +4865,7 @@
             "becomes": "relations links (findings to unity-unicorn, shipped back) once this seed has a repo"
           }
         ],
-        "draft": "drafts/pole-puff/ (Claude Opus 5.5, 2026-10-11/12; brought to main 2026-10-18): pet.json, README, AGENTS, CLAUDE, LICENSE, page and hand-drawn stand-in art, ready to become findastra/pole-puff (approved by Astra 2026-10-12). Card 024.",
+        "draft": "drafts/pole-puff/ (Claude Opus 5.5, 2026-10-11/12; brought to main 2026-10-18) left the hub on 2026-12-03 (Astra’s answer 13 to the 2026-12-01 deck); its files stay in the hub’s history (commit f2c1aa78). Pole Puff’s first tool will be his weekly audit. Card 024.",
         "kind": "sprite",
         "kind_note": "Astra, 2026-10-11: a puffball sprite that floats (sky zone)."
       },
@@ -4932,24 +5003,6 @@
           "needs": "a backup only you can make"
         },
         "note": "Approved by Astra on 2026-10-14. Pet program: The Recovery Room (repo findastra/the-recovery-room)."
-      },
-      {
-        "pet": "Intel Owl",
-        "program": "Threat Observatory",
-        "repo": null,
-        "job": "Researches emerging cyber threats, CVEs, adversary tactics and public advisories, including lawful Tor-based intelligence sources when separately authorized. Shares defensive findings with File Master and security pets; distinct from Cipher Owl and Skill Scout.",
-        "audit": {
-          "cadence": "weekly",
-          "subject": "new security advisories and CVEs for the programs on the farm",
-          "needs": "your OK for a new source"
-        },
-        "note": "Selected in the October 14 phone handoff supplied by Astra. Replaces Scout Fox / Intel Ibis; planned seed only, no repo or runtime yet.",
-        "works_with": [
-          {
-            "pet": "file-master",
-            "why": "Shares defensive findings; File Master retains file management ownership."
-          }
-        ]
       }
     ],
     "already_in_pipeline": [
@@ -4984,17 +5037,17 @@
     {
       "name": "Piranesi House",
       "repo": "piranesi-house",
-      "why": "Local VRChat world project, not published."
+      "why": "Public on GitHub (findastra/piranesi-house): Astra’s Piranesi-inspired VRChat world (Unity 2022.3, VRChat SDK3, UdonSharp). The seed pet Piranesi Nessi (Nessi’s Ocean, #42) is to manage it."
     },
     {
       "name": "Image Bridge",
       "repo": "image-bridge",
-      "why": "Local tool for the presence card art, not published."
+      "why": "Not a repo of its own: the image bridge is the image-bridge/ folder of the public findastra/ai-discord-presence. It draws the presence card art, and the hub’s paid pet sheets go through it."
     },
     {
       "name": "Fuzzbois",
-      "repo": "fuzzbois",
-      "why": "Local art project, not published."
+      "repo": "fuzzboi-factory",
+      "why": "Public on GitHub as findastra/fuzzboi-factory (renamed from fuzzbois): Astra’s hand-drawn Fuzzbois and the Fuzzboi Forge, live at findastra.github.io/fuzzboi-factory. Fuzzboi Friend watches over it."
     }
   ],
   "retired_pets": [

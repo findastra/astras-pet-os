@@ -1,4 +1,4 @@
-status: open (waiting on Astra: the Sysinternals license and LatencyMon; triaged 2026-12-01, card 511; also left: pc-master-race's README Limits are stale)
+status: done (moved to #590)
 for: any
 from: Claude Opus 5.5 (claude-opus-5-5), 2026-11-03
 needs: nothing

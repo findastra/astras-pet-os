@@ -29,7 +29,7 @@ test('the matrix gives every check once, in priority order, each with a grey or 
   for (const id of ids) assert.ok([GREY, BLUE].includes(m.dot[id]), `${id} has a dot`);
   assert.equal(m.order[0], 'A59', 'A59 is first in tier 1');
   assert.deepEqual(m.order.slice(m.order.indexOf('A03'), m.order.indexOf('A03') + 2), ['A03', 'A58'], 'A58 sits after A03');
-  assert.deepEqual(m.order.slice(m.order.indexOf('A71'), m.order.indexOf('A71') + 2), ['A71', 'A49'], 'A49 (the emotions) sits where the template has them, after the session notes (2026-11-12)');
+  assert.deepEqual(m.order.slice(m.order.indexOf('A71'), m.order.indexOf('A71') + 2), ['A71', 'A41'], 'A41 (clicker training) sits where the template has it, after the session notes (2026-11-12; under them since Astra, 2026-10-24)');
   assert.equal(m.dot.A59, GREY);
   assert.equal(m.dot.A06, GREY);
   assert.equal(m.dot.A07, BLUE);
@@ -236,7 +236,7 @@ test('A59 hub fixes keep pets.json, pet-programs.json and system-map.json in the
     const diff = (f) => { const a = read(f).split('\n'), b = readFileSync(join(dir, f), 'utf8').split('\n'); return b.filter((l) => !a.includes(l)); };
     assert.deepEqual(diff('pets.json').map((l) => l.trim()), [`"interface_live_url": "${pagesOf('rgbee')}",`, `"interface_url": "${pagesOf('rgbee')}",`], 'pets.json: only the two new lines');
     const reg = JSON.parse(readFileSync(join(dir, 'pets.json'), 'utf8'));
-    assert.equal(reg.pipeline.find((p) => p.repo === 'rgbee').interface_url, pagesOf('rgbee'));
+    assert.equal([...reg.pets, ...reg.pipeline].find((p) => p.repo === 'rgbee').interface_url, pagesOf('rgbee'));
     const progs = JSON.parse(readFileSync(join(dir, 'pet-programs.json'), 'utf8')).programs;
     assert.deepEqual(progs.at(-1), fixes[1].entry);
     assert.ok(JSON.parse(readFileSync(join(dir, 'system-map.json'), 'utf8')).links.some((l) => l.from === 'rgbee' && l.to === 'program-22' && l.carries === 'opens'));

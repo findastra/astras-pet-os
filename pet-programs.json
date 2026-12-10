@@ -153,16 +153,16 @@
     },
     {
       "number": 11,
-      "program": "Paper Girl",
+      "program": "Papermon",
       "assigned": true,
-      "icon": "Paper Patty",
+      "icon": "Papermon Pet",
       "idea": null,
       "stage": "registered",
       "repo": "paper-girl",
       "repo_exists": true,
       "mini_descriptor": {
-        "label": "paper-girl-v1.0-mini-descriptor-v1.0",
-        "text": "Runs Paper Girl, a free science discovery desk: real research, publisher explanations and fresh articles.",
+        "label": "papermon-v1.0-mini-descriptor-v1.0",
+        "text": "Runs Papermon, a free science trading card game where every card is a real research article: real science, one card at a time.",
         "reviewed": false
       }
     },
@@ -292,7 +292,7 @@
       "assigned": true,
       "icon": "Spoonfed Sugarcube",
       "idea": null,
-      "stage": "pipeline",
+      "stage": "registered",
       "repo": "spoonfed",
       "repo_exists": true,
       "mini_descriptor": {
@@ -318,16 +318,16 @@
     },
     {
       "number": 22,
-      "program": "Light Hive",
+      "program": "Light Hive with OpenRGB",
       "assigned": true,
       "icon": "RGBee",
       "idea": "Light Hive",
-      "stage": "pipeline",
+      "stage": "registered",
       "repo": "rgbee",
       "repo_exists": true,
       "mini_descriptor": {
         "label": "light-hive-v1.0-mini-descriptor-v1.0",
-        "text": "Sends one scene, theme or music show to every RGB light in the room: the Govee lights, the Corsair keyboard, the Razer mic, headset and mouse pad, and the APC64’s pads. MSI’s board lights are not reached yet.",
+        "text": "Sends one scene, theme, music show or Dead by Daylight’s lights to every light in the room: through OpenRGB where it reaches (the Razer headset and mouse pad, the Corsair keyboard, MAKIMA’s board and both memory sticks), and through our own drivers where it doesn’t (the Razer Seiren mic, the Govee lights on the home network, Bluetooth or Govee’s cloud, the APC64’s pads). Synapse, Chroma and iCUE stay closed.",
         "reviewed": false
       }
     },
@@ -1192,7 +1192,7 @@
       "assigned": true,
       "icon": "Intel Owl",
       "idea": null,
-      "stage": "seed",
+      "stage": "pipeline",
       "repo": "threat-observatory",
       "repo_exists": true,
       "mini_descriptor": {

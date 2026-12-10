@@ -34,7 +34,7 @@ A pet changes its own lines by submitting `moods` (and `audit`) in `hub.submit` 
 | **Health Hummy** | my own files (never your check-ins) | weekly, Sunday | a check-in only you can make |
 | **Finance Finch** | my own files (never your entries) | weekly, Monday | an entry only you can add |
 | **Mommy's Mommies** | Mommy's classes and events | weekly, Tuesday | a date or teacher confirmed for a session |
-| **Paper Patty** | the science desk and its live site | weekly, Wednesday | a look at the live site |
+| **Papermon Pet** | the science desk and its live site | weekly, Wednesday | a look at the live site |
 | **File Master** | your PC's folders and projects | weekly, Thursday | the scanner run on your PC |
 | **Discord Damsel** | the OpenAI and Anthropic presence apps | weekly, Friday | Discord open with activity sharing on |
 | **Portfolio Puffer** | your updates worth sharing | weekly, Saturday | a drafted update approved or posted |
@@ -48,9 +48,9 @@ A pet changes its own lines by submitting `moods` (and `audit`) in `hub.submit` 
 | **Packet Piranha** | the network: loss, latency, DNS and routes | weekly, Sunday | a host to trace |
 | **Forensic Ferret** | cases and their chains of custody | weekly, Monday | what you saw at a moment with no crash record |
 | **Role Fairy** | every Discord bot: its servers, roles, permissions and health | weekly, Tuesday | a bot's access to its server, or your OK for a new bot |
-| **Spoonfed Sugarcube** * | Spoonfed’s restaurant discovery, saved spots, and sample-data labels | weekly, Wednesday | review of Spoonfed Sugarcube draft artwork and a live restaurant provider before real recommendations |
-| **Claude Bot** * | the Claude Bot plan and build | weekly, Thursday | a decision on the plan |
-| **RGBee** * | your RGB lights and scenes | weekly, Friday | how to reach MSI’s board lights: OpenRGB with PawnIO, or MSI Center by hand (rgbee card 002) |
+| **RGBee** | your RGB lights and scenes | weekly, Wednesday | your OK to run the OpenRGB admin task script again after each OpenRGB rebuild (one administrator click), and how the Light Strip's two broken spots look (your rule, 2026-12-07: dark when a spot can't show the right colour) |
+| **Spoonfed Sugarcube** | Spoonfed’s restaurant discovery, saved spots, and sample-data labels | weekly, Thursday | review of Spoonfed Sugarcube draft artwork and a live restaurant provider before real recommendations |
+| **Claude Bot** * | the Claude Bot plan and build | weekly, Friday | a decision on the plan |
 | **Mine Mole** * | the crypto mining research | weekly, Saturday | your power price and graphics card model |
 | **Mail Snail** * | your mail: bills not paid yet, and what could be sorted or cleaned up | weekly, Sunday | which mail I may read (no mail account is connected yet) |
 | **Patch Cat** * | the security patches Windows, your drivers and your apps are still missing | weekly, Monday | a job: what should Patch Cat do |
@@ -80,5 +80,6 @@ A pet changes its own lines by submitting `moods` (and `audit`) in `hub.submit` 
 | **PC Master** * | your PC’s core tools: which are on the PC, signed and up to date | weekly, Thursday | your OK to accept a tool’s license or install one |
 | **Flowsheet Flamingo** * | your engineering, maths and study programs: which are on the PC, signed and up to date | weekly, Friday | your OK to download or update a program |
 | **Server Salamander** * | your home servers: what runs on each, whether it is up, and its health | weekly, Saturday | a server to look after |
+| **Intel Owl** * | new security advisories and CVEs for the programs on the farm | weekly, Sunday | your OK for a new source |
 
 \* in the pipeline: on GitHub, not registered yet.

@@ -116,6 +116,23 @@
       "in_pill": true
     },
     {
+      "id": "coding-language-learning-tool",
+      "name": "coding-language-learning-tool",
+      "type": "tool",
+      "of": "vscode-angel",
+      "state": "now",
+      "layer": 6,
+      "category": "Tool",
+      "version": "v1.0",
+      "label": "halo-list-v1.0-coding-language-learning-tool-v1.0",
+      "url": "https://findastra.github.io/astras-pet-os/apps/vscode-angel-language-learning-20261208.html",
+      "job": "One tool for every coding language Astra uses, and the ones her testing, auditing and infrastructure pets need (Astra, 2026-12-08: \"a tool for each programming language ... a list of commands and what they do. And then the top has a summary\"; then \"We want them all to be on one page\"). Pick a language at the top: its summary (difficulty, what it is for, how common, the year it came out, who made it, where Astra uses it), a first program, then every command with what it does and an example, with a search box. Only the chosen language is drawn, so the page stays fast.",
+      "does": "Every coding language on one page: pick one, read its summary, search its commands.",
+      "embed": "https://findastra.github.io/astras-pet-os/apps/vscode-angel-language-learning-20261208.html",
+      "frame": "wide",
+      "in_pill": true
+    },
+    {
       "id": "hash-lab-tool",
       "name": "hash-lab-tool",
       "type": "tool",
@@ -232,8 +249,8 @@
       "version": "v1.0",
       "label": "light-hive-v1.0-guest-sleeper-tool-v1.0",
       "url": "https://findastra.github.io/astras-pet-os/apps/rgbee-guest-sleeper-tool-20261130.html",
-      "job": "One switch that turns the Squiggle, the Mirror and the Light Strip sections you tick (the end in the guest room) off while someone sleeps there; it wins over every other Light Hive effect until it is turned off.",
-      "does": "Turns the Squiggle, the Mirror and the Light Strip's guest-room end off, over every other effect.",
+      "job": "One switch that turns the Squiggle, the Mirror and the Light Strip sections you tick (the end in the guest room) off while someone sleeps there; it wins over every other effect until it is turned off. Light Hive with OpenRGB carries Light Hive’s own Govee drivers, so it works as before.",
+      "does": "Turns the Squiggle, the Mirror and the Light Strip’s guest-room end off, over every other effect.",
       "embed": "https://findastra.github.io/astras-pet-os/apps/rgbee-guest-sleeper-tool-20261130.html",
       "in_pill": true
     },
@@ -248,7 +265,7 @@
       "version": "v1.0",
       "label": "light-hive-v1.0-apc64-light-player-tool-v1.0",
       "url": "https://findastra.github.io/astras-pet-os/apps/rgbee-apc64-light-player-tool-20261201.html",
-      "job": "The APC64's 8 x 8 pads as a light console: each column one of her colours, each row an effect (solid, strobes at 8, 30 and 120 Hz, pulse, sparkle, ramp up, ramp down); holding a pad plays it on every light until it is let go, and the page's grid plays the same pads with a click.",
+      "job": "The APC64’s 8 x 8 pads as a light console: each column one of her colours, each row an effect (solid, strobes at 8, 30 and 120 Hz, pulse, sparkle, ramp up, ramp down); holding a pad plays it on every light until it is let go, and the page’s grid plays the same pads with a click. The APC64 is a MIDI controller, not an OpenRGB device: Light Hive with OpenRGB drives it with Light Hive’s own DAW-mode code.",
       "does": "Plays a colour and an effect on every light from each APC64 pad.",
       "embed": "https://findastra.github.io/astras-pet-os/apps/rgbee-apc64-light-player-tool-20261201.html",
       "in_pill": true
@@ -264,26 +281,43 @@
       "version": "v1.0",
       "label": "light-hive-v1.0-spotify-sync-tool-v1.0",
       "url": "https://findastra.github.io/astras-pet-os/apps/rgbee-spotify-sync-20261127.html",
-      "job": "Light Hive’s themes and the spotify-sync show follow the music; its page holds every setting.",
-      "does": "Light Hive’s themes and the spotify-sync show follow the music; its page holds every setting.",
+      "job": "Light Hive’s themes and the spotify-sync show follow the music (Voicemeeter’s meters); its page holds every setting. In Light Hive with OpenRGB they play on every light, through OpenRGB and our own drivers. Like DBD, the show plays only while a Light Hive page is open.",
+      "does": "The themes and the spotify-sync show follow the music on every light.",
       "embed": "https://findastra.github.io/astras-pet-os/apps/rgbee-spotify-sync-20261127.html",
       "frame": "wide",
       "in_pill": true
     },
     {
-      "id": "dbd-sync-tool",
-      "name": "dbd-survivor-led-sync",
+      "id": "dbd-sync-openrgb-tool",
+      "name": "dbd-survivor-led-sync-with-open-rgb",
       "type": "tool",
       "of": "rgbee",
       "state": "now",
       "layer": 6,
       "category": "Tool",
       "version": "v1.0",
-      "label": "light-hive-v1.0-dbd-sync-tool-v1.0",
-      "url": "https://findastra.github.io/astras-pet-os/apps/rgbee-dbd-sync-20261129.html",
-      "job": "Dead by Daylight’s lights for playing Survivor (read from the Survivor's screen; a Killer side would be its own tool): every light dim red and the keyboard breathing red, by itself while the game runs, with a show for each game moment; its tool box on Light Hive holds every setting, the watch-the-game switch and the chart of every effect, each with a tick box to turn it on or off and a Test button.",
-      "does": "Every light dim red for Dead by Daylight as Survivor, with a show for each game moment.",
-      "embed": "https://findastra.github.io/astras-pet-os/apps/rgbee-dbd-sync-20261129.html",
+      "label": "light-hive-v1.0-dbd-sync-openrgb-tool-v1.0",
+      "url": "https://findastra.github.io/astras-pet-os/apps/rgbee-dbd-sync-openrgb-20261201.html",
+      "job": "Dead by Daylight’s lights for playing Survivor in Light Hive with OpenRGB (Astra, 2026-12-01: “name this one DBD Survivor LED Sync with Open RGB. So they’re both clones of each other”): every light dim red by itself while the game runs, a show for each game moment read from the screen (never the game’s memory, safe with Easy Anti-Cheat), the chart of every effect with Test buttons. It plays only while a Light Hive page is open; this page holds that open even behind the game and says when it is paused. Lights: OpenRGB plus our own drivers (since 2026-12-07 the Seiren mic, Govee and the APC64; no Razer Chroma or iCUE); tested 2026-12-01 with a Test moment: the keyboard read back dim red, Chroma, Govee (home network and cloud) and the APC64 answered.",
+      "does": "Dead by Daylight’s Survivor lights on every light, with a show for each game moment.",
+      "embed": "https://findastra.github.io/astras-pet-os/apps/rgbee-dbd-sync-openrgb-20261201.html",
+      "frame": "wide",
+      "in_pill": true
+    },
+    {
+      "id": "openrgb-hookup-tool",
+      "name": "openrgb-hookup-tool",
+      "type": "tool",
+      "of": "rgbee",
+      "state": "now",
+      "layer": 6,
+      "category": "Tool",
+      "version": "v1.0",
+      "label": "light-hive-v1.0-openrgb-hookup-tool-v1.0",
+      "url": "https://findastra.github.io/astras-pet-os/apps/rgbee-openrgb-hookup-20261201.html",
+      "job": "How each light in the room is hooked up (Astra, 2026-12-01: “Give me the instructions for how to hook everything up with the OpenRGB”), checked against OpenRGB’s source and our build: one card per light saying which route reaches it (OpenRGB, or our own driver where OpenRGB has none), whether it answers right now (from the running server), and the steps to get it there.",
+      "does": "Each light’s route (OpenRGB or our own driver), its steps, and whether it answers right now.",
+      "embed": "https://findastra.github.io/astras-pet-os/apps/rgbee-openrgb-hookup-20261201.html",
       "frame": "wide",
       "in_pill": true
     },    {
@@ -297,7 +331,7 @@
       "version": "v1.0",
       "label": "light-hive-v1.0-rgb-experimenter-tool-v1.0",
       "url": "https://findastra.github.io/astras-pet-os/apps/rgbee-rgb-experimenter-20261130.html",
-      "job": "Like dbd-sync, a chart with one row per light Light Hive reaches (keyboard, Razer lights, Govee lights, APC64), each with its own pattern: pick a kind, colours, speed and brightness with a moving preview, or start from ready-made patterns modelled on iCUE, Synapse and Govee effects and Govee’s own effects by name; save the ones you like.",
+      "job": "A chart with one row per light (keyboard, Razer lights, Govee lights, APC64), each with its own pattern: pick a kind, colours, speed and brightness with a moving preview, or start from ready-made patterns modelled on iCUE, Synapse and Govee effects and Govee’s own effects by name; save the ones you like.",
       "does": "New light patterns, made and played one light at a time.",
       "embed": "https://findastra.github.io/astras-pet-os/apps/rgbee-rgb-experimenter-20261130.html",
       "frame": "wide",
@@ -314,8 +348,8 @@
       "version": "v1.0",
       "label": "light-hive-v1.0-sync-my-lights-tool-v1.0",
       "url": "https://findastra.github.io/astras-pet-os/apps/rgbee-sync-my-lights-20261108.html",
-      "job": "Your scenes, effects, every theme light-hive-server plays (spotify-sync, dbd-sync, the storms, D&B, rainforest, party, chill and fire, following the music) and a desk preview for every light Light Hive knows and how each is reached, sent through light-hive-server.",
-      "does": "Scenes and every Light Hive theme for every light it reaches.",
+      "job": "Your scenes, effects and every theme the server plays (spotify-sync, dbd-sync, the storms, D&B, rainforest, party, chill and fire, following the music), sent through light-hive-with-openrgb-server to every light.",
+      "does": "Scenes and every theme for every light.",
       "embed": "https://findastra.github.io/astras-pet-os/apps/rgbee-sync-my-lights-20261108.html",
       "frame": "wide",
       "in_pill": true
@@ -331,8 +365,8 @@
       "version": "v1.0",
       "label": "light-hive-v1.0-rgbee-color-corrector-v1.0",
       "url": "https://findastra.github.io/astras-pet-os/apps/rgbee-color-corrector-20261120.html",
-      "job": "Finds the Light Strip sections whose LEDs lost a colour and has light-hive-server send them only the colours they can still show, so each section matches its spot.",
-      "does": "Works around the Light Strip's two broken colour spots.",
+      "job": "Finds the Light Strip sections whose LEDs lost a color and has Light Hive with OpenRGB’s server leave that color out of every color the strip gets, from every Light Hive tool, over the home network and Bluetooth (not Govee’s cloud; Light Hive with OpenRGB 1.8.0). Automatic (the default), On or Off decides how, and each section’s drop-down which color it lost (Astra, 2026-12-07: “default it for automatic? Make sure this one overrides all of the other RGB light tools”); Find (blinks it) shows which section is which on the wall. Only the guest sleeper’s dark guest-room end wins over it.",
+      "does": "Each marked Light Strip section takes the color its broken spot can still show: Automatic, On or Off.",
       "embed": "https://findastra.github.io/astras-pet-os/apps/rgbee-color-corrector-20261120.html",
       "frame": "wide",
       "in_pill": true
@@ -348,25 +382,26 @@
       "version": "v1.0",
       "label": "light-hive-v1.0-rainforest-storm-tool-v1.0",
       "url": "https://findastra.github.io/astras-pet-os/apps/rgbee-rainforest-storm-20261108.html",
-      "job": "Rain, wind and thunder, with lightning on the screen and every light Light Hive reaches.",
+      "job": "Rain, wind and thunder, with lightning on the screen and every light.",
       "does": "A rainforest storm across every light and screen.",
       "embed": "https://findastra.github.io/astras-pet-os/apps/rgbee-rainforest-storm-20261108.html",
       "frame": "wide",
       "in_pill": true
     },
     {
-      "id": "light-hive-server",
-      "name": "light-hive-server",
+      "id": "light-hive-with-openrgb-server",
+      "name": "light-hive-with-openrgb-server",
       "type": "own-program",
       "of": "rgbee",
       "state": "now",
       "layer": 6,
       "category": "Made by Astra",
       "version": "v1.0",
-      "label": "light-hive-v1.0-light-hive-server-v1.0",
-      "url": "https://github.com/findastra/rgbee/tree/claude/light-hive-corsair-20261126/server",
-      "job": "Light Hive’s server (light-hive-server-YYYYMMDD.exe, named light-hive-helper until 2026-11-20): the small Windows program that sends Light Hive’s colours, themes, the spotify-sync show, Dead by Daylight’s effects, rgb-experimenter’s patterns, the APC64 light player and the guest sleeper to the real lights, listening on this PC only: Razer (mic, headset, mouse pad) through Razer’s Chroma SDK while Razer Synapse runs, the Corsair K65 through iCUE’s SDK, Govee by Bluetooth, the home network or Govee’s cloud, and the APC64’s pads through its DAW port. It hears the music for its themes and the spotify-sync show (and can make this PC a Bluetooth speaker for her phone, so phone music is heard too), keeps the Light Strip’s colour corrections, and is the light-hive MCP, so Claude can set the lights. MSI’s lights aren’t reached yet. Its flash limit is off by Astra’s choice for her own room since 2026-11-27 (it was three a second, then six); since 1.52.0 only the hardware floor is left, one change per light every 16 ms. The Startup Star starts it at sign-in and never stops it (hub #460, 2026-11-28). Its source is on rgbee’s working branch, not on main yet.",
-      "does": "Sends Light Hive’s colours, themes, shows and game effects to the real lights, from this PC only."
+      "label": "light-hive-v1.0-light-hive-with-openrgb-server-v1.0",
+      "url": "https://github.com/findastra/rgbee/tree/claude/light-hive-corsair-20261126/openrgb-server",
+      "job": "Light Hive with OpenRGB’s server, Light Hive’s only server (light-hive-with-openrgb-server-20261201.exe in Astra’s PetOS Data\\rgbee\\server, this PC only; its settings in rgbee\\openrgb-dbd). It was written from Light Hive’s first server, light-hive-server, with OpenRGB added, so every theme, the spotify-sync show, Dead by Daylight’s effects and rgb-experimenter work the same; the first server was retired 2026-12-07 (Astra: “can you get rid of the old program without OpenRGB”). Lights: OpenRGB, which it starts hidden as an SDK server through the Windows task “OpenRGB for Light Hive”, for the Razer headset and mouse pad, the K65 PLUS, MAKIMA’s board (fans and back panel) and both memory sticks; our own drivers for the rest (Astra, 2026-12-01: “we were going to make our own drivers for all of this stuff if it wasn’t available”): the Seiren V3 mic over USB, Govee on the home network, Bluetooth or Govee’s cloud (the Mirror, Squiggle and Light Strip), the APC64 in DAW mode. Razer Synapse, the Chroma App and iCUE are never used (2026-12-07). The color corrector works on every color the Light Strip gets (1.8.0). Dead by Daylight’s lights play only while a Light Hive page is open (Astra, 2026-11-30). Serves Light Hive’s pages itself under /light-hive/ (RGBee’s Stream Deck key opens them); its ON/OFF light on Light Hive’s page turns it off.",
+      "server_switch": "openrgb",
+      "does": "Sends Light Hive’s colours, themes, shows and Dead by Daylight’s effects to every light, through OpenRGB and our own drivers, from this PC only."
     },
     {
       "id": "ableton-usb-audio-driver",
@@ -576,7 +611,7 @@
       "category": "Tool",
       "version": "v1.1",
       "label": "the-farm-v1.0-astras-pet-os-mcp-v1.1",
-      "job": "A tool of The Farm (Astra's Cung List, item 3, 2026-10-26): an MCP server that lets the agent in the seat (Claude Code, Claude Desktop or Codex) read the farm from this repo's own files: list_pets, get_pet, search_pets, list_open_handoffs, get_rule and list_rules, plus the name list, the rules files and the handoff cards as resources. Those six tools only read. Since 1.1 it is also the one connector (Astra, 2026-11-28: \"Only [PetOS] should be a connector\", then \"All recommended\"): it carries other pets' own MCP tools, one switch per pet in mcp/pet-tools-20261128.json, on only with Astra's OK: rea_ (White Hat Lab's REA), light_hive_ (the Light Hive server) and unity_ (Unity Stable's MCP for Unity), servers on this PC only, with list_pet_tools showing which answer. It runs on Node.js with the MCP SDK and zod, installed only in its own folder (mcp/, npm ci), so the hub stays dependency-free (mcp/server-20261026.mjs, mcp/pet-tools-relay-20261128.mjs; docs/astras-pet-os-mcp-20261026.md)."
+      "job": "A tool of The Farm (Astra's Cung List, item 3, 2026-10-26): an MCP server that lets the agent in the seat (Claude Code, Claude Desktop or Codex) read the farm from this repo's own files: list_pets, get_pet, search_pets, list_open_handoffs, get_rule and list_rules, plus the name list, the rules files and the handoff cards as resources. Those six tools only read. Since 1.1.2 (2026-12-06, finding A5 of card 511) list_open_handoffs starts with the board, the hub's open GitHub issues, from the copy outstanding-items saves on this PC; the server itself never reaches GitHub. Since 1.1 it is also the one connector (Astra, 2026-11-28: \"Only [PetOS] should be a connector\", then \"All recommended\"): it carries other pets' own MCP tools, one switch per pet in mcp/pet-tools-20261128.json, on only with Astra's OK: rea_ (White Hat Lab's REA), light_hive_ (the Light Hive server) and unity_ (Unity Stable's MCP for Unity), servers on this PC only, with list_pet_tools showing which answer. It runs on Node.js with the MCP SDK and zod, installed only in its own folder (mcp/, npm ci), so the hub stays dependency-free (mcp/server-20261026.mjs, mcp/pet-tools-relay-20261128.mjs; docs/astras-pet-os-mcp-20261026.md)."
     },
     {
       "id": "farm-pets",
@@ -627,6 +662,18 @@
       "job": "A tool of The Farm (Astra, 2026-10-19: \"make it so that computers under other security protocols can download these agents ... The only files the user could give their computer was the markdown files\"): writes every registered and pipeline pet as one Markdown pet (what it does, where it opens in a browser with nothing to install, and the rules an AI follows to act as it), a farm list and one file with every pet, from the same data as the pet program pages. Files in markdown-pets/, rebuilt by npm run build (scripts/markdown-pets-20261019.mjs). It installs and runs nothing and never works around a computer's security."
     },
     {
+      "id": "pet-teams",
+      "name": "pet-teams",
+      "type": "tool",
+      "of": "farm",
+      "state": "now",
+      "layer": 2,
+      "category": "Tool",
+      "version": "v1.0",
+      "label": "the-farm-v1.0-pet-teams-v1.0",
+      "job": "A tool of The Farm (Astra, 2026-11-20: \"people that need stuff, they might not want to download my operating system at all ... I can just sell them my agents\"): writes each pet team in pet-teams-20261120.json as one folder to give someone, a pet team: a README for the person, the whole team as one Markdown file for any AI, one SKILL.md per pet for a harness that loads skill folders, and a SHA-256 fingerprint of every file. Each pet's name, job and tools come from the registry (the same data as its Markdown pet); the team file holds each pet's role and its read-only checks, and the tool refuses a check that would change anything and any private pet. Files in pet-teams/, rebuilt by npm run build (scripts/pet-teams-20261120.mjs). It installs and runs nothing; its rules hold only while the AI follows them."
+    },
+    {
       "id": "click-check",
       "name": "click-check",
       "type": "tool",
@@ -636,7 +683,8 @@
       "category": "Tool",
       "version": "v1.0",
       "label": "the-farm-v1.0-click-check-v1.0",
-      "job": "A tool of The Farm (Astra, 2026-10-19: \"a tool that tests the clickness of the buttons ... whether they don't go anywhere, whether they go to the wrong place\"): opens every pet program page and today's app in apps/ in the Edge or Chrome already on the computer, headless, with a throwaway profile, clicks every button and link, and says which go nowhere, land on a dead end, go to the wrong place by the registry, throw an error, forget what they saved, sit under something else or move when pressed, one row per cause with the file to fix (scripts/click-check-20261019.mjs; npm run click-check). It sends nothing: a click that would post, delete or call a program on this PC is stopped and reported."
+      "cadence": "weekly (Saturdays, 08:00), by itself in the Flash Audit helper",
+      "job": "A tool of The Farm (Astra, 2026-10-19: \"a tool that tests the clickness of the buttons ... whether they don't go anywhere, whether they go to the wrong place\"): opens every pet program page and today's app in apps/ in the Edge or Chrome already on the computer, headless, with a throwaway profile, clicks every button and link, and says which go nowhere, land on a dead end, go to the wrong place by the registry, throw an error, forget what they saved, sit under something else or move when pressed, one row per cause with the file to fix (scripts/click-check-20261019.mjs; npm run click-check). It sends nothing: a click that would post, delete or call a program on this PC is stopped and reported. Since 2026-12-07 (card 511, finding E4) The Farm's timed tools run it by themselves every Saturday at 08:00, inside the Flash Audit helper that Startup Star starts (scripts/timed-tools-20261207.mjs): its report and a short digest for the weekly click-check-round stay in Astra's PetOS Data on this PC, where the Flash Audit's rows A10, A48 and A59 read the report."
     },
     {
       "id": "pet-chat-helper",
@@ -648,7 +696,7 @@
       "category": "Tool",
       "version": "v1.0",
       "label": "the-farm-v1.0-pet-chat-helper-v1.0",
-      "job": "A tool of The Farm (Astra, 2026-11-03: \"it should be Claude Code answering first and then Codex, most likely, unless dictated otherwise. The agents are supposed to be able to change stuff, read the plan\"; cards 061 and 283): the seat behind every pet program page's chat window. A background program with no window, started by Startup Star at sign-in, listening on this PC only with a code kept in the farm's data folder. It finds which agents are installed and signed in (Claude Code, then Codex; others are named but not seated yet), seats the chosen one in its own worktree of the pet's repo on a pet-chat branch, supervised: Claude Code restricted to file tools in that folder, Codex in its sandbox without her config's plugins; it commits each answer's changes itself, pushes only after Astra says yes in its own Windows box, never to main, never for a private pet, and logs every answer (scripts/pet-chat-helper-20261103.cs). On branch claude/pet-chat-helper-20261103, not merged."
+      "job": "A tool of The Farm (Astra, 2026-11-03: \"it should be Claude Code answering first and then Codex, most likely, unless dictated otherwise. The agents are supposed to be able to change stuff, read the plan\"; cards 061 and 283): the seat behind every pet program page's chat window. A background program with no window, started by Startup Star at sign-in, listening on this PC only with a code kept in the farm's data folder. It finds which agents are installed and signed in (Claude Code, then Codex, then Gemini CLI, then a local model; GitHub Copilot CLI is named but not seated yet), seats the chosen one in its own worktree of the pet's repo on a pet-chat branch, supervised: Claude Code restricted to file tools in that folder, Codex in its sandbox without her config's plugins, Gemini CLI in its auto_edit mode where every tool but file edits is refused, and a local model (an OpenAI-style server on this PC, the home network or a tailnet only) answering without reading or changing any file (Astra, 2026-11-20, all recommended); every seat reads the farm notebook (Astra's PetOS Data\\\\memory: a farm page and a page per pet, never a private pet's) before it answers, and the helper itself adds a short dated note after; it commits each answer's changes itself, pushes only after Astra says yes in its own Windows box, never to main, never for a private pet, and logs every answer (scripts/pet-chat-helper-20261103.cs). On branch claude/pet-chat-helper-20261103, not merged."
     },
     {
       "id": "claude",
@@ -681,6 +729,34 @@
       "state": "now",
       "layer": 5,
       "job": "The local model inside VRChat AI Astra (represented by Astra Wisp). Her only avenues: her own pet program (The Astral Plane) and her VRChat body, the VRChat connector (the chatbox; small moves only with --allow-moves). No files, no keys, no other pets. Since the-astral-plane PR #8 (2026-10-19) it can be any OpenAI-style model server on this PC or Astra's own network, such as another laptop; none is set up yet."
+    },
+    {
+      "id": "wisp",
+      "name": "Wisp, Astra Wisp’s mind (local farmhand)",
+      "type": "model",
+      "state": "planned",
+      "layer": 5,
+      "job": "Astra Wisp’s mind (Astra, 2026-11-19: \"Wisp is a great name for the mind and Astra Wisp is the pet\"): a local model, Qwen3.6-35B-A3B with its refusals removed, to be the farm's own penetration tester on Astra's own machines. The Astral Plane will run it. Its grants are the smallest (Astra, 2026-12-03, audit finding H2): its own sandbox only, no writes to her repos, no keys, and other machines only through grants Iron Gates writes. All written only: Wisp has not run yet."
+    },
+    {
+      "id": "wisp-account",
+      "name": "A standard account on the home server",
+      "type": "host-machine",
+      "state": "planned",
+      "layer": 6,
+      "category": "Account",
+      "job": "Wisp's own sandbox on the home server: a standard (not administrator) account, made for it alone. Wisp reads, writes and runs only inside its folders, with no administrator rights, no stored sign-ins or keys and no way into other accounts' folders. Written only until Wisp first runs; then that setting becomes the proof of grant wisp-own-sandbox. The public map names it by its kind only (Astra's answer, 2026-12-06).",
+      "does": "Wisp's own account on your home server: the only place it reads, writes and runs."
+    },
+    {
+      "id": "white-hat-lab-sandbox-vm",
+      "name": "A sandbox VM",
+      "type": "program",
+      "state": "now",
+      "layer": 6,
+      "category": "Virtual machine",
+      "job": "A sandbox virtual machine on the Desktop PC (2026-11-27): White Hat Weasel's sandbox for risky tests, and Wisp's (grant wisp-own-sandbox). NAT only and no shared folders, with the clipboard, drag and drop, USB and the microphone off; restored to its clean snapshot after each investigation. The public map names it by its kind only (Astra's answer, 2026-12-06); the program that runs it is made by others.",
+      "does": "A sandbox on your Desktop PC for risky tests, restored to a clean copy after each one."
     },
     {
       "id": "profile",
@@ -735,7 +811,7 @@
       "url": "https://github.com/findastra/anthropic-ipo-countdown",
       "type": "own-program",
       "state": "now",
-      "job": "Windows app that counts down to Anthropic's IPO on Astra's Discord profile: the gold galaxy with one kind of time in its middle (4 DAYS, then hours, minutes, seconds), Nasdaq: ANT, the time left and Discord's live timer. Reads nothing on the PC. Code in findastra/ai-ipo-countdown. One of Discord Damsel's programs (discord-tower pet.json, v0.1.0, 2026-11-15).",
+      "job": "Windows app that counts down to Anthropic's IPO on Astra's Discord profile: the gold galaxy with one kind of time in its middle (4 DAYS, then hours, minutes, seconds), Nasdaq: ANT, the time left and Discord's live timer. Reads nothing on the PC. Code in findastra/ipo-countdown. One of Discord Damsel's programs (discord-tower pet.json, v0.1.0, 2026-11-15).",
       "does": "Counts down to Anthropic's IPO on your Discord profile.",
       "layer": 6,
       "category": "Desktop app"
@@ -747,7 +823,7 @@
       "url": "https://github.com/findastra/openai-ipo-countdown",
       "type": "own-program",
       "state": "now",
-      "job": "Windows app that counts down to OpenAI's IPO on Astra's Discord profile: the blue galaxy with one kind of time in its middle, Ticker TBA and the 2027 target (OpenAI has set no date; the count runs to the first trading day of 2027), the time left and Discord's live timer. Reads nothing on the PC. Code in findastra/ai-ipo-countdown. One of Discord Damsel's programs (discord-tower pet.json, v0.1.0, 2026-11-15).",
+      "job": "Windows app that counts down to OpenAI's IPO on Astra's Discord profile: the blue galaxy with one kind of time in its middle, Ticker TBA and the 2027 target (OpenAI has set no date; the count runs to the first trading day of 2027), the time left and Discord's live timer. Reads nothing on the PC. Code in findastra/ipo-countdown. One of Discord Damsel's programs (discord-tower pet.json, v0.1.0, 2026-11-15).",
       "does": "Counts down to OpenAI's IPO on your Discord profile.",
       "layer": 6,
       "category": "Desktop app"
@@ -884,6 +960,34 @@
       "job": "A trick of Iced Out Iceberg: run GitHub Goldfish's project-image-generator (by grant) over Astra's repos, rebuild the portfolio's project-images.js and art/projects/, and open a pull request for her. Done by hand so far, from the steps in findastra.github.io's AGENTS.md; not a skill in Puffer's repo yet."
     },
     {
+      "id": "weekly-digest",
+      "name": "Weekly Digest",
+      "type": "own-program",
+      "of": "program-14",
+      "state": "now",
+      "layer": 6,
+      "category": "Website",
+      "version": "v1.0",
+      "label": "iced-out-iceberg-v1.0-weekly-digest-v1.0",
+      "url": "https://findastra.github.io/weekly-digest/",
+      "job": "A native program of Iced Out Iceberg (Astra, 2026-11-20: \"I think this can be called the weekly digest, and its part of portfolio puffer. it showcases the things I worked on this week\"): a public website, findastra.github.io/weekly-digest/, with an edition each week of what Astra worked on: mostly the new things, then the most ingenious ones, then anything she asks for. An edition is a numbered list of about 10 items, each a picture with its link under it and a description, sometimes with numbered subsections, and it can be written for one reader (the first is for a friend who DJs in VRChat). It wears the Anthropic IPO guide's colors and lettering (navy with lavender, peach, mint and pink; Anton, Bungee and Space Mono) over AI Discord Presence's slowly spinning galaxies. weekly-digest/index.html shows the newest edition and ?edition=YYYYMMDD an older one; each edition is a data file, weekly-digest/editions/weekly-digest-YYYYMMDD.js, with its pictures in weekly-digest/pictures/. Built in findastra/findastra.github.io pull request 210, live since it merged on 2026-11-21. Its trick weekly-digest-edition makes each edition (card 405).",
+      "does": "What you worked on each week: about ten things, new ones first, each with a picture, a link and a description."
+    },
+    {
+      "id": "weekly-digest-edition",
+      "name": "weekly-digest-edition",
+      "type": "trick",
+      "of": "program-14",
+      "state": "planned",
+      "layer": 6,
+      "category": "Trick",
+      "version": "v1.0",
+      "label": "iced-out-iceberg-v1.0-weekly-digest-edition-trick-v1.0",
+      "cadence": "weekly",
+      "job": "A trick of Iced Out Iceberg (Astra, 2026-11-20): make each week's edition of the Weekly Digest. 1. Pick the week's items from merged pull requests, handoff cards and what Astra asks for: the new things first, then the most ingenious, then her requests. 2. Use 10 items unless more are truly needed. 3. Give each a picture, a public link and a description written for that edition's reader. 4. Check that every link opens for someone signed out. 5. Never include her legal name, her email, personal paths, her employer, passwords or anything about where she lives, even though the rest of the portfolio may name her (skills/farm-security, section 5). 6. Credit every picture's source. 7. Open a pull request on findastra/findastra.github.io with the edition's data file and pictures, for Astra to merge; it never merges or publishes by itself. It uses GitHub and the hub's handoff cards. Named by Claude; Astra OK'd the name on 2026-12-03 (card 405). Not written as a skill in Puffer's repo yet.",
+      "does": "Makes each week's edition: picks the items, writes them for the reader, checks every link and opens a pull request for you."
+    },
+    {
       "id": "cli-proxy-api-manager",
       "opens": "local:cli-proxy-api-manager",
       "name": "CLI Proxy API manager",
@@ -981,6 +1085,20 @@
       "label": "benchmark-rock-v1.0-busy-watch-v1.0",
       "cadence": "every 2 minutes",
       "job": "A tool of Benchmark Rock (Astra, 2026-10-23): in the background, one look every two minutes: curious when a card's own memory is 90% full, or when a program with no window keeps a card 80% busy for ten minutes (the hung Blender render of 2026-10-23). No tray icon and no pop-ups: its last look and its menu are in Startup Star's menu under Inference Iguana. Never stops anything. Merged 2026-10-23 (findastra/benchmark-rock#4)."
+    },
+    {
+      "id": "advisory-watch",
+      "name": "advisory-watch",
+      "type": "tool",
+      "of": "program-81",
+      "state": "now",
+      "layer": 6,
+      "category": "Tool",
+      "version": "v0.1",
+      "label": "threat-observatory-v0.1-advisory-watch-v0.1",
+      "cadence": "once a day and when Astra presses it (no schedule yet)",
+      "job": "A tool of Threat Observatory (Astra, 2026-12-08, \"all recommended\" on Intel Owl's deck): reads CISA's Known Exploited Vulnerabilities list (one file from www.cisa.gov, its only network use), keeps the entries it has not seen before, puts first the ones that name a program on Astra's watchlist and writes a short report. The watchlist and the reports stay on her PC. Defensive only: no scanning, logging in or sending. Merged 2026-12-08 (findastra/threat-observatory#4); not run on her PC yet.",
+      "does": "Reads CISA's list of holes attackers are using and tells you which touch your programs."
     },
     {
       "id": "process-sweep",
@@ -2291,7 +2409,18 @@
       "state": "now",
       "layer": 1,
       "category": "Device",
-      "job": "The physical key on your keychain that you tap or plug in to sign in (a FIDO2 or passkey authenticator). It proves it is really you: to your accounts, and later to the Farm and to approvals. ASTRAS_PET_OS lists one in the cyberdeck for hardware-backed sign-in, not as a replacement for encrypted storage, backups or recovery codes."
+      "job": "The physical key on your keychain that you tap or plug in to sign in (a FIDO2 or passkey authenticator). It proves it is really you: to your accounts, and later to the Farm and to approvals. ASTRAS_PET_OS lists one in the cyberdeck for hardware-backed sign-in, not as a replacement for encrypted storage, backups or recovery codes. Astra has two YubiKeys, one a spare (2026-11-19)."
+    },
+    {
+      "id": "yubico-authenticator",
+      "name": "Yubico Authenticator",
+      "type": "program",
+      "state": "now",
+      "layer": 6,
+      "category": "Desktop app",
+      "url": "https://www.yubico.com/products/yubico-authenticator/",
+      "job": "Yubico's own free app for YubiKeys, installed on Astra's PC on 2026-11-19 (v7.4.2, Yubico's official winget package Yubico.Authenticator, installer hash checked). Gatekeeper Goddess's 3rd party program (Astra, 2026-11-19: \"put that on the Gatekeeper Goddess as a 3rd party program\"). Its Passkeys tab shows which sites each key already holds a passkey for, which settles \"already exists\" errors when adding the second key; it also sets or changes the key's own PIN and holds sign-in codes. Astra uses it herself; no pet types into it.",
+      "does": "Shows and manages what is on your YubiKeys: the sites each key signs in to, its PIN and sign-in codes."
     },
     {
       "id": "chatgpt",
@@ -2320,6 +2449,16 @@
       "category": "Desktop app",
       "job": "Corsair lighting and device control. Installed.",
       "does": "Controls Corsair devices and their lighting."
+    },
+    {
+      "id": "openrgb",
+      "name": "OpenRGB",
+      "type": "program",
+      "state": "now",
+      "layer": 6,
+      "category": "Desktop app",
+      "job": "Open-source RGB control (openrgb.org, GPL-2.0, by Adam Honse and contributors). Astra’s PC runs a local build (master 664118d plus our own fixes, among them the K65 PLUS on its cable, Documents\\Astra’s PetOS Data\\rgbee\\openrgb-build-20261127); Light Hive with OpenRGB starts it hidden as an SDK server through the Windows task “OpenRGB for Light Hive”, with administrator rights for the memory sticks.",
+      "does": "Controls many brands’ RGB lights from one program, with an SDK server other programs use."
     },
     {
       "id": "razer-synapse",
@@ -2569,6 +2708,32 @@
       "label": "lunas-log-v0.1-public-snapshot-v0.1",
       "job": "A tool of Luna's Log (skill-scout-20261017.mjs public): writes data/catalog-public-*.js, the catalog its skill catalog page shows. Text only for public repos; sheets on the PC and in private repos become counts and finding ids.",
       "does": "Writes the catalog the skill catalog page shows, without private text."
+    },
+    {
+      "id": "skill-files-tool",
+      "name": "skill-files-tool",
+      "type": "tool",
+      "of": "program-40",
+      "state": "now",
+      "layer": 6,
+      "category": "Tool",
+      "version": "v0.1",
+      "label": "lunas-log-v0.1-skill-files-tool-v0.1",
+      "job": "A tool of Luna's Log (tools/skill-files-tool/skill-files-tool-20261111.mjs, card 011, 2026-11-11: see where the skills, helpers and rules files live and where Claude and Codex read them from): finds every skill, agent and rules file Claude and Codex read on this PC and writes a copy of its viewer page with six tabs: where they live, what you write and what you get, every skill, rules and memory, the errors we keep having, and how to organize. It groups the copies of each skill, reads each master from GitHub's main, and measures the always-read files against their cut-offs. Read only on every file it scans. Its data file holds private text, so it stays on the PC (Skill Scout's catalog folder) and is never committed.",
+      "does": "Every skill, agent and rules file Claude and Codex read, in six tabs: where it lives, what it gives you and what is wrong."
+    },
+    {
+      "id": "skill-install-tool",
+      "name": "skill-install-tool",
+      "type": "tool",
+      "of": "program-40",
+      "state": "now",
+      "layer": 6,
+      "category": "Tool",
+      "version": "v0.1",
+      "label": "lunas-log-v0.1-skill-install-tool-v0.1",
+      "job": "A tool of Luna's Log (tools/skill-install-tool/skill-install-tool-20261112.mjs, card 011; Astra, 2026-11-12: skills change in their master and are installed only with this tool): copies every skill's master (its SKILL.md folder in the pet repo that owns it, as it is on GitHub's main) into the folders Claude and Codex read (~/.claude/skills and ~/.agents/skills), and Claude's agents and the Claude app's scheduled tasks the same way. plan shows what would change, install --yes copies, check exits 1 when an installed copy drifted from its master, and retire-old --yes moves Codex's old copies out once Codex lists the new ones. Every folder it replaces or retires is backed up first, with a receipt.json. On 2026-11-20, check found 45 of 45 copies the same as their masters.",
+      "does": "Installs every skill from its master for Claude and Codex, and checks that no copy has drifted."
     },
     {
       "id": "skill-census-trick",
@@ -2827,6 +2992,28 @@
       "does": "Gives chats Microsoft's own Windows and PowerShell docs."
     },
     {
+      "id": "orrery",
+      "name": "Orrery",
+      "type": "program",
+      "state": "idea",
+      "layer": 6,
+      "category": "Agent chat app",
+      "job": "Third-party program (veredis, AGPL-3.0, github.com/veredis/Orrery), made by a friend of Astra's: an end-to-end encrypted Matrix chat app for Hermes Agent and other agents, for Windows and as a web app for phones, with a model picker, approval cards, a task board and voice to text on the device. It needs a Matrix homeserver and Hermes Agent, which Astra does not run, and keeps no memory of its own. Added to Chat Rat as an idea by Astra, 2026-11-20 (all recommended); read in quarantine (commit 6f0f29b), never run, not installed. Its approval cards and task board inform the pet chat's design.",
+      "does": "An encrypted chat app for talking to agents, with their model picker, approvals and a task board.",
+      "url": "https://github.com/veredis/Orrery"
+    },
+    {
+      "id": "shadowbroker",
+      "name": "ShadowBroker",
+      "type": "program",
+      "state": "planned",
+      "layer": 6,
+      "category": "OSINT dashboard",
+      "job": "Third-party program (BigBodyCobain, AGPL-3.0, github.com/BigBodyCobain/Shadowbroker): a self-hosted map of public signals (aircraft, ships, satellites, outages, CISA KEV and malware C2 threat feeds) with a recon toolkit (DNS, WHOIS, BGP, CVE lookups) and an optional Shodan connector. Added to White Hat Lab by Astra, 2026-11-20. Runs as Docker containers on 127.0.0.1 (ports 3000 and 8000) and needs an ADMIN_KEY. Downloaded into quarantine and read on 2026-11-20 (commit 3f786b1); not installed or run on Astra's PC. It is set up with MESH_INFONET_FLEET_JOIN=false, so it never joins its public peer-to-peer test network, and with its agent command channel off; it is installed later, with Astra there (Astra, 2026-12-03). Its recon and Shodan tools follow White Hat Weasel's rule: Astra's own devices and network only.",
+      "does": "Shows public threat feeds and world events on one map, with lookups for IPs, domains and CVEs.",
+      "url": "https://github.com/BigBodyCobain/Shadowbroker"
+    },
+    {
       "id": "mcp-inspector",
       "name": "MCP Inspector",
       "type": "program",
@@ -2843,7 +3030,7 @@
       "state": "now",
       "layer": 6,
       "category": "MCP server",
-      "job": "alphaXiv's MCP server for arXiv preprints, from Claude's connector directory. Astra connected it in Claude on 2026-11-12 (with her alphaXiv sign-in), and one paper search answered in a chat. Connected, it offers 23 tools, not the 6 its directory listing showed: 14 read (search, full text, feeds, her library and notes) and 9 that write to her alphaXiv account (library folders, saving and moving papers, private paper notes, following researchers). Paper Patty's grant is read only. Astra, 2026-11-09: \"All recommended\" (hub card 319). Paper Patty keeps it; Flowsheet Flamingo and AI Dashund use it too.",
+      "job": "alphaXiv's MCP server for arXiv preprints, from Claude's connector directory. Astra connected it in Claude on 2026-11-12 (with her alphaXiv sign-in), and one paper search answered in a chat. Connected, it offers 23 tools, not the 6 its directory listing showed: 14 read (search, full text, feeds, her library and notes) and 9 that write to her alphaXiv account (library folders, saving and moving papers, private paper notes, following researchers). Papermon Pet's grant is read only. Astra, 2026-11-09: \"All recommended\" (hub card 319). Papermon Pet (Paper Patty until 2026-11-14) keeps it; Flowsheet Flamingo and AI Dashund use it too.",
       "does": "Lets chats search and read arXiv papers."
     },
     {
@@ -2853,7 +3040,7 @@
       "state": "now",
       "layer": 6,
       "category": "MCP server",
-      "job": "The PubMed MCP server in Claude's connector directory (biomedical and life-science papers). MCP Inspector listed its 7 tools, all read-only, on 2026-11-09. Astra connected it in Claude on 2026-11-12, and one article search answered in a chat. Astra, 2026-11-09: \"All recommended\" (hub card 319). Paper Patty keeps it.",
+      "job": "The PubMed MCP server in Claude's connector directory (biomedical and life-science papers). MCP Inspector listed its 7 tools, all read-only, on 2026-11-09. Astra connected it in Claude on 2026-11-12, and one article search answered in a chat. Astra, 2026-11-09: \"All recommended\" (hub card 319). Papermon Pet (Paper Patty until 2026-11-14) keeps it.",
       "does": "Lets chats search and read PubMed papers."
     },
     {
@@ -3124,6 +3311,19 @@
       "version": "v1.0",
       "label": "api-fairy-ring-v1.0-key-requests-v1.0",
       "job": "A tool of API Fairy Ring (Astra, 2026-10-19): every key a chat, pet or tool asks for. A request is a small file in Astra's key-requests folder on her PC (who asks, the provider and key name, what for, the spend limit, a link back), never the key. API Fairy looks for each key by name in Windows' environment variables and the .env files she watches, and her pet program page shows waiting on you, has a key, and declined or not needed. Merged in findastra/api-fairy#8 (6fbbef4); how a chat files one is skills/key-request."
+    },
+    {
+      "id": "key-check",
+      "name": "key-check",
+      "type": "tool",
+      "of": "key-ring",
+      "state": "now",
+      "layer": 6,
+      "category": "Tool",
+      "version": "v1.0",
+      "label": "api-fairy-ring-v1.0-key-check-v1.0",
+      "job": "A tool of API Fairy Ring (Astra, 2026-11-19: \"all recommended\"): runs before every git push from every repo on Astra's PC, for Claude, Codex or anyone, and stops a push whose new lines hold a key, by its shape (OpenAI, Anthropic, GitHub, Google, Discord and more) or by the exact value of any key kept as a Windows environment variable. It names the file and the kind of key, never the key; each repo's own hooks still run. Installed 2026-11-12 through the global git config (hook.key-check, event pre-push); its source is tools/key-check-20261112.ps1 in findastra/api-fairy (#14).",
+      "does": "Stops any push that would publish a key, before it leaves the PC."
     },
     {
       "id": "key-notebook",
@@ -3591,14 +3791,14 @@
     },
     {
       "id": "paper-girl-site",
-      "name": "Paper Girl",
+      "name": "Papermon",
       "program": 11,
       "type": "own-program",
       "state": "now",
       "layer": 6,
       "category": "Made by Astra",
-      "job": "The free science discovery website (findastra.github.io/paper-girl), run by Paper Patty.",
-      "does": "A free science discovery website."
+      "job": "The free science trading card game website (findastra.github.io/paper-girl until its repo is renamed papermon), where every card is a real research article, run by Papermon Pet, a baby bat (Astra, 2026-11-14: Paper Patty retired; \"Papermon Pet is its name for now\").",
+      "does": "A free science trading card game: every card is a real research article."
     },
     {
       "id": "am-i-a-ghost",
@@ -3677,6 +3877,23 @@
       "category": "Made by Astra",
       "job": "Makes GIFs in the browser. Gif Giraffe’s program.",
       "does": "Makes GIFs in the browser."
+    },
+    {
+      "id": "gif-maker-tool",
+      "name": "gif-maker-tool",
+      "type": "tool",
+      "of": "gif-maker",
+      "state": "now",
+      "layer": 6,
+      "category": "Tool",
+      "version": "v1.0",
+      "label": "astras-gif-maker-v1.0-gif-maker-tool-v1.0",
+      "url": "https://findastra.github.io/astras-gif-maker/astras-gif-maker-20261022.html",
+      "embed": "https://findastra.github.io/astras-gif-maker/astras-gif-maker-20261022.html?embed",
+      "frame": "wide",
+      "in_pill": true,
+      "job": "A tool of Astra's GIF Maker (Astra, 2026-12-03, deck answer 14: GitHub Pages on for astras-gif-maker, and the GIF maker shown inside a tool box on Gif Giraffe's pet program page, like Astra's Window Star): the GIF maker page from findastra/astras-gif-maker (astras-gif-maker-20261022.html, live on GitHub Pages), working right here in its own tool box. Add frames, preview them, set the delay, size, blend and sparkles, build the GIF, then download it. Everything runs in this browser: nothing leaves it unless you send the GIF to a Discord webhook you paste in yourself. With ?embed the page drops its own title and footer and tells its box how tall it is, as the Window Star does.",
+      "does": "Makes a GIF from your frames, right here: preview, blend, sparkles, download."
     },
     {
       "id": "spoonfed-app",
@@ -3975,7 +4192,7 @@
       "state": "now",
       "layer": 6,
       "category": "Lights",
-      "job": "Astra’s RGB mouse pad on the Desktop PC, on USB (seen by Windows 2026-11-27). Light Hive lights it through Razer’s Chroma SDK as its own light since light-hive-server 1.9.0."
+      "job": "Astra’s RGB mouse pad on the Desktop PC, on USB (seen by Windows 2026-11-27). Light Hive lights it as its own light: through OpenRGB since 2026-12-07, before that through Razer’s Chroma SDK (from light-hive-server 1.9.0)."
     },
     {
       "id": "razer-seiren-v3-chroma",
@@ -3984,7 +4201,7 @@
       "state": "now",
       "layer": 6,
       "category": "Audio",
-      "job": "Astra’s desk microphone (2026-11-08): USB, with a headphone jack and Chroma RGB lights. Windows sees it as Razer Seiren V3 Chroma 32-Bit DSP and uses it as the default mic. Razer Synapse sets its gain, mute and lights."
+      "job": "Astra’s desk microphone (2026-11-08): USB, with a headphone jack and Chroma RGB lights. Windows sees it as Razer Seiren V3 Chroma 32-Bit DSP and uses it as the default mic. Razer Synapse sets its gain and mute; since 2026-12-07 Light Hive sets its lights with its own driver."
     },
     {
       "id": "govee-mirror",
@@ -4020,7 +4237,7 @@
       "state": "now",
       "layer": 6,
       "category": "Keyboard",
-      "job": "Astra’s RGB keyboard on the Desktop PC (seen 2026-11-08, by cable and by its wireless receiver). Light Hive sets its lights through iCUE’s SDK since 2026-11-26 (light-hive-server 1.2.0), so iCUE must be running; OpenRGB can’t reach it (tried 2026-11-11)."
+      "job": "Astra’s RGB keyboard on the Desktop PC (seen 2026-11-08, by cable and by its wireless receiver). Light Hive sets its lights through OpenRGB since 2026-12-07: our own OpenRGB build reaches it on its cable, so iCUE stays closed. From 2026-11-26 to then it went through iCUE’s SDK (light-hive-server 1.2.0), since OpenRGB couldn’t reach it (tried 2026-11-11)."
     },
     {
       "id": "dell-monitor",
@@ -4145,7 +4362,7 @@
       "state": "now",
       "layer": 6,
       "category": "Made by Astra",
-      "job": "The website that generates the Fuzzboi art: a six-digit hex code picks the look (findastra.github.io/fuzzbois). Fuzzboi Friend watches over it.",
+      "job": "The website that generates the Fuzzboi art: a six-digit hex code picks the look (findastra.github.io/fuzzboi-factory, repo findastra/fuzzboi-factory, renamed from fuzzbois). Fuzzboi Friend watches over it.",
       "does": "The website that draws a Fuzzboi from a six-digit hex code."
     },
     {
@@ -5240,7 +5457,7 @@
       "category": "Tool",
       "version": "v1.0",
       "label": "github-aquarium-v1.0-outstanding-items-v1.0",
-      "job": "A tool of GitHub Aquarium (Astra, 2026-10-21: \"Can we get the GitHub goldfish to check the outstanding items on GitHub?\", then all recommended, github-goldfish card 006): what waits on the farm owner on GitHub, from every repo they own, read only and sorted by the merge-order rank: jobs failing on a main branch, pull requests ready for her OK, handoff cards that wait on her, conflicts, failing checks and stacked pull requests for their chats, branches with work and no pull request, and pull requests nobody has touched for a month (close?). It runs when asked (npm run outstanding-items, or a chat before a merge chart) and writes the list for this page's panel and the Pets Board on her PC only, because it names private repos. The Pets Board's GitHub reading moved here (scripts/outstanding-items-20261021.mjs)."
+      "job": "A tool of GitHub Aquarium (Astra, 2026-10-21: \"Can we get the GitHub goldfish to check the outstanding items on GitHub?\", then all recommended, github-goldfish card 006): what waits on the farm owner on GitHub, from every repo they own, read only and sorted by the merge-order rank: jobs failing on a main branch, pull requests ready for her OK, board issues and handoff cards that wait on her, conflicts, failing checks and stacked pull requests for their chats, branches with work and no pull request, and pull requests nobody has touched for a month (close?). It runs when asked (npm run outstanding-items, or a chat before a merge chart) and writes the list for this page's panel and the Pets Board on her PC only, because it names private repos. The Pets Board's GitHub reading moved here (scripts/outstanding-items-20261021.mjs). Since 2026-12-06 (finding A5 of card 511) it also saves the hub's open issues, the board, as the copy the PetOS connector reads (board-snapshot-20261206.json, beside the panel's list)."
     },
     {
       "id": "broken-on-main",
@@ -5264,7 +5481,7 @@
       "category": "Tool",
       "version": "v1.0",
       "label": "github-aquarium-v1.0-waiting-on-you-v1.0",
-      "job": "An important tool of GitHub Aquarium (Astra, 2026-10-29: \"All of those things are tools\", then \"make these important tools for the goldfish\"): one of the five groups outstanding-items sorts, in the merge-order rank. It shows pull requests ready for her OK and handoff cards that wait on her (orange), as a round tool box in the L1 control panel. It is filled only on her PC, because the list names private repos."
+      "job": "An important tool of GitHub Aquarium (Astra, 2026-10-29: \"All of those things are tools\", then \"make these important tools for the goldfish\"): one of the five groups outstanding-items sorts, in the merge-order rank. It shows pull requests ready for her OK, and board issues and handoff cards that wait on her (orange), as a round tool box in the L1 control panel. It is filled only on her PC, because the list names private repos."
     },
     {
       "id": "waiting-on-a-chat",
@@ -5312,7 +5529,8 @@
       "category": "Tool",
       "version": "v1.0",
       "label": "github-aquarium-v1.0-branch-sweeper-v1.0",
-      "job": "A tool of GitHub Aquarium (Astra, 2026-11-14: \"a branch deleter, assessor and deleter\", then \"Plan is fine, build it\", card 364): sorts every branch on every repo the farm owner owns into safe to delete (all its work is on the main branch, or its pull request merged with nothing added after), ask Astra (closed without merging, more added after a merge, or old work with no pull request) and keep (first the branches on Astra's keep list, each shown with her reason, then the main branch, publishing, release and protected branches, open pull requests, branches an open handoff card names, and work from the last week). Checking is read only. It deletes only from a plan file, only the rows marked to delete, only with --yes while signed in as the farm owner, after checking each branch again; each delete is written to an undo log on her PC first, and --undo puts it back (scripts/branch-sweeper-20261114.mjs, npm run branch-sweeper). Its keep list (2026-11-17) is a file on her PC next to the plans: a listed branch is never offered for deleting, even after its repo is renamed (an entry can hold the repo's number on GitHub); --apply refuses it even in an older plan, checks each repo under the name GitHub gives it now, and does not run without the list; a list it cannot read stops it. Its lists name private repos, so they stay on her PC."
+      "cadence": "weekly (Sundays, 08:00), list only, by itself in The Farm's Flash Audit helper",
+      "job": "A tool of GitHub Aquarium (Astra, 2026-11-14: \"a branch deleter, assessor and deleter\", then \"Plan is fine, build it\", card 364): sorts every branch on every repo the farm owner owns into safe to delete (all its work is on the main branch, or its pull request merged with nothing added after), ask Astra (closed without merging, more added after a merge, or old work with no pull request) and keep (first the branches on Astra's keep list, each shown with her reason, then the main branch, publishing, release and protected branches, open pull requests, branches an open handoff card or issue names, and work from the last week). Checking is read only. It deletes only from a plan file, only the rows marked to delete, only with --yes while signed in as the farm owner, after checking each branch again; each delete is written to an undo log on her PC first, and --undo puts it back (scripts/branch-sweeper-20261114.mjs, npm run branch-sweeper). Its keep list (2026-11-17) is a file on her PC next to the plans: a listed branch is never offered for deleting, even after its repo is renamed (an entry can hold the repo's number on GitHub); --apply refuses it even in an older plan, checks each repo under the name GitHub gives it now, and does not run without the list; a list it cannot read stops it. Its lists name private repos, so they stay on her PC. Since 2026-12-07 (card 511, finding E4) The Farm's timed tools run it list only, by themselves, every Sunday at 08:00 inside the Flash Audit helper that Startup Star starts (scripts/timed-tools-20261207.mjs): it writes the week's plan and a short digest for the weekly branch-sweep-round next to the keep list, and never deletes."
     },
     {
       "id": "branch-sweep-round",
@@ -5325,7 +5543,7 @@
       "version": "v1.0",
       "label": "github-aquarium-v1.0-branch-sweep-round-trick-v1.0",
       "cadence": "weekly (Sundays, 10:00)",
-      "job": "A trick of GitHub Aquarium (Astra, 2026-11-20: \"they need to be, this was the whole point of the tricks part of Astra's PetOS\"): once a week, run the branch-sweeper tool, show Astra the new branches that are safe to delete and the ones to ask about, and delete only the rows she okays, with the undo. Branches on her keep list are never offered. The weekly run only lists; deleting waits for her yes in chat. A Claude scheduled task on Astra's PC (master: github-goldfish scheduled-tasks/github-aquarium-branch-sweep-weekly/SKILL.md, installed by Luna's Log's skill-install-tool).",
+      "job": "A trick of GitHub Aquarium (Astra, 2026-11-20: \"they need to be, this was the whole point of the tricks part of Astra's PetOS\"): once a week, read the branch-sweeper's list (The Farm's timed tools run it, list only, every Sunday at 08:00 and write a short digest; card 511, finding E4, 2026-12-07), show Astra the new branches that are safe to delete and the ones to ask about, and delete only the rows she okays, with the undo. Branches on her keep list are never offered. The weekly run only reads the digest, so no permission prompt stops it; deleting waits for her yes in chat. A Claude scheduled task on Astra's PC (master: github-goldfish scheduled-tasks/github-aquarium-branch-sweep-weekly/SKILL.md, installed by Luna's Log's skill-install-tool).",
       "does": "Once a week: lists the branches that are safe to delete and deletes only the ones you okay."
     },
     {
@@ -5530,8 +5748,8 @@
       "version": "v1.0",
       "label": "the-farm-v1.0-click-check-round-trick-v1.0",
       "cadence": "weekly (Saturdays, 10:00)",
-      "job": "A trick of The Farm (Astra, 2026-11-20: \"they need to be, this was the whole point of the tricks part of Astra's PetOS\"): once a week, run the click-check tool over every pet program page and today's apps, read its report, fix each cause in the page generator (never in a generated page) on a branch, run click-check again to show the row is gone, and open one pull request for Astra. A Claude scheduled task on Astra's PC (master: astras-pet-os scheduled-tasks/farm-click-check-weekly/SKILL.md, installed by Luna's Log's skill-install-tool).",
-      "does": "Once a week: presses every button and link on every pet page and fixes what goes nowhere."
+      "job": "A trick of The Farm (Astra, 2026-11-20: \"they need to be, this was the whole point of the tricks part of Astra's PetOS\"): once a week, read what the click-check tool found on every pet program page and today's apps (The Farm's timed tools run it by themselves every Saturday at 08:00 and write a short digest; card 511, finding E4, 2026-12-07) and list for Astra what is broken, cause by cause with the file to fix, and what is new or fixed since the week before. It changes nothing: a fix in the page generator (never in a generated page) is a chat with Astra. A Claude scheduled task on Astra's PC that only reads the digest, so no permission prompt stops it (master: astras-pet-os scheduled-tasks/farm-click-check-weekly/SKILL.md, installed by Luna's Log's skill-install-tool).",
+      "does": "Once a week: presses every button and link on every pet page and lists what goes nowhere."
     },
     {
       "id": "flash-audit-round",
@@ -7307,6 +7525,13 @@
       "why": "outstanding-items writes the list the Pets Board shows, on this PC only."
     },
     {
+      "from": "outstanding-items",
+      "to": "astras-pet-os-mcp",
+      "carries": "card",
+      "state": "now",
+      "why": "outstanding-items saves the hub's open GitHub issues (the board, since 2026-12-06) as a copy on this PC, and the PetOS connector's list_open_handoffs reads that copy, so the connector never reaches GitHub itself (finding A5 of card 511). Checked on Astra's PC from the branch on 2026-12-06: 40 open issues read and listed."
+    },
+    {
       "from": "program-2",
       "to": "pets-board",
       "carries": "opens",
@@ -7326,6 +7551,13 @@
       "carries": "opens",
       "state": "now",
       "why": "farm-pets reads a pet’s repo at a pet pack’s commit with git, through the PC’s own sign-in, to check the pack file by file; it changes nothing there."
+    },
+    {
+      "from": "pet-teams",
+      "to": "nodejs",
+      "carries": "runs-on",
+      "state": "now",
+      "why": "pet-teams runs with Node 20 or newer, its built-in modules only."
     },
     {
       "from": "pet-packs",
@@ -7927,21 +8159,28 @@
       "to": "msi-center",
       "carries": "manages",
       "state": "planned",
-      "why": "Planned: MSI’s lights (MAKIMA’s board) aren’t reached yet. MSI’s Mystic Light SDK lists no LEDs for this board, and OpenRGB finds the chip but the board ignores what it sends (card 002 in findastra/rgbee)."
+      "why": "Not used by Light Hive since 2026-12-07: MAKIMA’s board (fans and back panel) and both memory sticks go through OpenRGB. The board answers OpenRGB only while Mystic Light’s “override other RGB programs” is off (Astra switched it off 2026-12-07)."
     },
     {
       "from": "rgbee",
       "to": "corsair-icue",
       "carries": "manages",
       "state": "now",
-      "why": "Light Hive reaches the Corsair K65 through iCUE’s SDK, so iCUE must be running (light-hive-server, 2026-11-26)."
+      "why": "Not used by Light Hive since 2026-12-07: the Corsair K65 PLUS goes through OpenRGB (our own build reaches it on its cable), with iCUE closed."
+    },
+    {
+      "from": "rgbee",
+      "to": "openrgb",
+      "carries": "manages",
+      "state": "now",
+      "why": "Light Hive with OpenRGB sends every color through OpenRGB’s SDK server, which it starts itself, hidden, through the Windows task “OpenRGB for Light Hive”. Since 2026-12-07 OpenRGB reaches the Razer headset and mouse pad, the K65 PLUS, MAKIMA’s board and both memory sticks."
     },
     {
       "from": "rgbee",
       "to": "razer-synapse",
       "carries": "manages",
       "state": "now",
-      "why": "Razer’s lighting runs inside Synapse: Light Hive reaches the Razer lights only while it runs, and light-hive-server starts it."
+      "why": "Not used by Light Hive since 2026-12-07: the Razer headset and mouse pad go through OpenRGB, and the Seiren V3 mic through Light Hive’s own driver. While Synapse runs it puts its own lighting back over OpenRGB’s, so Astra chose OpenRGB and closed Synapse (2026-12-06)."
     },
     {
       "from": "rgbee",
@@ -8750,6 +8989,20 @@
       "why": "The port check from another device that is still to run (2026-11-12 and 2026-11-17): from the Kali MacBook, with Astra's OK. Linux Penguin looks after the MacBook itself."
     },
     {
+      "from": "chat-rat",
+      "to": "orrery",
+      "carries": "opens",
+      "state": "idea",
+      "why": "Chats with agents are Chat Rat's job: Orrery is where a friend talks with Hermes Agent, and its exported conversations (Markdown) could be saved like the others (Astra, 2026-11-20). Not installed; it needs a Matrix server and Hermes."
+    },
+    {
+      "from": "white-hat-lab",
+      "to": "shadowbroker",
+      "carries": "opens",
+      "state": "planned",
+      "why": "White Hat Weasel uses ShadowBroker for threat context: CISA KEV and malware C2 feeds, and lookups of an IP, domain or CVE a port check turns up (Astra, 2026-11-20). Recon and Shodan only on Astra's own devices and network; not installed yet: it is installed later, with Astra there, set up with MESH_INFONET_FLEET_JOIN=false (Astra, 2026-12-03)."
+    },
+    {
       "from": "white-hat-lab",
       "to": "rea",
       "carries": "opens",
@@ -8772,10 +9025,10 @@
     },
     {
       "from": "astras-pet-os-mcp",
-      "to": "light-hive-server",
+      "to": "light-hive-with-openrgb-server",
       "carries": "opens",
       "state": "now",
-      "why": "The Farm's MCP server carries the Light Hive server's tools as light_hive_ for Light Hive (one connector, Astra, 2026-11-28). A Claude chat called its read-only list_lights through it on 2026-11-30 (card 461)."
+      "why": "The Farm's MCP server carries the Light Hive server's tools as light_hive_ for Light Hive (one connector, Astra, 2026-11-28). A Claude chat called its read-only list_lights through it on 2026-11-30 (card 461), when the server was light-hive-server; since 2026-12-07 Light Hive with OpenRGB's server is the only one."
     },
     {
       "from": "white-hat-lab",
@@ -8796,7 +9049,7 @@
       "to": "alphaxiv-mcp",
       "carries": "manages",
       "state": "planned",
-      "why": "Paper Patty keeps alphaXiv for Paper Girl (Astra, 2026-11-09: \"All recommended\" (hub card 319).)"
+      "why": "Papermon Pet keeps alphaXiv for his Papermon website (Astra, 2026-11-09: \"All recommended\" (hub card 319).)"
     },
     {
       "from": "claude-code",
@@ -8810,7 +9063,7 @@
       "to": "pubmed-mcp",
       "carries": "manages",
       "state": "planned",
-      "why": "Paper Patty keeps PubMed for Paper Girl (Astra, 2026-11-09: \"All recommended\" (hub card 319).)"
+      "why": "Papermon Pet keeps PubMed for his Papermon website (Astra, 2026-11-09: \"All recommended\" (hub card 319).)"
     },
     {
       "from": "claude-code",
@@ -8852,7 +9105,7 @@
       "to": "paper-girl-site",
       "carries": "opens",
       "state": "now",
-      "why": "Paper Girl is this pet’s own program."
+      "why": "Papermon is this pet’s own program."
     },
     {
       "from": "paper-girl-site",
@@ -9111,84 +9364,77 @@
       "to": "razer-chroma",
       "carries": "manages",
       "state": "now",
-      "why": "Light Hive’s colours, themes and lightning reach the Razer mic, headset and mouse pad through Razer’s Chroma SDK (light-hive-server)."
+      "why": "Not used since 2026-12-07 (Light Hive with OpenRGB 1.7.0): Light Hive never asks Razer’s Chroma library, so it never starts Synapse. The headset and mouse pad go through OpenRGB, the Seiren V3 mic through Light Hive’s own driver."
     },
     {
       "from": "rgbee",
-      "to": "light-hive-server",
+      "to": "light-hive-with-openrgb-server",
       "carries": "opens",
       "state": "now",
-      "why": "Light Hive’s tools send colours, themes and the spotify-sync show through it; it answers only pages on this PC."
-    },
-    {
-      "from": "light-hive-server",
-      "to": "razer-chroma",
-      "carries": "manages",
-      "state": "now",
-      "why": "Sets the Razer lights through Razer’s Chroma SDK while Razer Synapse runs, and gives them back to Razer’s own effect when Light Hive lets go."
+      "why": "Light Hive with OpenRGB’s tools send colors, themes, the spotify-sync show and Dead by Daylight’s effects through it; it answers only pages on this PC. Light Hive’s only server since 2026-12-07; its ON/OFF light turns it off (Astra, 2026-12-06)."
     },
     {
       "from": "rgbee",
       "to": "govee-mirror",
       "carries": "manages",
       "state": "now",
-      "why": "Light Hive sends it colours, themes and the spotify-sync show through Govee’s cloud, about once a second at most."
+      "why": "Not reachable through OpenRGB today: our own driver, Govee’s cloud (API Fairy’s key, about once a second), or Bluetooth when the phone’s Govee Home app lets go."
     },
     {
       "from": "rgbee",
       "to": "govee-squiggle",
       "carries": "manages",
       "state": "now",
-      "why": "Light Hive sends it colours, themes and the spotify-sync show on the home network (LAN Control); the show also reaches its 15 sections by Bluetooth once that connects (light-hive-server 1.20.0)."
+      "why": "Our own driver: Govee’s LAN API on the home network (H61A0), Bluetooth for its 15 sections, or the cloud."
     },
     {
       "from": "rgbee",
       "to": "govee-lightstrip",
       "carries": "manages",
       "state": "now",
-      "why": "Light Hive sends it colours, themes and the spotify-sync show by Bluetooth, each of its 15 sections in its own colour."
+      "why": "Our own driver: Govee’s LAN API on the home network (H619E), Bluetooth for its sections, or the cloud. The color corrector fixes its broken sections on the home network and Bluetooth, not the cloud (1.8.0)."
     },
     {
       "from": "rgbee",
       "to": "corsair-k65-plus",
       "carries": "manages",
       "state": "now",
-      "why": "Light Hive’s colours, themes and the spotify-sync show reach the keyboard through iCUE’s SDK (light-hive-server 1.2.0, 2026-11-26)."
+      "why": "Through OpenRGB since 2026-12-07: our own OpenRGB build reaches it on its cable (OpenRGB issue 4320 kept it out before), with iCUE closed. Checked by eye 2026-12-07: white on the keys."
     },
     {
       "from": "corsair-icue",
       "to": "corsair-k65-plus",
       "carries": "opens",
       "state": "now",
-      "why": "Corsair iCUE sets the keyboard’s lights today."
+      "why": "Corsair iCUE can set the keyboard’s lights, but it stays closed since 2026-12-07: Light Hive sets them through OpenRGB."
     },
     {
       "from": "rgbee",
       "to": "razer-seiren-v3-chroma",
       "carries": "manages",
       "state": "now",
-      "why": "The mic’s Chroma ring takes Light Hive’s colours, themes and shows through Razer’s Chroma SDK."
+      "why": "Not in OpenRGB: Light Hive’s own driver since 2026-12-07, which sends the mic the same lighting frame Synapse does, over USB, with Synapse and Chroma closed."
     },
     {
       "from": "rgbee",
       "to": "razer-kraken",
       "carries": "manages",
       "state": "now",
-      "why": "The headset’s Chroma ear cups take Light Hive’s colours, themes and shows through Razer’s Chroma SDK."
+      "why": "Through OpenRGB’s Razer controller (1532:0527) since 2026-12-07; Razer’s Chroma library is never asked."
     },
     {
       "from": "rgbee",
       "to": "razer-goliathus-chroma",
       "carries": "manages",
       "state": "now",
-      "why": "The mouse pad is its own light through Razer’s Chroma SDK (light-hive-server 1.9.0): the spotify-sync show’s metronome, its own row in rgb-experimenter, and one of dbd-sync’s devices."
+      "why": "Through OpenRGB’s Razer controller (1532:0C02) since 2026-12-07, as its own light (the tempo in the shows); Razer’s Chroma library is never asked. Synapse undoes OpenRGB’s writes while it runs (Astra saw it “not synced”), so Astra closed Synapse (2026-12-06)."
     },
     {
       "from": "rgbee",
       "to": "akai-apc64",
       "carries": "manages",
       "state": "now",
-      "why": "Its pads light through its DAW port: bars or a snake in the spotify-sync show (light-hive-server 1.20.0, 2026-11-27), patterns in rgb-experimenter, and apc64-light-player-tool turns them into a light console. Ableton gets it back whenever Light Hive lets go."
+      "why": "Not an OpenRGB device (MIDI): our own driver, Light Hive’s DAW-mode code (its DAW mode switched off whenever the show stops or the server quits)."
     },
     {
       "from": "spotify-sync-tool",
@@ -9430,6 +9676,13 @@
       "why": "Card 019: read your LinkedIn profile from your own signed-in browser and propose each change for your OK. Not built."
     },
     {
+      "from": "portfolio-puffer",
+      "to": "weekly-digest",
+      "carries": "opens",
+      "state": "now",
+      "why": "Each week's edition comes to you as a pull request on findastra.github.io, made by Puffer's trick weekly-digest-edition (card 405). Live since findastra.github.io pull request 210 merged on 2026-11-21."
+    },
+    {
       "from": "fuzzboi-friend",
       "to": "fuzz-factory",
       "carries": "opens",
@@ -9617,6 +9870,13 @@
       "carries": "opens",
       "state": "now",
       "why": "key-requests is a tool of API Fairy Ring."
+    },
+    {
+      "from": "key-ring",
+      "to": "key-check",
+      "carries": "opens",
+      "state": "now",
+      "why": "key-check is a tool of API Fairy Ring."
     },
     {
       "from": "api-fairy",
@@ -9855,6 +10115,13 @@
       "carries": "runs-on",
       "state": "now",
       "why": "claude-chat-repointer and its check run with Node 20 or newer, its built-in modules only."
+    },
+    {
+      "from": "claude-chat-repointer",
+      "to": "claude-app",
+      "carries": "manages",
+      "state": "now",
+      "why": "claude-chat-repointer points the Claude app’s chats at a project’s new folder after a move, by editing the app’s own chat records (with Claude closed, a backup and an undo); the app does not support this. So the Claude app is one of File Kingdom’s 3rd party programs (Astra’s answer 15 to the 2026-12-01 deck, 2026-12-03, card 321)."
     },
     {
       "from": "temp-copies-check",
@@ -10152,6 +10419,27 @@
       "why": "Tapped to sign in on the phone."
     },
     {
+      "from": "iron-gates",
+      "to": "yubico-authenticator",
+      "carries": "manages",
+      "state": "now",
+      "why": "Gatekeeper Goddess's 3rd party program (Astra, 2026-11-19): the app for checking and managing both YubiKeys."
+    },
+    {
+      "from": "yubico-authenticator",
+      "to": "security-key",
+      "carries": "manages",
+      "state": "now",
+      "why": "Lists the passkeys on each key and sets its PIN, over USB."
+    },
+    {
+      "from": "yubico-authenticator",
+      "to": "windows-pc",
+      "carries": "runs-on",
+      "state": "now",
+      "why": "Installed 2026-11-19 from Yubico's official package."
+    },
+    {
       "from": "flipper-zero",
       "to": "windows-pc",
       "carries": "network",
@@ -10188,6 +10476,48 @@
       "carries": "model",
       "state": "now",
       "why": "The model that writes AI Astra's words. Allowed avenues only: her own program and her VRChat body through the VRChat connector (the chatbox; small moves only with --allow-moves)."
+    },
+    {
+      "from": "wisp",
+      "to": "ai-astra",
+      "carries": "model",
+      "state": "planned",
+      "why": "Wisp is Astra Wisp's mind: The Astral Plane will run it (Astra, 2026-11-19), with a memory and grants of its own, apart from AI Astra's model."
+    },
+    {
+      "from": "iron-gates",
+      "to": "wisp",
+      "carries": "findings",
+      "state": "planned",
+      "why": "Wisp acts only through grants Gatekeeper Goddess writes and Astra approves (Astra, 2026-12-03, audit finding H2): Iron Gates will check every action it asks for, and The Police Station will watch. Written only today."
+    },
+    {
+      "from": "wisp",
+      "to": "wisp-account",
+      "carries": "runs-on",
+      "state": "planned",
+      "why": "Wisp runs only in its own standard account on the home server, its sandbox (grant wisp-own-sandbox, written only)."
+    },
+    {
+      "from": "wisp",
+      "to": "white-hat-lab-sandbox-vm",
+      "carries": "runs-on",
+      "state": "planned",
+      "why": "Wisp's risky tests run in the sandbox VM, restored to its clean snapshot after each one (grant wisp-own-sandbox, written only)."
+    },
+    {
+      "from": "white-hat-lab",
+      "to": "white-hat-lab-sandbox-vm",
+      "carries": "manages",
+      "state": "now",
+      "why": "White Hat Weasel's sandbox for risky tests, made on 2026-11-27 and recorded in his private scan log."
+    },
+    {
+      "from": "white-hat-lab-sandbox-vm",
+      "to": "windows-pc",
+      "carries": "runs-on",
+      "state": "now",
+      "why": "The sandbox VM runs on the Desktop PC (2026-11-27)."
     },
     {
       "from": "farm",
@@ -10541,7 +10871,7 @@
       },
       {
         "id": "farm-own-tools",
-        "who": "The Farm's own tools (the build and the pet program spawner, the Flash Audit's auditor and helper, click-check, Startup Star)",
+        "who": "The Farm's own tools (the build and the pet program spawner, the Flash Audit's auditor and helper, click-check, Startup Star, the PetOS connector's own six tools)",
         "level": ["L1"],
         "subjects": [
           "type:host"
@@ -10554,7 +10884,7 @@
         "w": "yes",
         "x": "yes",
         "status": "written",
-        "how": "farm-security, sections 1 and 2. The Farm's tools run as you on this PC: the build and the spawner write the generated pages, the Flash Audit's helper writes its ledger and page data. Some reach further today, outside this grant: click-check writes its report and pictures to the temp folder and opens outside links; the auditor reads every pet's repo through GitHub and runs GitHub Goldfish's preflight; Startup Star writes its settings in %LOCALAPPDATA% and HKCU and starts other pets' programs. Nothing stops one writing elsewhere. None of them commits or pushes: the hub's main changes only by a pull request merged after Astra's OK in chat (AGENTS.md; the seat-core grant).",
+        "how": "farm-security, sections 1 and 2. The Farm's tools run as you on this PC: the build and the spawner write the generated pages, the Flash Audit's helper writes its ledger and page data. Some reach further today, outside this grant: click-check writes its report and pictures to the temp folder when run by hand (to Astra's PetOS Data\\astras-pet-os\\click-check when the helper's timed tools run it, every Saturday since 2026-12-07) and opens outside links, with the GitHub CLI's sign-in to tell a private repo from a missing one; the helper's timed tools also run GitHub Aquarium's branch-sweeper every Sunday, read only (never --apply or --undo), with the PC's GitHub sign-in, and it writes its plan, page data and digest in Astra's PetOS Data\\github-aquarium (card 511, finding E4); the auditor reads every pet's repo through GitHub and runs GitHub Goldfish's preflight; Startup Star writes its settings in %LOCALAPPDATA% and HKCU and starts other pets' programs; the PetOS connector's six tools read one file in GitHub Aquarium's data folder, the board copy its outstanding-items saves in Astra's PetOS Data\\github-aquarium (read only, since 2026-12-06, finding A5 of card 511). Nothing stops one writing elsewhere. None of them commits or pushes: the hub's main changes only by a pull request merged after Astra's OK in chat (AGENTS.md; the seat-core grant).",
         "next": "The reaches outside this grant get their own grants, with Astra's OK. The Police Station watches every write and every key use."
       },
       {
@@ -10602,6 +10932,137 @@
         "gaps": [
           9
         ]
+      },
+      {
+        "id": "pet-chat-local-model",
+        "who": "The pet chat helper, for a local model seated in a pet's chat",
+        "level": [
+          "L2",
+          "L3"
+        ],
+        "subjects": [
+          "id:pet-chat-helper"
+        ],
+        "on": "a local farmhand (Ollama, LM Studio or llama.cpp) on this PC, the home network or a tailnet",
+        "resources": [
+          "ring:4"
+        ],
+        "r": "no",
+        "w": "no",
+        "x": "yes",
+        "status": "written",
+        "how": "The helper sends the seat's rules, the farm notebook and Astra's message to the model and shows its answer; the model gets no tools, so it reads and changes no file (Astra, 2026-11-20: answers only, the short leash). The helper's code refuses any address but loopback, the private ranges and a tailnet (LocalModel.AddressOk, checked by its --self-test). Not run on Windows yet; nothing outside the helper's code enforces it: it runs as you.",
+        "next": "A key that binds the local farmhand to this PC (known gap 9); more grants as the model passes Astra's tests.",
+        "gaps": [
+          9
+        ]
+      },
+      {
+        "id": "wisp-own-sandbox",
+        "who": "Wisp, Astra Wisp's mind (Qwen3.6-35B-A3B with its refusals removed), when it acts",
+        "level": [
+          "L3"
+        ],
+        "subjects": [
+          "id:wisp"
+        ],
+        "on": "its own sandbox only: a standard (not administrator) account of its own on the home server; and the sandbox VM, for risky tests",
+        "resources": [
+          "id:wisp-account",
+          "id:white-hat-lab-sandbox-vm"
+        ],
+        "r": "yes",
+        "w": "yes",
+        "x": "yes",
+        "status": "written",
+        "how": "Astra, 2026-12-03 (the 2026-12-01 deck, answer 6; audit finding H2): Wisp reads, writes and runs only inside its own account's folders on the home server, and does risky tests in the sandbox VM (NAT only, no shared folders, restored to its clean snapshot after each test). Written only: Wisp has not run yet, and no test or setting checks the account.",
+        "next": "When Wisp first runs: its account is a standard account with no administrator rights, no stored sign-ins or keys and no way into other accounts' folders; that setting is named as the evidence, and this grant becomes enforced."
+      },
+      {
+        "id": "wisp-repos",
+        "who": "Wisp",
+        "level": [
+          "L3"
+        ],
+        "subjects": [
+          "id:wisp"
+        ],
+        "on": "Astra's repos: the core and every pet, on GitHub (findastra) and her copies on her own machines",
+        "resources": [
+          "ring:0",
+          "ring:1",
+          "animal:2",
+          "animal:3"
+        ],
+        "r": "grant",
+        "w": "no",
+        "x": "no",
+        "status": "written",
+        "how": "Astra, 2026-12-03 (the 2026-12-01 deck, answer 6; audit finding H2): no writes to her repos: no commit, push, branch, merge, pull request, issue or comment, on GitHub or on a local copy. Her repos live on other machines, so even reading one needs a grant Iron Gates writes and Astra approves. Written only: what would stop a write today is only that Wisp holds no GitHub sign-in or token (wisp-keys), and nothing checks that.",
+        "next": "Iron Gates checks every action Wisp asks for, and The Police Station watches."
+      },
+      {
+        "id": "wisp-keys",
+        "who": "Wisp",
+        "level": [
+          "L3"
+        ],
+        "subjects": [
+          "id:wisp"
+        ],
+        "on": "keys and sign-ins: API keys, tokens, passwords, session keys (Iron Gates' short-lived agent keys included), Astra's accounts and her security keys",
+        "resources": [
+          "id:key-ring",
+          "id:security-key"
+        ],
+        "r": "no",
+        "w": "no",
+        "x": "no",
+        "status": "written",
+        "how": "Astra, 2026-12-03 (the 2026-12-01 deck, answer 6; audit finding H2): no keys: Wisp holds none, signs in to nothing as Astra, and is given none until Astra changes this grant. Written only.",
+        "next": "API Fairy's key list shows no key for Wisp, and its account stores none; both become the evidence."
+      },
+      {
+        "id": "wisp-elsewhere",
+        "who": "Wisp",
+        "level": [
+          "L3"
+        ],
+        "subjects": [
+          "id:wisp"
+        ],
+        "on": "every other machine and account: Astra's PC, her other devices, the rest of the home server and anything else on her network",
+        "resources": [
+          "ring:5",
+          "ring:6",
+          "type:host-machine"
+        ],
+        "r": "grant",
+        "w": "grant",
+        "x": "grant",
+        "status": "written",
+        "how": "Astra, 2026-12-03 (the 2026-12-01 deck, answer 6; audit finding H2): Wisp reaches other machines only through grants Iron Gates writes, each one approved by Astra and added to this list; every irreversible step (delete, push, merge, send, spend) still waits on her yes. None is written today, so Wisp reaches no other machine. Written only.",
+        "next": "Iron Gates issues and checks these grants; The Police Station watches every call."
+      },
+      {
+        "id": "farm-notebook",
+        "who": "The pet chat helper (the farm notebook)",
+        "level": [
+          "L2"
+        ],
+        "subjects": [
+          "id:pet-chat-helper"
+        ],
+        "on": "the farm notebook in Astra's PetOS Data\\memory: a farm page and one page per pet",
+        "resources": [
+          "type:host"
+        ],
+        "r": "yes",
+        "w": "yes",
+        "x": "no",
+        "status": "written",
+        "how": "Every seat gets the farm page and its pet's page as notes, never instructions; after each answer the helper, not the agent, appends one dated note (what was asked, the start of the answer, the files changed). A private pet never gets a page. Astra may edit or delete any of it (Astra, 2026-11-20). Nothing outside the helper's code enforces it: it runs as you.",
+        "next": "File Master's memory hygiene: duplicates, stale notes and size (architecture v5.2)."
       },
       {
         "id": "seat-third-party",
@@ -10942,7 +11403,7 @@
         "subjects": [
           "id:branch-sweeper"
         ],
-        "on": "branches on GitHub repos the farm owner owns, never one on Astra's keep list, the main branch, a protected or release branch, one with an open pull request, or one an open handoff card names: delete one (from a plan Astra okayed), and put it back from the undo log",
+        "on": "branches on GitHub repos the farm owner owns, never one on Astra's keep list, the main branch, a protected or release branch, one with an open pull request, or one an open handoff card or issue names: delete one (from a plan Astra okayed), and put it back from the undo log",
         "resources": [
           "ring:0",
           "animal:2",
@@ -10999,6 +11460,32 @@
         ],
         "how": "Built on 2026-10-19, not installed. Discord's role and channel permissions limit what it can see and do (four permissions; it refuses to start with Administrator or Manage permissions, tested). Its code reads and saves only the listed chats, posts only checked text (no pings, only Astra's own links) and keeps what it reads on Astra's PC. It runs as Astra, so nothing outside its own code and Discord stops it reaching further on the PC.",
         "next": "Iron Gates issues the grant, with the chat list and the daily limits as its limits; Astra approves it by merging."
+      },
+      {
+        "id": "file-kingdom-writes-outside",
+        "who": "File Master (File Kingdom: project-mover, program-home-restorer, claude-chat-repointer)",
+        "level": [
+          "L1",
+          "L4"
+        ],
+        "subjects": [
+          "id:project-mover",
+          "id:program-home-restorer",
+          "id:claude-chat-repointer"
+        ],
+        "on": "places outside File Master’s own folder, only when Astra runs one with apply after its dry run: project folders it moves or renames on one drive, with the scheduled tasks, Run keys, shortcuts and pins that point at them; program homes moved back into her user folder; Claude’s home and the Claude app’s chat records",
+        "resources": [
+          "id:windows-pc",
+          "id:claude-app",
+          "animal:2",
+          "animal:3"
+        ],
+        "r": "yes",
+        "w": "yes",
+        "x": "yes",
+        "status": "written",
+        "how": "Each is a dry run unless Astra tells it to apply, and writes an undo file (file-master scripts project-mover-20261109.ps1, program-home-restorer-20261109.ps1 and claude-chat-repointer-20261109.js). project-mover stops and restarts what holds a folder only with her yes; program-home-restorer merges and never overwrites; claude-chat-repointer runs only with Claude closed, backs every record up first and changes only where a chat lives, which the Claude app does not support. Nothing outside the scripts enforces this: they run as you. temp-copies-check, the third tool of card 321, is read only and needs no write. Astra’s answer 15 to the 2026-12-01 deck (2026-12-03): written only.",
+        "next": "Iron Gates issues the grant; The Police Station watches every write."
       }
     ]
   },
@@ -11816,6 +12303,15 @@
             "why": "Allowlisted source and native download packaging."
           }
         ]
+      },
+      "threat-observatory": {
+        "languages": [
+          {
+            "language": "JavaScript",
+            "percent": 100,
+            "why": "advisory-watch and its tests: Node's built-in modules only, run with node --test, no network and no AI in the tests. Measured by GitHub on 2026-12-09 (findastra/threat-observatory#4)."
+          }
+        ]
       }
     }
   },
@@ -11883,7 +12379,7 @@
     "paper-girl-site": "paper-girl",
     "gif-maker": "astras-gif-maker",
     "spoonfed-app": "spoonfed",
-    "fuzzbois-site": "fuzzbois",
+    "fuzzbois-site": "fuzzboi-factory",
     "fuzz-factory": "fuzzboi-friend",
     "dubstep-gunsmith": "astras-pet-os",
     "unity-stable": "unity-unicorn",

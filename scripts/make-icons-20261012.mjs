@@ -31,8 +31,8 @@ const CALM = new Set(['desktop', 'registered', 'draft', 'review']);
 // so its page shows this icon back and it is never made again: the public hub keeps the orange-screen twin icon.
 // Skill Scout (lunas-log) has no calm picture either, so its icon stays the calm cell of its seed sheet below.
 export const SOURCES = {
-  // seeds: Pole Puff's approved draft, and the draft sheets made on 2026-10-12
-  'pole-puff': 'drafts/pole-puff/art/frames/neutral-20261011.png',
+  // seeds: the draft sheets made on 2026-10-12. Pole Puff's icon comes from his desktop drawing (2026-11-28), his calm
+  // picture; his old draft (drafts/pole-puff/) left the hub on 2026-12-03 (card 024).
   'osc-sealion': 'art/seeds/osc-sealion-sheet-20261012.png',
   'piranesi-nessi': 'art/seeds/piranesi-nessi-sheet-20261012.png',
   'procreate-panda': 'art/seeds/procreate-panda-sheet-20261012.png',

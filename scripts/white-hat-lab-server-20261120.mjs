@@ -77,11 +77,11 @@ const PETOS = [
   ['ipo-countdown', 'IPO Countdown', 'Discord Damsel'],
   ['flash-audit-helper', 'Flash Audit helper', 'The Farm'],
   ['pet-chat-helper', 'Pet chat helper (the chat window in pet pages)', 'The Farm'],
-  ['light-hive-server', 'Light Hive server', 'RGBee'],
+  ['light-hive-server', 'Light Hive server (the first one, retired 2026-12-07: a leftover)', 'RGBee'],
   ['light-hive-helper', 'Light Hive helper (light-hive-server before 2026-11-20)', 'RGBee'],
   ['rift-rabbit', 'Rift Rabbit launcher', 'Rift Rabbit'],
   ['benchmark-rock', 'Benchmark Rock GPU watch', 'Inference Iguana'],
-  ['papermon-server', 'Papermon server', 'Paper Girl'],
+  ['papermon-server', 'Papermon server', 'Papermon Pet'],
   ['chat-rat', 'Chat Rat', 'Chat Rat'],
 ];
 // Our own servers by the file name written once as `server` in pets.json (Flash Audit A72, 2026-11-21): a renamed

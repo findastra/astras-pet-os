@@ -14,6 +14,10 @@ ring.
 
 **[Open the System Map (3D PFD)](https://findastra.github.io/astras-pet-os/system-map-20261012.html)**: opens in any browser, including iPad and iPhone. On a phone or tablet it lies flat: drag to move, pinch to zoom.
 
+[![Astra's PetOS Gear Diagram: a gold money-engine gear in the center turns GitHub, Finance Finch, the Desktop PC and Claude, and each of those turns the Pets that depend on it in the System Map](docs/images/astras-pet-os-gear-diagram-20261204.png)](https://findastra.github.io/astras-pet-os/gear-diagram-20261204.html)
+
+**[Open Astra's PetOS Gear Diagram](https://findastra.github.io/astras-pet-os/gear-diagram-20261204.html)**: why the farm turns, as one animated gear train. One money engine (Data Chip, Papermon Pet, Stock Fox and Mine Mole) pays for what everything runs on (GitHub, the Desktop PC, Claude) and turns Finance Finch, and the Pets turn from there. Every link comes from the System Map: tap a gear to see it. Opens in any browser, including iPad and iPhone. A summary, not every Pet: the System Map has them all.
+
 **[Pets Board](https://github.com/findastra/astras-pet-os/blob/board/BOARD.md)**: every pet in one chart, rebuilt from GitHub every 30 minutes: mood, what it needs from you, its pull requests, who is working on it, its last change and whether its site is up.
 
 **Pet (Intelligent App)**
@@ -123,22 +127,22 @@ Every pet is at one stage on its way from an idea to a released pet. The chart i
 <!-- stages:start (generated from pet-programs.json and pets.json by scripts/pet-stages-20261102.mjs; do not edit by hand) -->
 ```mermaid
 flowchart LR
-  candidate["Candidate · 4"] -->|Astra lets it in| seed["Seed · 11"]
+  candidate["Candidate · 4"] -->|Astra lets it in| seed["Seed · 10"]
   candidate -->|Astra lets it in| roadmap["Roadmap · 18"]
-  seed -->|real work in its repo| pipeline["Pipeline · 32"]
+  seed -->|real work in its repo| pipeline["Pipeline · 31"]
   roadmap -->|real work in its repo| pipeline
-  pipeline -->|art registered| registered["Registered · 24"]
+  pipeline -->|art registered| registered["Registered · 26"]
 ```
 
 | Stage | What it means | Kept in | Pet program page | Pets | With a GitHub repo |
 |---|---|---|---|---|---|
 | **Candidate** | Found, waiting at the gate. A repo or PC folder that might be a pet; Astra has not said yes, so it has no number. | pets.json `candidates` | no | 4 | not counted |
-| **Seed** | Approved pet idea, nothing built. It has a number, a name and a job, and it may have a starter repo (a README and a pet.json), but no working tool yet. | pet-programs.json | no | 11 | 11 |
+| **Seed** | Approved pet idea, nothing built. It has a number, a name and a job, and it may have a starter repo (a README and a pet.json), but no working tool yet. | pet-programs.json | no | 10 | 10 |
 | **Roadmap** | Approved for later. A pet the PetOS plan needs (servers, security, sync and the like); it may have a starter repo, but its work has not started. | pet-programs.json | no | 18 | 18 |
-| **Pipeline** | Being built. Its repo has real work (a tool or a page), or Astra has said it is being built; it is an animal in pets.json and has its pet program page. Its art is not registered yet. | pet-programs.json and pets.json `pipeline` | yes | 32 | 32 |
-| **Registered** | Released. In pets.json `pets` with its registered art, in the pet table below and on the desktop. | pet-programs.json and pets.json `pets` | yes | 24 | 24 |
+| **Pipeline** | Being built. Its repo has real work (a tool or a page), or Astra has said it is being built; it is an animal in pets.json and has its pet program page. Its art is not registered yet. | pet-programs.json and pets.json `pipeline` | yes | 31 | 31 |
+| **Registered** | Released. In pets.json `pets` with its registered art, in the pet table below and on the desktop. | pet-programs.json and pets.json `pets` | yes | 26 | 26 |
 
-85 numbered pet programs and 4 candidates at the gate. 56 have a pet program page (registered and pipeline).
+85 numbered pet programs and 4 candidates at the gate. 57 have a pet program page (registered and pipeline).
 <!-- stages:end -->
 
 **Moving a pet** (Astra, 2026-11-02): when the Friendly Farmer hatches a pet, or an audit (his round, the pet-finder,
@@ -164,16 +168,16 @@ and the ones left out, each with its keeper pet and the reason. The research beh
 | **GitHub Goldfish** | pet | growing | Swims through every public word on a GitHub account and flags document-control, blatant, organizational and systemic errors. | [Pet Program](apps/pet-programs/github-goldfish-20261018.html) · private repo |
 | **Data Chip** | pet | hatching | Reports the health of Data Dealer, Astra’s large and important data project: its site, data, services and open work, so she sees at a glance what needs her. | [Pet Program](apps/pet-programs/data-dealer-20261018.html) · private repo |
 | **API Fairy** | pet | growing | Keeps notes about your API keys, never the keys themselves: where each lives and what uses it, which keys have gone stale, and which new keys to get. Lives in the corner of the Windows desktop. | [Pet Program](apps/pet-programs/api-fairy-20261018.html) · private repo |
-| **[Unity Unicorn](https://github.com/findastra/unity-unicorn)** | pet | hatching | A local Unity and VRChat desk with avatar plans, 26 dated tools, open-arch audits, concise summaries and evidenced execution history. | [Pet Program](apps/pet-programs/unity-unicorn-20261018.html) · [Download ZIP](https://github.com/findastra/unity-unicorn/archive/refs/heads/main.zip) |
+| **[Unity Unicorn](https://github.com/findastra/unity-unicorn)** | pet | hatching | A local Unity and VRChat desk with avatar plans, dated tools, open-arch audits, concise summaries and evidenced execution history. | [Pet Program](apps/pet-programs/unity-unicorn-20261018.html) · [Download ZIP](https://github.com/findastra/unity-unicorn/archive/refs/heads/main.zip) |
 | **Python Panther** | pet | hatching | A Python practice desk with short output exercises, answer checks and saved progress alongside the original lessons. | [Pet Program](apps/pet-programs/learn-python-20261018.html) · private repo |
 | **Astra Wisp** | pet | hatching | Watches the health of AI Astra, both while she runs and while she is being worked on offline, so problems show up before a session. | [Pet Program](apps/pet-programs/the-astral-plane-20261018.html) · private repo |
 | **Health Hummy** | pet | hatching | Personal health tracker: weight lifting by body group and sets, cardio, and pole plans. Your data stays on your PC and is never committed. | [Pet Program](apps/pet-programs/health-hummy-20261018.html) · private repo |
 | **Finance Finch** | pet | hatching | Personal finance tracker across your bank, savings and investment accounts. It reads balances and never moves money. A yellow canary. Your data stays on your PC and is never committed. | [Pet Program](apps/pet-programs/finance-finch-20261018.html) · private repo |
 | **Mommy's Mommies** | pet | hatching | A local planning room for Mommy's classes and events, with session details, readiness and notes. Calendar and Discord connections are planned. | [Pet Program](apps/pet-programs/mommys-mommies-20261018.html) · private repo |
-| **Paper Patty** | pet | growing | Runs Paper Girl, a free science discovery desk: real research, publisher explanations and fresh articles. | [Pet Program](apps/pet-programs/paper-girl-20261018.html) · private repo |
+| **Papermon Pet** | pet | growing | Runs Papermon, a free science trading card game where every card is a real research article: real science, one card at a time. | [Pet Program](apps/pet-programs/paper-girl-20261018.html) · private repo |
 | **File Master** | pet | growing | Organizes your files and finds systemic errors. Shows every mass change before making it, with undo. Opens or edits programs only after Test Tortoise tests the change and Gatekeeper Goddess and Astra approve it (planned). | [Pet Program](apps/pet-programs/file-master-20261018.html) · private repo |
 | **Discord Damsel** | pet | hatching | Puts Astra's live AI work on her Discord profile: the OpenAI and Anthropic Discord Presence tools show the model in use and every active project, taking turns every 6 seconds. | [Pet Program](apps/pet-programs/discord-tower-20261018.html) · private repo |
-| **Portfolio Puffer** | pet | hatching | Drafts and tracks portfolio updates locally. GitHub and LinkedIn connections are planned; publishing is manual. | [Pet Program](apps/pet-programs/portfolio-puffer-20261018.html) · private repo |
+| **Portfolio Puffer** | pet | hatching | Drafts and tracks portfolio updates locally. The Weekly Digest (what Astra worked on each week) and the GitHub and LinkedIn connections are planned; publishing is manual. | [Pet Program](apps/pet-programs/portfolio-puffer-20261018.html) · private repo |
 | **Drum Dog** | pet | hatching | Saves and samples music found online for Ableton Live, and plans releases: the first album, DJ mixes and where each one is hosted. Ableton Live connections are planned. | [Pet Program](apps/pet-programs/drum-dog-20261018.html) · private repo |
 | **VSCode Angel** | pet | hatching | Records code-review findings and next steps, then exports a Markdown worklist. Editor connections are planned. | [Pet Program](apps/pet-programs/vscode-angel-20261018.html) · private repo |
 | **[Gone Ghost](https://github.com/findastra/ghost-protocol)** | pet | hatching | Watches the public Ghost Protocol website and checks Astra’s own security against its research: a personal cybersecurity checklist and the steps she has completed. | [Pet Program](apps/pet-programs/ghost-protocol-20261018.html) · [Download ZIP](https://github.com/findastra/ghost-protocol/archive/refs/heads/main.zip) |
@@ -183,7 +187,9 @@ and the ones left out, each with its keeper pet and the reason. The research beh
 | **Log Lynx** | pet | hatching | Observability: correlates logs, traces, health and failures. | [Pet Program](apps/pet-programs/log-den-20261018.html) · private repo |
 | **Packet Piranha** | pet | hatching | Network: packet loss, DNS, latency, routing. | [Pet Program](apps/pet-programs/packet-river-20261018.html) · private repo |
 | **Forensic Ferret** | pet | hatching | Incident timelines and log analysis. | [Pet Program](apps/pet-programs/evidence-locker-20261018.html) · private repo |
-| **Role Fairy** | pet | hatching | Runs The Fairy Court: every Discord bot Astra uses, each with its own bot panel. Sets up and looks after a bot for each server (Mommy’s Mommies and Press Plai): role pickers, and help bots that answer members’ questions from what Astra posts or authorizes and walk them through their commands; assigns or  | [Pet Program](apps/pet-programs/role-fairy-20261018.html) · private repo |
+| **Role Fairy** | pet | hatching | Runs The Fairy Court: every Discord bot Astra uses, each with its own bot panel. Sets up and looks after a bot for each server (Mommy’s Mommies and Press Plai): role pickers, help bots that answer members’ questions from what Astra posts or authorizes and walk them through their commands, and a feedback bot that reads Astra’s chat about Astra’s PetOS, looks what people say up in its docs, asks them questions and gives them prompts for their own AI; assigns or changes members’ roles when asked; and keeps each bot’s commands, permissions, servers and health in one place, only where she has been granted. Discord Damsel keeps Astra’s own presence. | [Pet Program](apps/pet-programs/role-fairy-20261018.html) · private repo |
+| **RGBee** | pet | hatching | Sends one scene, theme, music show or Dead by Daylight’s lights to every light in the room: through OpenRGB where it reaches (the Razer headset and mouse pad, the Corsair keyboard, MAKIMA’s board and both memory sticks), and through our own drivers where it doesn’t (the Razer Seiren mic, the Govee lights on the home network, Bluetooth or Govee’s cloud, the APC64’s pads). Razer Synapse, the Chroma App and iCUE are never used (2026-12-07). | [Pet Program](apps/pet-programs/rgbee-20261018.html) · private repo |
+| **Spoonfed Sugarcube** | pet | hatching | Helps choose where to eat by spinning restaurant choices while respecting locked preferences and keeping favorite spots. | [Pet Program](apps/pet-programs/spoonfed-20261018.html) · private repo |
 <!-- pets:end -->
 
 The generated count and running list, with every mood of every character, are in [ROSTER.md](ROSTER.md). Gone Ghost's website, [Ghost Protocol](https://findastra.github.io/ghost-protocol/), is already live; Astra approved the ghost artwork on 2026-10-08.
@@ -207,7 +213,7 @@ git clone https://github.com/findastra/astras-pet-os
 **Releases:** from v0.3.0-beta on, every release carries the installer zip (`astras-pet-os-installer.zip`, made by `node scripts/installer-zip-20261018.mjs <tag>`). The [repository release ledger](docs/repository-releases-20261008.json) records the older source tags of the pet repos.
 
 **Open a pet program:** double-click a pet or use its **Pet Program** link: one click always points to the pet program
-page (Astra, 2026-10-19). Its Pet ID (L4) links the app the pet had before: Gone Ghost, Paper Patty
+page (Astra, 2026-10-19). Its Pet ID (L4) links the app the pet had before: Gone Ghost, Papermon Pet
 and Platform Platypus open their hosted sites, and the other registered pets their dated web app in `apps/` (the original
 app where it is portable, and a web stand-in where the original is a Windows app or still planned). Local form data stays
 in that browser.

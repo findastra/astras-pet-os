@@ -1,4 +1,4 @@
-status: open (waiting on Astra: register Fuzzboi Friend with the drawings it has now?, on the 2026-12-01 deck)
+status: done (moved to #571)
 for: farmer (any assistant working on astras-pet-os)
 from: Claude Opus 5.5 (claude-opus-5-5), 2026-10-09
 needs: PET-FILES.md "Adding a pet to the hub", PET-WORDS.md, pets.json, scripts/generate-pets.mjs, findastra/fuzzboi-friend, findastra/fuzzbois
@@ -55,3 +55,24 @@ The art stays a draft until Astra approves it.
 
 ## Return
 Work on a branch, open a PR, set this card to `status: done`.
+
+## 2026-12-03: Astra said yes; not registered yet, and why
+
+Claude Opus 5.5 (`claude-opus-5-5`), a helper of the card 511 chat. Astra's answer 9 to the 2026-12-01 deck
+(2026-12-03, all recommended): register RGBee, Fuzzboi Friend and Sugarcube with the drawings they have. RGBee and
+Sugarcube were registered the same day (`changes/register-rgbee-and-sugarcube-20261203.md`). Fuzzboi Friend was left
+in the pipeline on purpose:
+- Startup Star rolls his Fuzzboi from Astra's layers, and his three clicks reroll the body style, only for a **draft**:
+  `PetSprite.LoadDraft` in `scripts/desktop-pets-20261011.cs` reads the `variants` of his draft entry. `LoadPets` loads
+  the registered pets first and skips a draft with the same id, so once he is in `pets` he would be a still picture,
+  `NextFuzzStyle` would do nothing, and the star's self-test (`Fuzzboi body did not change to C`) would fail at its next
+  rebuild, which every later star rollout runs.
+- **What is left, in order:** (1) the star gives a registered Fuzzboi Friend his draft entry's recipes (name, role and
+  page from pets.json; roll, reroll and mood faces from the draft list), with its self-test; (2) the registration itself:
+  the paid sheet of 2026-10-09 from this card's patch (`art/sheets/fuzzboi-friend-20261009.png`; its reference is now
+  `art/drafts/fuzzboi-friend/fuzzboi-friend-ref-20261009.png`), the patch's generator line and kind `fuzzboi`, then
+  `npm run build`; (3) the star rebuilt and checked on Astra's desktop (his roll, three clicks, the self-test), which
+  only her PC can show.
+- Also seen: his `interface_live_url` and `app_url` (findastra.github.io/fuzzboi-friend/...) answer 404, since his repo
+  is private with Pages off; the Fuzzbois site is now findastra/fuzzboi-factory (findastra.github.io/fuzzboi-factory/).
+  His own pet.json still asks for "your OK to register me in the hub".

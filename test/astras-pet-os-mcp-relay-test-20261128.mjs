@@ -15,6 +15,10 @@ import * as farm from '../mcp/farm-data-20261026.mjs';
 
 const hub = fileURLToPath(new URL('..', import.meta.url));
 const mcpDir = join(hub, 'mcp');
+// The Light Hive's pet program name comes from the one list, so a rename (hub #509, 2026-12-02: "Light Hive with
+// OpenRGB") can't break these tests again. They run only where mcp/node_modules is installed.
+const LIGHT_HIVE = JSON.parse(readFileSync(join(hub, 'pet-programs.json'), 'utf8')).programs.find((p) => p.repo === 'rgbee').program;
+const startsWith = (text) => new RegExp(`^${text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`);
 
 // ---------- Part 1: the switches and the addresses ----------
 test('the switches: one per pet, names from the one list, no address or port in the public hub', () => {
@@ -212,14 +216,14 @@ test('gateway: the farm\'s six tools, list_pet_tools and each switched-on pet\'s
     assert.ok(!names.some((n) => n.startsWith('rea_')), 'a switched-off pet is not carried');
     assert.ok(names.every((n) => n.length <= relay.MAX_NAME), 'every name fits Claude\'s 64 characters');
     const ll = tools.find((t) => t.name === 'light_hive_list_lights');
-    assert.match(ll.description, /^Light Hive · Light Hive server: Lists the lights/);
+    assert.match(ll.description, startsWith(`${LIGHT_HIVE} · Light Hive server: Lists the lights`));
     assert.equal(ll.annotations.readOnlyHint, true, 'the pet\'s own annotations pass through');
     assert.equal(ll.inputSchema.properties.room.type, 'string', 'the pet\'s own input schema passes through');
     for (const t of tools.filter((x) => server.TOOL_NAMES.includes(x.name))) assert.equal(t.annotations.readOnlyHint, true, `${t.name} still only reads`);
     const status = JSON.parse((await g.client.callTool({ name: 'list_pet_tools', arguments: {} })).content[0].text);
     const byId = Object.fromEntries(status.pets.map((p) => [p.id, p]));
     assert.equal(byId['light-hive'].state, 'connected');
-    assert.equal(byId['light-hive'].program, 'Light Hive');
+    assert.equal(byId['light-hive'].program, LIGHT_HIVE);
     assert.equal(byId['light-hive'].pet, 'RGBee');
     assert.deepEqual(byId['light-hive'].left_out, ['x'.repeat(41)]);
     assert.equal(byId.rea.state, 'off');
@@ -313,7 +317,7 @@ test('gateway: when a pet server goes away, its tool answers with a plain error 
     for (const s of g.servers) await s.close(); // the Light Hive server stops
     const res = await g.client.callTool({ name: 'light_hive_set_color', arguments: { color: 'pink' } });
     assert.equal(res.isError, true);
-    assert.match(res.content[0].text, /^Light Hive · Light Hive server: /);
+    assert.match(res.content[0].text, startsWith(`${LIGHT_HIVE} · Light Hive server: `));
     assert.deepEqual(lights.calls, [], 'nothing reached a light');
   } finally { await g.close(); }
 });
@@ -399,7 +403,7 @@ test('a server that went away over HTTP is noticed: the call reconnects to the r
     delete pets['http://127.0.0.1:1/mcp'];
     const gone = await g.client.callTool({ name: 'light_hive_list_lights', arguments: {} });
     assert.equal(gone.isError, true);
-    assert.match(gone.content[0].text, /^Light Hive · Light Hive server: its server is not answering \(fetch failed\)/);
+    assert.match(gone.content[0].text, startsWith(`${LIGHT_HIVE} · Light Hive server: its server is not answering (fetch failed)`));
     const status = JSON.parse((await g.client.callTool({ name: 'list_pet_tools', arguments: {} })).content[0].text);
     assert.equal(status.pets[0].state, 'not answering', 'list_pet_tools checked it, and says so');
   } finally { await g.close(); }

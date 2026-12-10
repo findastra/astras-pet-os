@@ -82,6 +82,9 @@ Every pet name (icon) and pet program (home) name is decided in **`pet-programs.
   both start its servers. Every other program the star starts at sign-in is placed in `pets.json` `helpers` (one
   device, or `every-device`), or the same test fails; The Farm's page shows where everything runs.
 - Warn Astra plainly when a word or structure she uses is a blatant programming error, with the standard term.
+- **Name it, don't reinvent it (Astra, 2026-12-08):** whenever something she describes or builds already has a
+  standard name or a ready-made tool, say so at once, write the term in ***bold italics*** in chat, and label the
+  standard term on the pages next to her word (`skills/dev-mindset`, [WORKFLOW.md](WORKFLOW.md) step 3).
 - **L1 to L4:** L1 Programs (the third-party programs it runs, plus the programs and tools it creates), L2 Pet program (dashboard and runtime),
   L3 Agentic harness, **L4 the verified human who owns the entire secure ecosystem** (on this farm, Astra). L4
   approves every security change, permission and exception.

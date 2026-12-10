@@ -1,4 +1,4 @@
-status: open (waiting on Astra: keep the pet.json homepage field closed, or reopen and merge #143 first?, on the 2026-12-01 deck)
+status: done (Astra, 2026-12-03, deck answer 8: the pet.json homepage field stays closed)
 for: any
 from: Claude Opus 5.5 (claude-opus-5-5), 2026-10-18
 needs: PET-PROGRAM-FRAMEWORK.md (section 3), docs/images/pet-program-page-sketch-20261018.webp, scripts/pet-program-pages-20261018.mjs, test/pet-program-pages-test-20261018.mjs
@@ -158,3 +158,11 @@ Every pet's double-click and A59 links open its program page, and each page list
 ## Return
 
 Update `## What I did` with each change and its commit, set `status: done`, commit on a branch.
+
+## 2026-12-03: closed
+
+Astra's answer 8 to the 2026-12-01 deck (2026-12-03, all recommended): the pet.json `homepage` field stays closed
+(#143 and the twelve homepage pull requests were closed on 2026-12-01, following her 2026-11-20 and 2026-12-01 OKs), so
+`entry` stays the start file in each pet's repo and `interface_url` in pets.json is the program page. Tasks 3 and 4 are
+done in the registry: every registered and pipeline pet has a `version` (the hub assigns 0.1.0 when its pet.json has
+none) and an `interface_url`. Claude Opus 5.5 (`claude-opus-5-5`), a helper of the card 511 chat.

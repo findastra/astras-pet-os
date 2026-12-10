@@ -14,6 +14,7 @@
 // Claude Opus 5.5 (claude-opus-5-5), 2026-10-18.
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { LAST_CHANGE, LAST_CHANGE_SHORT, readDates, writeDates, stampDates, today, withSampleDate } from './page-dates-20261208.mjs';
 import { moodKey } from './farmer-rounds-20261009.mjs';
 import { systemMapData } from './system-map-20261012.mjs';
 import { assertPublic } from './public-safety-20261014.mjs';
@@ -34,6 +35,8 @@ export const OWNER = upstream().owner;
 export const HUB = upstream().hub;
 export const PAGES = upstream().pages;
 export const DIR = 'apps/pet-programs';
+// The date in this spawner's file names, the day it was made (the farm's naming rule). It is never the date a page
+// shows: each page shows the day it last changed, kept by the build (scripts/page-dates-20261208.mjs, hub #623).
 export const DATE = '20261018';
 export const INDEX = `${DIR}/pet-program-spawner-${DATE}.html`;
 export const ASSETS = { css: `pet-program-page-${DATE}.css`, js: `pet-program-page-${DATE}.js` };
@@ -60,6 +63,8 @@ export const CYBERHOMES = {
 // see an assessment. port assessment must be first"): its port-check-tool is the assessment.
 export const TOOLS_FIRST = new Set(['white-hat-lab']);
 export const PRESENCE_JS ='../discord-damsel-presence-control-20261030.js';
+// A real server switch's light (Light Hive's two servers, 2026-12-06): its own script, only on a page that has one.
+export const SERVER_SWITCH_JS = 'server-switch-20261206.js';
 // The Flash Audit's Run buttons and newest results on The Farm's page (2026-11-08); the page script itself sends nothing.
 export const FLASH_AUDIT_JS = '../flash-audit-control-20261108.js';
 // Developer mode (Astra, 2026-10-19): the installer's choice of words, then the word swap, both in <head> so the page
@@ -79,7 +84,7 @@ export const SYSTEM_MAP_LABEL = 'system-map-panel';
 // in <head> before anything is drawn, so the editorial status panel never flashes there: it shows only on a working
 // copy (Astra, 2026-11-02).
 export const LIVE_CHECK = '<script src="../live-site-20261102.js"></script>';
-export const PANELS = ['editorial-status-panel', 'cyberhome-panel', 'quick-summary-panel', 'system-map-panel', 'intelligence-levels-panel', 'L1-control-panel', 'L2-control-panel', 'L3-control-panel', 'L4-control-panel', 'rwx-panel', 'session-notes-panel', 'emotions-panel', 'clicker-training-panel', 'friends-list-panel', 'unified-footer-panel', 'chat-panel'];
+export const PANELS = ['editorial-status-panel', 'cyberhome-panel', 'quick-summary-panel', 'system-map-panel', 'intelligence-levels-panel', 'L1-control-panel', 'L2-control-panel', 'L3-control-panel', 'L4-control-panel', 'rwx-panel', 'session-notes-panel', 'clicker-training-panel', 'emotions-panel', 'friends-list-panel', 'unified-footer-panel', 'chat-panel'];
 
 const MOODS = ['idle', 'blink', 'happy', 'curious', 'worried', 'sad', 'sick', 'alarmed', 'sleep'];
 // The faces every picture of a pet carries, idle first and shown (Astra, 2026-11-14: "I want all of the pets everywhere
@@ -269,7 +274,7 @@ export function pageData({ reg, prog, registry, map, frameIndex, drafts, status,
   // built yet" (Astra, 2026-11-07, "all recommended"), and Benchmark Rock's table leaves it out too.
   const watched = new Map(map.links.filter((l) => l.from === PROGRAM_WATCH && l.carries === 'manages' && built(nodes.get(l.to)?.state))
     .map((l) => [l.to, WATCH_KINDS.includes(nodes.get(l.to)?.watch) ? nodes.get(l.to).watch : 'window']));
-  const item = (n, l) => ({ id: n.id, name: n.name, watch: watched.get(n.id) || null, site: isSite(n.site) ? n.site : null, state: l?.state || n.state || 'now', unmade: !!n.state && n.state !== 'now', opensWithPage: from.some((x) => x.to === n.id && x.opens_with_page === true), why: l?.why || n.job || '', desc: n.does || brief(n.job), url: isUrl(n.url) ? n.url : null, opens: OPENS.test(n.opens || '') ? n.opens : null, picture: isUrl(n.picture) ? n.picture : null, embed: isUrl(n.embed) ? hubRelative(n.embed) : null, frame: ['wide', 'square'].includes(n.frame) ? n.frame : null, inL1: n.in_l1 === true, inPill: n.in_pill === true || isUrl(n.embed), pillOpen: (n.in_pill === true || isUrl(n.embed)) && n.start_closed !== true, startClosed: n.start_closed === true, panel: n.panel || null, sharedWith: n.shared_with || null, cadence: n.cadence || null, serial: n.serial || null, group: n.in || null, groupName: (n.in && nodes.get(n.in)?.name) || null });
+  const item = (n, l) => ({ id: n.id, name: n.name, watch: watched.get(n.id) || null, site: isSite(n.site) ? n.site : null, state: l?.state || n.state || 'now', unmade: !!n.state && n.state !== 'now', opensWithPage: from.some((x) => x.to === n.id && x.opens_with_page === true), why: l?.why || n.job || '', desc: n.does || brief(n.job), url: isUrl(n.url) ? n.url : null, opens: OPENS.test(n.opens || '') ? n.opens : null, picture: isUrl(n.picture) ? n.picture : null, embed: isUrl(n.embed) ? hubRelative(n.embed) : null, frame: ['wide', 'square'].includes(n.frame) ? n.frame : null, inL1: n.in_l1 === true, inPill: n.in_pill === true || isUrl(n.embed), pillOpen: (n.in_pill === true || isUrl(n.embed)) && n.start_closed !== true, startClosed: n.start_closed === true, panel: n.panel || null, sharedWith: n.shared_with || null, serverSwitch: SERVER_SWITCH.test(n.server_switch || '') ? n.server_switch : null, cadence: n.cadence || null, serial: n.serial || null, group: n.in || null, groupName: (n.in && nodes.get(n.in)?.name) || null });
   const uniq = (arr) => [...new Map(arr.map((x) => [x.id, x])).values()];
   const ofType = (types, links = from) => uniq(links.filter((l) => types.includes(nodes.get(l.to)?.type)).map((l) => item(nodes.get(l.to), l)));
   // A tool node may say which side it is on, avatar or world (Astra, 2026-10-19, for Unity Stable: "separate the page by
@@ -399,7 +404,7 @@ export function pageData({ reg, prog, registry, map, frameIndex, drafts, status,
 
   return {
     repo: reg.repo, pet: reg.pet, petSlug, home, homeSlug, number: prog.number, assigned: !!prog.assigned, stage: prog.stage,
-    summary: prog.mini_descriptor?.text || reg.job || '', job: reg.job || '', status: reg.status || null, added: reg.added || null, version: versionOf(reg),
+    summary: prog.mini_descriptor?.text || reg.job || '', job: reg.job || '', status: reg.status || null, added: reg.added || null, lastChange: null, version: versionOf(reg),
     visibility: reg.visibility || null, isPrivate, publicRepo, host: reg.role === 'host',
     owner, repoUrl: `https://github.com/${owner}/${reg.repo}`, appHref, appPrivate, appIsPage, vetClinicPrivate, mapNode: homeNode && !homeNode.private ? homeNode.id : reg.repo,
     ring: (homeNode && !homeNode.private ? homeNode : petNode)?.ring || null,
@@ -460,6 +465,15 @@ export const ONOFF_SAYS = 'ON/OFF: your choice, saved in this browser. Nothing o
 // with it (window: opens and closes it; tool or driver: says whether it is installed), `data-site` the website a press
 // opens in a new tab. The page script never takes either from anywhere but here.
 export const PROGRAM_WATCH = 'program-watch';
+// A server that really switches (Astra, 2026-12-06, Light Hive's two servers: "make sure these buttons turn it on/off,
+// and you cant operate both at once, so if you turn one on and the other is on, the other automatically switches off").
+// The System Map node's `server_switch` names which of a pet's one-at-a-time servers it is; the page asks the server
+// that served it (`/switch`, `/quit`), which starts the other one's program, and that one stops it as it starts.
+// Since 2026-12-07 Light Hive has one server, "openrgb" (light-hive-with-openrgb-server): the first one, "original"
+// (light-hive-server), was retired (Astra: "can you get rid of the old program without OpenRGB"), so the light is
+// green while that server runs and turns it off.
+export const SERVER_SWITCH = /^openrgb$/;
+export const SERVER_SWITCH_SAYS = 'ON/OFF: green while this server runs; pressing it turns the server off, after you say yes. Startup Star starts it at sign-in.';
 export const WATCH_KINDS = ['window', 'tool', 'driver'];
 const isSite = (u) => typeof u === 'string' && /^https:\/\/[^\s"'<>\\]+$/.test(u);
 // A device's light (Astra, 2026-11-12): a VR device is green while SteamVR has it on. A USB device is green while
@@ -469,12 +483,12 @@ const isSite = (u) => typeof u === 'string' && /^https:\/\/[^\s"'<>\\]+$/.test(u
 // Zero's light talked about SteamVR); pageData fills the list from the map.
 const VR_DEVICES = new Set();
 const deviceTip = (key) => (VR_DEVICES.has(String(key).replace(/^device:/, '')) ? 'ON/OFF: green while SteamVR has it on' : 'ON/OFF: green while it is plugged in');
-const lights = (key, name, { planned = false, unseen = false, presence = false, watch = null, site = null, opens = false, unmade = false } = {}) => {
+const lights = (key, name, { planned = false, unseen = false, presence = false, watch = null, site = null, opens = false, unmade = false, serverSwitch = null } = {}) => {
   const p = (planned ? ' data-planned="1"' : '') + (unseen ? ' data-unseen="1"' : '') + (planned && unmade ? ' data-unmade="1"' : '');
   // A window program the pet opens with its page (Drum Dog and Ableton Live, Astra 2026-11-30).
-  const button = (watch ? ` data-watch="${esc(watch)}"` : '') + (site ? ` data-site="${esc(site)}"` : '') + (opens && watch === 'window' && !planned ? ' data-opens-with-page="1"' : '');
+  const button = (serverSwitch ? ` data-server-switch="${esc(serverSwitch)}"` : '') + (watch ? ` data-watch="${esc(watch)}"` : '') + (site ? ` data-site="${esc(site)}"` : '') + (opens && watch === 'window' && !planned ? ' data-opens-with-page="1"' : '');
   const [careClass, careSays] = careOf(key, planned, unseen, unmade);
-  return `<span class="lights"><button type="button" class="light onoff${planned || unseen || presence ? ' is-off' : ''}" data-item="${esc(key)}" data-name="${esc(name)}"${p}${presence ? ' data-presence-managed="1"' : ''} aria-label="${esc(name)}: ${watch === 'tool' || watch === 'driver' ? 'not found' : presence || unseen ? 'not seen running' : planned ? 'off, not built yet' : 'on'}" title="${presence ? 'Live Discord sharing: use the presence controls above' : watch === 'window' ? 'Red: press to open it. Green: press to close it, after you say yes' : watch ? 'Green while it is installed: press to see what it is' : site ? 'A website: press to open it in a new tab' : /^device:/.test(key) ? deviceTip(key) : ONOFF_SAYS}"${button}></button><button type="button" class="light care${careClass ? ` ${careClass}` : ''}" data-item="${esc(key)}" data-name="${esc(name)}"${p}${checkAttrs(key)} aria-label="${esc(name)}: ${careSays}" title="Checked and works, report issues, update waiting, or not created: click to report an issue"></button></span>`;
+  return `<span class="lights"><button type="button" class="light onoff${planned || unseen || presence ? ' is-off' : ''}" data-item="${esc(key)}" data-name="${esc(name)}"${p}${presence ? ' data-presence-managed="1"' : ''} aria-label="${esc(name)}: ${watch === 'tool' || watch === 'driver' ? 'not found' : presence || unseen ? 'not seen running' : planned ? 'off, not built yet' : 'on'}" title="${presence ? 'Live Discord sharing: use the presence controls above' : serverSwitch ? SERVER_SWITCH_SAYS : watch === 'window' ? 'Red: press to open it. Green: press to close it, after you say yes' : watch ? 'Green while it is installed: press to see what it is' : site ? 'A website: press to open it in a new tab' : /^device:/.test(key) ? deviceTip(key) : ONOFF_SAYS}"${button}></button><button type="button" class="light care${careClass ? ` ${careClass}` : ''}" data-item="${esc(key)}" data-name="${esc(name)}"${p}${checkAttrs(key)} aria-label="${esc(name)}: ${careSays}" title="Checked and works, report issues, update waiting, or not created: click to report an issue"></button></span>`;
 };
 
 export const SIDES = { avatar: 'Avatar tools', world: 'World tools' };
@@ -596,7 +610,7 @@ function itemList(items, prefix, empty) {
     // and no switch: it is a question, not a tool you turn on or off.
     const pillLights = i.waiting
       ? `<span class="lights"><span class="light care is-update" role="img" aria-label="${esc(i.name)}: waiting for your OK" title="Waiting for your OK"></span></span>`
-      : lights(`${prefix}:${i.id}`, i.name, { planned: !built(i.state), unseen: prefix === 'third-party' || prefix === 'device', watch: prefix === 'third-party' ? i.watch : null, site: prefix === 'third-party' ? i.site : null, opens: prefix === 'third-party' && i.opensWithPage, unmade: prefix === 'third-party' && !!i.unmade, presence: prefix === 'program' && ['openai-discord-presence', 'anthropic-discord-presence', 'ableton-live-discord-presence', 'anthropic-ipo-countdown', 'openai-ipo-countdown'].includes(i.id) });
+      : lights(`${prefix}:${i.id}`, i.name, { planned: !built(i.state), unseen: prefix === 'third-party' || prefix === 'device', watch: prefix === 'third-party' ? i.watch : null, site: prefix === 'third-party' ? i.site : null, opens: prefix === 'third-party' && i.opensWithPage, unmade: prefix === 'third-party' && !!i.unmade, serverSwitch: prefix === 'program' ? i.serverSwitch : null, presence: prefix === 'program' && ['openai-discord-presence', 'anthropic-discord-presence', 'ableton-live-discord-presence', 'anthropic-ipo-countdown', 'openai-ipo-countdown'].includes(i.id) });
     // Its state ("planned" and so on) shows only once it is opened, in the line above (Astra, 2026-10-23: "the
     // "planned" should only show up upon expansion").
     return `<li class="pill">${pillLights}${name}${i.cadence ? ` <span class="tag cadence" title="How often it runs">${esc(i.cadence)}</span>` : ''}${desc}${i.label ? `<code class="label">${esc(i.label)}</code>` : ''}<details class="pill-more"${showPicture(i) || i.pillOpen ? ' open' : ''}><summary aria-label="More about ${esc(i.name)}"></summary><div class="pill-body">${more}</div></details></li>`;
@@ -788,7 +802,7 @@ function branchSweeperBox() {
   const groups = SWEEPER_GROUPS.map(([id, label, empty]) => `<fieldset class="request-group sweep-${id}"><legend>${esc(label)}</legend><p class="small request-count" data-sweep-count="${id}"></p><ul class="requests" data-sweep-group="${id}"></ul><p class="empty" data-sweep-empty="${id}">${esc(empty)}</p></fieldset>`).join('');
   return toolBox(SWEEPER_TOOL_ID, SWEEPER_TOOL_ID, `<p class="small" id="branch-sweeper-source" aria-live="polite">Looking for the Goldfish's branch list on this PC.</p>
 <div class="request-groups" id="branch-sweeper">${groups}</div>
-${about('branch-sweeper (<code>github-aquarium-v1.0-branch-sweeper-v1.0</code>) sorts every branch on every repo the farm owner owns. <b>Safe to delete:</b> all its work is already on the main branch, or its pull request was merged and nothing was added after, so deleting it loses nothing. <b>Ask Astra:</b> it may hold the only copy of some work (closed without merging, more added after a merge, or old work with no pull request). <b>Keep:</b> first the branches on your keep list, each with your reason, then the main branch, publishing, release and protected branches, open pull requests, branches an open handoff card names, and anything worked on in the last week. Checking changes nothing: <code>npm run branch-sweeper -- --plan</code> in the hub folder. Deleting happens only from that plan, only the rows marked to delete, only with your OK (<code>--apply &lt;plan&gt; --yes</code>), and each branch goes into an undo log on this PC first, so <code>--undo</code> puts it back. A branch you decided to keep goes on the keep list (<code>branch-sweeper-keep-20261117.json</code>, next to the plans on this PC): it is never offered for deleting again, even after its repo is renamed, and <code>--apply</code> refuses it even in an older plan and does not run without the list. The lists name private repos, so they stay on this PC; anywhere else this tool shows made-up examples.')}`, { cls: 'branch-sweeper' });
+${about('branch-sweeper (<code>github-aquarium-v1.0-branch-sweeper-v1.0</code>) sorts every branch on every repo the farm owner owns. <b>Safe to delete:</b> all its work is already on the main branch, or its pull request was merged and nothing was added after, so deleting it loses nothing. <b>Ask Astra:</b> it may hold the only copy of some work (closed without merging, more added after a merge, or old work with no pull request). <b>Keep:</b> first the branches on your keep list, each with your reason, then the main branch, publishing, release and protected branches, open pull requests, branches an open handoff card or issue names, and anything worked on in the last week. Checking changes nothing: <code>npm run branch-sweeper -- --plan</code> in the hub folder. Deleting happens only from that plan, only the rows marked to delete, only with your OK (<code>--apply &lt;plan&gt; --yes</code>), and each branch goes into an undo log on this PC first, so <code>--undo</code> puts it back. A branch you decided to keep goes on the keep list (<code>branch-sweeper-keep-20261117.json</code>, next to the plans on this PC): it is never offered for deleting again, even after its repo is renamed, and <code>--apply</code> refuses it even in an older plan and does not run without the list. The lists name private repos, so they stay on this PC; anywhere else this tool shows made-up examples.')}`, { cls: 'branch-sweeper' });
 }
 function outstandingTools(d) {
   // `g-<id>`: a bare `chat` class would take the chat pill's fixed place on the page.
@@ -942,9 +956,11 @@ function petBoxes(d) {
 }
 
 // Who answers in a pet's chat, in this order unless the farm's owner picks another (Astra, 2026-11-03): the AI seated in
-// the pet's harness on this PC (Claude Code, then Codex, then another AI the pet chat helper finds), then your own
-// Claude or ChatGPT in a new tab, or a note to the backlog. [key, name, where it answers].
-export const CHAT_SEATS = [['claude-code', 'Claude Code', 'on this PC'], ['codex', 'Codex', 'on this PC'], ['other-ai', 'Another AI', 'on this PC'],
+// the pet's harness on this PC (Claude Code, then Codex, then Gemini CLI, then a local model that answers only, since
+// 2026-11-20, then another AI the pet chat helper finds), then your own Claude or ChatGPT in a new tab, or a note to
+// the backlog. [key, name, where it answers].
+export const CHAT_SEATS = [['claude-code', 'Claude Code', 'on this PC'], ['codex', 'Codex', 'on this PC'], ['gemini', 'Gemini CLI', 'on this PC'],
+  ['local', 'Local model', 'on this PC'], ['other-ai', 'Another AI', 'on this PC'],
   ['claude', 'My Claude', 'new tab'], ['chatgpt', 'My ChatGPT', 'new tab'], ['note', 'Just leave a note', 'backlog']];
 
 // The chat's circle-arrow button (the sketch): a drawn arrow, centred in its circle, that turns down while the chat is
@@ -1072,9 +1088,12 @@ ${about({
   // (Astra, 2026-10-21: "these always stay together on one line until too collapsed, version line then goes below").
   // The version is the pet's own (versionOf): "remember to assign version #s" (the same screenshot).
   const v = d.version;
+  // The date beside the version is the day this page last changed (Astra, 2026-12-08, hub #623: "the dates are not
+  // getting updated"). It was the day the pet joined pets.json, which never moves; that day is now the Pet ID's Born.
+  const changed = d.lastChange || { short: LAST_CHANGE_SHORT, long: LAST_CHANGE };
   const versionTip = v.core ? (v.assigned ? `Version ${v.core}: the starting version, assigned by the hub. ${d.repo}'s pet.json has no version yet.` : `Version ${v.full}, from ${d.repo}'s pet.json`) : 'No version recorded in the hub yet';
   const title = `<div class="title">
-<h1><span class="title-name">${esc(d.home)}</span> <span class="version" title="${esc(versionTip)}">${v.core ? `v${esc(v.core)}` : 'v?'} // ${esc(ymd(d.added) || DATE)}</span></h1>
+<h1><span class="title-name">${esc(d.home)}</span> <span class="version" title="${esc(versionTip)}">${v.core ? `v${esc(v.core)}` : 'v?'} // ${changed.short}</span></h1>
 ${panel(`${d.homeSlug}-quick-summary-panel`, `<p>${esc(d.summary)}</p>`, { cls: 'summary', fold: false })}</div>`;
   // No buttons under the title (Astra, 2026-10-21: an X over "Open today's app" and one over "Repo" on her screenshot,
   // then "1. A" in her slides): the app and the repo are linked in the footer and in L4's Pet ID.
@@ -1179,7 +1198,8 @@ ${about({
   const petStamps = `<dl class="status stamps">
 <dt>Data</dt><dd>yours, in this browser only${d.isPrivate ? '. Private: its data never leaves the PC' : ''}</dd>
 <dt>Last entry</dt><dd id="last-entry">none yet</dd>
-<dt>Updated</dt><dd>page spawned ${esc(DATE)}; ${d.version.core ? `version ${esc(d.version.full)}${d.version.assigned ? ' (the starting version, assigned by the hub)' : ` (from ${esc(d.repo)}'s pet.json)`}` : 'the program\'s own version is not recorded in the hub yet'}</dd>
+<dt>Born</dt><dd>${esc(day(d.added) || 'not recorded')}, the day it joined the hub</dd>
+<dt>Updated</dt><dd>last changed ${d.lastChange ? d.lastChange.long : LAST_CHANGE} (the build dates this page each time it changes); ${d.version.core ? `version ${esc(d.version.full)}${d.version.assigned ? ' (the starting version, assigned by the hub)' : ` (from ${esc(d.repo)}'s pet.json)`}` : 'the program\'s own version is not recorded in the hub yet'}</dd>
 <dt>Seat</dt><dd>empty</dd>
 <dt>Last check</dt><dd>${roundLine}</dd>
 <dt>On the map</dt><dd><a href="${esc(map)}">${esc(d.mapNode)}</a></dd></dl>`;
@@ -1301,7 +1321,7 @@ ${about({
 <div class="footer-group footer-more"><span class="footer-title">Find Out More</span><span class="footer-icons">${FOOTER_LINKS.map(([label, href, icon]) => `<a href="${esc(href)}" title="${esc(label)}" aria-label="${esc(label)}">${icon}</a>`).join('')}</span></div>
 </div>
 ${d.isPrivate ? '<p class="small">Private: its data never leaves the PC.</p>' : ''}</footer>
-<!-- Spawned by the Friendly Farmer's pet program spawner (${TOOL_LABEL}) from pets.json, pet-programs.json and the System Map, ${DATE}. npm run build rewrites this page; do not edit it by hand. -->`, { cls: 'footer', fold: false });
+<!-- Spawned by the Friendly Farmer's pet program spawner (${TOOL_LABEL}) from pets.json, pet-programs.json and the System Map; last changed ${d.lastChange ? d.lastChange.long : LAST_CHANGE}. npm run build rewrites this page; do not edit it by hand. -->`, { cls: 'footer', fold: false });
 
   // The chat window, like Data Chip's on Data Dealer (Astra, 2026-10-20: "he was fully interactive"; 2026-11-03: "the
   // way that it works on data dealer is the only one that works right. So this concept combined with that"): the pet's
@@ -1370,8 +1390,8 @@ ${CYBERHOMES[d.repo] ? `<link rel="stylesheet" href="${CYBERHOMES[d.repo].css}">
 ${editorial}
 <header class="top">${cyberhome}${title}${systemMap}</header>
 ${levels}
-<div class="side-by-side">${rwx}${notes}</div>
-<div class="pair">${emotions}${clicker}</div>
+<div class="side-by-side">${rwx}<div class="notes-column">${notes}${clicker}</div></div>
+${emotions}
 ${related}
 ${footer}
 </main>
@@ -1379,7 +1399,7 @@ ${chat}
 <script type="application/json" id="pet-program-data">${json}</script>
 ${(PET_BOXES[d.repo] || []).some((b) => b.body === keyRequestsBody) ? `<script type="application/json" id="key-request-examples">${JSON.stringify(KEY_REQUEST_EXAMPLES).replaceAll('<', '\\u003c')}</script>\n` : ''}${d.repo === 'github-goldfish' ? `<script type="application/json" id="outstanding-examples">${JSON.stringify(OUTSTANDING_EXAMPLES).replaceAll('<', '\\u003c')}</script>\n<script type="application/json" id="branch-sweeper-examples">${JSON.stringify(SWEEPER_EXAMPLES).replaceAll('<', '\\u003c')}</script>\n` : ''}<script src="${PET_CHAT_JS}"></script>
 <script src="${ASSETS.js}"></script>
-${d.flashAudit?.matrix?.length ? `<script src="${FLASH_AUDIT_JS}"></script>\n` : ''}${d.repo === 'discord-tower' ? `<script src="${PRESENCE_JS}"></script>\n` : ''}${d.repo === 'rift-rabbit' ? `<script src="${LAUNCHER_JS}"></script>
+${d.flashAudit?.matrix?.length ? `<script src="${FLASH_AUDIT_JS}"></script>\n` : ''}${d.repo === 'discord-tower' ? `<script src="${PRESENCE_JS}"></script>\n` : ''}${/data-server-switch=/.test(levels) ? `<script src="${SERVER_SWITCH_JS}"></script>\n` : ''}${d.repo === 'rift-rabbit' ? `<script src="${LAUNCHER_JS}"></script>
 ` : ''}</body>
 </html>
 `, pagePath(d.repo));
@@ -1473,7 +1493,7 @@ export function modelProgramData(src) {
   const frames = Object.fromEntries(MOODS.map((m) => [m, `${MODEL_PROGRAM.art}/${m}-${MODEL_PROGRAM.date}.svg`]));
   // Its 3rd party programs are placeholders, so program-watch knows neither (`watch`) and neither is a website (`site`).
   const item = (id, name, desc, more = {}) => ({ id: `model-${id}`, name, watch: null, site: null, state: 'now', unmade: false, opensWithPage: false, why: '', desc, url: null, opens: null, picture: null, embed: null, frame: null,
-    inL1: false, inPill: false, pillOpen: false, startClosed: false, panel: null, sharedWith: null, cadence: null, serial: null, group: null, groupName: null, ...more });
+    inL1: false, inPill: false, pillOpen: false, startClosed: false, panel: null, sharedWith: null, serverSwitch: null, cadence: null, serial: null, group: null, groupName: null, ...more });
   const guide = `https://github.com/${OWNER}/${HUB}/blob/main/PET-PROGRAM-FRAMEWORK.md`;
   const tool = (n, desc, more) => ({ ...item(`tool-${n}`, `tool-${n}`, desc, more), label: `pet-program-name-v1.0-tool-${n}-v1.0`, side: null });
   const toolPage = (n) => `${MODEL_PROGRAM.tool.slice(DIR.length + 1)}?tool=${n}`;
@@ -1483,7 +1503,7 @@ export function modelProgramData(src) {
   return {
     repo: reg.repo, pet: reg.pet, petSlug: 'pet-name', home: 'Pet Program Name', homeSlug: 'pet-program-name', number: 0, assigned: true, stage: 'pipeline',
     summary: 'The model pet program: every tool panel, every kind of item and every light, with placeholder names. One or two sentences on what the pet program does go here.',
-    job: 'What Pet Name does, in one sentence.', status: 'hatching', added: 'YYYY-MM-DD', version: { core: '0.0.0', full: '0.0.0', assigned: false },
+    job: 'What Pet Name does, in one sentence.', status: 'hatching', added: 'YYYY-MM-DD', lastChange: { short: 'YYYYMMDD', long: 'YYYY-MM-DD' }, version: { core: '0.0.0', full: '0.0.0', assigned: false },
     visibility: 'private', isPrivate: false, publicRepo: false, host: false, owner: OWNER, repoUrl: `https://github.com/${OWNER}/${reg.repo}`,
     appHref: null, appPrivate: null, appIsPage: false, vetClinicPrivate: true, mapNode: 'astras-pet-os', ring: '3',
     art: { frames, plain: frames, source: 'model-pet-program' }, petFit: modelFit(MOODS), flashAudit: null, lines: moodKey(src.registry, reg), audit: reg.audit,
@@ -1597,6 +1617,8 @@ export function readSpawnerSources(root = '.') {
     registry: j('pets.json'), programs: j('pet-programs.json').programs, extra: j('system-map.json'),
     frameIndex: opt('art/frames/index.json', { pets: {} }), drafts: opt('desktop-art/desktop-drafts-20261018.json', { pets: [] }),
     status: opt('status/pets-status.json', null),
+    // The day each page last changed (hub #623).
+    pageDates: readDates(root),
     // The Flash Audit's checks and its last saved run, for The Farm's flash-audit tool box (2026-11-08).
     flashAudit: { matrix: existsSync(`${root}/docs/flash-audit-20261014.md`) ? readMatrix(`${root}/docs/flash-audit-20261014.md`).rows : [], ledger: latestLedger(root) },
     measure: (p, over) => { try { return drawnBox(`${root}/${p}`, over); } catch (e) { return null; } },
@@ -1635,7 +1657,7 @@ export const movedPage = (now) => '<!doctype html>\n<html lang="en">\n<head>\n<m
   + `</head>\n<body>\n<p>This pet program page moved: <a href="${now}-${DATE}.html">open it here</a>.</p>\n</body>\n</html>\n`;
 export const movedFiles = () => Object.fromEntries(Object.entries(MOVED_PAGES).map(([was, now]) => [pagePath(was), movedPage(now)]));
 
-export function spawnerFiles(src) {
+function undatedSpawnerFiles(src) {
   const pages = spawnerPages(src);
   const model = buildPetProgramPage(modelProgramData(src));
   const built = Object.fromEntries(pages.map((d) => [pagePath(d.repo), buildPetProgramPage(d)]));
@@ -1644,14 +1666,29 @@ export function spawnerFiles(src) {
   // its flash-audit tool box do not change.
   const farm = pages.find((d) => d.repo === HUB);
   if (farm?.flashAudit?.matrix?.length) {
-    const template = templateAudit(model, pages.map((d) => ({ repo: d.repo, pet: d.pet, home: d.home, page: pagePath(d.repo), html: built[pagePath(d.repo)] })));
+    const template = templateAudit(model, pages.map((d) => ({ repo: d.repo, pet: d.pet, home: d.home, page: pagePath(d.repo), html: withSampleDate(built[pagePath(d.repo)]) })));
     built[pagePath(HUB)] = buildPetProgramPage({ ...farm, flashAudit: { ...farm.flashAudit, template } });
   }
   return { ...built, [INDEX]: buildSpawnerIndex(pages), [MODEL_PROGRAM.page]: model, [MODEL_PROGRAM.tool]: buildModelProgramTool() };
 }
 
+/** Every file the spawner writes, each page with the day it last changed. With `day` (a build), a page that changed
+ *  gets that day; without it (the tests), a changed page shows "not built" and so differs from the one on disk. */
+export function datedSpawnerFiles(src, { day = null } = {}) {
+  return stampDates(undatedSpawnerFiles(src), src.pageDates, { day });
+}
+export const spawnerFiles = (src) => datedSpawnerFiles(src).files;
+/** The day a page last changed, as the build recorded it, for a page drawn on its own (a pet pack's copy, Codex's review
+ *  of #628): `{ short, long }` to put in its data as `lastChange`. A page the build never dated says so. */
+export function recordedChange(src, repo) {
+  const day = src.pageDates?.pages?.[pagePath(repo)]?.changed;
+  return day ? { short: day.replace(/-/g, ''), long: day } : { short: 'date not recorded', long: 'not recorded' };
+}
+
 export function writePetProgramPages(root = '.') {
-  const files = spawnerFiles(readSpawnerSources(root));
+  const src = readSpawnerSources(root);
+  const { files, record } = datedSpawnerFiles(src, { day: today() });
+  writeDates(root, record);
   mkdirSync(`${root}/${DIR}`, { recursive: true });
   mkdirSync(`${root}/${MODEL_PROGRAM.art}`, { recursive: true });
   for (const [path, html] of Object.entries({ ...files, ...movedFiles(), ...modelProgramAssets() })) writeFileSync(`${root}/${path}`, html);

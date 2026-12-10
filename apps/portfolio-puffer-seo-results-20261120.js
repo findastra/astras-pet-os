@@ -1,7 +1,7 @@
 // Written by scripts/portfolio-puffer-seo-sweep-20261120.mjs; do not edit by hand. Data, not code.
 window.SEO_RESULTS = {
  "schema": "portfolio-puffer-seo-results-v1",
- "checked": "2026-11-21T08:09:03.970Z",
+ "checked": "2026-12-03T21:27:53.579Z",
  "tool": "iced-out-iceberg-v1.0-seo-toolkit-v1.0",
  "site": {
   "url": "https://findastra.github.io/",
@@ -139,8 +139,8 @@ window.SEO_RESULTS = {
     }
    ],
    "title": "findastra · Astra's portfolio",
-   "description": "Audra, a.k.a. Astra: worlds, projects, pets, and how to reach me.",
-   "head": "\u003cmeta property=\"og:title\" content=\"findastra (findastra)\">\n\u003cmeta property=\"og:description\" content=\"Audra, a.k.a. Astra: worlds, projects, pets, and how to reach me.\">\n\u003cmeta property=\"og:url\" content=\"https://findastra.github.io/\">\n\u003cmeta property=\"og:image\" content=\"[ADDRESS OF A 1200x630 PREVIEW PICTURE]\">"
+   "description": "[name], a.k.a. Astra: worlds, projects, pets, and how to reach me.",
+   "head": "\u003cmeta property=\"og:title\" content=\"findastra (findastra)\">\n\u003cmeta property=\"og:description\" content=\"[name], a.k.a. Astra: worlds, projects, pets, and how to reach me.\">\n\u003cmeta property=\"og:url\" content=\"https://findastra.github.io/\">\n\u003cmeta property=\"og:image\" content=\"[ADDRESS OF A 1200x630 PREVIEW PICTURE]\">"
   },
   {
    "url": "https://findastra.github.io/astras-photostar/",

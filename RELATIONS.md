@@ -59,7 +59,7 @@ flowchart LR
   subgraph Stage["Stage"]
     mommys_mommies["Mommy's Mommies"]
     drum_dog["Drum Dog"]
-    rgbee["RGBee *"]
+    rgbee["RGBee"]
     deck_duck["Deck Duck *"]
     claude_bot["Claude Bot *"]
     discord_tower["Discord Damsel"]
@@ -155,16 +155,16 @@ flowchart LR
 | GitHub Goldfish | VSCode Angel | `findings` | idea | Code findings become worklist items. |
 | GitHub Goldfish | Gone Ghost | `findings` | idea | A secret found in a repo becomes a checklist step. |
 | API Fairy | Gone Ghost | `keys` | idea | An old or exposed key becomes a checklist step. |
-| RGBee * | API Fairy | `keys` | now | Govee’s cloud key came through an API Fairy key request; Light Hive reads it by name and never writes it down. |
+| RGBee | API Fairy | `keys` | now | Govee’s cloud key came through an API Fairy key request; Light Hive with OpenRGB reads it by name (the Mirror, and Govee’s own effects) and never writes it down. |
 | Claude Bot * | API Fairy | `keys` | idea | Quick chat uses an Anthropic key. |
 | Data Chip | API Fairy | `keys` | idea | Data Dealer uses several service keys. |
 | GitHub Goldfish | API Fairy | `keys` | idea | The Goldfish uses a GitHub token. |
 | Friendly Farmer | Portfolio Puffer | `shipped` | idea | What the daily round saw change becomes draft portfolio updates. |
 | Claude Bot * | Discord Damsel | `status` | idea | Claude Bot's status feeds the Anthropic presence card. |
-| Mommy's Mommies | RGBee * | `cue` | idea | A class or show starts its lighting scene. |
+| Mommy's Mommies | RGBee | `cue` | idea | A class or show starts its lighting scene. |
 | Mommy's Mommies | Drum Dog | `cue` | idea | A session pulls its track list. |
-| Drum Dog | RGBee * | `cue` | idea | Lights follow the track's beat. |
-| Deck Duck * | RGBee * | `cue` | idea | Stream Deck buttons switch scenes. |
+| Drum Dog | RGBee | `cue` | idea | Lights follow the track's beat. |
+| Deck Duck * | RGBee | `cue` | idea | Stream Deck buttons switch scenes. |
 | Deck Duck * | Claude Bot * | `cue` | idea | A Stream Deck button opens quick chat. |
 | Rift Rabbit * | Unity Unicorn | `findings` | idea | VR performance notes feed world build tasks. |
 | Gif Giraffe * | Meme Fiend * | `art` | idea | GIFs Gif Giraffe makes go to the meme collection. |
@@ -189,4 +189,4 @@ Health Hummy, Finance Finch. These pets' data never leaves the PC. Other pets do
 
 ### On their own so far
 
-Python Panther, Astra Wisp, Paper Patty, Voicemeeter Bug, Platform Platypus, Spoonfed Sugarcube *, Patch Cat *, Fuzzboi Friend *, Chat Rat *, Workflow Whale *, Linux Penguin *, Inference Iguana *, Skill Scout *, Journal Jellyfish *, AI Dashund *, White Hat Weasel *, Gatekeeper Goddess *, Cipher Owl *, Roaming Raven *, Pet Police Officer *, Flowsheet Flamingo *, Server Salamander *. Every pet still submits to the Farmer and audits itself; these have no links to other pets yet.
+Python Panther, Astra Wisp, Papermon Pet, Voicemeeter Bug, Platform Platypus, Spoonfed Sugarcube, Patch Cat *, Fuzzboi Friend *, Chat Rat *, Workflow Whale *, Linux Penguin *, Inference Iguana *, Skill Scout *, Journal Jellyfish *, AI Dashund *, White Hat Weasel *, Gatekeeper Goddess *, Cipher Owl *, Roaming Raven *, Pet Police Officer *, Flowsheet Flamingo *, Server Salamander *, Intel Owl *. Every pet still submits to the Farmer and audits itself; these have no links to other pets yet.
