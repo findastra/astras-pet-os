@@ -127,7 +127,7 @@ runs, by pet program number. Generated from `system-map.json` and `pet-programs.
 data, never this table. Private pets (Health Hummy, Finance Finch) and private repos are left out.
 
 <!-- registry:start (generated from system-map.json by scripts/system-map-20261012.mjs; do not edit by hand) -->
-502 rows: 24 native programs, 214 native tools, 36 native tricks, 228 third-party programs. A pet program itself is listed in [PET-PROGRAMS.md](PET-PROGRAMS.md); a third-party program is listed once for each pet program that runs it.
+506 rows: 24 native programs, 218 native tools, 36 native tricks, 228 third-party programs. A pet program itself is listed in [PET-PROGRAMS.md](PET-PROGRAMS.md); a third-party program is listed once for each pet program that runs it.
 
 | # | Pet | Pet program | Kind | Name | Label | State |
 |---|---|---|---|---|---|---|
@@ -577,6 +577,10 @@ data, never this table. Private pets (Health Hummy, Finance Finch) and private r
 | 72 | Inference Iguana | Benchmark Rock | third-party program | WinObj |  | Planned |
 | 72 | Inference Iguana | Benchmark Rock | third-party program | Wireshark |  | Planned |
 | 72 | Inference Iguana | Benchmark Rock | third-party program | WizTree |  | Planned |
+| 79 | AI Dashund | AI Doghouse | native tool | benchmark-exams | `ai-doghouse-v0.1-benchmark-exams-v0.1` | Planned |
+| 79 | AI Dashund | AI Doghouse | native tool | cloud-models | `ai-doghouse-v0.1-cloud-models-v0.1` | Planned |
+| 79 | AI Dashund | AI Doghouse | native tool | model-records | `ai-doghouse-v0.1-model-records-v0.1` | Planned |
+| 79 | AI Dashund | AI Doghouse | native tool | ollama-shelf | `ai-doghouse-v0.1-ollama-shelf-v1.0` | Planned |
 | 79 | AI Dashund | AI Doghouse | third-party program | Context7 |  | Planned |
 | 79 | AI Dashund | AI Doghouse | third-party program | Zotero |  | Planned |
 | 81 | Intel Owl | Threat Observatory | native tool | advisory-watch | `threat-observatory-v0.1-advisory-watch-v0.1` | Works today |

@@ -1,6 +1,14 @@
 # ASTRAS_PET_OS — FINAL MASTER HANDOFF v5.2
 
 > **Amendments by Astra since v5.2** (these override the text below):
+> - 2026-12-10: **AI Dashund keeps the models; Llama Librarian keeps Astra's own research.** Astra: "I think the AI
+>   Dashund needs to do the models and AI research, and the LLama Librarian can keep track of all my independent
+>   research ... then you can put the cloud models on the AI Dashund, and we can look at performances and benchmark
+>   exams there." **AI Dashund** (AI Doghouse) keeps every AI model she uses, local and cloud, each with its model card,
+>   their benchmark exam scores, and the AI research it already kept. **Llama Librarian** (pet program #71) keeps her
+>   independent research outside AI models. **Inference Iguana** keeps speed (tokens a second, graphics memory,
+>   latency). This replaces Llama Librarian's "local model inventory" in the v5.2 table below and its part in
+>   demonstration P (hub #651).
 > - 2026-11-28: **One connector for the seat.** Astra: "Only [PetOS] should be a connector." The Farm's MCP server
 >   (`astras-pet-os`) is the one MCP connector the seat (Claude Code, Codex) lists, and it carries other pets' own MCP
 >   tools, one switch per pet in the core (`mcp/pet-tools-20261128.json`), on only with L4's OK (#461). This is how the

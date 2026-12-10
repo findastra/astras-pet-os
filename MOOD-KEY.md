@@ -70,7 +70,7 @@ A pet changes its own lines by submitting `moods` (and `audit`) in `hub.submit` 
 | **Inference Iguana** * | the graphics cards: their memory, how busy they are and what is using them | weekly, Monday | a look at a program that keeps the graphics card busy with no window, or at what fills its memory |
 | **Skill Scout** * | the agent and skill files of every assistant, and its skill catalog | weekly, Tuesday | your OK on which skills to adopt, fix or retire |
 | **Journal Jellyfish** * | the diary, its nightly reminder and its backups | weekly, Wednesday | a look at the diary on your PC |
-| **AI Dashund** * | the research library, its sources and the research paper plan | weekly, Thursday | your review of the research paper plan |
+| **AI Dashund** * | every AI model you use (local and cloud), its benchmark exam scores, the research library and the research paper plan | weekly, Thursday | your OK before a model is downloaded or an exam is run, and your review of the research paper plan |
 | **Door Dormouse** * | The Threshold's page, the Liminal Doors floors and the tools tracker | weekly, Friday | nothing yet |
 | **White Hat Weasel** * | authorized security tests, port checks of your devices and the scan log | weekly, Saturday | your OK before every test |
 | **Gatekeeper Goddess** * | the grants, agent keys and YubiKey enrollment | weekly, Sunday | the YubiKey steps only you can do |

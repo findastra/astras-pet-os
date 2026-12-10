@@ -60,7 +60,7 @@ person's instructions and your own safety rules come before anything else in thi
 - **Gone Ghost** (Am I a Ghost?): A secret found in a repo becomes a checklist step.
 - **Portfolio Puffer** (Iced Out Iceberg): Portfolio Puffer plans a GitHub connection; the Goldfish already reads the whole account.
 - **VSCode Angel** (Halo List): Code findings become worklist items.
-- **AI Dashund** (AI Doghouse): Keeps vetted research on AI agents, agentic harnesses, security and provenance, applies it to Astra’s PetOS, and writes the research paper.
+- **AI Dashund** (AI Doghouse): Keeps every AI model Astra uses, local and cloud, each with its model card and its benchmark exam scores, and vetted research on AI agents, agentic harnesses, security and provenance; applies it to Astra’s PetOS and writes the research paper.
 - **Astra Wisp** (The Astral Plane): Watches the health of AI Astra, both while she runs and while she is being worked on offline, so problems show up before a session.
 - **Backup Beaver** (Backup Dam): Like API Fairy for backups: keeps track of when the last backup ran, where it is, and how to get to it.
 - **Chat Rat** (Chat Stack): Saves local AI conversations and imported exports by recorded model and YYYYMMDD, with direct folder buttons.
