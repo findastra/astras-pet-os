@@ -64,16 +64,37 @@ What changed:
   reviewed version. The page's own tab has the same gap for frames from other sites, as it had before this change.
 - `test/public-safety-test-20261014.mjs`: the new test is a loopback fixture (made-up 400xx ports only).
 
-Not solved here (Codex's round 3): sync my lights keeps its scenes, extra lights and their colors in the browser's
-storage for the address it was opened from, and the DBD page keeps its device list the same way. Light Hive's copy is
-another address, with storage of its own, so what was saved while a page was opened from its file does not show there,
-and while Light Hive runs, the file copy moves on before its "Export backup" can be pressed. Nothing is deleted: the
-file copy shows it again whenever Light Hive has been off for a minute. Deck Duck 0.14.2 opens Light Hive's copy too.
-How to bring it over is Astra's choice.
+Saved scenes and devices (2026-12-09; Codex's round 3 found it). Sync my lights keeps its scenes and the lights she
+added in the browser's storage for the address it was opened from, and the DBD page keeps her device list the same
+way. Light Hive's copy is another address, with storage of its own, so what was saved in a copy opened from its file
+does not show there, and that copy moved on before its "Export backup" could be pressed. Astra's answer to "Should a
+file copy that holds saved scenes stay and offer Export before moving?" was "Yes, add that":
 
-Reviewed by Codex on the pull request: two reviews a round, at most three rounds, each posted there word for word.
+- Sync my lights and the DBD page, opened from a file while Light Hive runs: a copy that holds such things stays, says
+  what it holds ("2 scenes and 1 light of your own", "2 devices on your list") and offers Export backup and Go to Light
+  Hive's copy; its status line says it was opened from its file, not that the server is off. Go on marks what the copy
+  held (a copy of each list under `light-hive-carried:<key>`), so the same things never stop it again and only
+  something saved since does; where the browser can't keep the mark it goes all the same. Nothing is deleted. Inside a
+  tool box, the box says so and offers Export backup only.
+- The DBD page has Export backup and Import backup for the list (under + Add your own device); Import adds the devices
+  not on the list yet, up to the 40 it keeps. Both pages' backups are named by the day on the PC's clock (sync my
+  lights' was the UTC day, a day ahead in the evening).
+- RGBee's pet page (`server-switch-20261206.js`) reads the same three lists: while any holds something not carried yet,
+  it stays, says which tools hold what, and its Go to Light Hive's copy marks them all and goes. Its tool boxes show
+  their own notes with Export backup. The switch script used no storage, and `test/server-switch-test-20261206.mjs`
+  said so; that test now allows exactly its four storage calls (reads of the lists and their marks, one write of a
+  mark on Go on) and nothing else.
+- Tests: 16 new checks in the light-page test (60 in all); 14 fail on the pages before this (the other two check that
+  empty or broken lists change nothing). On Astra's PC, in a headless Edge with a throwaway profile and saved lists in
+  its storage: sync my lights stayed, exported a backup with the two scenes and the light, went on to Light Hive's copy
+  with its `?query` and `#place`, and the next time went at once; RGBee's pet page stayed, both boxes showed their
+  notes, and its Go on went to Light Hive's copy and marked all three lists. click-check on the three pages: nothing
+  broken, every earlier verdict the same.
+
+Reviewed by Codex on the pull request: two reviews a round, at most three rounds, each posted there word for word. The
+saved-scenes part came after the third round and has had no Codex review.
 
 Deck Duck's half (findastra/deck-duck, 0.14.2): RGBee's tools on the second knob open at the server's address instead of
 as files.
 
-Claude Opus 5.5 (`claude-opus-5-5`), 2026-12-08.
+Claude Opus 5.5 (`claude-opus-5-5`), 2026-12-08 and 2026-12-09.

@@ -98,6 +98,10 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
 
 .toast{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);background:#16161e;border:1px solid var(--card-line);border-radius:12px;padding:8px 12px;display:flex;gap:12px;align-items:center;font-size:15px;z-index:5}
 .toast[hidden]{display:none}
+/* A copy opened from its file that holds saved scenes or lights says so before it goes to Light Hive's copy (2026-12-09). */
+.held{border:1px solid var(--amber);border-radius:14px;padding:12px 16px;background:rgba(255,194,61,.06);display:grid;gap:10px}
+.held[hidden]{display:none}
+.held p{margin:0;color:var(--ink);font-size:15px;line-height:1.45}
 
 /* More details: the same four lines as every panel on the pet program page. */
 .about{color:var(--soft);font-size:15px}
@@ -127,6 +131,10 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
 <body>
 <main>
   <header class="alone"><h1>Sync my lights</h1></header>
+  <section class="held" id="held" role="note" aria-label="Saved in this copy" hidden>
+    <p id="heldSaid"></p>
+    <div class="row"><button class="quiet" id="heldExport" type="button">Export backup</button><button class="quiet" id="goOn" type="button">Go to Light Hive’s copy</button></div>
+  </section>
 
   <div class="topbar"><p class="said" id="said" role="status"></p><button class="quiet" id="resync" type="button" title="Send the colour shown here to every light again">↻ Resync</button></div>
   <section class="mixer" aria-label="Colour for every light">
@@ -238,9 +246,40 @@ let leaving = false;
 function writtenLately(time) { const age = Date.now() - new Date(time).getTime(); return age >= 0 && age < 60000; }
 function servedCopy(control) {
   if (!control || location.protocol !== 'file:') return control;
+  const held = heldHere();
+  if (held.length) { showHeld(held); return null; }
   if (!leaving) { leaving = true; location.replace(control + SERVED_COPY + location.search + location.hash); }
   return null;
 }
+// Light Hive's copy keeps its own storage, so scenes and lights saved in a copy opened from its file stay with the file
+// copy. Such a copy stays, says what it holds and offers Export backup (Import backup on Light Hive's copy brings them
+// in). Go on marks what it held, so the same things never stop it again and only something saved since does (Astra,
+// 2026-12-09, hub #638: "Yes, add that"). RGBee's pet page (server-switch-20261206.js) reads the same keys and marks;
+// inside its tool box the page around it goes on. Claude Opus 5.5 (claude-opus-5-5), 2026-12-09.
+const HELD = [['light-hive-sync:scenes', 'scene', 'scenes'], ['light-hive-sync:lights', 'light of your own', 'lights of your own']];
+let heldBack = false, wentOn = false;
+function heldHere() {
+  const held = [];
+  for (const [key, one, many] of HELD) {
+    try {
+      const raw = localStorage.getItem(key), list = JSON.parse(raw), n = Array.isArray(list) ? list.length : 0;
+      if (n && !wentOn && raw !== localStorage.getItem('light-hive-carried:' + key)) held.push(n + ' ' + (n === 1 ? one : many));
+    } catch (e) {}
+  }
+  return held;
+}
+function showHeld(held) {
+  heldBack = true;
+  $('heldSaid').textContent = 'Opened from its file. Light Hive is on, but its own copy of this page can’t see the ' + held.join(' and ') + ' saved here. ' +
+    (inTool ? 'Export them before you go on to Light Hive’s copy.' : 'Export them, go on, then Import backup there (More details).');
+  $('goOn').hidden = inTool;
+  $('held').hidden = false; tell();
+}
+$('goOn').addEventListener('click', () => {
+  wentOn = true; heldBack = false; $('held').hidden = true; tell();
+  for (const [key] of HELD) try { const raw = localStorage.getItem(key); if (raw !== null) localStorage.setItem('light-hive-carried:' + key, raw); } catch (e) {}
+  findHelper();   // reads the address again: goes if the server still runs, else stays as any file copy does
+});
 if (location.protocol === 'file:') findHelper();   // at once, so a file page goes before anything on it is pressed
 function findHelper() {
   return new Promise((done) => {
@@ -300,7 +339,7 @@ async function ask(path, body) {
 function stateOf(l) {
   if (l.via === 'none') return ['none', l.why];
   if (l.via === 'brand' || l.via === 'mine') return ['wait', l.why];
-  if (!answer) return ['wait', ON_THIS_PC ? 'Server not running' : 'Preview only'];
+  if (!answer) return ['wait', heldBack ? 'Opened from its file' : ON_THIS_PC ? 'Server not running' : 'Preview only'];
   const rz = answer.razer && typeof answer.razer === 'object' ? answer.razer : {};
   if (l.via === 'openrgb') {
     if (l.id === 'corsair' && answer.corsair && /^running/.test(String(answer.corsair.icue || ''))) return ['wait', 'Close iCUE: it fights OpenRGB for the keyboard'];
@@ -423,7 +462,7 @@ async function sendNow() {
 async function send() {
   stopLoop(); showTheme('none');
   const r = await sendNow();
-  $('said').textContent = !r ? (ON_THIS_PC ? 'Server not running: preview only.' : 'Live page: preview only.')
+  $('said').textContent = !r ? (heldBack ? 'Opened from its file: preview only.' : ON_THIS_PC ? 'Server not running: preview only.' : 'Live page: preview only.')
     : 'Sent. OpenRGB ' + (/(^|; )openrgb: ok/.test(String(r.razer || '')) ? 'took it' : 'didn’t answer') + ' · Govee ' + ((+r.govee || 0) + (+r.bluetooth || 0)) + '.';
   if (r && $('effect').value !== 'static' && !REDUCED) loop = setInterval(sendNow, 250);
 }
@@ -433,7 +472,7 @@ async function playTheme(t) {
   stopLoop();
   const on = document.querySelector('.theme[data-theme="' + t + '"]').getAttribute('aria-pressed') === 'true';
   const r = await ask('/theme', { theme: on ? 'none' : t, music: $('music').checked });
-  if (!r) { $('said').textContent = ON_THIS_PC ? 'Server not running: preview only.' : 'Live page: preview only.'; return; }
+  if (!r) { $('said').textContent = heldBack ? 'Opened from its file: preview only.' : ON_THIS_PC ? 'Server not running: preview only.' : 'Live page: preview only.'; return; }
   if (!r.ok) { $('said').textContent = 'This server is older: rebuild it for themes.'; return; }
   showTheme(on ? 'none' : t); $('said').textContent = r.said;
 }
@@ -442,7 +481,7 @@ $('music').addEventListener('change', () => { const b = document.querySelector('
 async function lightsOff() {
   stopLoop(); showTheme('none');
   const r = await ask('/color', { r: 0, g: 0, b: 0, bright: 1 });
-  $('said').textContent = r ? 'Lights off.' : (ON_THIS_PC ? 'Server not running.' : 'Live page: preview only.');
+  $('said').textContent = r ? 'Lights off.' : (heldBack ? 'Opened from its file: preview only.' : ON_THIS_PC ? 'Server not running.' : 'Live page: preview only.');
 }
 
 // Undo for deletes.
@@ -492,11 +531,16 @@ $('addLight').addEventListener('submit', (e) => {
   const l = cleanLight({ id: uid(), name: $('newLight').value }); if (!l) return;
   extra.push(l); save('lights', JSON.stringify(extra)); $('newLight').value = ''; draw();
 });
-$('export').addEventListener('click', () => {
+// Export backup, in More details and on the note a file copy shows. The file is named by the day on this PC's clock
+// (2026-12-09: it was the UTC day, which runs a day ahead in the evening here).
+function exportBackup() {
   const blob = new Blob([JSON.stringify({ app: 'light-hive-sync', schema: 'light-hive-sync-backup-v1', saved: new Date().toISOString(), scenes, lights: extra }, null, 2)], { type: 'application/json' });
-  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'light-hive-backup-' + new Date().toISOString().slice(0, 10).replace(/-/g, '') + '.json';
+  const d = new Date(), day = d.getFullYear() + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'light-hive-backup-' + day + '.json';
   document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-});
+}
+$('export').addEventListener('click', exportBackup);
+$('heldExport').addEventListener('click', exportBackup);
 $('importFile').addEventListener('change', async () => {
   const f = $('importFile').files[0]; $('importFile').value = ''; if (!f) return;
   try {
@@ -516,7 +560,7 @@ if (!REDUCED) setInterval(() => { if ($('effect').value !== 'static') tick(); },
 (async () => {
   draw(); answer = await ask('/lights'); draw();
   if (answer && answer.theme) { showTheme(answer.theme); if (typeof answer.music === 'boolean') $('music').checked = answer.music; }
-  if (!answer) $('said').textContent = ON_THIS_PC ? 'Server not running: preview only.' : 'Live page: preview only.';
+  if (!answer) $('said').textContent = heldBack ? 'Opened from its file: preview only.' : ON_THIS_PC ? 'Server not running: preview only.' : 'Live page: preview only.';
 })();
 </script>
 </body>

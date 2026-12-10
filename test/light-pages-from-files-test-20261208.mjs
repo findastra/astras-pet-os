@@ -9,6 +9,8 @@
 // from another address on this PC (the editorial preview). Made-up loopback ports (400xx) only, so
 // test/public-safety-test-20261014.mjs lists this file with the other tests that drive local controls. Node's built-in
 // modules only. Claude Opus 5.5 (claude-opus-5-5), 2026-12-08.
+// 2026-12-09 (Astra: "Yes, add that"): a file copy holding saved scenes, lights or devices, which Light Hive's copy
+// can't see, stays and offers Export backup until Go on; the last section opens pages with things in their storage.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
@@ -87,14 +89,26 @@ const WHERE = {
 };
 
 // Opens `file` as `where` says. Nothing real happens: requests never answer, and timers and the clock are pretend
-// (tick(ms) moves the clock on and runs what is due).
-function open(file, where) {
+// (tick(ms) moves the clock on and runs what is due). `stored` is what the browser's storage holds for the page's
+// address as it opens; `storageFull` makes every write to it fail; `framed` opens it in a tool box (a frame).
+function open(file, where, { stored: storedAtStart = {}, storageFull = false, framed = false } = {}) {
   const clock = { now: Date.UTC(2026, 11, 8, 20, 0, 0) }, timers = [];
   class PageDate extends Date {
     constructor(...a) { super(...(a.length ? a : [clock.now])); }
     static now() { return clock.now; }
   }
-  const moves = [], fetched = [], streams = [], scripts = [], problems = [];
+  const moves = [], fetched = [], streams = [], scripts = [], problems = [], listeners = new Map(), blobs = [], anchors = [];
+  const stored = { ...storedAtStart };
+  const localStorage = {
+    getItem: (k) => (Object.hasOwn(stored, k) ? stored[k] : null),
+    setItem: (k, v) => { if (storageFull) throw new Error('QuotaExceededError'); stored[k] = String(v); },
+    removeItem: (k) => { delete stored[k]; },
+  };
+  // A download the page makes: the blob is kept, so a test reads what Export backup saves.
+  class PageURL extends URL {
+    static createObjectURL(b) { blobs.push(b); return `blob:pretend-${blobs.length}`; }
+    static revokeObjectURL() {}
+  }
   const at = WHERE[where](file);
   const location = {
     ...at,
@@ -106,9 +120,12 @@ function open(file, where) {
   };
   const byId = new Map(), html = read(file), start = startingValues(html);
   const element = (id) => {
-    const e = thing(), s = start.get(id);
+    const e = thing(), s = start.get(id), tag = new RegExp(`<[a-zA-Z][^>]*\\bid="${id}"[^>]*>`).exec(html)?.[0];
     e.id = id;
     if (s) { e.value = s.value; if ('checked' in s) e.checked = s.checked; }
+    // Hidden as the page's HTML says, and what the page wires to it kept, so a test can press it.
+    if (tag && /\shidden(?=[\s>=/])/.test(tag)) e.hidden = true;
+    e.addEventListener = (type, f) => { listeners.set(`${id} ${type}`, f); };
     // A list the script fills (the DBD page's brands) takes its first option's value, as a browser's <select> does.
     if (s && s.select) {
       const pick = (...kids) => { for (const k of kids) if (e.value === '' && k && typeof k.value === 'string') e.value = k.value; return kids[0]; };
@@ -120,13 +137,18 @@ function open(file, where) {
     hidden: false, visibilityState: 'visible', head: thing(), body: thing(), documentElement: thing(),
     getElementById: (id) => { if (!byId.has(id)) byId.set(id, element(id)); return byId.get(id); },
     querySelector: () => thing(), querySelectorAll: () => [], addEventListener: () => {},
-    createElement: (tag) => { const e = thing(); if (String(tag).toLowerCase() === 'script') scripts.push(e); return e; },
+    createElement: (tag) => {
+      const e = thing(), t = String(tag).toLowerCase();
+      if (t === 'script') scripts.push(e);
+      if (t === 'a') anchors.push(e);
+      return e;
+    },
     createTextNode: () => thing(), createDocumentFragment: () => thing(),
   };
   const later = (f, ms, every) => { timers.push({ f, at: clock.now + Math.max(0, Number(ms) || 0), every, on: true }); return timers.length; };
   const ctx = {
-    document, location, console, Date: PageDate, URL, URLSearchParams, AbortController, TextEncoder, TextDecoder,
-    navigator: thing(), performance: { now: () => clock.now }, localStorage: { getItem: () => null, setItem() {}, removeItem() {} },
+    document, location, console, Date: PageDate, URL: PageURL, URLSearchParams, AbortController, TextEncoder, TextDecoder, Blob,
+    navigator: thing(), performance: { now: () => clock.now }, localStorage,
     sessionStorage: { getItem: () => null, setItem() {}, removeItem() {} },
     matchMedia: () => ({ matches: false, addEventListener() {}, addListener() {} }), getComputedStyle: () => thing(),
     requestAnimationFrame: () => 0, cancelAnimationFrame: () => {}, devicePixelRatio: 1, innerWidth: 1280, innerHeight: 900,
@@ -136,7 +158,7 @@ function open(file, where) {
     EventSource: class { constructor(url) { streams.push(String(url)); } addEventListener() {} close() {} },
     addEventListener: () => {}, removeEventListener: () => {}, parent: { postMessage: () => {} }, scrollTo: () => {},
   };
-  ctx.window = ctx; ctx.self = ctx; ctx.top = ctx; ctx.globalThis = ctx;
+  ctx.window = ctx; ctx.self = ctx; ctx.top = framed ? {} : ctx; ctx.globalThis = ctx;
   vm.createContext(ctx);
   const catching = (f) => { try { const r = f(); if (r && typeof r.catch === 'function') r.catch((e) => problems.push(e)); } catch (e) { problems.push(e); } };
   catching(() => vm.runInContext(scriptOf(html), ctx, { filename: file }));
@@ -170,7 +192,17 @@ function open(file, where) {
     catching(() => s.onerror());
     await settle();
   };
-  return { ctx, moves, fetched, streams, scripts, problems, tick, address, missing, addressFiles: () => scripts.filter((s) => ADDRESS_FILE.test(String(s.src))) };
+  // Presses a control the way a click (or a picked file) reaches what the page wired to it.
+  const press = async (id, type = 'click') => {
+    const f = listeners.get(`${id} ${type}`);
+    assert.equal(typeof f, 'function', `${file}: #${id} does something on ${type}`);
+    catching(() => f({ preventDefault() {}, target: document.getElementById(id) }));
+    await settle();
+  };
+  return {
+    ctx, moves, fetched, streams, scripts, problems, tick, address, missing, stored, blobs, anchors, press,
+    el: (id) => document.getElementById(id), addressFiles: () => scripts.filter((s) => ADDRESS_FILE.test(String(s.src))),
+  };
 }
 const settle = async () => { for (let i = 0; i < 20; i++) await new Promise((r) => setImmediate(r)); };
 const toServer = (r) => [...r.fetched, ...r.streams.map((u) => 'STREAM ' + u)];
@@ -278,9 +310,23 @@ test('the color corrector from its file: an older look that a newer one replaced
 // RGBee's pet program page, opened from its file by the desktop pet's double click: server-switch-20261206.js reads the
 // address file and goes to the server's copy of the page, so the server's light and every tool box in it work.
 const SWITCH_JS = readFileSync(new URL('../apps/pet-programs/server-switch-20261206.js', import.meta.url), 'utf8');
-function openPetPage({ protocol = 'file:' } = {}) {
-  const moves = [], fetched = [], scripts = [], timers = [];
+// `stored`: what the browser's storage for file pages holds (none at all when left out); `storageFull` makes every
+// write to it fail.
+function openPetPage({ protocol = 'file:', stored: storedAtStart = null, storageFull = false } = {}) {
+  const moves = [], fetched = [], scripts = [], timers = [], made = [], stored = { ...storedAtStart };
   const clock = { now: Date.UTC(2026, 11, 8, 20, 0, 0) };
+  // The elements the script makes for its note (a bar, its text, its button) and the page's body it goes into.
+  const element = (tag) => {
+    const e = {
+      tag, style: {}, attrs: {}, kids: [], on: {}, removed: false,
+      setAttribute(k, v) { e.attrs[k] = v; }, appendChild(k) { e.kids.push(k); return k; },
+      addEventListener(t, f) { e.on[t] = f; }, remove() { e.removed = true; },
+      get firstChild() { return e.kids[0] || null; },
+    };
+    made.push(e);
+    return e;
+  };
+  const body = { kids: [], insertBefore(k) { body.kids.unshift(k); return k; }, get firstChild() { return body.kids[0] || null; } };
   class PageDate extends Date {
     constructor(...a) { super(...(a.length ? a : [clock.now])); }
     static now() { return clock.now; }
@@ -293,8 +339,9 @@ function openPetPage({ protocol = 'file:' } = {}) {
     document: {
       querySelectorAll: (q) => (q === 'button.light.onoff[data-server-switch]' ? [light] : []),
       querySelector: () => null, addEventListener: () => {}, documentElement: { clientWidth: 1200 },
-      head: { appendChild: () => {} },
-      createElement: (tag) => { const s = { tag, remove() {} }; scripts.push(s); return s; },
+      head: { appendChild: () => {} }, body,
+      getElementById: (id) => body.kids.find((e) => e.id === id && !e.removed) || null,
+      createElement: (tag) => { if (tag !== 'script') return element(tag); const s = { tag, remove() {} }; scripts.push(s); return s; },
     },
     location: protocol === 'file:'
       ? { protocol, hostname: '', pathname: '/X:/farm/astras-pet-os/apps/pet-programs/rgbee-20261018.html', search: '?from=the-desktop', hash: '#rgbee-L1-control-panel', replace: (u) => moves.push(u) }
@@ -304,12 +351,18 @@ function openPetPage({ protocol = 'file:' } = {}) {
     setTimeout: (f, ms) => { timers.push({ f, ms }); return timers.length; }, clearTimeout: () => {},
     Date: PageDate,
   };
+  if (storedAtStart) {
+    ctx.localStorage = {
+      getItem: (k) => (Object.hasOwn(stored, k) ? stored[k] : null),
+      setItem: (k, v) => { if (storageFull) throw new Error('QuotaExceededError'); stored[k] = String(v); },
+    };
+  }
   vm.runInNewContext(SWITCH_JS, ctx);
   // The address file's own text runs, as its script element would run it, then that element's load.
   const load = (address) => { const s = scripts.at(-1); vm.runInContext(`window.lightHiveHelper = ${JSON.stringify(address)};`, ctx); s.onload(); };
   // What the server writes; `age` is how long ago (negative: "in the future").
   const fresh = (control = CONTROL, age = 1000) => ({ schema: 'light-hive-helper-v1', time: new PageDate(clock.now - age).toISOString(), control });
-  return { moves, fetched, scripts, timers, light, load, fresh, fail: () => scripts.at(-1).onerror() };
+  return { moves, fetched, scripts, timers, light, load, fresh, stored, made, bar: () => ctx.document.getElementById('light-hive-held'), fail: () => scripts.at(-1).onerror() };
 }
 
 test('RGBee\'s pet page opened from its file goes to the server\'s copy of itself, keeping its ?query and #place', () => {
@@ -369,4 +422,219 @@ test('the pages act on no ?query or #place: they read them only to carry them to
     assert.equal(carried.length, 1, `${file} carries its ?query and #place once`);
     assert.deepEqual(reads, ['location.search', 'location.hash'], `${file} reads its address only to carry it`);
   }
+});
+
+// What a copy opened from its file saved (Astra, 2026-12-09, hub #638: "Yes, add that"). Light Hive's copy keeps its
+// own storage, so sync my lights' scenes and lights and the DBD page's device list, saved in a file copy, stay with
+// the file copy. Such a copy stays while the server runs, says what it holds and offers Export backup; Go on marks what
+// it held (the same things never stop it again) and goes. RGBee's pet page does the same for its tools' boxes.
+const CARRIED = 'light-hive-carried:';
+const SERVED = (file) => `${CONTROL}/light-hive/apps/${file}?tool=from-the-deck#here`;
+const HOLDS = {
+  'rgbee-sync-my-lights-20261108.html': {
+    stored: {
+      'light-hive-sync:scenes': JSON.stringify([{ id: 'rave1', name: 'Rave', color: '#ff2bd6' }, { id: 'calm2', name: 'Calm', color: '#127a3c' }]),
+      'light-hive-sync:lights': JSON.stringify([{ id: 'lava3', name: 'Lava lamp' }]),
+    },
+    says: '2 scenes and 1 light of your own', there: 'More details',
+    backup: (d) => d.schema === 'light-hive-sync-backup-v1' && d.scenes.map((s) => s.name).join() === 'Rave,Calm' && d.lights.map((l) => l.name).join() === 'Lava lamp',
+    named: /^light-hive-backup-\d{8}\.json$/,
+  },
+  'rgbee-dbd-sync-openrgb-20261201.html': {
+    stored: { 'light-hive-dbd-sync-openrgb-devices': JSON.stringify([['Govee H6047', 'light bar'], ['Nanoleaf Lines', 'lamp']]) },
+    says: '2 devices on your list', there: '+ Add your own device',
+    backup: (d) => d.schema === 'light-hive-dbd-devices-backup-v1' && JSON.stringify(d.devices) === JSON.stringify([['Govee H6047', 'light bar'], ['Nanoleaf Lines', 'lamp']]),
+    named: /^light-hive-dbd-devices-\d{8}\.json$/,
+  },
+};
+// Every look at the address file the page has made, answered: the server runs.
+const answerAll = async (p) => { for (let n = 0; n < p.scripts.length; n++) if (typeof p.scripts[n].onload === 'function' && ADDRESS_FILE.test(String(p.scripts[n].src))) await p.address({ n }); };
+const marked = (stored) => ({ ...stored, ...Object.fromEntries(Object.entries(stored).map(([k, v]) => [CARRIED + k, v])) });
+
+for (const [file, h] of Object.entries(HOLDS)) {
+  test(`${file}: from its file with the server running, a copy holding saved things stays, says what, offers Export backup and goes on when asked`, async () => {
+    const p = open(file, 'file', { stored: h.stored });
+    await settle();
+    await p.address({ n: 0 });
+    assert.deepEqual(p.moves, [], 'it stays');
+    assert.equal(p.el('held').hidden, false, 'it says so');
+    assert.equal(p.el('heldSaid').textContent, `Opened from its file. Light Hive is on, but its own copy of this page can’t see the ${h.says} saved here. Export them, go on, then Import backup there (${h.there}).`);
+    assert.equal(p.el('goOn').hidden, false);
+    // Later looks, and every press that asks the server, still find it running: the page still stays and asks nothing.
+    for (let i = 0; i < 3; i++) { await p.tick(16000); await answerAll(p); }
+    assert.deepEqual(p.moves, []);
+    assert.deepEqual(toServer(p), [], 'nothing is asked from the file, so the server never sees "null"');
+    // Export backup on the note saves what the page's own Export backup saves, and goes nowhere.
+    await p.press('heldExport');
+    assert.equal(p.blobs.length, 1);
+    assert.ok(h.backup(JSON.parse(await p.blobs[0].text())), 'the backup holds what this copy saved');
+    assert.match(String(p.anchors.at(-1).download), h.named);
+    assert.deepEqual(p.moves, []);
+    // Go on marks what it held and goes once, keeping the ?query and #place; what it saved stays saved.
+    await p.press('goOn');
+    assert.equal(p.el('held').hidden, true);
+    for (const [k, v] of Object.entries(h.stored)) assert.equal(p.stored[CARRIED + k], v, `${k} is marked`);
+    await p.address();
+    assert.deepEqual(p.moves, [SERVED(file)]);
+    for (let i = 0; i < 2; i++) { await p.tick(16000); await answerAll(p); }
+    assert.equal(p.moves.length, 1, 'it goes once');
+    assert.deepEqual(toServer(p), []);
+    for (const [k, v] of Object.entries(h.stored)) assert.equal(p.stored[k], v, `${k} is still there`);
+    noProblems(p, file);
+  });
+
+  test(`${file}: from its file, what went on before lets it go at once; anything saved since stops it again`, async () => {
+    let p = open(file, 'file', { stored: marked(h.stored) });
+    await settle(); await p.address({ n: 0 });
+    assert.deepEqual(p.moves, [SERVED(file)], 'the same things: it goes at once');
+    assert.equal(p.el('held').hidden, true);
+    noProblems(p, file);
+    const [key, value] = Object.entries(h.stored)[0], more = JSON.parse(value);
+    more.push(more[0]);                         // one more saved since (a copy of the first will do)
+    p = open(file, 'file', { stored: { ...marked(h.stored), [key]: JSON.stringify(more) } });
+    await settle(); await p.address({ n: 0 });
+    assert.deepEqual(p.moves, [], 'something saved since: it stays');
+    assert.equal(p.el('held').hidden, false);
+    noProblems(p, file);
+  });
+
+  test(`${file}: from its file, an empty, broken or odd saved list holds nothing, so it goes as before`, async () => {
+    for (const odd of ['[]', 'not json', '{"scenes":[1]}', '"some text"', '42', 'null']) {
+      const p = open(file, 'file', { stored: Object.fromEntries(Object.keys(h.stored).map((k) => [k, odd])) });
+      await settle(); await p.address({ n: 0 });
+      assert.deepEqual(p.moves, [SERVED(file)], odd);
+      noProblems(p, `${file} (${odd})`);
+    }
+  });
+
+  test(`${file}: where the browser can't keep the mark, Go on still goes; after the server stopped, it stays a file copy`, async () => {
+    let p = open(file, 'file', { stored: h.stored, storageFull: true });
+    await settle(); await p.address({ n: 0 });
+    assert.deepEqual(p.moves, []);
+    await p.press('goOn');
+    await p.address();
+    assert.deepEqual(p.moves, [SERVED(file)], 'nothing could be marked, and it goes all the same');
+    assert.equal(Object.keys(p.stored).some((k) => k.startsWith(CARRIED)), false);
+    noProblems(p, file);
+    p = open(file, 'file', { stored: h.stored });
+    await settle(); await p.address({ n: 0 });
+    await p.press('goOn');
+    await p.address({ fresh: false });          // the server stopped while the note showed
+    assert.deepEqual(p.moves, []);
+    assert.equal(p.el('held').hidden, true, 'the note is gone: it is a file copy like any other while the server is off');
+    noProblems(p, file);
+  });
+
+  test(`${file}: in a tool box (RGBee's pet page opened from its file), it says so and leaves going on to the page around it`, async () => {
+    const p = open(file, 'file', { stored: h.stored, framed: true });
+    await settle(); await p.address({ n: 0 });
+    assert.deepEqual(p.moves, []);
+    assert.equal(p.el('held').hidden, false);
+    assert.equal(p.el('goOn').hidden, true, 'no Go on of its own');
+    assert.equal(p.el('heldSaid').textContent, `Opened from its file. Light Hive is on, but its own copy of this page can’t see the ${h.says} saved here. Export them before you go on to Light Hive’s copy.`);
+    assert.deepEqual(toServer(p), []);
+    noProblems(p, file);
+  });
+
+  test(`${file}: served by the server or the editorial preview, saved things never stop it or show the note`, async () => {
+    for (const where of ['served', 'preview']) {
+      const p = open(file, where, { stored: h.stored });
+      await settle(); await answerAll(p); await p.tick(1000);
+      assert.deepEqual(p.moves, [], where);
+      assert.equal(p.el('held').hidden, true, where);
+      noProblems(p, `${file} (${where})`);
+    }
+  });
+}
+
+test('the DBD page\'s Import backup adds the devices not on the list yet, up to the 40 it keeps, and says when a file is not a backup', async () => {
+  const f = 'rgbee-dbd-sync-openrgb-20261201.html', key = 'light-hive-dbd-sync-openrgb-devices';
+  const pick = async (p, text) => { p.el('listImport').files = [{ text: async () => text }]; await p.press('listImport', 'change'); };
+  const p = open(f, 'file', { stored: { [key]: JSON.stringify([['Govee H6047', 'light bar']]) } });
+  await settle(); await p.missing(0);          // Light Hive is off: the file copy is the page
+  await pick(p, JSON.stringify({ app: 'light-hive-dbd-sync', devices: [['GOVEE h6047', 'light bar'], ['Nanoleaf Lines', 'lamp'], ['Bad\u0007Name ', 'x\u0000y'], [42], 'no', ['Nanoleaf lines', 'lamp']] }));
+  assert.deepEqual(JSON.parse(p.stored[key]), [['Govee H6047', 'light bar'], ['Nanoleaf Lines', 'lamp'], ['BadName', 'xy']]);
+  assert.equal(p.el('said').textContent, '2 added from the backup.');
+  await pick(p, JSON.stringify({ devices: [['Govee H6047', 'light bar']] }));
+  assert.equal(p.el('said').textContent, 'Every device in that backup is on your list already.');
+  for (const wrong of ['not json', '{"scenes":[]}', 'null']) {
+    await pick(p, wrong);
+    assert.equal(p.el('said').textContent, 'That file isn’t a backup of your device list.', wrong);
+  }
+  assert.equal(JSON.parse(p.stored[key]).length, 3, 'a wrong file changes nothing');
+  noProblems(p, f);
+  const full = open(f, 'file', { stored: { [key]: JSON.stringify(Array.from({ length: 40 }, (_, i) => [`Lamp ${i}`, 'lamp'])) } });
+  await settle(); await full.missing(0);
+  await pick(full, JSON.stringify({ devices: [['Lamp 3', 'lamp'], ['New one', 'fan'], ['Other one', 'fan']] }));
+  assert.equal(full.el('said').textContent, '0 added from the backup, 2 left out: the list keeps 40.');
+  assert.equal(JSON.parse(full.stored[key]).length, 40);
+  noProblems(full, f);
+});
+
+test('the tools and RGBee\'s pet page read and mark the same saved lists', () => {
+  const heldKeys = (code) => [...(/(?:const|var) HELD = \[([\s\S]*?)\];/.exec(code)?.[1] || '').matchAll(/\['([^']+)'/g)].map((m) => m[1]);
+  const sync = read('rgbee-sync-my-lights-20261108.html'), dbd = read('rgbee-dbd-sync-openrgb-20261201.html');
+  assert.deepEqual(heldKeys(sync), ['light-hive-sync:scenes', 'light-hive-sync:lights']);
+  assert.match(sync, /localStorage\.setItem\('light-hive-sync:' \+ k, v\)/, 'sync my lights saves under light-hive-sync:');
+  for (const k of ['scenes', 'lights']) assert.match(sync, new RegExp(`save\\('${k}', JSON\\.stringify\\(`), `sync my lights saves its ${k} so`);
+  assert.deepEqual(heldKeys(dbd), [/const DEVICES_KEY = '([^']+)';/.exec(dbd)[1]], 'the DBD page reads the key its list is saved under');
+  assert.deepEqual(heldKeys(SWITCH_JS), [...heldKeys(sync), ...heldKeys(dbd)], 'RGBee\'s pet page reads every tool\'s keys');
+  for (const [name, code] of [['sync my lights', sync], ['the DBD page', dbd], ['server-switch', SWITCH_JS]]) {
+    assert.equal(count(code, `'${CARRIED}' + `), 2, `${name} reads the mark once and writes it once`);
+  }
+});
+
+const PET_HOLDS = {
+  'light-hive-sync:scenes': JSON.stringify([{ id: 'rave1', name: 'Rave', color: '#ff2bd6' }, { id: 'calm2', name: 'Calm', color: '#127a3c' }]),
+  'light-hive-sync:lights': JSON.stringify([{ id: 'lava3', name: 'Lava lamp' }]),
+  'light-hive-dbd-sync-openrgb-devices': JSON.stringify([['Govee H6047', 'light bar']]),
+};
+const PET_SERVED = `${CONTROL}/light-hive/apps/pet-programs/rgbee-20261018.html?from=the-desktop#rgbee-L1-control-panel`;
+
+test('RGBee\'s pet page from its file stays while its tools hold saved things, says which, and goes on when asked', () => {
+  const p = openPetPage({ stored: PET_HOLDS });
+  p.load(p.fresh());
+  assert.deepEqual(p.moves, [], 'it stays');
+  const bar = p.bar();
+  assert.ok(bar, 'it says so at the top of the page');
+  assert.equal(bar.attrs.role, 'note');
+  assert.equal(bar.kids[0].textContent, 'Opened from its file. Light Hive is on, but its own copy of this page can’t see what was saved here: 2 scenes and 1 light of your own in Sync my lights; 1 device on your list in DBD Survivor LED Sync. Press Export backup in those boxes below, go on, then Import backup there.');
+  assert.equal(bar.kids[1].textContent, 'Go to Light Hive’s copy');
+  assert.deepEqual(p.timers, [], 'it waits for Go on and does not look again');
+  bar.kids[1].on.click();
+  assert.equal(bar.removed, true);
+  for (const [k, v] of Object.entries(PET_HOLDS)) assert.equal(p.stored[CARRIED + k], v, `${k} is marked`);
+  p.load(p.fresh());
+  assert.deepEqual(p.moves, [PET_SERVED]);
+  assert.deepEqual(p.fetched, [], 'nothing is asked from the file');
+});
+
+test('RGBee\'s pet page: what went on before lets it go at once, anything saved since stops it again, and Go on goes even where nothing can be marked', () => {
+  let p = openPetPage({ stored: marked(PET_HOLDS) });
+  p.load(p.fresh());
+  assert.deepEqual(p.moves, [PET_SERVED]);
+  assert.equal(p.bar(), null);
+  p = openPetPage({ stored: { ...marked(PET_HOLDS), 'light-hive-dbd-sync-openrgb-devices': JSON.stringify([['Govee H6047', 'light bar'], ['Nanoleaf Lines', 'lamp']]) } });
+  p.load(p.fresh());
+  assert.deepEqual(p.moves, []);
+  assert.match(p.bar().kids[0].textContent, /saved here: 2 devices on your list in DBD Survivor LED Sync\. /, 'only what is new is named');
+  for (const odd of ['[]', 'not json', '{"a":1}']) {
+    p = openPetPage({ stored: Object.fromEntries(Object.keys(PET_HOLDS).map((k) => [k, odd])) });
+    p.load(p.fresh());
+    assert.deepEqual(p.moves, [PET_SERVED], odd);
+  }
+  p = openPetPage({ stored: PET_HOLDS, storageFull: true });
+  p.load(p.fresh());
+  p.bar().kids[1].on.click();
+  p.load(p.fresh());
+  assert.deepEqual(p.moves, [PET_SERVED], 'nothing could be marked, and it goes all the same');
+  p = openPetPage({ stored: PET_HOLDS });
+  p.load(p.fresh());
+  p.bar().kids[1].on.click();
+  p.load(p.fresh(CONTROL, 120000));            // the server stopped while the note showed
+  assert.deepEqual(p.moves, []);
+  assert.deepEqual(p.timers.map((t) => t.ms), [5000], 'it waits for the server again');
+  p.timers.shift().f();
+  p.load(p.fresh());
+  assert.deepEqual(p.moves, [PET_SERVED]);
 });
