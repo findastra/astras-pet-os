@@ -104,7 +104,7 @@
     }
 
     // Payouts by rig
-    var rigs = {}, paid = 0;
+    var rigs = Object.create(null), paid = 0;
     blocks.forEach(function (b) {
       (rigs[b.finder] = rigs[b.finder] || { found: 0, paid: 0 }).found++;
       for (var r in b.payouts) { (rigs[r] = rigs[r] || { found: 0, paid: 0 }).paid += +b.payouts[r] || 0; paid += +b.payouts[r] || 0; }

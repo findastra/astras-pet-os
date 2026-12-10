@@ -57,3 +57,21 @@ browser painted white behind it; each tool now has a solid pink page and the sam
 (344°), taken down to a very dark rose (#360814), with pale pink lettering (#ffd6e2, not white), the claw pink for
 lines, links and marks, and his helmet's teal for the working-copy box. Page and tools both use the dark scheme, so
 nothing paints white behind a tool.
+
+## Checker review and fixes (2026-12-06)
+
+Astra, 2026-12-06: "continue efforts". A separate read-only checker agent reviewed the merged tools (maker-checker rule,
+`skills/farm-security` section 7). It confirmed SHA-256 against Node's for every length to 299 bytes and 1 MB, no HTML
+writes, no network, no dependencies, and every lesson's arithmetic. Fixed from its findings:
+
+- mining-operation-tool: with every rig off, idle time is no longer charged to the power bill later; settings stay
+  inside their boxes' min and max (0 broke the halving and the retarget); two rigs can no longer share a name, since
+  payouts are kept by name.
+- The ledger (core `parseLedger`, `loadLedger`): broken entries are skipped instead of failing the whole ledger; a
+  ledger that cannot be read is copied to `crypto-burrow-ledger-unreadable-<time>` instead of being wiped by the next
+  block; names such as `__proto__` never become keys. The ledger page totals rigs in a prototype-free object.
+- Text: the hash lab's 6-zero hunt takes about a minute, not a few seconds; professional power is a fifth to
+  two-fifths of $0.15, not a third; the newest ASICs are well under 20 J/TH, some near 10; the laptop example has no
+  pool fee, so the tool and lesson 11 agree ($0.104).
+- Two tests added (8 and 9). The Farm's click-check on the page and its five tools: 178 clicked, nothing broken.
+- INTELLIGENCE-LEVELS.md: Mine Mole's row lists the five tools, with this evidence.
