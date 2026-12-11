@@ -1705,7 +1705,13 @@
             "why": "Startup Star runs it on a farm; VSCode Angel works without it."
           }
         ],
-        "programs": []
+        "programs": [
+          {
+            "node": "rust-anything",
+            "how": "optional",
+            "why": "Ports code to Rust and checks each piece against the original; only when Astra ports something."
+          }
+        ]
       }
     },
     {
