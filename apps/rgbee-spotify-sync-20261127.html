@@ -501,7 +501,7 @@ const LIGHTS = [
   { id: 'squiggle', name: 'Squiggle', note: 'H61A0 · 15 sections over Bluetooth; the whole light on the home network until Bluetooth connects' },
   { id: 'keyboard', name: 'Keyboard', note: 'Corsair K65' },
   { id: 'razer', name: 'Razer mic and headset', note: 'Seiren and Kraken' },
-  { id: 'mousepad', name: 'Mouse pad', note: 'Razer Goliathus Chroma · the metronome and nothing else: one tick a beat, one colour a song' }];
+  { id: 'mousepad', name: 'Mouse pad', note: 'Razer Goliathus Chroma · one color at a time: on Tempo it ticks with the metronome; on any other part it flashes, strobes and runs rainbows with the show' }];
 // [setting, label, lowest, highest, step, unit, what it does, its card (Feel unless named)]
 const FEEL = [['brightness', 'Brightness', 5, 100, 1, '%', ''],
   ['flash', 'Flash', 5, 100, 1, '%', 'How bright a light flashes on a hit (Pulse).'],
@@ -924,18 +924,18 @@ function lightRows() {   // the main control: one tool box per device the server
     const head = el('div', 'toolhead'); head.append(el('h3', null, name)); box.append(head);
     if (note) { const n = el('p', 'hint', note); n.id = 'note-' + id; box.append(n); }
     const body = el('div', 'devbody'); body.id = 'devbody-' + id;
-    // The mouse pad is the metronome and nothing else (Astra, 2026-11-28: "the mouse pad i just want metronome, nothing
-    // else"): no part to pick and no Ping-pong side, only how bright it ticks.
-    if (id === 'mousepad') {
-      const only = el('span', 'fixed', 'Metronome'); only.id = 'part-' + id;
-      body.append(field('Follows', only));
-      if (metroEl) body.append(metroEl);   // its tick, as the server sends it
-      const pn = el('p', 'hint padnow'); pn.id = 'padNow'; body.append(pn);
-      box.append(body); $('devices').append(box); continue;
-    }
     const part = select(parts(), name + ': the part of the song it follows', (v) => change({ assign: { ...S.assign, [id]: v } })); part.id = 'part-' + id;
     const ab = select([['A', 'A'], ['B', 'B']], name + ': its side in Ping-pong', (v) => change({ side: { ...S.side, [id]: v } })); ab.id = 'side-' + id;
     body.append(field('Follows', part), field('Ping-pong', ab));
+    // The mouse pad picks its part like every other light (Astra, 2026-12-10: "why cant I set the mouse pad to any of the
+    // other Follows options?", then "mouse pad needs to have cool patterns on it too"). It was the metronome only since
+    // 2026-11-28 ("the mouse pad i just want metronome, nothing else"); Tempo stays its default, and on Tempo its tick
+    // shows here as before. On any other part light-hive-server draws it like the Razer mic and headset: its part's
+    // flashes, the white strobes, rainbow moments and one-colour moments.
+    if (id === 'mousepad') {
+      if (metroEl) body.append(metroEl);   // its tick, as the server sends it
+      const pn = el('p', 'hint padnow'); pn.id = 'padNow'; body.append(pn);
+    }
     if (id === 'strip' && segWrap) body.append(segWrap);   // in Pulse the strip follows its stretches, not one part
     if (id === 'strip' && away) body.append(away);   // what it does without Bluetooth (1.24.0)
     if (GOVEE.lights.includes(id)) { const fx = el('p', 'hint fxnow'); fx.id = 'fxNow-' + id; body.append(fx); }   // Govee's own effect on it now
@@ -1038,20 +1038,17 @@ function renderGroups() {   // a row per part: its family of 1 to 6 colours, or 
   }
   tell();
 }
-let padKept = false;
 function fill() {
   for (const [key] of CHOICES) {
     $('pick-' + key).value = S[key];
     $('hint-' + key).textContent = nameOf(key, S[key])[2];
   }
   for (const [key, , , , , u] of FEEL) { $('feel-' + key).value = S[key]; $('said-' + key).textContent = feelSaid(S[key], u); }
-  for (const id of OPTS.light) { if (id === 'mousepad') continue; $('part-' + id).value = S.assign[id]; $('side-' + id).value = S.side[id]; }
+  for (const id of OPTS.light) { $('part-' + id).value = S.assign[id]; $('side-' + id).value = S.side[id]; }
   // Only what the mode uses: Ping-pong sides only in Ping-pong; the Light Strip's one part only in Bands (in Pulse it
   // follows its stretches, in the other older shows the palette).
   for (const id of OPTS.light) { const s = $('side-' + id); if (s) s.closest('label').hidden = S.mode !== 'ping-pong'; }
   { const sp = $('part-strip'); if (sp) sp.closest('label').hidden = S.mode !== 'bands'; }
-  // Set another way, the mouse pad goes back to the metronome, once per page load (it is never anything else here).
-  if (online && S.assign.mousepad && S.assign.mousepad !== 'tempo' && !padKept) { padKept = true; change({ assign: { ...S.assign, mousepad: 'tempo' } }); }
   for (let i = 0; i < 5; i++) $('seg-' + i).value = S.segments[i] || '';
   brightRows();
   for (const [id, v] of Object.entries(S.light_brightness)) {
@@ -1355,7 +1352,8 @@ function drawLive() {
   // (re-timed only when the gap changes), because asking eight times a second can't show an even beat.
   const m = live && live.metronome && typeof live.metronome === 'object' ? live.metronome : null, metro = $('metro');
   const mgap = m ? Number(m.last_gap_ms) : NaN, mOn = !!(m && m.on && Number.isFinite(mgap) && mgap >= 150 && mgap <= 3000);
-  metro.hidden = !mOn;
+  const padTempo = S.assign.mousepad === 'tempo';   // the tick shows in the pad's box only while the pad follows Tempo
+  metro.hidden = !mOn || !padTempo;
   if (mOn) {
     metro.style.setProperty('--mc', tempoColour());
     const mb = Math.round(60000 / mgap), sb = live ? Math.round(Number(live.bpm) || 0) : 0;
@@ -1368,7 +1366,7 @@ function drawLive() {
   } else { metro.classList.remove('go'); metro.dataset.gap = ''; }
   const pn = $('padNow');
   const dbd = dbdNow();
-  if (pn) pn.textContent = mOn ? '' : !online ? 'Not ticking: Light Hive’s server isn’t answering.' : (dbd && dbd.lights) || dbdTheme ? 'Not ticking: dbd-sync is on.' : !on ? 'Not ticking: the show is off.'
+  if (pn) pn.textContent = !padTempo || mOn ? '' : !online ? 'Not ticking: Light Hive’s server isn’t answering.' : (dbd && dbd.lights) || dbdTheme ? 'Not ticking: dbd-sync is on.' : !on ? 'Not ticking: the show is off.'
     : S.mode !== 'pulse' ? 'Not ticking: the metronome runs only in Pulse (the presets in the first row).'
     : live && !live.hearing ? 'Not ticking: nothing is playing on this PC.' : 'Not ticking yet: it starts once it has the song’s beat.';
   // dbd-sync (its own tool since 2026-11-29): while it is on, a line says so and where its controls are.
@@ -1390,15 +1388,21 @@ function drawLive() {
       : away ? 'Now: its own music mode, ' + spaced(v.replace(/ \(no Bluetooth\)$/, '')) + ' (no Bluetooth).'
       : /^music:/i.test(v) ? 'Now: Govee’s music mode ' + spaced(v) + '.' : 'Now: Govee’s “' + v + '” effect.';
   }
-  // How many hits each part has counted since the server started (1.22.0, live.hit_stages), and what stopped the rest.
+  // How many hits each part has lit since the server started (live.hits, the same counts the lights use), and what
+  // stopped the other rises (live.hit_stages, 1.22.0). The bass line's hits come from its notes' own tracker, not the
+  // rise stages, so its stages stay at 0: the count comes from live.hits (2026-12-10: the page said "Bass line 0 hits"
+  // while the server had counted 101).
   const hs = live && live.hit_stages && typeof live.hit_stages === 'object' ? live.hit_stages : null;
+  const lit = live && Array.isArray(live.hits) ? live.hits : null;
   const short = (n) => (n >= 10000 ? Math.round(n / 1000) + 'k' : n >= 1000 ? (n / 1000).toFixed(1) + 'k' : String(n));
+  const STAGES = [['counted', 'counted as hits'], ['too quiet', 'too quiet'], ['wrong shape', 'the wrong shape'], ['too soon', 'too soon after the last']];
   for (let i = 0; i < 5; i++) {
     const c = $('hitc' + i), st = hs && hs[KINDS[BAND_IDS[i]]] && typeof hs[KINDS[BAND_IDS[i]]] === 'object' ? hs[KINDS[BAND_IDS[i]]] : null;
-    const n = st ? Number(st.counted) : NaN, ok = Number.isFinite(n) && n >= 0;
-    c.textContent = ok ? short(Math.round(n)) + (n === 1 ? ' hit' : ' hits') : '';
-    c.title = !ok ? '' : 'Since the server started, the rises it heard in ' + BANDS[i].toLowerCase() + ': ' + [['counted', 'counted as hits'], ['too quiet', 'too quiet'], ['wrong shape', 'the wrong shape'], ['too soon', 'too soon after the last']]
-      .map(([k, w]) => (Number.isFinite(Number(st[k])) ? Math.round(Number(st[k])).toLocaleString() + ' ' + w : '')).filter(Boolean).join(', ') + '.';
+    const h = lit ? Number(lit[i]) : NaN, n = Number.isFinite(h) && h >= 0 ? Math.round(h) : st ? Math.round(Number(st.counted)) : NaN, ok = Number.isFinite(n) && n >= 0;
+    c.textContent = ok ? short(n) + (n === 1 ? ' hit' : ' hits') : '';
+    const staged = st ? STAGES.filter(([k]) => Number(st[k]) > 0).map(([k, w]) => Math.round(Number(st[k])).toLocaleString() + ' ' + w) : [];
+    c.title = !ok ? '' : 'Since the server started, ' + BANDS[i].toLowerCase() + ' lit the lights ' + n.toLocaleString() + (n === 1 ? ' time' : ' times') + '.'
+      + (staged.length ? ' The rises it heard: ' + staged.join(', ') + '.' : '');
   }
   document.documentElement.style.setProperty('--c', S.palette[beatIndex % S.palette.length]);
   const hear = $('hear');
@@ -1452,7 +1456,7 @@ $('random').addEventListener('click', () => {
     change_on: any(OPTS.change_on), white: any(OPTS.white), mono: any(OPTS.mono), slow: any(OPTS.slow), rainbow: any(OPTS.rainbow), apc64: any(OPTS.apc64),
     color_set: any([0, 2, 3, 4, 5]), run: any([3, 4, 6, 8, 10, 12]), sparkle_keys: any([8, 12, 18, 24, 36]), change_every: any([4, 8, 16, 32]),
     calm_beats: any([8, 16, 32]), mono_beats: any([8, 16, 32]), rainbow_beats: any([4, 8, 16]), mono_every: any([1, 2, 3, 4]), segments: segs,
-    assign: Object.fromEntries(OPTS.light.map((id) => [id, id === 'mousepad' ? 'tempo' : any(OPTS.part)])) };
+    assign: Object.fromEntries(OPTS.light.map((id) => [id, any(OPTS.part)])) };   // the mouse pad too, since 2026-12-10
   S = clean(over(set)); Object.assign(pending, pick(S, Object.keys(set))); fill(); drawLive();
   const words = [['line', 'wall line'], ['keyboard', 'keyboard'], ['colors_by', 'colours from'], ['mono', 'one colour'], ['rainbow', 'rainbows'], ['apc64', 'APC64']]
     .map(([k, w]) => w + ' ' + nameOf(k, S[k])[1]).join(' · ');
