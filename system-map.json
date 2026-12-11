@@ -1277,6 +1277,16 @@
       "does": "Lets the guest watch read the router's list of guest devices."
     },
     {
+      "id": "rust-anything",
+      "name": "Rust Anything",
+      "type": "program",
+      "state": "now",
+      "layer": 6,
+      "category": "Developer tool",
+      "job": "Third-party program (erkamyaman/rust-anything, MIT), v5.3.1 for Windows, VSCode Angel's (Halo List; Astra, 2026-12-10: \"get this tool\"). It ports a program to Rust one function at a time while a coding agent writes the Rust, and only calls a piece done when it gives the same answers as the original on every recorded case: golden-master (differential) testing behind a strangler-fig migration. Downloaded from the release GitHub Actions built (SHA256 matches SHA256SUMS; the program is not code-signed) into Astra's PetOS Quarantine\\rust-anything-20261210. Not run yet: its first run and its `setup` step, which adds it to Claude Code, Codex and other agents, are Astra's.",
+      "does": "Rewrites code in Rust piece by piece and proves each piece still behaves the same."
+    },
+    {
       "id": "learn-computer-organization-tool",
       "name": "learn-computer-organization-tool",
       "type": "tool",
@@ -8531,6 +8541,13 @@
       "carries": "manages",
       "state": "idea",
       "why": "VSCode Angel’s editor connections could include Visual Studio."
+    },
+    {
+      "from": "vscode-angel",
+      "to": "rust-anything",
+      "carries": "manages",
+      "state": "now",
+      "why": "Porting code to Rust is code work, so Rust Anything is VSCode Angel's third-party program (Astra, 2026-12-10). Downloaded and checked in quarantine; not run or set up yet."
     },
     {
       "from": "astras-pet-os",
