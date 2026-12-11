@@ -19,6 +19,23 @@ headset (its part's flashes, the white strobes, rainbow moments and one-color mo
 `test/rgbee-spotify-sync-mouse-pad-test-20261210.mjs` checks the menu, that nothing puts the pad back on Tempo, and where
 the counts come from.
 
-Nothing changes in light-hive-server. A page that is already open keeps the old behavior until it is reloaded.
+## The wall line's new looks (lands with rgbee's Light Hive with OpenRGB 1.11.0)
+
+Then, the same evening: "we need more interesting patterns and waves and bouncey things on the strip". Light Hive with
+OpenRGB 1.11.0 (rgbee) draws five new wall line looks, and the page names them:
+
+- **Bouncing balls**: each hit throws a ball up the line, higher the louder; it bounces lower each time. Up to three.
+- **Ripples**: each hit drops a ripple somewhere on the line that spreads to both ends.
+- **Scanner**: a light that sweeps from end to end, reaching an end on every beat.
+- **Sparkle**: hits light sections at random that fade out.
+- **Swells**: two smooth waves of the section's colors roll through each other.
+
+"Changes with the song" takes them in turn with the old ones (calm: roll, swell; steady: adds balls, ripple, sparkle and
+scanner; loud: adds balls, scanner and ripple). Wave speed and Wave tail also count for ripples, Steps for all five,
+Run for the scanner's tail and Bed for the scanner and swells, so their cyan rings show when they're used. The menu
+lists what the server offers (`options.line`), so the five appear once 1.11.0 runs. The page's own description no
+longer says the mouse pad is only the metronome.
+
+A page that is already open keeps the old behavior until it is reloaded.
 
 Claude Opus 5.5 (`claude-opus-5-5`), 2026-12-10.
