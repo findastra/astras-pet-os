@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Astra's PetOS Gear Diagram</title>
 <meta name="description" content="One money engine turns the shared services, which turn the passion projects. Astra's PetOS as a gear train.">
-<!-- Astra's PetOS Gear Diagram, by Astra. Built with Claude Opus 5.5 (claude-opus-5-5), 2026-12-04. -->
+<!-- Astra's PetOS Gear Diagram, by Astra. Built with Claude Opus 5.5 (claude-opus-5-5), 2026-12-04; RGBee removed and GitHub Goldfish added 2026-12-11. -->
 <style>
 :root{--bg:#faf9f5;--card:#ffffff;--text:#1f1e1d;--muted:#6b6a65;--line:rgba(0,0,0,.09);--chip:#f0eee6}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1a1a19;--card:#232322;--text:#ececea;--muted:#a3a29d;--line:rgba(255,255,255,.1);--chip:#2c2c2a}}
@@ -30,33 +30,33 @@ footer a,.lede a{color:inherit}
 <body>
 <main>
 <h1>Astra's PetOS Gear Diagram</h1>
-<p class="lede">One thing makes money. It doesn't have to be the thing you love. It pays for what everything runs on, and the Pets turn from there. Every link below comes from the <a href="https://findastra.github.io/astras-pet-os/system-map-20261012.html">System Map</a>; tap a gear to see it.</p>
+<p class="lede">One thing makes money. It doesn't have to be the thing you love. It pays for what everything runs on, and the Pets turn from there. Every link below comes from the <a href="https://findastra.github.io/astras-pet-os/system-map-20261012.html">System Map</a> and the Pets list; tap a gear to see it.</p>
 <div class="lg">
 <span><span class="sw" style="background:#EF9F27"></span>Money engine</span>
 <span><span class="sw" style="background:#B4B2A9"></span>What it pays for</span>
 <span><span class="sw" style="background:#5DCAA5"></span>Pets</span>
 <button id="pp" type="button">Pause</button>
 </div>
-<svg viewBox="0 95 380 460" role="img" aria-labelledby="t d"><title id="t">Astra's PetOS gear train</title><desc id="d">The money engine gear in the center (Data Chip, Papermon Pet, Stock Fox and Mine Mole) turns GitHub, Finance Finch, the Desktop PC and Claude; each of those turns the Pets that depend on it in the System Map.</desc><g id="gears"></g><g id="labels"></g></svg>
+<svg viewBox="0 45 380 510" role="img" aria-labelledby="t d"><title id="t">Astra's PetOS gear train</title><desc id="d">The money engine gear in the center (Data Chip, Papermon Pet, Stock Fox and Mine Mole) turns GitHub, Finance Finch, the Desktop PC and Claude; each of those turns the Pets that depend on it.</desc><g id="gears"></g><g id="labels"></g></svg>
 <div id="info" aria-live="polite">Tap a gear. The money engine turns first; everything else only moves because it does.</div>
-<footer>By Astra. Part of <a href="https://github.com/findastra/astras-pet-os">Astra's PetOS</a> · <a href="https://findastra.github.io/astras-pet-os/system-map-20261012.html">System Map (3D PFD)</a>. Links from system-map.json and pets.json on 2026-12-04; a summary, not every Pet.</footer>
+<footer>By Astra. Part of <a href="https://github.com/findastra/astras-pet-os">Astra's PetOS</a> · <a href="https://findastra.github.io/astras-pet-os/system-map-20261012.html">System Map (3D PFD)</a>. Links from system-map.json and pets.json, checked 2026-12-11; a summary, not every Pet.</footer>
 </main>
 <script>
 const NS='http://www.w3.org/2000/svg';
 const COL={m:'#EF9F27',i:'#B4B2A9',p:'#5DCAA5'},STR={m:'#BA7517',i:'#5F5E5A',p:'#1D9E75'};
 const G=[
-{id:'c',x:190,y:325,N:28,k:'m',nm:'Money engine',tr:'',pg:'Data Dealer, Papermon, Market Meadow, Crypto Burrow',d:'The earners. Papermon and Crypto Burrow have links in the System Map; Data Dealer and Market Meadow have none yet.',ln:''},
-{id:'ul',p:'c',ang:-120,N:10,k:'i',nm:'GitHub',tr:'code host',pg:'Infrastructure',d:'Where the Pets, their sites and the Farm live.',ln:'Papermon Pet runs on GitHub (now)',side:'L'},
+{id:'c',x:190,y:325,N:28,k:'m',nm:'Money engine',tr:'',pg:'Data Dealer, Papermon, Market Meadow, Crypto Burrow',d:'The earners. Data Dealer and Papermon have links in the System Map. Crypto Burrow has one idea link, to Finance Finch. Market Meadow has none yet.',ln:''},
+{id:'ul',p:'c',ang:-120,N:10,k:'i',nm:'GitHub',tr:'code host',pg:'Infrastructure',d:'Where the Pets, their sites and the Farm live.',ln:'Papermon runs on GitHub (now)',side:'L'},
 {id:'ur',p:'c',ang:-60,N:10,k:'p',nm:'Finance Finch',tr:'treasury',pg:'Nest Egg',d:'Reads balances across accounts, never moves money.',ln:'Mine Mole sends findings to Finance Finch (idea)',side:'R'},
-{id:'ll',p:'c',ang:120,N:10,k:'i',nm:'Desktop PC',tr:'main host',pg:'Infrastructure',d:'15 Pets run on it in the System Map.',ln:'Not in the map: the money buys the hardware',side:'L'},
-{id:'lr',p:'c',ang:60,N:10,k:'i',nm:'Claude',tr:'LLM',pg:'AI model',d:'The model Claude Bot and Role Fairy use.',ln:'Not in the map: the money pays the subscription',side:'R'},
-{id:'a1',p:'ul',ang:-90,N:7,k:'p',nm:'Friendly Farmer',tr:'orchestrator',pg:'The Farm',d:'Runs every other Pet: status, moods, roster, System Map.',ln:'Friendly Farmer runs on GitHub (now)',side:'L'},
-{id:'a2',p:'a1',ang:-90,N:7,k:'p',nm:'Portfolio Puffer',tr:'portfolio CMS',pg:'Iced Out Iceberg',d:'Keeps findastra.github.io current.',ln:'Friendly Farmer ships changes to Portfolio Puffer (now)',side:'L'},
+{id:'ll',p:'c',ang:120,N:10,k:'i',nm:'Desktop PC',tr:'main host',pg:'Infrastructure',d:'55 programs run on it in the System Map.',ln:'Not in the map: the money buys the hardware',side:'L'},
+{id:'lr',p:'c',ang:60,N:10,k:'i',nm:'Claude',tr:'LLM',pg:'AI model',d:'Claude Code uses it today. Claude Bot and the PetOS feedback bot will use it.',ln:'Not in the map: the money pays the subscription',side:'R'},
+{id:'a1',p:'ul',ang:-90,N:7,k:'p',nm:'GitHub Goldfish',tr:'GitHub checker',pg:'GitHub Aquarium',d:'Reads every public word on the GitHub account and flags errors.',ln:'GitHub Goldfish sends findings about GitHub (now)',side:'L'},
+{id:'a2',p:'a1',ang:-90,N:7,k:'p',nm:'Friendly Farmer',tr:'orchestrator',pg:'The Farm',d:'Runs every other Pet: status, moods, roster, System Map.',ln:'GitHub Goldfish sends findings to the Friendly Farmer (now)',side:'L'},
+{id:'a3',p:'a2',ang:-90,N:7,k:'p',nm:'Portfolio Puffer',tr:'portfolio CMS',pg:'Iced Out Iceberg',d:'Keeps findastra.github.io current. Runs on GitHub (now).',ln:'Friendly Farmer sends portfolio drafts to Portfolio Puffer (idea)',side:'L'},
 {id:'b1',p:'ur',ang:-90,N:7,k:'p',nm:'Mail Snail',tr:'inbox triage',pg:'Mail Shell',d:'Sorts and cleans mail, always with Astra’s OK.',ln:'Mail Snail sends findings to Finance Finch (planned)',side:'R'},
-{id:'c1',p:'ll',ang:90,N:7,k:'p',nm:'Drum Dog',tr:'music pipeline',pg:'Bass & Biscuits',d:'Samples for Ableton Live and plans releases.',ln:'Drum Dog runs on the Desktop PC (now)',side:'L'},
-{id:'c2',p:'c1',ang:90,N:7,k:'p',nm:'RGBee',tr:'lighting control',pg:'Light Hive with OpenRGB',d:'One scene or music show on every light in the room.',ln:'Drum Dog manages RGBee (now)',side:'L'},
-{id:'d1',p:'lr',ang:90,N:7,k:'p',nm:'Role Fairy',tr:'Discord bots',pg:'The Fairy Court',d:'Every Discord bot Astra runs, one per server.',ln:'Role Fairy uses Claude as its model',side:'R'},
-{id:'d2',p:'d1',ang:90,N:7,k:'p',nm:'Discord Damsel',tr:'Discord presence',pg:'Discord Tower',d:'Shows Astra’s live AI work on her Discord profile.',ln:'Role Fairy manages Discord Damsel (planned)',side:'R'}];
+{id:'c1',p:'ll',ang:90,N:7,k:'p',nm:'Drum Dog',tr:'music pipeline',pg:'Bass & Biscuits',d:'Samples for Ableton Live and plans releases.',ln:'Drum Dog manages Razer Synapse, which runs on the Desktop PC (now)',side:'L'},
+{id:'d1',p:'lr',ang:90,N:7,k:'p',nm:'Role Fairy',tr:'Discord bots',pg:'The Fairy Court',d:'Every Discord bot Astra runs, one per server.',ln:'Role Fairy’s PetOS feedback bot uses Claude (planned)',side:'R'},
+{id:'d2',p:'d1',ang:90,N:7,k:'p',nm:'Discord Damsel',tr:'Discord presence',pg:'Discord Tower',d:'Shows Astra’s live AI work on her Discord profile.',ln:'Role Fairy sends bot status to Discord Damsel (planned)',side:'R'}];
 const by={};G.forEach(g=>{by[g.id]=g;g.r=g.N*3;});
 G.forEach(g=>{if(g.p){const P=by[g.p],t=g.ang*Math.PI/180,D=P.r+g.r;g.x=P.x+D*Math.cos(t);g.y=P.y+D*Math.sin(t);}});
 function path(N,r){const P=2*Math.PI/N,a=r-4,b=r+4;let s='';for(let i=0;i<N;i++){const c=i*P;[[a,c-.5*P],[a,c-.27*P],[b,c-.14*P],[b,c+.14*P],[a,c+.27*P]].forEach((q,j)=>{s+=(i+j?'L':'M')+(q[0]*Math.cos(q[1])).toFixed(2)+' '+(q[0]*Math.sin(q[1])).toFixed(2);});}return s+'Z';}
@@ -75,7 +75,7 @@ G.forEach(g=>{
   const L=g.side==='L',x=L?g.x-g.r-9:g.x+g.r+9,lines=wrap(g.nm),n=lines.length+1;let y=g.y-(n-1)*6.5;
   lines.forEach(s=>{txt(ll,x,y,s,12,600,'nm',L?'end':'start');y+=13;});
   txt(ll,x,y,g.tr,11,400,'tr',L?'end':'start');}
- const show=()=>{info.textContent='';const b=document.createElement('b');b.textContent=g.nm+(g.tr?' — '+g.tr:'');info.appendChild(b);info.appendChild(document.createTextNode(' · '+g.pg+'. '+g.d));if(g.ln){const i=document.createElement('div');i.style.marginTop='4px';i.textContent='System Map: '+g.ln;info.appendChild(i);}};
+ const show=()=>{info.textContent='';const b=document.createElement('b');b.textContent=g.nm+(g.tr?' — '+g.tr:'');info.appendChild(b);info.appendChild(document.createTextNode(' · '+g.pg+'. '+g.d));if(g.ln){const i=document.createElement('div');i.style.marginTop='4px';i.textContent='Link: '+g.ln;info.appendChild(i);}};
  o.addEventListener('click',show);o.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();show();}});
 });
 function setRot(a0){by.c.a=a0;G.forEach(g=>{if(g.p){const P=by[g.p],th=g.ang;g.a=th+180+180/g.N-(P.a-th)*P.N/g.N;}g.rot.setAttribute('transform',`rotate(${(g.a%360).toFixed(2)})`);});}
