@@ -14,9 +14,9 @@ ring.
 
 **[Open the System Map (3D PFD)](https://findastra.github.io/astras-pet-os/system-map-20261012.html)**: opens in any browser, including iPad and iPhone. On a phone or tablet it lies flat: drag to move, pinch to zoom.
 
-[![Astra's PetOS Gear Diagram: a gold money-engine gear in the center turns GitHub, Finance Finch, the Desktop PC and Claude, and each of those turns the Pets that depend on it in the System Map](docs/images/astras-pet-os-gear-diagram-20261204.png)](https://findastra.github.io/astras-pet-os/gear-diagram-20261204.html)
+[![Astra's PetOS Gear Diagram: a gold money-engine gear in the center turns GitHub, Finance Finch, the Desktop PC and Claude, and each of those turns the Pets that depend on it, with GitHub Goldfish on the GitHub gear](docs/images/astras-pet-os-gear-diagram-20261211.png)](https://findastra.github.io/astras-pet-os/gear-diagram-20261204.html)
 
-**[Open Astra's PetOS Gear Diagram](https://findastra.github.io/astras-pet-os/gear-diagram-20261204.html)**: why the farm turns, as one animated gear train. One money engine (Data Chip, Papermon Pet, Stock Fox and Mine Mole) pays for what everything runs on (GitHub, the Desktop PC, Claude) and turns Finance Finch, and the Pets turn from there. Every link comes from the System Map: tap a gear to see it. Opens in any browser, including iPad and iPhone. A summary, not every Pet: the System Map has them all.
+**[Open Astra's PetOS Gear Diagram](https://findastra.github.io/astras-pet-os/gear-diagram-20261204.html)**: why the farm turns, as one animated gear train. One money engine (Data Chip, Papermon Pet, Stock Fox and Mine Mole) pays for what everything runs on (GitHub, the Desktop PC, Claude) and turns Finance Finch, and the Pets turn from there; GitHub Goldfish, who checks the GitHub account, sits on the GitHub gear. Every link comes from the System Map or pets.json: tap a gear to see it. Opens in any browser, including iPad and iPhone. A summary, not every Pet: the System Map has them all.
 
 **[Pets Board](https://github.com/findastra/astras-pet-os/blob/board/BOARD.md)**: every pet in one chart, rebuilt from GitHub every 30 minutes: mood, what it needs from you, its pull requests, who is working on it, its last change and whether its site is up.
 
@@ -28,6 +28,7 @@ ring.
 | **L2** | **Pet Program, Native Tricks you create** | A dashboard that manages L1 programs and tools, and manages your native L2 tricks |
 | **L3** | **Pet Program Agentic Harness + Your AI Model** | Your AI model (Claude Opus 5.5, ChatGPT-6 Astra, local model, etc.) sits in the agentic harness when called upon to become the Agent |
 | **L4** | **Human (User)** | You. The **Friendly Farmer** manages Your Farm |
+
 > ## ⬇️ [Download the installer](https://github.com/findastra/astras-pet-os/releases/latest/download/astras-pet-os-installer.zip)
 >
 > **Windows 10 and 11, early beta.** Unzip it (right-click, **Extract All**), open the folder and double-click
@@ -116,7 +117,7 @@ Click anything for its card: who may read, write or run it, and whether each rul
 
 The Farmer's Desk ([program page](https://findastra.github.io/astras-pet-os/apps/astras-pet-os-20261008.html)): what needs Astra after the Friendly Farmer's round, and the mood key.
 
-Screenshots taken 2026-10-17 with GitHub Goldfish's [project-image-generator](https://github.com/findastra/github-goldfish#project-image-generator); added with Claude Opus 5.5 (`claude-opus-5-5`), 2026-10-17.
+Screenshots taken 2026-10-17 and 2026-10-18 with GitHub Goldfish's project-image-generator (in its private repo); added with Claude Opus 5.5 (`claude-opus-5-5`), 2026-10-17.
 
 ## Pet stages
 
