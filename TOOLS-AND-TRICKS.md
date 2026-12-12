@@ -127,7 +127,7 @@ runs, by pet program number. Generated from `system-map.json` and `pet-programs.
 data, never this table. Private pets (Health Hummy, Finance Finch) and private repos are left out.
 
 <!-- registry:start (generated from system-map.json by scripts/system-map-20261012.mjs; do not edit by hand) -->
-502 rows: 25 native programs, 213 native tools, 36 native tricks, 228 third-party programs. A pet program itself is listed in [PET-PROGRAMS.md](PET-PROGRAMS.md); a third-party program is listed once for each pet program that runs it.
+504 rows: 25 native programs, 214 native tools, 36 native tricks, 229 third-party programs. A pet program itself is listed in [PET-PROGRAMS.md](PET-PROGRAMS.md); a third-party program is listed once for each pet program that runs it.
 
 | # | Pet | Pet program | Kind | Name | Label | State |
 |---|---|---|---|---|---|---|
@@ -481,6 +481,7 @@ data, never this table. Private pets (Health Hummy, Finance Finch) and private r
 | 53 | Packet Piranha | Packet River | native tool | Route tracer | `packet-river-v1.0-route-tracer-v1.0` | Works today |
 | 58 | Linux Penguin | Linux Iceberg | native tool | Linux check | `linux-iceberg-v0.1-linux-check-v1.0` | Works today |
 | 58 | Linux Penguin | Linux Iceberg | native tool | Mac pre-wipe check | `linux-iceberg-v0.1-mac-prewipe-check-v1.0` | Works today |
+| 58 | Linux Penguin | Linux Iceberg | native tool | Build list | `linux-iceberg-v0.1-build-list-v1.0` | Planned |
 | 58 | Linux Penguin | Linux Iceberg | native trick | debian-family | `linux-iceberg-v0.1-debian-family-trick-v1.0` | Works today |
 | 58 | Linux Penguin | Linux Iceberg | native trick | kali-on-a-mac | `linux-iceberg-v0.1-kali-on-a-mac-trick-v1.0` | Works today |
 | 58 | Linux Penguin | Linux Iceberg | third-party program | MacAttack |  | Planned |
@@ -497,6 +498,7 @@ data, never this table. Private pets (Health Hummy, Finance Finch) and private r
 | 67 | White Hat Weasel | White Hat Lab | third-party program | REA |  | Works today |
 | 67 | White Hat Weasel | White Hat Lab | third-party program | tplinkrouterc6u |  | Works today |
 | 67 | White Hat Weasel | White Hat Lab | third-party program | Wireshark |  | Works today |
+| 67 | White Hat Weasel | White Hat Lab | third-party program | ARTEX |  | Idea |
 | 67 | White Hat Weasel | White Hat Lab | third-party program | MacAttack |  | Idea |
 | 67 | White Hat Weasel | White Hat Lab | third-party program | MCP Inspector |  | Planned |
 | 67 | White Hat Weasel | White Hat Lab | third-party program | ShadowBroker |  | Planned |
