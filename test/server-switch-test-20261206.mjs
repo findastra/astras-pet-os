@@ -7,6 +7,9 @@
 // failed /quit): the script also runs against a pretend server, in a pretend page.
 // Round 2 of that review: pretend timers that record each wait (250 ms between looks, 5 s to the last look), one missed
 // look that is not off, and a server that answers again after "off".
+// 2026-12-09 (hub #638): the script may read the lists Light Hive's tools save for pages opened from their files, and
+// write only Go on's mark; test/light-pages-from-files-test-20261208.mjs tests what it does with them.
+// Claude Opus 5.5 (claude-opus-5-5), 2026-12-09.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -45,7 +48,15 @@ test('the switch script asks only the server that served the page, and follows o
   assert.match(js, /SWITCH_PAGE\.test\(a\.page\)\) follow\(/);
   assert.match(js, /SWITCH_PAGE = \/\^http:\\\/\\\/127\\\.0\\\.0\\\.1:/);
   assert.equal((js.match(/location\.href = /g) || []).length, 1);
-  assert.ok(!/innerHTML|outerHTML|insertAdjacentHTML|document\.write|eval\(|new Function|localStorage|sessionStorage|indexedDB/.test(js));
+  assert.ok(!/innerHTML|outerHTML|insertAdjacentHTML|document\.write|eval\(|new Function|sessionStorage|indexedDB/.test(js));
+  // Storage, since 2026-12-09 (hub #638, Astra: "Yes, add that"), where it used none: on a page opened from its file it
+  // reads the lists Light Hive's tools save there and their marks, and writes only a mark (a copy of a list it held)
+  // when Go on is pressed. These four calls and no other.
+  assert.deepEqual([...js.matchAll(/localStorage\.\w+\([^)]*\)/g)].map((m) => m[0]), [
+    'localStorage.getItem(h[0])', "localStorage.getItem('light-hive-carried:' + h[0])",
+    'localStorage.getItem(h[0])', "localStorage.setItem('light-hive-carried:' + h[0], raw)",
+  ]);
+  assert.equal(js.split('localStorage').length - 1, 4, 'no other use of storage');
   assert.match(js, /credentials: 'omit'/);
   assert.match(js, /\/\^openrgb\$\/\.test\(a\.server\)/, 'only Light Hive with OpenRGB\'s server counts as on');
 });

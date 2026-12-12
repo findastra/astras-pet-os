@@ -67,8 +67,13 @@ export function isLocalUrl(u) {
   try {
     const { protocol, hostname } = new URL(u);
     if (!/^(https?|wss?):$/.test(protocol)) return false;
-    const h = hostname.replace(/^\[|\]$/g, '');
-    return h === 'localhost' || h.endsWith('.localhost') || h === '::1' || h === '0.0.0.0' || /^127\./.test(h);
+    // The URL parser writes every IPv4 spelling as four numbers and IPv6 in short hex, so ::ffff:127.0.0.1 arrives as
+    // ::ffff:7f00:1. Loopback is 127.0.0.0/8, ::1, the same addresses mapped into IPv6, and the "any" addresses, which
+    // reach this PC too; localhost may end in a dot (Codex's review of #638, round 3, 2026-12-08). Any name starting
+    // "127." counts, so 127.0.0.1.nip.io, a name that leads back here, does too.
+    const h = hostname.replace(/^\[|\]$/g, '').replace(/\.$/, '').toLowerCase();
+    return h === 'localhost' || h.endsWith('.localhost') || h === '::1' || h === '::' || h === '0.0.0.0' ||
+      /^127\./.test(h) || /^::(ffff:)?(7f[0-9a-f]{2}:[0-9a-f]{1,4}|0:0)$/.test(h);
   } catch { return false; }
 }
 
@@ -710,15 +715,46 @@ const IN_PAGE = String.raw`(() => {
 
 // ---------- Where a click went: is it there? ----------
 
+/**
+ * What the tab that looks where a link goes does with one request: the error to stop it with, or null to let it go.
+ * It never reaches a program on this PC and never sends anything, like the page's own tab; its own page leaving for
+ * this PC is 'Aborted', so the page stays (2026-12-08). It loads no frames either: a frame from another site runs in a
+ * process of its own, which this tab's guard does not reach, and looking where a link goes never needs a frame (Codex's
+ * review of #638, round 3).
+ */
+export function lookerStops({ url, method, resourceType, frameId }, pageId) {
+  const own = resourceType === 'Document' && frameId === pageId;
+  if (isLocalUrl(url)) return own ? 'Aborted' : 'BlockedByClient';
+  if (resourceType === 'Document' && !own) return 'BlockedByClient';
+  if (!['GET', 'HEAD', 'OPTIONS'].includes(method)) return 'BlockedByClient';
+  return null;
+}
+
 /** One checker per run: outside links are looked at once each, however many pages have them. */
 export function destinationChecker({ browser, userAgent, offline = false, root = ROOT }) {
   const cache = new Map();
   const ignored = gitIgnored(root);
   let lookerTab = null, looker = Promise.resolve();
   const withLooker = (fn) => (looker = looker.then(async () => {
-    if (!lookerTab) lookerTab = await browser.newPage();
+    if (!lookerTab) lookerTab = await guarded(await browser.newPage());
     return fn(lookerTab);
   }, () => null));
+
+  // The tab that looks where a link goes never reaches a program on this PC and never sends anything either, like the
+  // page's own tab: a light page it opens to look for a #place goes to Light Hive's server by itself when the server
+  // runs (2026-12-08), so that move is stopped and the page stays, with its #place still there to find (Codex's
+  // review of #638, round 2).
+  let leaving = null;   // set while a page opens in the looking tab: told when that page starts to leave for this PC
+  async function guarded(tab) {
+    tab.on('Fetch.requestPaused', ({ requestId, request, resourceType, frameId }) => {
+      const why = lookerStops({ url: request.url, method: request.method, resourceType, frameId }, tab.targetId);
+      if (why === 'Aborted' && leaving) leaving();
+      if (why) return tab.send('Fetch.failRequest', { requestId, errorReason: why }).catch(() => {});
+      return tab.send('Fetch.continueRequest', { requestId }).catch(() => {});
+    });
+    await tab.send('Fetch.enable', { patterns: [{ urlPattern: '*', requestStage: 'Request' }] });
+    return tab;
+  }
 
   async function inBrowser(url) {
     return withLooker(async (tab) => {
@@ -738,9 +774,12 @@ export function destinationChecker({ browser, userAgent, offline = false, root =
   async function anchorOnPage(url, id) {
     return withLooker(async (tab) => {
       await tab.send('Page.enable').catch(() => {});
+      // A page kept here as it starts to leave never fires its load event (see checkPage's load), so that counts too.
+      const left = new Promise((done) => { leaving = () => done(true); });
       const loaded = tab.next('Page.loadEventFired', 20000);
       await tab.send('Page.navigate', { url });
-      await loaded;
+      await Promise.race([loaded, left]);
+      leaving = null;
       await sleep(400);
       return tab.evaluate(`!!(document.getElementById(${JSON.stringify(id)}) || document.getElementsByName(${JSON.stringify(id)})[0])`).catch(() => null);
     });
@@ -901,6 +940,7 @@ export async function checkPage(browser, pageAbs, ctx) {
   const url = pathToFileURL(pageAbs).href;
   const tab = await browser.newPage();
   let phase = 'load', ev = freshEvents();
+  let leaving = null;   // set while the page opens: told when it starts to leave for a program on this PC by itself
   const requests = new Map();
   const local = new Set();
 
@@ -908,7 +948,15 @@ export async function checkPage(browser, pageAbs, ctx) {
     const { requestId, request, resourceType, frameId } = p;
     const u = request.url, m = request.method;
     const stop = (errorReason) => tab.send('Fetch.failRequest', { requestId, errorReason }).catch(() => {});
-    if (isLocalUrl(u) && !ctx.liveLocal) { ev.blocked.push({ kind: 'local', method: m, url: u }); local.add(u); return stop('BlockedByClient'); }
+    // A page that goes to a program on this PC by itself, not after a click (Light Hive's pages opened from their
+    // files go to the server's own copy of themselves, 2026-12-08), stays where it is, so its own buttons are still
+    // clicked: a blocked navigation would leave only the browser's error page to click.
+    const own = phase !== 'click' && resourceType === 'Document' && frameId === tab.targetId;
+    if (isLocalUrl(u) && !ctx.liveLocal) {
+      ev.blocked.push({ kind: 'local', method: m, url: u, own }); local.add(u);
+      if (own && leaving) leaving();
+      return stop(own ? 'Aborted' : 'BlockedByClient');
+    }
     if (!['GET', 'HEAD', 'OPTIONS'].includes(m)) { ev.blocked.push({ kind: 'send', method: m, url: u }); return stop('BlockedByClient'); }
     // Where a click goes is noted and the page stays put (files too): the destination is checked on its own.
     if (phase === 'click' && resourceType === 'Document' && frameId === tab.targetId) { ev.navs.push(u); ev.stopped.add(u); ev.navPending = false; return stop('Aborted'); }
@@ -960,9 +1008,14 @@ export async function checkPage(browser, pageAbs, ctx) {
 
   const load = async () => {
     phase = 'load'; ev = freshEvents(); requests.clear();
+    // A page that starts to leave for a program on this PC as it opens (a Light Hive page opened from its file) never
+    // fires its load event once the tester keeps it here: the browser stops loading a page that starts to leave. So
+    // that counts as opened, not as "never finished opening", and the tester does not wait 20 s for it (2026-12-08).
+    const left = new Promise((done) => { leaving = () => done('left'); });
     const loaded = tab.next('Page.loadEventFired', 20000);
     await tab.send('Page.navigate', { url });
-    const ok = await loaded;
+    const ok = await Promise.race([loaded, left]);
+    leaving = null;
     await tab.evaluate('__cc.settle(150, 2000)').catch(() => {});
     const seen = ev; ev = freshEvents(); phase = 'idle';
     return { ok: !!ok, seen };
@@ -1000,9 +1053,11 @@ export async function checkPage(browser, pageAbs, ctx) {
       } else finding({ verdict: 'dead-end', label: '(a picture or file the page loads)', target, why: `it is not there (${f.text})`, effects: [] });
     }
     const loadLocal = [...new Set(first.seen.blocked.filter((b) => b.kind === 'local').map((b) => b.url))];
+    const goesLocal = new Set(first.seen.blocked.filter((b) => b.kind === 'local' && b.own).map((b) => b.url));
     for (const u of loadLocal) {
       const r = await ctx.dests.check(u);
-      finding({ verdict: r.verdict === 'service-off' ? 'service-off' : 'unsure', label: '(the page itself, when it opens)', target: u, why: r.verdict === 'service-off' ? r.why : `it asks a program on this PC; ${r.why}`, effects: [] });
+      const asks = goesLocal.has(u) ? 'it goes to a program on this PC by itself (the tester keeps it here)' : 'it asks a program on this PC';
+      finding({ verdict: r.verdict === 'service-off' ? 'service-off' : 'unsure', label: '(the page itself, when it opens)', target: u, why: r.verdict === 'service-off' ? r.why : `${asks}; ${r.why}`, effects: [] });
     }
 
     // What the page does by itself, and what any click anywhere does: never counted for a button.
@@ -1195,6 +1250,14 @@ export async function checkPage(browser, pageAbs, ctx) {
       }
       const known = KNOWN.find((k) => k.page === rel && k.path === r.base.path);
       if (known && f.verdict === 'nowhere') { f.verdict = 'ok'; f.why = ''; f.effects = [`known: ${known.why}`]; }
+      // A page that goes to a program on this PC by itself as it opens (a Light Hive tool page opened from its file goes
+      // to the server's own copy of itself, and asks the server nothing from the file) is clicked on the copy the tester
+      // kept. A button that does nothing there may work on the copy the page goes to, which the tester never opens: it
+      // cannot tell (2026-12-08). Where the page stays (on GitHub, no address file), it is judged as before, and so is a
+      // pet program page (apps/pet-programs/): RGBee's goes to the server's copy too (server-switch-20261206.js), but a
+      // pet program page does the same from a file as from this PC's server, and the Flash Audit reads its lights (A48).
+      const petProgramPage = /\/apps\/pet-programs\/[^/]+\.html?$/i.test(pageAbs.split(path.sep).join('/'));
+      if (goesLocal.size && f.verdict === 'nowhere' && !petProgramPage) { f.verdict = 'unsure'; f.why = 'clicking it does nothing on the copy the tester kept: the page goes to a program on this PC by itself as it opens, and the tester never opens it there'; }
       finding(f);
     }
   } catch (e) {

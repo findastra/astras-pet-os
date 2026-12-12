@@ -9,10 +9,10 @@ show what I'm doing with the answers.
 
 | File | What it answers |
 |---|---|
-| **[Face tracking avatars and quantum simulation](Face%20tracking%20avatars%20and%20quantum%20simulation.md)**, the research paper (updated 2026-11-03) | How to clone my reactions into AI Astra, the Face Codec, my OSC problem, quantum random bits and the Quantum 10, plus the first version's findings on face tracking, robot faces, AI characters, Euler's formula and toy universes |
-| [Notes: Cloning yourself in VRChat](../research_notes/Cloning%20yourself%20in%20VRChat/) | The sources for the 2026-11-03 update: [cloning reactions](../research_notes/Cloning%20yourself%20in%20VRChat/cloning_reactions.md), [randomness and moods](../research_notes/Cloning%20yourself%20in%20VRChat/randomness_and_moods.md), [OSC and face data](../research_notes/Cloning%20yourself%20in%20VRChat/osc_and_face_data.md), [the Quantum 10](../research_notes/Cloning%20yourself%20in%20VRChat/quantum_10.md) |
+| **[Face tracking avatars and quantum simulation](Face%20tracking%20avatars%20and%20quantum%20simulation.md)**, the research paper (updated 2026-12-10) | How to clone my reactions into AI Astra, the Face Codec, my OSC problem, quantum random bits and the Quantum 10, whether Iris's face could give me away (movement identifies VR players), plus the first version's findings on face tracking, robot faces, AI characters, Euler's formula and toy universes |
+| [Notes: Cloning yourself in VRChat](../research_notes/Cloning%20yourself%20in%20VRChat/) | The sources for the 2026-11-03 update: [cloning reactions](../research_notes/Cloning%20yourself%20in%20VRChat/cloning_reactions.md), [randomness and moods](../research_notes/Cloning%20yourself%20in%20VRChat/randomness_and_moods.md), [OSC and face data](../research_notes/Cloning%20yourself%20in%20VRChat/osc_and_face_data.md), [the Quantum 10](../research_notes/Cloning%20yourself%20in%20VRChat/quantum_10.md); and for 2026-12-10: [movement identifies VR players](../research_notes/Cloning%20yourself%20in%20VRChat/motion_identification.md) |
 | [Notes: Face tracking avatars and quantum simulation](../research_notes/Face%20tracking%20avatars%20and%20quantum%20simulation/) | The sources for the first version: [VR avatars](../research_notes/Face%20tracking%20avatars%20and%20quantum%20simulation/vr_avatar_face_tracking.md), [AI and game characters](../research_notes/Face%20tracking%20avatars%20and%20quantum%20simulation/ai_and_game_characters.md), [robots with faces](../research_notes/Face%20tracking%20avatars%20and%20quantum%20simulation/robots_with_faces.md), [Euler's identity](../research_notes/Face%20tracking%20avatars%20and%20quantum%20simulation/euler_identity_quantum.md), [simulating physics](../research_notes/Face%20tracking%20avatars%20and%20quantum%20simulation/quantum_universe_simulation.md), [access and learning](../research_notes/Face%20tracking%20avatars%20and%20quantum%20simulation/quantum_access_and_learning.md) |
-| [The first report](../changes/face-tracking-quantum-research-20261103.md) and [this update](../changes/clone-research-update-20261103.md) | What changed, and when |
+| [The first report](../changes/face-tracking-quantum-research-20261103.md), [this update](../changes/clone-research-update-20261103.md) and [the movement update](../changes/motion-identification-20261210.md) | What changed, and when |
 
 ## How a research paper is organized
 
@@ -67,6 +67,14 @@ The roadmap for cloning my reactions, as I approved it on 2026-11-03:
   recordings ([paper](Face%20tracking%20avatars%20and%20quantum%20simulation.md#is-that-how-a-human-is)), and a
   blind test with my friends' consent: can they tell me from the copy?
   ([paper](Face%20tracking%20avatars%20and%20quantum%20simulation.md#record-her-side-first-and-judge-the-clone-against-astra-herself))
+- **Proposed 2026-12-10, waiting on my answer:** VR players are identified by how they move, and by their face
+  values too. Iris's body is button presses, so none of my movement is in it, but a face that replays my clips
+  varied by 10% (quantum or not) would still be mine. The proposal: Iris makes her own expressions from the Face
+  Codec's words (step 4) in her own style, picked once with the quantum coin; the noise fingerprint above is picked
+  for her, not fitted to me, and the blind test gets a new question, because passing as me is no longer the goal;
+  and a re-identification test checks her face before step 5
+  ([paper](Face%20tracking%20avatars%20and%20quantum%20simulation.md#movement-identifies-vr-players-and-a-10-variation-would-not-hide-astra-in-iriss-face)).
+  Until I answer, the items above stand as I approved them.
 
 The other projects:
 

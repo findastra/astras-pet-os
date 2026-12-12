@@ -2,8 +2,8 @@
   "about": "The day each generated page last changed, written by npm run build (scripts/page-dates-20261208.mjs). Never edit it by hand: a page whose fingerprint changed gets the day it was built.",
   "pages": {
     "apps/pet-programs/ai-doghouse-20261018.html": {
-      "changed": "2026-12-08",
-      "fingerprint": "11c18dcda19108f9"
+      "changed": "2026-12-10",
+      "fingerprint": "ee3c305893f134e0"
     },
     "apps/pet-programs/api-fairy-20261018.html": {
       "changed": "2026-12-08",
@@ -14,16 +14,16 @@
       "fingerprint": "909b9a8667abe210"
     },
     "apps/pet-programs/astras-pet-os-20261018.html": {
-      "changed": "2026-12-09",
-      "fingerprint": "51327a6e1ea84c0d"
+      "changed": "2026-12-12",
+      "fingerprint": "bb1706d8e226d4c3"
     },
     "apps/pet-programs/backup-beaver-20261018.html": {
       "changed": "2026-12-08",
       "fingerprint": "afa822f513dddeb1"
     },
     "apps/pet-programs/benchmark-rock-20261018.html": {
-      "changed": "2026-12-08",
-      "fingerprint": "8fd5dce8b07f01f0"
+      "changed": "2026-12-10",
+      "fingerprint": "4dceb635abf55c2a"
     },
     "apps/pet-programs/chat-rat-20261018.html": {
       "changed": "2026-12-08",
@@ -38,7 +38,7 @@
       "fingerprint": "c183f8f19e0ec338"
     },
     "apps/pet-programs/cluster-shore-20261018.html": {
-      "changed": "2026-12-09",
+      "changed": "2026-12-12",
       "fingerprint": "c06adc81a0741f01"
     },
     "apps/pet-programs/data-dealer-20261018.html": {
@@ -78,8 +78,8 @@
       "fingerprint": "ac384544707d70a8"
     },
     "apps/pet-programs/github-goldfish-20261018.html": {
-      "changed": "2026-12-09",
-      "fingerprint": "dcfa34f9e0d98a15"
+      "changed": "2026-12-12",
+      "fingerprint": "1b3f357ec1721280"
     },
     "apps/pet-programs/health-hummy-20261018.html": {
       "changed": "2026-12-08",

@@ -3975,15 +3975,15 @@
       "pet": "AI Dashund",
       "visibility": "private",
       "status": "hatching",
-      "job": "Keeps vetted research on AI agents, agentic harnesses, security and provenance, applies it to Astra’s PetOS, and writes the research paper.",
+      "job": "Keeps every AI model Astra uses, local and cloud, each with its model card and its benchmark exam scores, and vetted research on AI agents, agentic harnesses, security and provenance; applies it to Astra’s PetOS and writes the research paper.",
       "added": "2026-11-02",
       "version": "v0.1.0",
       "audit": {
         "cadence": "weekly",
-        "subject": "the research library, its sources and the research paper plan",
-        "needs": "your review of the research paper plan"
+        "subject": "every AI model you use (local and cloud), its benchmark exam scores, the research library and the research paper plan",
+        "needs": "your OK before a model is downloaded or an exam is run, and your review of the research paper plan"
       },
-      "note": "Astra, 2026-11-02: \"All recommended\" (the Friendly Farmer's deck \"pets to the pipeline\", question 1, option B): moved from the seed to the pipeline; real work on main: the research library and the research paper plan, four tools in its pet.json (claude-toolset-tool merged in findastra/ai-doghouse#6). No pet art registered yet.",
+      "note": "Astra, 2026-11-02: \"All recommended\" (the Friendly Farmer's deck \"pets to the pipeline\", question 1, option B): moved from the seed to the pipeline; real work on main: the research library and the research paper plan, four tools in its pet.json (claude-toolset-tool merged in findastra/ai-doghouse#6). No pet art registered yet. Astra, 2026-12-10 (hub #651): \"the AI Dashund needs to do the models and AI research ... put the cloud models on the AI Dashund, and we can look at performances and benchmark exams there\": every model, local and cloud, and their exam scores moved here from Llama Librarian.",
       "interface_url": "apps/pet-programs/ai-doghouse-20261018.html",
       "interface_local_url": "apps/pet-programs/ai-doghouse-20261018.html",
       "needs": {
