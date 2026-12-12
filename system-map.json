@@ -6113,6 +6113,17 @@
       "frame": "wide",
       "in_pill": true,
       "cadence": "at sign-in and weekly"
+    },
+    {
+      "id": "cisa-kev",
+      "name": "CISA KEV catalog",
+      "type": "program",
+      "state": "now",
+      "layer": 6,
+      "category": "Cloud service",
+      "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
+      "job": "The US Cybersecurity and Infrastructure Security Agency's public list of security holes attackers are already using (Known Exploited Vulnerabilities), one JSON file, free, no key and no sign-in. Threat Observatory's advisory-watch downloads it from www.cisa.gov (Astra, 2026-12-08, Intel Owl's deck, answer 4).",
+      "does": "The public list of security holes attackers are already using."
     }
   ],
   "links": [
@@ -10678,6 +10689,13 @@
       "carries": "manages",
       "state": "planned",
       "why": "Zotero’s pill also shows on AI Doghouse, next to its research library (Astra, 2026-11-06). The Pilot Plant keeps it."
+    },
+    {
+      "from": "threat-observatory",
+      "to": "cisa-kev",
+      "carries": "manages",
+      "state": "now",
+      "why": "advisory-watch reads the list once a day or when Astra presses it, one GET from www.cisa.gov, and keeps what is new for her report (Astra, 2026-12-08, Intel Owl's deck, answer 4)."
     }
   ],
   "rings": {
@@ -11548,6 +11566,93 @@
         "status": "written",
         "how": "Each is a dry run unless Astra tells it to apply, and writes an undo file (file-master scripts project-mover-20261109.ps1, program-home-restorer-20261109.ps1 and claude-chat-repointer-20261109.js). project-mover stops and restarts what holds a folder only with her yes; program-home-restorer merges and never overwrites; claude-chat-repointer runs only with Claude closed, backs every record up first and changes only where a chat lives, which the Claude app does not support. Nothing outside the scripts enforces this: they run as you. temp-copies-check, the third tool of card 321, is read only and needs no write. Astra’s answer 15 to the 2026-12-01 deck (2026-12-03): written only.",
         "next": "Iron Gates issues the grant; The Police Station watches every write."
+      },
+      {
+        "id": "intel-owl-kev-fetch",
+        "who": "Intel Owl (Threat Observatory: advisory-watch)",
+        "level": [
+          "L1",
+          "L2"
+        ],
+        "subjects": [
+          "id:threat-observatory"
+        ],
+        "on": "CISA's Known Exploited Vulnerabilities list: one file from www.cisa.gov, by HTTPS GET, once a day or when Astra presses it",
+        "resources": [
+          "id:cisa-kev"
+        ],
+        "r": "yes",
+        "w": "no",
+        "x": "yes",
+        "status": "written",
+        "how": "Astra, 2026-12-08 (Intel Owl's deck, answer 4: \"all recommended\"). advisory-watch's code requests only that one fixed address, refuses any other host, plain http and redirects, and stops past 20 MB (its own tests in findastra/threat-observatory check this with a fake network). It sends nothing else, never scans, signs in or exploits anything, and writes only its own data folder (pet-own-folder). Nothing outside its code enforces this: it runs as you. Astra approves this record by merging.",
+        "next": "Iron Gates issues the grant with www.cisa.gov as its only host; The Police Station watches its one request."
+      },
+      {
+        "id": "intel-owl-reads-map",
+        "who": "Intel Owl (Threat Observatory: advisory-watch)",
+        "level": [
+          "L1",
+          "L2"
+        ],
+        "subjects": [
+          "id:threat-observatory"
+        ],
+        "on": "the hub's public program list (system-map.json), read to build the first watchlist of the programs Astra uses",
+        "resources": [
+          "id:system-map"
+        ],
+        "r": "yes",
+        "w": "no",
+        "x": "no",
+        "status": "written",
+        "how": "advisory-watch --make-watchlist reads the hub's copy on Astra's PC and writes the watchlist only to its own data folder, where it stays (Astra, 2026-12-08, answer 5). It never changes the hub. Nothing enforces this: it runs as you. Astra approves this record by merging.",
+        "next": "Iron Gates issues the grant, read only."
+      },
+      {
+        "id": "intel-owl-reports-read",
+        "who": "File Master, White Hat Weasel and Patch Cat",
+        "level": [
+          "L2"
+        ],
+        "subjects": [
+          "id:file-master",
+          "id:white-hat-lab",
+          "id:patch-cat"
+        ],
+        "on": "Threat Observatory's reports on Astra's PC: which known-exploited holes touch the programs on her watchlist",
+        "resources": [
+          "id:threat-observatory"
+        ],
+        "r": "yes",
+        "w": "no",
+        "x": "no",
+        "status": "planned",
+        "how": "Astra, 2026-12-08 (Intel Owl's deck, answer 7): File Master files them, White Hat Weasel checks a hit on her own network, Patch Cat patches it. Read only; nothing is sent to them automatically, and the reports never leave her PC. Not built: none of the three reads them yet.",
+        "next": "Iron Gates issues one read-only grant per pet, and both pets show it in their connection boxes."
+      },
+      {
+        "id": "intel-owl-no-tor",
+        "who": "Intel Owl (Threat Observatory)",
+        "level": [
+          "L1",
+          "L2",
+          "L3"
+        ],
+        "subjects": [
+          "id:threat-observatory"
+        ],
+        "on": "Tor, onion sites, leak and paste sites, and any scan, sign-in or exploit of another computer or network",
+        "resources": [
+          "ring:5",
+          "ring:6"
+        ],
+        "r": "no",
+        "w": "no",
+        "x": "no",
+        "status": "written",
+        "how": "Astra, 2026-12-08 (Intel Owl's deck, answer 8): defensive only, and no Tor until a separate deck she approves in writing. Port and service checks stay White Hat Weasel's. Written only: nothing stops other code from reaching them.",
+        "next": "A separate Tor scope deck, only if Astra asks for one."
       }
     ]
   },

@@ -4839,7 +4839,13 @@
             "why": "Startup Star shows Intel Owl on the desktop; Threat Observatory's page works without it."
           }
         ],
-        "programs": []
+        "programs": [
+          {
+            "node": "cisa-kev",
+            "how": "required",
+            "why": "advisory-watch reads CISA's Known Exploited Vulnerabilities list; without it the tool has nothing to check (it can still check a file Astra saves herself)."
+          }
+        ]
       }
     }
   ],

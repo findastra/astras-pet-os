@@ -127,7 +127,7 @@ runs, by pet program number. Generated from `system-map.json` and `pet-programs.
 data, never this table. Private pets (Health Hummy, Finance Finch) and private repos are left out.
 
 <!-- registry:start (generated from system-map.json by scripts/system-map-20261012.mjs; do not edit by hand) -->
-506 rows: 24 native programs, 218 native tools, 36 native tricks, 228 third-party programs. A pet program itself is listed in [PET-PROGRAMS.md](PET-PROGRAMS.md); a third-party program is listed once for each pet program that runs it.
+507 rows: 24 native programs, 218 native tools, 36 native tricks, 229 third-party programs. A pet program itself is listed in [PET-PROGRAMS.md](PET-PROGRAMS.md); a third-party program is listed once for each pet program that runs it.
 
 | # | Pet | Pet program | Kind | Name | Label | State |
 |---|---|---|---|---|---|---|
@@ -584,6 +584,7 @@ data, never this table. Private pets (Health Hummy, Finance Finch) and private r
 | 79 | AI Dashund | AI Doghouse | third-party program | Context7 |  | Planned |
 | 79 | AI Dashund | AI Doghouse | third-party program | Zotero |  | Planned |
 | 81 | Intel Owl | Threat Observatory | native tool | advisory-watch | `threat-observatory-v0.1-advisory-watch-v0.1` | Works today |
+| 81 | Intel Owl | Threat Observatory | third-party program | CISA KEV catalog |  | Works today |
 | 82 | Door Dormouse | The Threshold | native program | Found floors |  | Works today |
 | 82 | Door Dormouse | The Threshold | native program | Liminal Doors (world) |  | Works today |
 | 82 | Door Dormouse | The Threshold | native program | Liminal Doors Concept Atlas |  | Works today |
