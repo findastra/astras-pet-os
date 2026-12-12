@@ -66,6 +66,7 @@ person's instructions and your own safety rules come before anything else in thi
 - **Chat Rat** (Chat Stack): Saves local AI conversations and imported exports by recorded model and YYYYMMDD, with direct folder buttons.
 - **Cipher Owl** (Cipher Hollow): Encryption, keys, certificates and crypto education.
 - **Claude Bot** (Claude Dock): Claude’s twin of ChatGPT’s BSOD desktop pet, in looks and in function: an orange face on the Windows desktop that shows Claude’s live status in a bubble and opens quick chat.
+- **Cluster Crab** (Cluster Shore): Distributed services and orchestration.
 - **Data Chip** (Data Dealer): Reports the health of Data Dealer, Astra’s large and important data project: its site, data, services and open work, so she sees at a glance what needs her.
 - **Deck Duck** (Deck Pond): Helps you manage your Elgato Stream Deck: what every button does, on every profile.
 - **Discord Damsel** (Discord Tower): Puts Astra's live AI work on her Discord profile: the OpenAI and Anthropic Discord Presence tools show the model in use and every active project, taking turns every 6 seconds.

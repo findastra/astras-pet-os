@@ -73,7 +73,7 @@ Generated from [pet-programs.json](pet-programs.json) by `npm run build`. Do not
 | 62 | Shell Squid | **Shell Trench** | [shell-trench](https://github.com/findastra/shell-trench) | Roadmap | Bash, terminal scripting and guarded automation. *(draft)* |
 | 63 | Kernel Koala | **Kernel Grove** | [kernel-grove](https://github.com/findastra/kernel-grove) | Pipeline | What runs on your PC: programs, memory and what starts at sign-in. *(draft)* |
 | 64 | Proxy Axolotl | **Proxy Lake** | [proxy-lake](https://github.com/findastra/proxy-lake) | Roadmap | Reverse proxies, TLS and secure private remote access. *(draft)* |
-| 65 | Cluster Crab | **Cluster Shore** | [cluster-shore](https://github.com/findastra/cluster-shore) | Roadmap | Distributed services and orchestration. *(draft)* |
+| 65 | Cluster Crab | **Cluster Shore** | [cluster-shore](https://github.com/findastra/cluster-shore) | Pipeline | Distributed services and orchestration. *(draft)* |
 | 66 | Storage Stoat | **Storage Warren** | [storage-warren](https://github.com/findastra/storage-warren) | Roadmap | NAS, ZFS, snapshots and capacity health. *(draft)* |
 | 67 | White Hat Weasel | **White Hat Lab** | [white-hat-lab](https://github.com/findastra/white-hat-lab) | Pipeline | Authorized security assessment and remediation. *(draft)* |
 | 69 | Cipher Owl | **Cipher Hollow** | [cipher-hollow](https://github.com/findastra/cipher-hollow) | Pipeline | Encryption, keys, certificates and crypto education. *(draft)* |

@@ -10196,7 +10196,7 @@
   {
    "id": "cluster-crab",
    "name": "Cluster Crab",
-   "interface": "https://github.com/findastra/cluster-shore",
+   "interface": "apps/pet-programs/cluster-shore-20261018.html",
    "idle": "desktop-art/cluster-crab/idle-20261114.png",
    "blink": "desktop-art/cluster-crab/blink-20261114.png"
   },
