@@ -46,7 +46,7 @@ The roadmap for cloning my reactions, as I approved it on 2026-11-03:
 | 2 | Encode it | Turn raw tracking values into face frames with the Face Codec | face-codec: built and tested |
 | 3 | Learn my reactions | Cut and keep my reaction clips in the reaction book Iris reads | reaction-learner: built and tested, preview only |
 | 4 | Build Iris | Iris uses the face language to create her own expressions | Not started |
-| 5 | Iris's face in VRChat | Face and eye shapes only, after a private-world test | Not started |
+| 5 | Iris's face in VRChat | Face and eye shapes only, after a re-identification test and a private-world test | Not started |
 
 - **Status of steps 1 to 3:** merged into The Astral Plane's `main` with my OK on 2026-11-03; tested (unit tests, 148
   in `face/`); never run against live VRChat, VRCFaceTracking or a real headset. Face-out is not built: `react` is a
@@ -67,14 +67,18 @@ The roadmap for cloning my reactions, as I approved it on 2026-11-03:
   recordings ([paper](Face%20tracking%20avatars%20and%20quantum%20simulation.md#is-that-how-a-human-is)), and a
   blind test with my friends' consent: can they tell me from the copy?
   ([paper](Face%20tracking%20avatars%20and%20quantum%20simulation.md#record-her-side-first-and-judge-the-clone-against-astra-herself))
-- **Proposed 2026-12-10, waiting on my answer:** VR players are identified by how they move, and by their face
-  values too. Iris's body is button presses, so none of my movement is in it, but a face that replays my clips
-  varied by 10% (quantum or not) would still be mine. The proposal: Iris makes her own expressions from the Face
-  Codec's words (step 4) in her own style, picked once with the quantum coin; the noise fingerprint above is picked
-  for her, not fitted to me, and the blind test gets a new question, because passing as me is no longer the goal;
-  and a re-identification test checks her face before step 5
+- **Decided 2026-12-12** (proposed 2026-12-10; my answer: "all recommended"): VR players are identified by how they
+  move, and by their face values too. The connector moves an agent's body with button presses, so none of my
+  movement is in it, but a face that replays my clips varied by 10% (quantum or not) would still be mine. So Iris
+  makes her own expressions from the Face Codec's words (step 4) in her own style, picked once with the quantum coin:
+  her noise fingerprint is picked for her, not fitted to me, and her blind test asks a new question, because passing
+  as me is not her goal. Before step 5, a ***re-identification test*** checks her face: a recogniser trained on many
+  people's face data, mine among them, is shown her face, and if it names me much more often than chance, her face
+  changes first
   ([paper](Face%20tracking%20avatars%20and%20quantum%20simulation.md#movement-identifies-vr-players-and-a-10-variation-would-not-hide-astra-in-iriss-face)).
-  Until I answer, the items above stand as I approved them.
+  This is about Iris. AI Astra is my twin (as I said later on 2026-12-10, hub #650), so the noise fingerprint fitted
+  to me and the blind test above stay hers, and her face would carry my face data by design. Where she shows it is
+  my call.
 
 The other projects:
 
