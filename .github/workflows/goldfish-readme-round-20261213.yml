@@ -61,7 +61,8 @@ jobs:
             node scripts/readme-round-20261213.mjs --goldfish-only --goldfish .goldfish
           else
             echo "::warning::GitHub Goldfish's checks did not run: the repo has no FARMER_TOKEN secret yet (read-only, so the round can read findastra/github-goldfish)."
-            node scripts/readme-round-20261213.mjs --goldfish-only
+            GOLDFISH_MISSING="this repo has no FARMER_TOKEN secret yet, the read-only token that lets the round read findastra/github-goldfish (API Fairy key request 20261009-friendly-farmer-farmer-token)" \
+              node scripts/readme-round-20261213.mjs --goldfish-only
           fi
 
   readme:
@@ -79,6 +80,10 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 22
+      # The pages use characters the runner has no font for (the System Map's full-width ＋ and － buttons came out as
+      # empty boxes on 2026-12-13, PR #669): the same Noto fonts Astra's pages get on Windows and phones.
+      - name: Fonts the pages use
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends fonts-noto-cjk fonts-noto-color-emoji
       - name: Do the README round
         id: round
         env:

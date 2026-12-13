@@ -239,7 +239,8 @@ export async function goldfishChecks({ dir, readme, root = ROOT, token = process
 
 /** Run the Goldfish's checks, or say plainly why they did not run. */
 export async function goldfishOrWhy(dir, readme, root = ROOT) {
-  if (!dir) return { skipped: 'no copy of findastra/github-goldfish was given (--goldfish <folder>)' };
+  // The workflow says why it had no copy (GOLDFISH_MISSING); by hand, the flag is what was missing.
+  if (!dir) return { skipped: String(process.env.GOLDFISH_MISSING || '').slice(0, 300) || 'no copy of findastra/github-goldfish was given (--goldfish <folder>)' };
   if (!existsSync(join(dir, 'scripts/model-readme-checker-20261029.mjs'))) return { skipped: `${dir} has no scripts/model-readme-checker-20261029.mjs, so it is not a copy of findastra/github-goldfish` };
   try { return await goldfishChecks({ dir, readme, root }); } catch (e) { return { skipped: `the Goldfish's checks stopped: ${e.message}` }; }
 }
