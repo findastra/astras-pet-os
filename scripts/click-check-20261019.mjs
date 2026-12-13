@@ -321,7 +321,9 @@ async function connect(exe, profile, mode, extra = []) {
     // A browser that drops the pipe (Edge on Windows) makes a write fail with EPIPE: that is a close, not a crash.
     for (const stream of [child.stdio[3], child.stdio[4]]) stream.on('error', (e) => closed(e.message));
     return { write: (s) => { try { child.stdio[3].write(s + '\0'); } catch (e) { closed(e.message); } },
-      onMessage: (fn) => listeners.add(fn), onClose: (fn) => closers.add(fn), kill: () => child.kill() };
+      onMessage: (fn) => listeners.add(fn), onClose: (fn) => closers.add(fn),
+      // Stopped on purpose: its late "closed" must not land on the next try's browser.
+      kill: () => { closers.clear(); listeners.clear(); try { child.kill(); } catch { /* gone */ } for (const s of child.stdio) s?.destroy(); child.unref(); } };
   }
   const child = spawn(exe, [...BROWSER_ARGS, ...extra, '--remote-debugging-port=0', '--remote-debugging-address=127.0.0.1', `--user-data-dir=${profile}`, 'about:blank'], { stdio: process.platform === 'win32' ? 'ignore' : ['ignore', 'ignore', 'pipe'], windowsHide: true });
   // Edge on Windows quits at once and goes on as a new process, so an early exit is only reported, never waited out.
@@ -342,7 +344,7 @@ async function connect(exe, profile, mode, extra = []) {
   await new Promise((resolve, reject) => { ws.onopen = resolve; ws.onerror = () => reject(new Error('Could not reach the browser\'s DevTools port.')); });
   ws.onmessage = (m) => message(String(m.data));
   ws.onclose = () => closed('');
-  return { write: (s) => ws.send(s), onMessage: (fn) => listeners.add(fn), onClose: (fn) => closers.add(fn), kill: () => { try { ws.close(); } catch { /* closed */ } } };
+  return { write: (s) => ws.send(s), onMessage: (fn) => listeners.add(fn), onClose: (fn) => closers.add(fn), kill: () => { closers.clear(); listeners.clear(); try { ws.close(); } catch { /* closed */ } try { child.kill(); } catch { /* gone */ } child.unref(); } };
 }
 
 /**
@@ -351,7 +353,7 @@ async function connect(exe, profile, mode, extra = []) {
  */
 export async function openBrowser(exe, { timeoutMs = 30000, args = [] } = {}) {
   if (!Array.isArray(args) || args.some((a) => typeof a !== 'string' || !/^--[a-z0-9-]+(=[\w.,-]+)?$/.test(a))) throw new Error('openBrowser: args must be --switches.');
-  const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'click-check-'));
+  let profile = fs.mkdtempSync(path.join(os.tmpdir(), 'click-check-'));
   let nextId = 0, dead = null, link = null;
   const pending = new Map(), handlers = new Map();
   const receive = (text) => {
@@ -359,6 +361,7 @@ export async function openBrowser(exe, { timeoutMs = 30000, args = [] } = {}) {
     if (msg.id && pending.has(msg.id)) {
       const p = pending.get(msg.id);
       pending.delete(msg.id);
+      clearTimeout(p.timer);
       if (msg.error) p.reject(new Error(`${p.method}: ${msg.error.message}`)); else p.resolve(msg.result);
     } else if (msg.method) {
       for (const fn of [...(handlers.get(`${msg.sessionId || ''} ${msg.method}`) || [])]) { try { fn(msg.params); } catch { /* a listener's own trouble */ } }
@@ -369,8 +372,9 @@ export async function openBrowser(exe, { timeoutMs = 30000, args = [] } = {}) {
     const id = ++nextId;
     link.write(JSON.stringify({ id, method, params, ...(sessionId ? { sessionId } : {}) }));
     return new Promise((resolve, reject) => {
-      pending.set(id, { resolve, reject, method });
-      setTimeout(() => { if (pending.delete(id)) reject(new Error(`${method}: no answer in ${ms / 1000} s`)); }, ms);
+      // The timer goes once the answer comes, so a finished run is not kept alive by it.
+      const timer = setTimeout(() => { if (pending.delete(id)) reject(new Error(`${method}: no answer in ${ms / 1000} s`)); }, ms);
+      pending.set(id, { resolve, reject, method, timer });
     });
   };
   const on = (sessionId, method, fn) => {
@@ -387,16 +391,18 @@ export async function openBrowser(exe, { timeoutMs = 30000, args = [] } = {}) {
       link.onMessage(receive);
       link.onClose((why) => {
         dead = new Error(`The browser closed.${why ? `\n${why}` : ''}`);
-        for (const p of pending.values()) p.reject(dead);
+        for (const p of pending.values()) { clearTimeout(p.timer); p.reject(dead); }
         pending.clear();
       });
-      version = await send('Browser.getVersion', {}, undefined, 8000);
+      version = await send('Browser.getVersion', {}, undefined, 20000);
       break;
     } catch (e) {
       if (link) link.kill();
       if (mode === 'port') throw new Error(`${e.message}${pipeWhy ? `\nThrough its DevTools pipe: ${pipeWhy}` : ''}\n(browser: ${exe})`);
       pipeWhy = e.message.slice(0, 700);
       await sleep(300);
+      try { fs.rmSync(profile, { recursive: true, force: true }); } catch { /* still held; the OS clears it */ }
+      profile = fs.mkdtempSync(path.join(os.tmpdir(), 'click-check-'));
     }
   }
   const downloads = new Map();
@@ -409,8 +415,8 @@ export async function openBrowser(exe, { timeoutMs = 30000, args = [] } = {}) {
     const { sessionId } = await send('Target.attachToTarget', { targetId, flatten: true });
     const s = (method, params, ms) => send(method, params, sessionId, ms);
     const next = (event, ms = timeoutMs) => new Promise((resolve) => {
-      const off = on(sessionId, event, (p) => { off(); resolve(p || {}); });
-      setTimeout(() => { off(); resolve(null); }, ms);
+      const timer = setTimeout(() => { off(); resolve(null); }, ms);
+      const off = on(sessionId, event, (p) => { off(); clearTimeout(timer); resolve(p || {}); });
     });
     return {
       targetId, send: s, next,
