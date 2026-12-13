@@ -136,6 +136,9 @@ test('without a copy of the Goldfish the round says its checks did not run, and 
   assert.match((await goldfishOrWhy(null, readme)).skipped, /no copy of findastra\/github-goldfish/);
   assert.match((await goldfishOrWhy(tmpdir(), readme)).skipped, /not a copy of findastra\/github-goldfish/);
   assert.match(goldfishMarkdown({ skipped: 'x' }), /Not checked: x\./);
+  process.env.GOLDFISH_MISSING = 'this repo has no FARMER_TOKEN secret yet';
+  try { assert.match((await goldfishOrWhy(null, readme)).skipped, /^this repo has no FARMER_TOKEN secret yet$/, 'the workflow says why'); }
+  finally { delete process.env.GOLDFISH_MISSING; }
 });
 
 test('a summary table cell cannot break the table', () => {
@@ -182,6 +185,7 @@ test('the weekly round never pushes to main: it pushes a dated goldfish/readme- 
   assert.match(workflow, /cron: '\d+ \d+ \* \* 1'/, 'weekly, on Mondays');
   assert.match(workflow, /workflow_dispatch:/);
   assert.match(workflow, /CLICK_CHECK_BROWSER: \/usr\/bin\/google-chrome$/m, 'Google Chrome on the runner, not its chromium');
+  assert.ok(workflow.indexOf('fonts-noto-cjk') > 0 && workflow.indexOf('fonts-noto-cjk') < workflow.indexOf('--apply --no-goldfish'), 'fonts go in before the pictures are taken');
 });
 
 test('the Goldfish\'s code runs only in a job that cannot write, and the job that writes never runs it', () => {
