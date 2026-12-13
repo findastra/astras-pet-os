@@ -8,7 +8,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import {
   PICTURES, today, daysBetween, currentPicture, screenshotVerdict, lineupGroups, buildLineup, nameLines, updateVersion,
-  missingPictures, goldfishChecks, goldfishOrWhy, goldfishMarkdown, looksBlank, runRound, summaryMarkdown,
+  missingPictures, goldfishChecks, goldfishOrWhy, goldfishMarkdown, looksBlank, runRound, summaryMarkdown, cell,
 } from '../scripts/readme-round-20261213.mjs';
 import { png } from '../scripts/art-kit.mjs';
 
@@ -136,6 +136,11 @@ test('without a copy of the Goldfish the round says its checks did not run, and 
   assert.match((await goldfishOrWhy(null, readme)).skipped, /no copy of findastra\/github-goldfish/);
   assert.match((await goldfishOrWhy(tmpdir(), readme)).skipped, /not a copy of findastra\/github-goldfish/);
   assert.match(goldfishMarkdown({ skipped: 'x' }), /Not checked: x\./);
+});
+
+test('a summary table cell cannot break the table', () => {
+  assert.equal(cell('a|b\\c\nd'), 'a\\|b\\\\c d', 'backslash first, then pipe, then line break');
+  assert.equal(cell(42), '42');
 });
 
 test('a page that did not draw counts as blank', () => {

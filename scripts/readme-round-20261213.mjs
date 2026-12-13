@@ -377,10 +377,13 @@ export async function runRound({ root = ROOT, apply = false, force = false, brow
   return { now, apply, rows, version, problems, written, removed, goldfish: gold, readmeChanged: apply && readme !== before };
 }
 
+/** Text for one Markdown table cell: backslashes first, then pipes, and no line breaks. */
+export const cell = (s) => String(s).replace(/\\/g, '\\\\').replace(/\|/g, '\\|').replace(/\r?\n/g, ' ');
+
 export function summaryMarkdown(result) {
   const lines = [`GitHub Goldfish's weekly README round (\`${LABEL}\`), ${fmt(result.now)}.`, '', '| Picture | State | Why |', '|---|---|---|'];
-  for (const r of result.rows) lines.push(`| ${r.id} | ${r.state} | ${String(r.why).replace(/\|/g, '\\|')}${r.file ? ` (\`${r.file}\`)` : ''} |`);
-  if (result.version) lines.push(`| version | ${result.version.state} | ${String(result.version.why).replace(/\|/g, '\\|')} |`);
+  for (const r of result.rows) lines.push(`| ${r.id} | ${r.state} | ${cell(r.why)}${r.file ? ` (\`${r.file}\`)` : ''} |`);
+  if (result.version) lines.push(`| version | ${result.version.state} | ${cell(result.version.why)} |`);
   lines.push('');
   if (result.removed.length) lines.push(`Old pictures removed (git keeps them in history): ${result.removed.map((p) => `\`${p}\``).join(', ')}.`, '');
   if (result.problems.length) {
