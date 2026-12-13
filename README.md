@@ -52,10 +52,10 @@ private pets, and staying safe. It works on a phone too.
 
 ## Meet the pets
 
-![Every pet that has a pet program page, each in its newest drawing with its name: Friendly Farmer, GitHub Goldfish, Data Chip, API Fairy and the rest, in pet program order](docs/images/astras-pet-os-pet-lineup-20261212.png)
+![Every numbered pet in its newest drawing with its name, in four groups with their counts: registered (Friendly Farmer, GitHub Goldfish, Data Chip and the rest), pipeline, roadmap and seed](docs/images/astras-pet-os-pet-lineup-20261213.png)
 
-Every pet with a pet program page, in its newest drawing (the one its page and desktop pet show), in pet program
-order. Skill Scout is left out: its drawing stays private. Every pet has the same nine moods: idle, blink, happy,
+Every numbered pet in [pet-programs.json](pet-programs.json), in its newest drawing (the one its page and desktop pet
+show), grouped by stage and in pet program order inside each group; the stages are explained just below. Every pet has the same nine moods: idle, blink, happy,
 curious, worried, sad, sick, alarmed and sleep. What each part of a pet is called is in [PET-WORDS.md](PET-WORDS.md).
 Drawings are **drafts** unless their roster notes record Astra's approval.
 
@@ -265,7 +265,7 @@ one. Report a vulnerability privately as [SECURITY.md](SECURITY.md) says. The ve
    Codex (GPT-6), 2026-10-08; Astra's PetOS restructuring, the System Map and the intelligence levels with Claude
    Opus 5.5 (`claude-opus-5-5`), 2026-10-12; the pets' newest drawings by GPT-6-Astra in Codex, 2026-11-14.
 3. Pictures: the System Map, its card and The Farm were screenshotted from the live site with headless Edge on
-   2026-12-12; the pet lineup was put together from `art/latest/icons/` the same day; the Gear Diagram picture is from
+   2026-12-12; the pet lineup was put together from `art/latest/icons/` on 2026-12-13; the Gear Diagram picture is from
    2026-12-11. This README was rewritten with Claude Opus 5.5 (`claude-opus-5-5`), 2026-12-12.
 
 ## License

@@ -22,8 +22,9 @@ images on there that are old. It's confusing. Just do a total revamp and edit of
 - Top, in Astra's order from 2026-10-29 (title, `*By Astra.*` and one sentence, the download line, the picture, her
   L1–L4 table and her installer box, both unchanged): a new System Map screenshot, the Open link, the beginner's guide,
   and a Version and Status line (v0.4.0-beta, early beta).
-- **Meet the pets:** a new picture of every pet with a pet program page (57; Skill Scout's drawing stays private), each
-  in its newest drawing from `art/latest/icons/`, then the generated stages chart and pet table (unchanged).
+- **Meet the pets:** a new picture of every numbered pet in `pet-programs.json` (85 on 2026-12-13: 26 registered, 32
+  pipeline, 17 roadmap and 10 seeds), grouped by stage, each in its newest drawing from `art/latest/icons/`, then
+  the generated stages chart and pet table (unchanged).
 - **A look inside:** new screenshots of The Farm's pet program page and a System Map card, the Gear Diagram (2026-12-11)
   and the Model Pet Program.
 - **Install:** the steps once, what the installer does to the PC, changing and removing it, the rules for AI agents and
@@ -32,7 +33,9 @@ images on there that are old. It's confusing. Just do a total revamp and edit of
 - Quirks, Developer Notes, Credits and License as numbered lists, per the model README.
 - New pictures: `docs/images/astras-pet-os-system-map-20261212.png`, `astras-pet-os-system-map-grants-20261212.png`,
   `astras-pet-os-the-farm-20261212.png` (screenshotted from the live site with headless Edge, same content as main) and
-  `astras-pet-os-pet-lineup-20261212.png` (from `art/latest/icons/`). The October pictures are kept, unlinked.
+  `astras-pet-os-pet-lineup-20261213.png` (from `art/latest/icons/`, where a drawing is saved under its repo name or its
+  pet name). The first lineup left out every pet without a pet program page and every icon saved under a pet name, so
+  it showed 57; Astra caught it ("theres 75 pets") and it was redrawn the next day. The October pictures are kept, unlinked.
 
 ## Not changed
 
