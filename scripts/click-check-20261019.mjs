@@ -398,7 +398,10 @@ export async function openBrowser(exe, { timeoutMs = 30000, args = [] } = {}) {
       break;
     } catch (e) {
       if (link) link.kill();
-      if (mode === 'port') throw new Error(`${e.message}${pipeWhy ? `\nThrough its DevTools pipe: ${pipeWhy}` : ''}\n(browser: ${exe})`);
+      if (mode === 'port') {
+        try { fs.rmSync(profile, { recursive: true, force: true }); } catch { /* still held; the OS clears it */ }
+        throw new Error(`${e.message}${pipeWhy ? `\nThrough its DevTools pipe: ${pipeWhy}` : ''}\n(browser: ${exe})`);
+      }
       pipeWhy = e.message.slice(0, 700);
       await sleep(300);
       try { fs.rmSync(profile, { recursive: true, force: true }); } catch { /* still held; the OS clears it */ }
