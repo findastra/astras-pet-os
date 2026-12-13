@@ -296,12 +296,12 @@ const BROWSER_ARGS = ['--headless=new', '--disable-gpu', '--no-first-run', '--no
  * through a DevTools port on this computer's own address (127.0.0.1) for this run only. Edge on Windows restarts
  * itself as a new process at once and the pipe is lost (seen on Astra's PC with Edge 155, 2026-10-19).
  */
-async function connect(exe, profile, mode) {
+async function connect(exe, profile, mode, extra = []) {
   const listeners = new Set(), closers = new Set();
   const message = (text) => { for (const fn of listeners) fn(text); };
   const closed = (why) => { for (const fn of closers) fn(why); closers.clear(); };
   if (mode === 'pipe') {
-    const child = spawn(exe, [...BROWSER_ARGS, '--remote-debugging-pipe', `--user-data-dir=${profile}`, 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe', 'pipe', 'pipe'], windowsHide: true });
+    const child = spawn(exe, [...BROWSER_ARGS, ...extra, '--remote-debugging-pipe', `--user-data-dir=${profile}`, 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe', 'pipe', 'pipe'], windowsHide: true });
     let stderr = '', buf = Buffer.alloc(0);
     child.on('error', (e) => closed(e.message));
     child.stderr.on('data', (d) => { stderr = (stderr + d).slice(-4000); });
@@ -316,7 +316,7 @@ async function connect(exe, profile, mode) {
     return { write: (s) => { try { child.stdio[3].write(s + '\0'); } catch (e) { closed(e.message); } },
       onMessage: (fn) => listeners.add(fn), onClose: (fn) => closers.add(fn), kill: () => child.kill() };
   }
-  const child = spawn(exe, [...BROWSER_ARGS, '--remote-debugging-port=0', '--remote-debugging-address=127.0.0.1', `--user-data-dir=${profile}`, 'about:blank'], { stdio: 'ignore', windowsHide: true });
+  const child = spawn(exe, [...BROWSER_ARGS, ...extra, '--remote-debugging-port=0', '--remote-debugging-address=127.0.0.1', `--user-data-dir=${profile}`, 'about:blank'], { stdio: 'ignore', windowsHide: true });
   child.on('error', () => {});
   const file = path.join(profile, 'DevToolsActivePort');
   for (let i = 0; i < 150 && !fs.existsSync(file); i++) await sleep(100);
@@ -329,8 +329,12 @@ async function connect(exe, profile, mode) {
   return { write: (s) => ws.send(s), onMessage: (fn) => listeners.add(fn), onClose: (fn) => closers.add(fn), kill: () => { try { ws.close(); } catch { /* closed */ } } };
 }
 
-/** Open the browser. Every page gets its own private context, so pages never share what they save. */
-export async function openBrowser(exe, { timeoutMs = 30000 } = {}) {
+/**
+ * Open the browser. Every page gets its own private context, so pages never share what they save. `args` adds switches
+ * for one run, only from this repo's own code (GitHub Goldfish's README round turns on software WebGL on Linux runners).
+ */
+export async function openBrowser(exe, { timeoutMs = 30000, args = [] } = {}) {
+  if (!Array.isArray(args) || args.some((a) => typeof a !== 'string' || !/^--[a-z0-9-]+(=[\w.,-]+)?$/.test(a))) throw new Error('openBrowser: args must be --switches.');
   const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'click-check-'));
   let nextId = 0, dead = null, link = null;
   const pending = new Map(), handlers = new Map();
@@ -363,7 +367,7 @@ export async function openBrowser(exe, { timeoutMs = 30000 } = {}) {
   for (const mode of ['pipe', 'port']) {
     dead = null;
     try {
-      link = await connect(exe, profile, mode);
+      link = await connect(exe, profile, mode, args);
       link.onMessage(receive);
       link.onClose((why) => {
         dead = new Error(`The browser closed.${why ? `\n${why}` : ''}`);

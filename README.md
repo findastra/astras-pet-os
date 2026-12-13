@@ -257,6 +257,10 @@ one. Report a vulnerability privately as [SECURITY.md](SECURITY.md) says. The ve
    the older source tags of the pet repos.
 8. **Rules and handoffs:** every assistant reads [AGENTS.md](AGENTS.md) and [CLAUDE.md](CLAUDE.md) first; open work is
    in [handoffs/](handoffs/README.md) and the repo's issues.
+9. **This README's pictures** are kept by GitHub Goldfish's weekly README round
+   ([workflow](.github/workflows/goldfish-readme-round-20261213.yml), Mondays): it rebuilds the pet lineup, retakes a
+   screenshot when its page changes or every four weeks, updates the version line and checks every link, then opens a
+   pull request; it never merges. `node scripts/readme-round-20261213.mjs` shows what it would do. Text stays hand-written.
 
 ## Credits
 
@@ -264,9 +268,9 @@ one. Report a vulnerability privately as [SECURITY.md](SECURITY.md) says. The ve
 2. Built with Claude Sonnet 5.5 (`claude-sonnet-5-5`), 2026-10-07; Ghost Protocol and dated asset support with OpenAI
    Codex (GPT-6), 2026-10-08; Astra's PetOS restructuring, the System Map and the intelligence levels with Claude
    Opus 5.5 (`claude-opus-5-5`), 2026-10-12; the pets' newest drawings by GPT-6-Astra in Codex, 2026-11-14.
-3. Pictures: the System Map, its card and The Farm were screenshotted from the live site with headless Edge on
-   2026-12-12; the pet lineup was put together from `art/latest/icons/` on 2026-12-13; the Gear Diagram picture is from
-   2026-12-11. This README was rewritten with Claude Opus 5.5 (`claude-opus-5-5`), 2026-12-12.
+3. Pictures: screenshots of the live site and the pet lineup from `art/latest/icons/`; each file's name carries the day
+   it was made, and GitHub Goldfish's weekly README round keeps them current. This README was rewritten with Claude Opus
+   5.5 (`claude-opus-5-5`), 2026-12-12; the weekly round was added 2026-12-13.
 
 ## License
 
