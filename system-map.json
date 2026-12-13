@@ -5595,6 +5595,20 @@
       "does": "Once a week: lists the branches that are safe to delete and deletes only the ones you okay."
     },
     {
+      "id": "readme-round",
+      "name": "readme-round",
+      "type": "tool",
+      "of": "program-2",
+      "state": "now",
+      "layer": 6,
+      "category": "Tool",
+      "version": "v1.0",
+      "label": "github-aquarium-v1.0-readme-round-v1.0",
+      "cadence": "weekly (Mondays, 06:23 in Denver in summer time, 07:23 in winter), on GitHub Actions",
+      "job": "A tool of GitHub Aquarium (Astra, 2026-12-12: \"figure out why the GitHub Goldfish isn't doing it and fix it. I think the Goldfish needs to have a weekly update\"): GitHub Goldfish's weekly README round for the hub. It rebuilds the pet lineup (every numbered pet, by stage), retakes each README screenshot whose page changed or that is four weeks old, brings the version line up to the latest release, and asks the Goldfish's own model-readme-checker and audit engine about the README (Astra, 2026-12-13: \"you need to use the Goldfish\"; read from findastra/github-goldfish with the read-only FARMER_TOKEN, in a job that cannot write). Then it opens a goldfish/readme- pull request for Astra and never merges it (scripts/readme-round-20261213.mjs, .github/workflows/goldfish-readme-round-20261213.yml).",
+      "does": "Once a week: retakes the README's pictures that went stale, has the Goldfish check the README and opens a pull request for you to merge."
+    },
+    {
       "id": "pets-board",
       "name": "Pets Board",
       "type": "own-program",
