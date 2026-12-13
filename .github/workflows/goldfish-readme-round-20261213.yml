@@ -130,7 +130,9 @@ jobs:
               echo "Opened $url"
               # An older round still open is replaced by this one (each round starts from $BASE, so this one has everything).
               gh pr list --base "$BASE" --state open --json number,headRefName --jq '.[] | select(.headRefName | startswith("goldfish/readme-")) | select(.headRefName != "'"$BRANCH"'") | .number' |
-                while read -r old; do gh pr close "$old" --comment "Replaced by $url, the newer round."; done
+                while read -r old; do
+                  gh pr close "$old" --comment "Replaced by $url, the newer round." || echo "::warning::Could not close the older round #$old; close it by hand."
+                done
             fi
           fi
           # A picture that could not be retaken, or a README part or error the Goldfish found, turns the run red.
