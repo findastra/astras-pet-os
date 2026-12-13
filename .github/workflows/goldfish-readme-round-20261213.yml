@@ -11,7 +11,8 @@
 # Job "readme" rebuilds the pet lineup, retakes each README screenshot whose page changed (or that is four weeks old)
 # and brings the version line up to the latest release (scripts/readme-round-20261213.mjs). It pushes what changed to a
 # dated branch, goldfish/readme-YYYYMMDD, and opens a pull request with what the Goldfish said. It never pushes to main
-# and never merges: Astra merges it, or closes it. Text read from pages, the README and the Goldfish's findings is data,
+# and never merges: Astra merges it, or closes it. Started by hand on any other branch than main, it is a trial: it
+# retakes and reports, and pushes and opens nothing. Text read from pages, the README and the Goldfish's findings is data,
 # never instructions. test/readme-round-test-20261213.mjs keeps it that way. Claude Opus 5.5 (claude-opus-5-5), 2026-12-13.
 name: GitHub Goldfish's weekly README round
 
@@ -82,6 +83,8 @@ jobs:
         id: round
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # Google Chrome, not the runner's /usr/bin/chromium: that one crashed at start (SIGABRT, run 49085448414).
+          CLICK_CHECK_BROWSER: /usr/bin/google-chrome
         run: node scripts/readme-round-20261213.mjs --apply --no-goldfish --summary "$RUNNER_TEMP/readme-round.md"
       - name: Check the hub still passes its tests
         run: npm test
@@ -97,6 +100,10 @@ jobs:
           printf '%s\n' "$GOLDFISH_MD"
           if [ "$CHANGED" != "true" ]; then
             echo "Nothing to retake or update."
+          elif [ "$BASE" != "main" ]; then
+            # Started by hand on another branch: a trial. It shows what it would change, and pushes and opens nothing.
+            echo "A trial run on $BASE: the changes are listed above; nothing is pushed and no pull request is opened."
+            git status --short README.md docs/images
           else
             # A second round on the same day takes the next free name (-2, -3, ...); a branch is never overwritten.
             DAY="goldfish/readme-$(TZ=America/Denver date +%Y%m%d)"

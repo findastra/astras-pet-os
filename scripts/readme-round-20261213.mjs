@@ -415,4 +415,6 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     if (value('--summary')) writeFileSync(value('--summary'), md);
     out(`problems=${result.problems.length}\nchanged=${result.readmeChanged || result.written.length > 0}\n`);
   }
+  // Done: leave even if a browser's helper process still holds something open (seen on GitHub's runner, 2026-12-13).
+  setTimeout(() => process.exit(0), 2000).unref();
 }

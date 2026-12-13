@@ -61,6 +61,24 @@ change: "you need to use the Goldfish." The README itself was rewritten the day 
 - All four screenshots retaken from the live site with headless Edge on Astra's PC into scratch files: none blank,
   the System Map drew (WebGL on). WebGL on GitHub's Linux runner is checked by the first run, which says so if it fails.
 
+## First runs on GitHub (after the merge, #667)
+
+Astra, 2026-12-13: "skip outside reviews or use our local modem." Wisp (her local model on the GEEKOM) reviewed #667;
+its one real finding was fixed before the merge. The first run by hand on `main` (Actions run 49084620334) then
+showed what no test on her PC could:
+
+1. **The runner's `/usr/bin/chromium` crashed at start** (SIGABRT). The round now names Google Chrome
+   (`CLICK_CHECK_BROWSER: /usr/bin/google-chrome`), and a browser that quits is described by its FATAL/ERROR lines.
+2. **A cold Chrome took longer than 8 s** to answer, and the fallback got the stopped browser's late "closed" signal.
+   `openBrowser` now waits 20 s, gives the fallback a fresh profile and drops a stopped browser's listeners first.
+3. **The round never exited** after printing its result (cancelled after 10 minutes): Chrome's helper processes held
+   its pipes, and command timers were never cleared (60 s on Windows). Both are fixed, and the round exits by itself
+   2 s after writing its result.
+
+A round started by hand on another branch than `main` is now a trial: it retakes and reports, and pushes nothing.
+Trial run 49087775521 retook both System Map pictures on the runner (not blank, so WebGL drew), passed `npm test`
+and pushed nothing.
+
 ## For Astra or a chat to decide
 
 - The Goldfish's two README warnings disagree with other rules: its "limits" check does not take "Quirks", the name its
