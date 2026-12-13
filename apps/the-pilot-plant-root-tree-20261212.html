@@ -1,0 +1,413 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Root Tree · The Pilot Plant</title>
+<meta name="claude:search" content="A vocabulary tree: words on the outside of a radial graph, linked to the Latin and Greek roots they grow from. Tap a word for its meaning, pronunciation, memory hook and a rep counter; tap a root to see its word family. Dark neon look; words light up as they are mastered. Also called an etymology explorer or word-family map.">
+
+<!-- The Pilot Plant's Root Tree (Flowsheet Flamingo, pet program #87): every word Astra is learning, on a tree of the
+     Latin and Greek roots it grows from, with a rep counter per word so mastered words light up.
+     Astra, 2026-12-12: "lets do root tree as a tool for me in an existing pet"; she chose The Pilot Plant and
+     "Graph + reps". The words are in the-pilot-plant-root-tree-words-20261212.js. Rep counts stay in this browser
+     (export and import below), like the Natural Number Game's progress. Nothing is loaded from the internet; all text
+     goes on screen with textContent. Self-contained, no dependencies, works by double-click.
+     Standard terms: a radial tree (graph) of word families; reps are spaced practice counted in repetitions.
+     Written with Claude Opus 5.5 (claude-opus-5-5), 2026-12-12. -->
+<style>
+:root{
+  --bg:#17161a; --panel:#211f25; --panel2:#2c2931; --line:#433d48; --ink:#f1edf2; --dim:#b3a9b7; --faint:#6d6472;
+  --pink:#ff6fb5; --green:#3dff9a; --cyan:#2ef2ff; --amber:#ffd23b; --violet:#b48bff;
+  font:15px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif; color:var(--ink); background:var(--bg); color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg)}
+html.in-tool,html.in-tool body{background:transparent}
+html.in-tool{overflow:hidden}
+html.in-tool main{padding:0 0 6px}
+html.in-tool header{display:none}
+main{max-width:1180px;margin:0 auto;padding:20px 14px 48px}
+header h1{margin:0 0 2px;font-size:1.6rem;color:var(--pink)}
+.sub{color:var(--dim);margin:0 0 10px}
+.stats{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.chip{border:1px solid var(--line);background:var(--panel2);padding:1px 9px;font-size:.85rem;white-space:nowrap}
+.chip b{color:var(--cyan);font-weight:600}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px}
+input[type=search]{background:var(--panel2);border:1px solid var(--line);color:var(--ink);padding:5px 9px;font:inherit;min-width:220px;flex:1 1 220px}
+button,.btn{background:var(--panel2);border:1px solid var(--line);color:var(--ink);padding:4px 10px;font:inherit;font-size:.9rem;cursor:pointer}
+button:hover,.btn:hover{border-color:var(--cyan)}
+button[aria-pressed=true]{border-color:var(--pink);color:var(--pink)}
+.layout{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(280px,1fr);gap:12px;align-items:start}
+@media (max-width:860px){.layout{grid-template-columns:1fr}}
+.box{background:var(--panel);border:1px solid var(--line);padding:10px 12px}
+svg{width:100%;height:auto;display:block;touch-action:manipulation}
+svg text{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;fill:var(--ink)}
+.link{fill:none;stroke:var(--line);stroke-width:1.2}
+.link.second{stroke-dasharray:3 4;stroke:var(--faint);stroke-width:1}
+.link.hot{stroke:var(--pink);stroke-width:2.2;stroke-dasharray:none}
+.trunk circle{fill:var(--panel2);stroke:var(--pink);stroke-width:2}
+.group circle{fill:var(--panel2);stroke:var(--violet);stroke-width:1.5}
+.group text{font-size:18px;font-weight:600;fill:var(--violet)}
+.rootn circle{fill:var(--panel2);stroke:var(--amber);stroke-width:1.5}
+.rootn text{font-size:15px;fill:var(--amber)}
+.leaf circle{stroke:#000;stroke-width:1}
+.leaf text{font-size:18px}
+.node{cursor:pointer}
+.node:focus{outline:none}
+.node:focus circle,.node.sel circle{stroke:#fff;stroke-width:2.5}
+.dimmed{opacity:.18}
+.lv0 circle{fill:var(--faint)} .lv0 text{fill:var(--dim)}
+.lv1 circle{fill:var(--cyan)}
+.lv2 circle{fill:var(--green)}
+.lv3 circle{fill:var(--pink);filter:url(#glow)} .lv3 text{fill:var(--pink);font-weight:600}
+.key{display:flex;flex-wrap:wrap;gap:10px;font-size:.82rem;color:var(--dim);margin:6px 0 0}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;border:1px solid #000;margin-right:4px;vertical-align:-1px}
+.card h2{margin:0;font-size:1.45rem;color:var(--pink)}
+.card .say{color:var(--dim);margin:0 0 6px}
+.card .mean{font-size:1.02rem;margin:4px 0 8px}
+.hook{border-left:3px solid var(--pink);padding:3px 10px;margin:8px 0;background:var(--panel2)}
+.from{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.from button{font-size:.85rem;color:var(--amber);border-color:var(--amber)}
+.reps{display:flex;align-items:center;gap:8px;margin:10px 0 4px;flex-wrap:wrap}
+.reps .n{font-size:1.4rem;color:var(--cyan);min-width:3ch;text-align:center}
+.meter{height:8px;background:var(--panel2);border:1px solid var(--line);margin:4px 0 2px}
+.meter i{display:block;height:100%;background:linear-gradient(90deg,var(--cyan),var(--green),var(--pink))}
+h3{margin:12px 0 4px;font-size:.98rem;color:var(--green)}
+.small{font-size:.85rem;color:var(--dim)}
+.note{border-left:3px solid var(--amber);padding:3px 10px;margin:8px 0;background:var(--panel2);font-size:.9rem}
+ul.plain{list-style:none;margin:4px 0;padding:0}
+ul.plain li{margin:2px 0}
+ul.plain button{text-align:left}
+.wordbtn{border:0;background:none;padding:0 2px;color:var(--cyan);text-decoration:underline;cursor:pointer;font:inherit}
+details{margin:10px 0}
+summary{cursor:pointer;color:var(--cyan)}
+table{border-collapse:collapse;width:100%;font-size:.86rem;margin:6px 0}
+th,td{border:1px solid var(--line);padding:3px 7px;text-align:left;vertical-align:top}
+th{background:var(--panel2);color:var(--cyan);font-weight:600}
+footer{color:var(--dim);font-size:.82rem;margin-top:14px}
+.hide{display:none}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>Root Tree</h1>
+<p class="sub">Flowsheet Flamingo’s map of your words and the Latin and Greek roots they grow from. Rep a word each time you use it or recall it; at 10 reps it lights up as mastered.</p>
+</header>
+<div class="stats" data-stats></div>
+<div class="bar">
+  <input type="search" placeholder="Find a word, root or meaning…" aria-label="Find a word, root or meaning" data-find>
+  <span data-rounds></span>
+</div>
+<div class="layout">
+  <div class="box">
+    <svg viewBox="-570 -570 1140 1140" role="img" aria-label="Radial tree: languages in the middle, roots around them, your words on the outside" data-tree>
+      <defs><filter id="glow" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="3.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+    </svg>
+    <div class="key">
+      <span><i class="dot" style="background:var(--faint)"></i>0 reps</span>
+      <span><i class="dot" style="background:var(--cyan)"></i>1–4 seedling</span>
+      <span><i class="dot" style="background:var(--green)"></i>5–9 growing</span>
+      <span><i class="dot" style="background:var(--pink)"></i>10+ mastered</span>
+      <span>— solid line: where a word grows · dashed: its other roots</span>
+    </div>
+  </div>
+  <div class="box" data-side>
+    <div data-card></div>
+    <h3>Rep these next</h3>
+    <p class="small">Your five least-practised words. Use one in a real sentence today, then rep it.</p>
+    <ul class="plain" data-next></ul>
+  </div>
+</div>
+<details>
+  <summary>All words as a list</summary>
+  <table><thead><tr><th>Word</th><th>Means</th><th>Roots</th><th>Reps</th></tr></thead><tbody data-list></tbody></table>
+</details>
+<details>
+  <summary>Your reps: save or move them</summary>
+  <p class="small">Reps stay in this browser only (nothing is sent anywhere). Save them to a file to keep them safe or move them to another browser.</p>
+  <p><a class="btn" data-export download="root-tree-reps.json" href="#">Save reps to a file</a>
+     <label class="btn">Load reps from a file <input type="file" accept="application/json,.json" class="hide" data-import></label></p>
+  <p class="small" data-io></p>
+</details>
+<footer>By Astra. A tool of The Pilot Plant (Flowsheet Flamingo, pet program #87) in Astra’s PetOS. Etymologies follow the usual dictionary accounts (Merriam-Webster, Etymonline); coined words name who coined them. Built with Claude Opus 5.5, 2026-12-12.</footer>
+</main>
+<script src="the-pilot-plant-root-tree-words-20261212.js"></script>
+<script src="the-pilot-plant-in-tool-20261212.js"></script>
+<script>
+(function () {
+  'use strict';
+  var D = window.RootTreeWords;
+  var KEY = 'pilot-plant-root-tree-reps-v1';
+  var MAX = D.MASTERED_AT;
+  var NS = 'http://www.w3.org/2000/svg';
+  var $ = function (s) { return document.querySelector(s); };
+
+  // ---- reps: this browser only; storage can be missing or throw, so it falls back to memory ----
+  var reps = {};
+  try { reps = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { reps = {}; }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(reps)); } catch (e) { /* memory only */ } }
+  function n(w) { var v = reps[w]; return Number.isInteger(v) && v > 0 ? v : 0; }
+  function level(w) { var k = n(w); return k >= MAX ? 3 : k >= 5 ? 2 : k >= 1 ? 1 : 0; }
+
+  var rootById = {}; D.ROOTS.forEach(function (r) { rootById[r.id] = r; });
+  var GROUPS = [['Latin', ['Latin', 'Medieval Latin']], ['Greek', ['Greek']], ['Other', ['German', 'Middle Dutch', 'Welsh']], ['Coined', ['Coined']]];
+  function groupOf(r) { for (var i = 0; i < GROUPS.length; i++) if (GROUPS[i][1].indexOf(r.lang) >= 0) return GROUPS[i][0]; return 'Other'; }
+  function rootLabel(r) { return r.lang === 'Coined' ? r.root.split(' ').pop() : r.id; }
+
+  // ---- layout: words on the outer ring, each beside the root it grows from (its first root) ----
+  var R_GROUP = 120, R_ROOT = 262, R_LEAF = 392;
+  var slots = [];
+  GROUPS.forEach(function (g) {
+    D.ROOTS.filter(function (r) { return groupOf(r) === g[0]; }).forEach(function (r) {
+      var leaves = D.WORDS.filter(function (w) { return w.roots[0] === r.id; });
+      if (!leaves.length) slots.push({ root: r, word: null, group: g[0] });
+      leaves.forEach(function (w) { slots.push({ root: r, word: w, group: g[0] }); });
+    });
+  });
+  var step = Math.PI * 2 / slots.length;
+  slots.forEach(function (s, i) { s.a = -Math.PI / 2 + (i + 0.5) * step; });
+  function mean(as) { var x = 0, y = 0; as.forEach(function (a) { x += Math.cos(a); y += Math.sin(a); }); return Math.atan2(y, x); }
+  var rootAngle = {}, groupAngle = {};
+  D.ROOTS.forEach(function (r) { rootAngle[r.id] = mean(slots.filter(function (s) { return s.root === r; }).map(function (s) { return s.a; })); });
+  GROUPS.forEach(function (g) { var as = slots.filter(function (s) { return s.group === g[0]; }).map(function (s) { return s.a; }); if (as.length) groupAngle[g[0]] = mean(as); });
+  function at(r, a) { return [r * Math.cos(a), r * Math.sin(a)]; }
+
+  // ---- drawing ----
+  var svg = $('[data-tree]');
+  function el(name, attrs, parent) { var e = document.createElementNS(NS, name); for (var k in attrs) e.setAttribute(k, attrs[k]); (parent || svg).appendChild(e); return e; }
+  function curve(p, q, cls) {
+    var mx = (p[0] + q[0]) / 2 * 0.55, my = (p[1] + q[1]) / 2 * 0.55;
+    return el('path', { d: 'M' + p[0].toFixed(1) + ' ' + p[1].toFixed(1) + ' Q' + mx.toFixed(1) + ' ' + my.toFixed(1) + ' ' + q[0].toFixed(1) + ' ' + q[1].toFixed(1), class: 'link ' + (cls || '') }, layerLinks);
+  }
+  function radialText(g, a, r, label, size) {
+    var deg = a * 180 / Math.PI, flip = Math.cos(a) < 0;
+    var t = el('text', { transform: 'rotate(' + (flip ? deg + 180 : deg).toFixed(2) + ') translate(' + (flip ? -r : r) + ' 0)', 'text-anchor': flip ? 'end' : 'start', 'dominant-baseline': 'middle' }, g);
+    if (size) t.setAttribute('font-size', size);
+    t.textContent = label;
+    return t;
+  }
+  function nodeG(cls, key, title) {
+    var g = el('g', { class: 'node ' + cls, tabindex: '0', role: 'button', 'data-key': key, 'aria-label': title }, layerNodes);
+    el('title', {}, g).textContent = title;
+    return g;
+  }
+
+  var layerLinks = el('g', {}), layerNodes = el('g', {});
+  var links = []; // {el, word, root, group}
+  var trunk = el('g', { class: 'trunk' }, layerNodes);
+  el('circle', { r: 26 }, trunk);
+  var tt = el('text', { 'text-anchor': 'middle', 'dominant-baseline': 'middle', 'font-size': '13' }, trunk); tt.textContent = 'lexicon';
+
+  GROUPS.forEach(function (g) {
+    if (groupAngle[g[0]] == null) return;
+    var p = at(R_GROUP, groupAngle[g[0]]);
+    links.push({ el: curve([0, 0], p), group: g[0] });
+    var gg = nodeG('group', 'group:' + g[0], g[0] + ' roots');
+    gg.setAttribute('transform', 'translate(' + p[0].toFixed(1) + ' ' + p[1].toFixed(1) + ')');
+    el('circle', { r: 9 }, gg);
+    var t = el('text', { 'text-anchor': 'middle', y: Math.sin(groupAngle[g[0]]) < 0 ? -16 : 24 }, gg); t.textContent = g[0];
+  });
+
+  var rootNodes = {};
+  D.ROOTS.forEach(function (r) {
+    var a = rootAngle[r.id], p = at(R_ROOT, a);
+    links.push({ el: curve(at(R_GROUP, groupAngle[groupOf(r)]), p), root: r.id, group: groupOf(r) });
+    var g = nodeG('rootn', 'root:' + r.id, r.root + ' (' + r.lang + '): ' + r.meaning);
+    el('circle', { cx: p[0].toFixed(1), cy: p[1].toFixed(1), r: 6 }, g);
+    radialText(g, a, R_ROOT + 11, rootLabel(r));
+    rootNodes[r.id] = g;
+  });
+
+  var leafNodes = {};
+  slots.forEach(function (s) {
+    if (!s.word) return;
+    var w = s.word, p = at(R_LEAF, s.a);
+    links.push({ el: curve(at(R_ROOT, rootAngle[w.roots[0]]), p), word: w.word, root: w.roots[0] });
+    w.roots.slice(1).forEach(function (rid) { links.push({ el: curve(at(R_ROOT, rootAngle[rid]), p, 'second'), word: w.word, root: rid }); });
+    var g = nodeG('leaf', 'word:' + w.word, w.word + ': ' + w.meaning);
+    el('circle', { cx: p[0].toFixed(1), cy: p[1].toFixed(1), r: 7 }, g);
+    radialText(g, s.a, R_LEAF + 12, w.word);
+    leafNodes[w.word] = g;
+  });
+
+  // ---- selection, search and rounds ----
+  var sel = null, query = '', round = null;
+  function wordsOfRoot(rid) { return D.WORDS.filter(function (w) { return w.roots.indexOf(rid) >= 0; }); }
+  function matches(w) {
+    if (round && w.round !== round) return false;
+    if (!query) return true;
+    var q = query.toLowerCase();
+    if ((w.word + ' ' + w.meaning + ' ' + w.hook).toLowerCase().indexOf(q) >= 0) return true;
+    return w.roots.some(function (rid) { var r = rootById[rid]; return (r.id + ' ' + r.root + ' ' + r.meaning).toLowerCase().indexOf(q) >= 0; });
+  }
+
+  function paint() {
+    var focusWords = null, focusRoots = null;
+    if (sel && sel.kind === 'word') { focusWords = [sel.id]; focusRoots = rootById && D.WORDS.filter(function (w) { return w.word === sel.id; })[0].roots; }
+    if (sel && sel.kind === 'root') { focusRoots = [sel.id]; focusWords = wordsOfRoot(sel.id).map(function (w) { return w.word; }); }
+    if (sel && sel.kind === 'group') {
+      focusRoots = D.ROOTS.filter(function (r) { return groupOf(r) === sel.id; }).map(function (r) { return r.id; });
+      focusWords = D.WORDS.filter(function (w) { return focusRoots.indexOf(w.roots[0]) >= 0; }).map(function (w) { return w.word; });
+    }
+    var shown = {}; D.WORDS.forEach(function (w) { shown[w.word] = matches(w); });
+    var filtering = Boolean(query || round);
+    D.WORDS.forEach(function (w) {
+      var g = leafNodes[w.word];
+      g.setAttribute('class', 'node leaf lv' + level(w.word) + (sel && sel.kind === 'word' && sel.id === w.word ? ' sel' : '') +
+        ((focusWords && focusWords.indexOf(w.word) < 0) || !shown[w.word] ? ' dimmed' : ''));
+    });
+    D.ROOTS.forEach(function (r) {
+      var lit = wordsOfRoot(r.id).some(function (w) { return shown[w.word]; });
+      var off = (focusRoots && focusRoots.indexOf(r.id) < 0) || (filtering && !lit);
+      rootNodes[r.id].setAttribute('class', 'node rootn' + (sel && sel.kind === 'root' && sel.id === r.id ? ' sel' : '') + (off ? ' dimmed' : ''));
+    });
+    links.forEach(function (l) {
+      var hot = false, off = false;
+      if (l.word) { hot = Boolean(focusWords && focusWords.indexOf(l.word) >= 0 && (!focusRoots || focusRoots.indexOf(l.root) >= 0)); off = !shown[l.word] || (focusWords && !hot); }
+      else if (l.root) { hot = Boolean(focusRoots && focusRoots.indexOf(l.root) >= 0); off = focusRoots && !hot; }
+      else { hot = Boolean(sel && sel.kind === 'group' && sel.id === l.group); off = sel && !hot && sel.kind === 'group'; }
+      var base = l.el.getAttribute('class').indexOf('second') >= 0 ? 'link second' : 'link';
+      l.el.setAttribute('class', base + (hot ? ' hot' : '') + (off ? ' dimmed' : ''));
+    });
+    stats(); card(); next(); list();
+  }
+
+  function stats() {
+    var box = $('[data-stats]'); box.textContent = '';
+    var total = 0, mastered = 0, started = 0;
+    D.WORDS.forEach(function (w) { total += n(w.word); if (n(w.word) >= MAX) mastered++; if (n(w.word) > 0) started++; });
+    [['words', D.WORDS.length], ['roots', D.ROOTS.length], ['started', started], ['mastered', mastered], ['reps', total]].forEach(function (s) {
+      var c = document.createElement('span'); c.className = 'chip';
+      var b = document.createElement('b'); b.textContent = s[1]; c.appendChild(b); c.appendChild(document.createTextNode(' ' + s[0])); box.appendChild(c);
+    });
+  }
+
+  function add(parent, tag, text, cls) { var e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; parent.appendChild(e); return e; }
+  function wordButton(parent, word) { var b = add(parent, 'button', word, 'wordbtn'); b.type = 'button'; b.addEventListener('click', function () { select('word', word); }); return b; }
+
+  function card() {
+    var box = $('[data-card]'); box.textContent = ''; box.className = 'card';
+    if (!sel) {
+      add(box, 'h2', 'Pick a word or a root');
+      add(box, 'p', 'Tap any word on the outside of the tree for its meaning, roots and rep counter. Tap a root (amber) to see every word it grows, plus other words from the same root you already know.', 'small');
+      add(box, 'p', 'A rep is one real use: you said it, wrote it, or recalled it without looking. Ten reps, spread across days, makes a word yours.', 'note');
+      return;
+    }
+    if (sel.kind === 'word') {
+      var w = D.WORDS.filter(function (x) { return x.word === sel.id; })[0];
+      add(box, 'h2', w.word);
+      add(box, 'p', w.say, 'say');
+      add(box, 'p', w.meaning, 'mean');
+      add(box, 'p', w.hook, 'hook');
+      add(box, 'h3', 'Grows from');
+      var from = add(box, 'div', null, 'from');
+      w.roots.forEach(function (rid) {
+        var r = rootById[rid]; var b = add(from, 'button', r.root + ' · ' + r.meaning); b.type = 'button';
+        b.addEventListener('click', function () { select('root', rid); });
+      });
+      var k = n(w.word);
+      var rp = add(box, 'div', null, 'reps');
+      var minus = add(rp, 'button', '−1'); minus.type = 'button'; minus.setAttribute('aria-label', 'Take one rep away from ' + w.word);
+      add(rp, 'span', String(k), 'n');
+      var plus = add(rp, 'button', '+1 rep'); plus.type = 'button'; plus.setAttribute('aria-label', 'Add a rep to ' + w.word);
+      add(rp, 'span', k >= MAX ? 'Mastered ✦' : (MAX - k) + ' to mastered', 'small');
+      var m = add(box, 'div', null, 'meter'); var bar = add(m, 'i'); bar.style.width = Math.min(100, k / MAX * 100) + '%';
+      plus.addEventListener('click', function () { reps[w.word] = k + 1; save(); paint(); });
+      minus.addEventListener('click', function () { if (k > 0) { reps[w.word] = k - 1; save(); paint(); } });
+      add(box, 'p', 'From the ' + w.round + ' round, ' + w.added + '.', 'small');
+      return;
+    }
+    if (sel.kind === 'root') {
+      var r = rootById[sel.id];
+      add(box, 'h2', r.root);
+      add(box, 'p', r.lang + ' · ' + r.meaning, 'mean');
+      if (!r.sure) add(box, 'p', 'Origin uncertain: this is the usual account, and scholars dispute it.', 'note');
+      add(box, 'h3', 'Your words from it');
+      var ul = add(box, 'ul', null, 'plain');
+      wordsOfRoot(r.id).forEach(function (w) { var li = add(ul, 'li'); wordButton(li, w.word); li.appendChild(document.createTextNode(' — ' + w.meaning + ' (' + n(w.word) + ' reps)')); });
+      if (r.family.length) {
+        add(box, 'h3', 'More words from this root');
+        add(box, 'p', r.family.join(' · '), 'small');
+        add(box, 'p', 'You probably know these already. Spotting the root in them is a rep for the root.', 'small');
+      }
+      return;
+    }
+    if (sel.kind === 'group') {
+      var roots = D.ROOTS.filter(function (x) { return groupOf(x) === sel.id; });
+      add(box, 'h2', sel.id + ' roots');
+      add(box, 'p', roots.length + ' roots grow ' + D.WORDS.filter(function (w) { return roots.some(function (x) { return x.id === w.roots[0]; }); }).length + ' of your words.', 'mean');
+      var u2 = add(box, 'ul', null, 'plain');
+      roots.forEach(function (x) { var li = add(u2, 'li'); var b = add(li, 'button', x.root, 'wordbtn'); b.type = 'button'; b.addEventListener('click', function () { select('root', x.id); }); li.appendChild(document.createTextNode(' — ' + x.meaning)); });
+    }
+  }
+
+  function next() {
+    var ul = $('[data-next]'); ul.textContent = '';
+    D.WORDS.filter(matches).slice().sort(function (a, b) { return n(a.word) - n(b.word); }).slice(0, 5).forEach(function (w) {
+      var li = add(ul, 'li'); wordButton(li, w.word); li.appendChild(document.createTextNode(' · ' + n(w.word) + ' reps · ' + w.meaning));
+    });
+  }
+
+  function list() {
+    var tb = $('[data-list]'); tb.textContent = '';
+    D.WORDS.filter(matches).forEach(function (w) {
+      var tr = add(tb, 'tr'); var td = add(tr, 'td'); wordButton(td, w.word);
+      add(tr, 'td', w.meaning); add(tr, 'td', w.roots.map(function (rid) { return rootById[rid].root; }).join(' + ')); add(tr, 'td', String(n(w.word)));
+    });
+  }
+
+  function select(kind, id) { sel = sel && sel.kind === kind && sel.id === id ? null : { kind: kind, id: id }; paint(); }
+
+  svg.addEventListener('click', function (e) {
+    var g = e.target.closest && e.target.closest('[data-key]');
+    if (!g) { if (sel) { sel = null; paint(); } return; }
+    var k = g.getAttribute('data-key').split(':'); select(k[0], k.slice(1).join(':'));
+  });
+  svg.addEventListener('keydown', function (e) {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    var g = e.target.closest && e.target.closest('[data-key]'); if (!g) return;
+    e.preventDefault(); var k = g.getAttribute('data-key').split(':'); select(k[0], k.slice(1).join(':'));
+  });
+
+  $('[data-find]').addEventListener('input', function (e) { query = e.target.value.trim(); paint(); });
+  var rounds = []; D.WORDS.forEach(function (w) { if (rounds.indexOf(w.round) < 0) rounds.push(w.round); });
+  var rbox = $('[data-rounds]');
+  rounds.forEach(function (r) {
+    var b = add(rbox, 'button', r); b.type = 'button'; b.setAttribute('aria-pressed', 'false'); b.style.marginRight = '4px';
+    b.addEventListener('click', function () {
+      round = round === r ? null : r;
+      Array.prototype.forEach.call(rbox.children, function (c) { c.setAttribute('aria-pressed', String(c.textContent === round)); });
+      paint();
+    });
+  });
+
+  // ---- save and load reps ----
+  $('[data-export]').addEventListener('click', function (e) {
+    var blob = new Blob([JSON.stringify({ schema: 'the-pilot-plant-root-tree-reps-v1', saved: new Date().toISOString(), reps: reps }, null, 1)], { type: 'application/json' });
+    e.currentTarget.href = URL.createObjectURL(blob);
+  });
+  $('[data-import]').addEventListener('change', function (e) {
+    var f = e.target.files && e.target.files[0]; if (!f) return;
+    var rd = new FileReader();
+    rd.onload = function () {
+      var out = $('[data-io]');
+      try {
+        var j = JSON.parse(rd.result), got = 0, clean = {};
+        var src = j && j.reps && typeof j.reps === 'object' ? j.reps : {};
+        D.WORDS.forEach(function (w) { var v = src[w.word]; if (Number.isInteger(v) && v >= 0 && v < 100000) { clean[w.word] = v; got++; } });
+        if (!got) { out.textContent = 'That file has no reps for these words.'; return; }
+        for (var k in clean) reps[k] = Math.max(n(k), clean[k]);
+        save(); paint(); out.textContent = 'Loaded reps for ' + got + ' words (kept the higher count where both had one).';
+      } catch (err) { out.textContent = 'That file is not a reps file.'; }
+    };
+    rd.readAsText(f);
+  });
+
+  var want = new URLSearchParams(location.search).get('word');
+  if (want && leafNodes[want]) sel = { kind: 'word', id: want };
+  paint();
+})();
+</script>
+</body>
+</html>

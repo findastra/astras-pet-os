@@ -6113,6 +6113,23 @@
       "frame": "wide",
       "in_pill": true,
       "cadence": "at sign-in and weekly"
+    },
+    {
+      "id": "root-tree-tool",
+      "name": "root-tree-tool",
+      "type": "tool",
+      "of": "program-87",
+      "state": "now",
+      "layer": 6,
+      "category": "Tool",
+      "version": "v1.0",
+      "label": "the-pilot-plant-v1.0-root-tree-tool-v1.0",
+      "url": "https://findastra.github.io/astras-pet-os/apps/the-pilot-plant-root-tree-20261212.html",
+      "job": "A native tool of The Pilot Plant (Astra, 2026-12-12: \"lets do root tree as a tool for me in an existing pet\"; she chose The Pilot Plant and \"Graph + reps\"): every word Astra is learning on a radial tree of the Latin and Greek roots it grows from (languages in the middle, roots around them, words outside). Tap a word for its meaning, pronunciation, memory hook and roots; tap a root for every word it grows and other words from it. Each word has a rep counter; at 10 reps it lights up as mastered. Seeded with the 39 words of her 2026-12-12 vocabulary chat. Reps stay in the browser, with save and load to a file. Loads nothing from the internet.",
+      "does": "Your vocabulary on a tree of Latin and Greek roots, with a rep counter per word.",
+      "embed": "https://findastra.github.io/astras-pet-os/apps/the-pilot-plant-root-tree-20261212.html",
+      "frame": "wide",
+      "in_pill": true
     }
   ],
   "links": [
