@@ -175,6 +175,8 @@ test('the weekly round never pushes to main: it pushes a dated goldfish/readme- 
   assert.match(workflow, /while git ls-remote --exit-code --heads origin "\$BRANCH"/, 'a second round the same day never overwrites');
   assert.doesNotMatch(workflow, /HEAD:main|origin\s+main|git\s+pull/);
   assert.match(workflow, /gh pr create --base "\$BASE" --head "\$BRANCH"/);
+  const trial = workflow.indexOf('elif [ "$BASE" != "main" ]; then'), push = workflow.indexOf('git push');
+  assert.ok(trial > 0 && trial < push, 'a round started on another branch is a trial and stops before it pushes');
   assert.doesNotMatch(workflow, /gh pr merge|--auto|--admin/, 'it never merges its own pull request');
   assert.match(workflow, /git add README\.md docs\/images$/m, 'it commits only the README and its pictures');
   assert.match(workflow, /cron: '\d+ \d+ \* \* 1'/, 'weekly, on Mondays');

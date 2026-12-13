@@ -316,11 +316,20 @@ async function connect(exe, profile, mode, extra = []) {
     return { write: (s) => { try { child.stdio[3].write(s + '\0'); } catch (e) { closed(e.message); } },
       onMessage: (fn) => listeners.add(fn), onClose: (fn) => closers.add(fn), kill: () => child.kill() };
   }
-  const child = spawn(exe, [...BROWSER_ARGS, ...extra, '--remote-debugging-port=0', '--remote-debugging-address=127.0.0.1', `--user-data-dir=${profile}`, 'about:blank'], { stdio: 'ignore', windowsHide: true });
-  child.on('error', () => {});
+  const child = spawn(exe, [...BROWSER_ARGS, ...extra, '--remote-debugging-port=0', '--remote-debugging-address=127.0.0.1', `--user-data-dir=${profile}`, 'about:blank'], { stdio: process.platform === 'win32' ? 'ignore' : ['ignore', 'ignore', 'pipe'], windowsHide: true });
+  // Edge on Windows quits at once and goes on as a new process, so an early exit is only reported, never waited out.
+  // Its output is not kept there (the new process would hold the pipe open); elsewhere it says why a browser failed.
+  let stderr = '', gone = null;
+  child.stderr?.on('data', (d) => { stderr = (stderr + d).slice(-4000); });
+  child.on('error', (e) => { gone = e.message; });
+  child.on('exit', (code, signal) => { gone = gone || `it quit (${signal || `exit code ${code}`})`; });
   const file = path.join(profile, 'DevToolsActivePort');
   for (let i = 0; i < 150 && !fs.existsSync(file); i++) await sleep(100);
-  if (!fs.existsSync(file)) throw new Error('The browser did not open its DevTools port.');
+  if (!fs.existsSync(file)) {
+    try { child.kill(); } catch { /* gone */ }
+    throw new Error(`The browser did not open its DevTools port${gone ? `: ${gone}` : ''}.${stderr.trim() ? `\n${stderr.trim().slice(-600)}` : ''}`);
+  }
+  child.stderr?.destroy();
   const [port, where] = fs.readFileSync(file, 'utf8').split(/\r?\n/);
   const ws = new WebSocket(`ws://127.0.0.1:${Number(port)}${where}`);
   await new Promise((resolve, reject) => { ws.onopen = resolve; ws.onerror = () => reject(new Error('Could not reach the browser\'s DevTools port.')); });
@@ -363,7 +372,7 @@ export async function openBrowser(exe, { timeoutMs = 30000, args = [] } = {}) {
     handlers.get(key).add(fn);
     return () => handlers.get(key)?.delete(fn);
   };
-  let version = null;
+  let version = null, pipeWhy = '';
   for (const mode of ['pipe', 'port']) {
     dead = null;
     try {
@@ -378,7 +387,8 @@ export async function openBrowser(exe, { timeoutMs = 30000, args = [] } = {}) {
       break;
     } catch (e) {
       if (link) link.kill();
-      if (mode === 'port') throw e;
+      if (mode === 'port') throw new Error(`${e.message}${pipeWhy ? `\nThrough its DevTools pipe: ${pipeWhy}` : ''}\n(browser: ${exe})`);
+      pipeWhy = e.message.slice(0, 700);
       await sleep(300);
     }
   }
