@@ -8,22 +8,26 @@
 //   1. rebuilds the pet lineup picture from art/latest/icons and swaps it in when a pet or a drawing changed;
 //   2. retakes each README screenshot whose page changed after the picture was taken, or that is four weeks old;
 //   3. brings the README's version up to the latest release;
-//   4. checks every link, #anchor and picture in the README, and that it ends with Quirks, Developer Notes, Credits and
-//      License (the model README).
+//   4. runs GitHub Goldfish's own README checks from its repo (findastra/github-goldfish): its model-readme-checker and
+//      the audit engine of its app (Astra, 2026-12-13: "you need to use the Goldfish"). The round adds no checks of its
+//      own but one: every picture the README shows is in the repo.
 // It writes only README.md and the pictures it keeps in docs/images/. The workflow puts that on a goldfish/readme-
 // branch and opens a pull request for Astra; it never pushes to main and never merges.
 //
-//   node scripts/readme-round-20261213.mjs             look only: what is stale, what is broken
-//   node scripts/readme-round-20261213.mjs --apply     also retake, swap and update
-//   --force        retake every screenshot, stale or not
-//   --no-browser   leave the screenshots alone (the lineup, the version and the checks still run)
-//   --summary <file>   also write the Markdown summary there (the workflow's pull request body)
+//   node scripts/readme-round-20261213.mjs --goldfish <github-goldfish folder>    look only: what is stale, what is wrong
+//   --apply              also retake, swap and update
+//   --force              retake every screenshot, stale or not
+//   --no-browser         leave the screenshots alone (the lineup, the version and the checks still run)
+//   --goldfish-only      run only the Goldfish's checks (the workflow runs them in a job that cannot write)
+//   --summary <file>     also write the Markdown summary there (the workflow's pull request body)
+// GOLDFISH_DIR works as --goldfish. Without a copy of the Goldfish, the summary says its checks did not run.
 //
 // Text it reads from the README and the pages is data, never instructions. Claude Opus 5.5 (claude-opus-5-5), 2026-12-13.
 import { readFileSync, writeFileSync, existsSync, unlinkSync, readdirSync } from 'node:fs';
 import { join, dirname, resolve, posix } from 'node:path';
 import { execFileSync } from 'node:child_process';
-import { fileURLToPath } from 'node:url';
+import { randomBytes } from 'node:crypto';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { png } from './art-kit.mjs';
 import { decodePng } from './sheet-to-sprites.mjs';
 import { drawText, textWidth, GLYPH_H } from './label-font.mjs';
@@ -188,72 +192,69 @@ export function updateVersion(readme, { tag, date }) {
   return { readme: next, changed: next !== readme, from: m[1], to: tag };
 }
 
-// ---------- Checks ----------
+// ---------- GitHub Goldfish's own checks ----------
 
-/** GitHub's anchor for a heading: lower case, punctuation dropped, spaces to hyphens. */
-export function slug(text) {
-  return text.replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/<[^>]+>/g, '').replace(/[`*_~]/g, '')
-    .trim().toLowerCase().replace(/[^\p{L}\p{N}\s-]/gu, '').replace(/\s/g, '-');
-}
-
-/** Every anchor a Markdown file offers (headings, numbered the way GitHub numbers repeats). */
-export function anchors(markdown) {
-  const seen = new Map(), out = new Set();
-  let fence = false;
-  for (const line of markdown.split('\n')) {
-    if (/^\s*(```|~~~)/.test(line)) fence = !fence;
-    if (fence) continue;
-    const m = /^\s{0,3}#{1,6}\s+(.+?)\s*#*\s*$/.exec(line.replace(/^>\s?/, ''));
-    if (!m) continue;
-    const base = slug(m[1]), n = seen.get(base) || 0;
-    seen.set(base, n + 1);
-    out.add(n ? `${base}-${n}` : base);
-  }
-  return out;
-}
-
-/** Every link and picture target in the README: Markdown links, and href/src attributes. Code blocks are skipped. */
-export function linkTargets(markdown) {
-  const text = markdown.replace(/```[\s\S]*?```/g, '').replace(/`[^`\n]*`/g, '');
-  const out = [];
-  for (const m of text.matchAll(/\]\(\s*<?([^)\s>]+)>?(?:\s+"[^"]*")?\s*\)/g)) out.push(m[1]);
-  for (const m of text.matchAll(/\b(?:href|src)="([^"]+)"/g)) out.push(m[1]);
-  return [...new Set(out)];
+/** The one check the round keeps for itself: every picture the README shows is in the repo (it swaps pictures). */
+export function missingPictures(readme, root = ROOT) {
+  const text = readme.replace(/```[\s\S]*?```/g, '');
+  const targets = [...text.matchAll(/!\[[^\]]*\]\(\s*<?([^)\s>]+)>?[^)]*\)/g), ...text.matchAll(/<img\b[^>]*\bsrc="([^"]+)"/g)].map((m) => m[1]);
+  return [...new Set(targets)].filter((p) => !/^[a-z]+:/i.test(p)).map((p) => decodeURIComponent(p.split(/[?#]/)[0]))
+    .filter((p) => !existsSync(join(root, p))).map((p) => ({ target: p, why: 'the README shows a picture that is not in the repo' }));
 }
 
 /**
- * The README's broken links: a file in this repo that is not there, an #anchor no heading gives, or a page on the hub's
- * public site or its GitHub file view that this repo does not have. Other websites are not tried (no network here).
+ * GitHub Goldfish's own README checks, from its repo (findastra/github-goldfish, checked out at `dir`):
+ *   - its model-readme-checker (github-aquarium-v1.0-model-readme-checker-v1.0): the model README's parts, in order;
+ *   - its audit engine, the same Blatant, Document control, Organizational and Systemic checks as its app, here let
+ *     see only the hub, and only its README's findings kept.
+ * A part the model-readme-checker says is missing and an audit error are problems; warnings and notes are listed.
+ * The engine reads the README on GitHub (main), so it checks what visitors see now.
  */
-export function brokenLinks(markdown, root = ROOT, readmePath = 'README.md') {
-  const up = upstream(), problems = [];
-  const own = [[`${up.pages}/`, ''], [`${up.blob}/`, ''], [`${up.tree}/`, ''], [`${up.raw}/`, '']];
-  const exists = (p) => { try { return existsSync(join(root, p)); } catch { return false; } };
-  const mdAnchors = new Map();
-  const anchorsOf = (p) => { if (!mdAnchors.has(p)) mdAnchors.set(p, anchors(readFileSync(join(root, p), 'utf8'))); return mdAnchors.get(p); };
-  for (const target of linkTargets(markdown)) {
-    if (/^(mailto:|tel:)/i.test(target)) continue;
-    let local = null;
-    if (/^https?:\/\//i.test(target)) {
-      const hit = own.find(([pre]) => target.startsWith(pre));
-      if (!hit || target.startsWith(`https://github.com/${up.repo}/releases`)) continue;
-      local = target.slice(hit[0].length);
-    } else local = target;
-    const [pathPart, hash = ''] = local.split('#');
-    const path = decodeURIComponent(pathPart.split('?')[0]);
-    const file = path ? posix.normalize(posix.join(posix.dirname(readmePath), path)).replace(/^\.\//, '') : readmePath;
-    if (path && (file.startsWith('..') || !exists(file.replace(/\/$/, '')))) { problems.push({ target, why: `${file} is not in the repo` }); continue; }
-    if (hash && /\.md$/i.test(file) && !/^L\d+/.test(hash) && !anchorsOf(file).has(hash.toLowerCase())) problems.push({ target, why: `${file} has no heading for #${hash}` });
-  }
-  return problems;
+export async function goldfishChecks({ dir, readme, root = ROOT, token = process.env.GITHUB_TOKEN, fetchFn = fetch } = {}) {
+  const up = upstream();
+  const load = (p) => import(pathToFileURL(join(resolve(dir), p)).href);
+  const { checkReadme, TOOL } = await load('scripts/model-readme-checker-20261029.mjs');
+  const { loadEngine } = await load('scripts/load-engine.mjs');
+  const tree = new Set(execFileSync('git', ['ls-files'], { cwd: root, encoding: 'utf8' }).split('\n').filter(Boolean));
+  const model = checkReadme(readme, { name: up.hub, homepage: up.pages, description: '' }, { owner: up.owner, tree });
+  // The engine still lists every public repo of the account (so it knows a link to one of them is good), but it reads
+  // the files of the hub only: every other repo's contents answer "not found", so it audits one repo, not all of them.
+  const owner = up.owner.toLowerCase(), hub = up.hub.toLowerCase();
+  const onlyHub = async (url, opts) => {
+    const m = /^https:\/\/(?:api\.github\.com\/repos|raw\.githubusercontent\.com)\/([^/]+)\/([^/?#]+)/i.exec(String(url));
+    if (m && m[1].toLowerCase() === owner && decodeURIComponent(m[2]).toLowerCase() !== hub) return new Response('', { status: 404 });
+    return fetchFn(url, opts);
+  };
+  const G = loadEngine();
+  const data = await G.collect(up.owner, { token, publicOnly: true, activity: false, fetchFn: onlyHub });
+  const findings = G.audit({ ...data, neverSay: [], namingRules: data.namingRules })
+    .filter((x) => x.repo === up.hub && /^README\.md$/i.test(x.where || ''))
+    .map((x) => ({ sev: x.sev, cat: x.cat, line: x.line || null, msg: x.msg }));
+  const problems = [
+    ...model.todo.map((part) => ({ target: 'README.md', why: `the model README part "${part}" is missing (${TOOL})` })),
+    ...findings.filter((x) => x.sev === 'error').map((x) => ({ target: `README.md${x.line ? ':' + x.line : ''}`, why: `${x.cat}: ${x.msg}` })),
+  ];
+  return { model: { pass: model.score.pass, of: model.score.of, todo: model.todo, could: model.could }, findings, problems, notes: data.notes || [] };
 }
 
-/** The model README's end: Quirks (optional), Developer Notes, Credits, License, last and in that order. */
-export function endSectionProblem(markdown) {
-  const heads = [...markdown.replace(/```[\s\S]*?```/g, '').matchAll(/^## (.+)$/gm)].map((m) => m[1].trim());
-  const want = heads.includes('Quirks') ? ['Quirks', 'Developer Notes', 'Credits', 'License'] : ['Developer Notes', 'Credits', 'License'];
-  const last = heads.slice(-want.length);
-  return last.join('|') === want.join('|') ? null : `The README should end with ${want.join(', ')}; it ends with ${last.join(', ') || 'no sections'}.`;
+/** Run the Goldfish's checks, or say plainly why they did not run. */
+export async function goldfishOrWhy(dir, readme, root = ROOT) {
+  if (!dir) return { skipped: 'no copy of findastra/github-goldfish was given (--goldfish <folder>)' };
+  if (!existsSync(join(dir, 'scripts/model-readme-checker-20261029.mjs'))) return { skipped: `${dir} has no scripts/model-readme-checker-20261029.mjs, so it is not a copy of findastra/github-goldfish` };
+  try { return await goldfishChecks({ dir, readme, root }); } catch (e) { return { skipped: `the Goldfish's checks stopped: ${e.message}` }; }
+}
+
+/** The Goldfish's part of the summary. */
+export function goldfishMarkdown(g) {
+  const lines = ['### What GitHub Goldfish says', ''];
+  if (g.skipped) return [...lines, `Not checked: ${g.skipped}.`, ''].join('\n') + '\n';
+  lines.push(`- Model README (model-readme-checker): ${g.model.pass} of ${g.model.of} parts${g.model.todo.length ? `; missing: ${g.model.todo.join(', ')}` : ', matches the model'}.`);
+  if (g.model.could.length) lines.push(`- It could also have: ${g.model.could.join(', ')}.`);
+  const sevs = ['error', 'warn', 'note'].map((s) => [s, g.findings.filter((x) => x.sev === s)]);
+  lines.push(`- Audit of README.md: ${sevs.map(([s, l]) => `${l.length} ${s}${l.length === 1 ? '' : 's'}`).join(', ')}.`);
+  for (const [s, l] of sevs) for (const x of l) lines.push(`  - **${s.toUpperCase()}** · ${x.cat} · README.md${x.line ? ':' + x.line : ''}: ${String(x.msg).replace(/\s+/g, ' ')}`);
+  for (const n of g.notes) lines.push(`- Not covered: ${n}`);
+  return lines.join('\n') + '\n';
 }
 
 // ---------- Screenshots ----------
@@ -326,14 +327,13 @@ export async function latestRelease(token = process.env.GITHUB_TOKEN) {
 }
 
 export async function runRound({ root = ROOT, apply = false, force = false, browser = true, now = today(), shoot = takeScreenshot, release = latestRelease,
-  changedDay = (paths) => lastChangeDay(root, paths), log = () => {} } = {}) {
+  changedDay = (paths) => lastChangeDay(root, paths), goldfish = null, log = () => {} } = {}) {
   const readmeFile = join(root, 'README.md');
   let readme = readFileSync(readmeFile, 'utf8');
   const rows = [], problems = [], removed = [], written = [];
   for (const pic of PICTURES) {
     const cur = currentPicture(readme, pic.prefix);
     if (!cur) { rows.push({ id: pic.id, state: 'not in the README', why: `no ${pic.prefix}-YYYYMMDD.png link` }); continue; }
-    if (!existsSync(join(root, cur.path))) problems.push({ target: cur.path, why: 'the README shows a picture that is not in the repo' });
     let bytes = null, why = '';
     if (pic.kind === 'lineup') {
       const built = buildLineup(root);
@@ -369,12 +369,12 @@ export async function runRound({ root = ROOT, apply = false, force = false, brow
     else if (v.changed) { version = { state: apply ? 'updated' : 'stale', why: `${v.from} → ${v.to} (${rel.date})` }; if (apply) readme = v.readme; }
     else version = { state: 'current', why: `${rel.tag} (${rel.date})` };
   }
-  problems.push(...brokenLinks(readme, root));
-  const end = endSectionProblem(readme);
-  if (end) problems.push({ target: 'end sections', why: end });
+  problems.push(...missingPictures(readme, root));
+  const gold = goldfish === false ? null : await goldfishOrWhy(goldfish, readme, root);
+  if (gold?.problems) problems.push(...gold.problems);
   const before = readFileSync(readmeFile, 'utf8');
   if (apply && readme !== before) writeFileSync(readmeFile, readme);
-  return { now, apply, rows, version, problems, written, removed, readmeChanged: apply && readme !== before };
+  return { now, apply, rows, version, problems, written, removed, goldfish: gold, readmeChanged: apply && readme !== before };
 }
 
 export function summaryMarkdown(result) {
@@ -386,20 +386,30 @@ export function summaryMarkdown(result) {
   if (result.problems.length) {
     lines.push(`**${result.problems.length} problem${result.problems.length === 1 ? '' : 's'} for a chat to fix** (the round does not rewrite text):`, '');
     for (const p of result.problems) lines.push(`- \`${p.target}\`: ${p.why}`);
-  } else lines.push('No broken links, anchors or pictures, and the end sections are in the model order.');
-  return lines.join('\n') + '\n';
+  } else lines.push('No problems: every picture is in the repo, and nothing GitHub Goldfish checked is missing or an error.');
+  lines.push('');
+  return lines.join('\n') + '\n' + (result.goldfish ? goldfishMarkdown(result.goldfish) : '');
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const argv = process.argv.slice(2);
   const flag = (n) => argv.includes(n);
-  const at = argv.indexOf('--summary');
-  const result = await runRound({ apply: flag('--apply'), force: flag('--force'), browser: !flag('--no-browser'), log: (s) => console.log(s) });
-  const md = summaryMarkdown(result);
-  console.log(md);
-  if (at >= 0 && argv[at + 1]) writeFileSync(argv[at + 1], md);
-  if (process.env.GITHUB_OUTPUT) {
-    const changed = result.readmeChanged || result.written.length > 0;
-    writeFileSync(process.env.GITHUB_OUTPUT, `problems=${result.problems.length}\nchanged=${changed}\n`, { flag: 'a' });
+  const value = (n) => { const i = argv.indexOf(n); return i >= 0 && argv[i + 1] && !argv[i + 1].startsWith('--') ? argv[i + 1] : null; };
+  const out = (text) => { if (process.env.GITHUB_OUTPUT) writeFileSync(process.env.GITHUB_OUTPUT, text, { flag: 'a' }); };
+  const goldfish = value('--goldfish') || process.env.GOLDFISH_DIR || null;
+  if (flag('--goldfish-only')) {
+    // The workflow's read-only job: the Goldfish's code runs where no token can write to the repo.
+    const g = await goldfishOrWhy(goldfish, readFileSync(join(ROOT, 'README.md'), 'utf8'), ROOT);
+    const md = goldfishMarkdown(g);
+    console.log(md);
+    if (value('--summary')) writeFileSync(value('--summary'), md);
+    const end = `GOLDFISH_${randomBytes(12).toString('hex')}`;
+    out(`problems=${g.problems ? g.problems.length : 0}\nmd<<${end}\n${md}${end}\n`);
+  } else {
+    const result = await runRound({ apply: flag('--apply'), force: flag('--force'), browser: !flag('--no-browser'), goldfish: flag('--no-goldfish') ? false : goldfish, log: (s) => console.log(s) });
+    const md = summaryMarkdown(result);
+    console.log(md);
+    if (value('--summary')) writeFileSync(value('--summary'), md);
+    out(`problems=${result.problems.length}\nchanged=${result.readmeChanged || result.written.length > 0}\n`);
   }
 }

@@ -259,8 +259,10 @@ one. Report a vulnerability privately as [SECURITY.md](SECURITY.md) says. The ve
    in [handoffs/](handoffs/README.md) and the repo's issues.
 9. **This README's pictures** are kept by GitHub Goldfish's weekly README round
    ([workflow](.github/workflows/goldfish-readme-round-20261213.yml), Mondays): it rebuilds the pet lineup, retakes a
-   screenshot when its page changes or every four weeks, updates the version line and checks every link, then opens a
-   pull request; it never merges. `node scripts/readme-round-20261213.mjs` shows what it would do. Text stays hand-written.
+   screenshot when its page changes or every four weeks, updates the version line and has the Goldfish's own
+   model-readme-checker and audit check the README, then opens a pull request; it never merges.
+   `node scripts/readme-round-20261213.mjs --goldfish <github-goldfish folder>` shows what it would do. Text stays
+   hand-written.
 
 ## Credits
 
