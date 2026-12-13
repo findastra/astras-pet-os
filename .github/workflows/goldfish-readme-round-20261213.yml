@@ -83,6 +83,8 @@ jobs:
         id: round
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # Google Chrome, not the runner's /usr/bin/chromium: that one crashed at start (SIGABRT, run 49085448414).
+          CLICK_CHECK_BROWSER: /usr/bin/google-chrome
         run: node scripts/readme-round-20261213.mjs --apply --no-goldfish --summary "$RUNNER_TEMP/readme-round.md"
       - name: Check the hub still passes its tests
         run: npm test

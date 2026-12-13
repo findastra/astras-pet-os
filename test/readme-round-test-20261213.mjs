@@ -181,6 +181,7 @@ test('the weekly round never pushes to main: it pushes a dated goldfish/readme- 
   assert.match(workflow, /git add README\.md docs\/images$/m, 'it commits only the README and its pictures');
   assert.match(workflow, /cron: '\d+ \d+ \* \* 1'/, 'weekly, on Mondays');
   assert.match(workflow, /workflow_dispatch:/);
+  assert.match(workflow, /CLICK_CHECK_BROWSER: \/usr\/bin\/google-chrome$/m, 'Google Chrome on the runner, not its chromium');
 });
 
 test('the Goldfish\'s code runs only in a job that cannot write, and the job that writes never runs it', () => {

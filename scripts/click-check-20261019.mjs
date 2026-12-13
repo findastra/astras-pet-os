@@ -287,6 +287,13 @@ export function findBrowser(explicit = process.env.CLICK_CHECK_BROWSER) {
 
 export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
+/** What a browser said before it quit: its FATAL and ERROR lines when it printed any (not a crash dump's tail). */
+export function browserWords(stderr) {
+  const lines = String(stderr).split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+  const key = lines.filter((l) => /FATAL|ERROR|sandbox|Check failed/i.test(l)).slice(0, 4);
+  return (key.length ? key.join('\n') : lines.join('\n')).slice(-600);
+}
+
 const BROWSER_ARGS = ['--headless=new', '--disable-gpu', '--no-first-run', '--no-default-browser-check', '--disable-extensions',
   '--mute-audio', '--disable-sync', '--disable-component-update', '--no-pings', '--hide-scrollbars', '--disable-background-timer-throttling',
   '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows'];
@@ -310,7 +317,7 @@ async function connect(exe, profile, mode, extra = []) {
       let i;
       while ((i = buf.indexOf(0)) >= 0) { message(buf.subarray(0, i).toString('utf8')); buf = buf.subarray(i + 1); }
     });
-    child.on('exit', () => closed(stderr.slice(-600)));
+    child.on('exit', () => closed(browserWords(stderr)));
     // A browser that drops the pipe (Edge on Windows) makes a write fail with EPIPE: that is a close, not a crash.
     for (const stream of [child.stdio[3], child.stdio[4]]) stream.on('error', (e) => closed(e.message));
     return { write: (s) => { try { child.stdio[3].write(s + '\0'); } catch (e) { closed(e.message); } },
@@ -327,7 +334,7 @@ async function connect(exe, profile, mode, extra = []) {
   for (let i = 0; i < 150 && !fs.existsSync(file); i++) await sleep(100);
   if (!fs.existsSync(file)) {
     try { child.kill(); } catch { /* gone */ }
-    throw new Error(`The browser did not open its DevTools port${gone ? `: ${gone}` : ''}.${stderr.trim() ? `\n${stderr.trim().slice(-600)}` : ''}`);
+    throw new Error(`The browser did not open its DevTools port${gone ? `: ${gone}` : ''}.${stderr.trim() ? `\n${browserWords(stderr)}` : ''}`);
   }
   child.stderr?.destroy();
   const [port, where] = fs.readFileSync(file, 'utf8').split(/\r?\n/);
