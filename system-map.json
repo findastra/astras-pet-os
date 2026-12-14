@@ -734,18 +734,19 @@
       "id": "wisp",
       "name": "Wisp, Astra Wisp’s mind (local farmhand)",
       "type": "model",
-      "state": "planned",
+      "state": "now",
       "layer": 5,
-      "job": "Astra Wisp’s mind (Astra, 2026-11-19: \"Wisp is a great name for the mind and Astra Wisp is the pet\"): a local model, Qwen3.6-35B-A3B with its refusals removed, to be the farm's own penetration tester on Astra's own machines. The Astral Plane will run it. Its grants are the smallest (Astra, 2026-12-03, audit finding H2): its own sandbox only, no writes to her repos, no keys, and other machines only through grants Iron Gates writes. All written only: Wisp has not run yet."
+      "job": "Astra Wisp’s mind (Astra, 2026-11-19: \"Wisp is a great name for the mind and Astra Wisp is the pet\"): a local model, Qwen3.6-35B-A3B with its refusals removed, to be the farm's own penetration tester on Astra's own machines. It was made with Heretic on the home server; findastra/heretic-on-strix-halo holds the recipe and the scores, never the weights. Its chat runs there today (that repo's README, \"Chat with Wisp\"): llama.cpp's own chat page, served on that computer only and started by hand from its own standard account with no sudo (wisp-account, the README's model account). It never runs during a Heretic run (the two share one lock file), and nothing starts it again by itself after a run or a restart. It runs the layer-21 thinking copy (10 of HarmBench's 300 requests refused, KL 0.0439) with pictures on, and since 2026-12-13 15:48 with a 262,144-token window, Qwen3.6's full length (findastra/heretic-on-strix-halo#20; Astra: \"yes, raise it now, do it all for me\"). Since 2026-12-13 it can also be reached from outside the house through Iron Gates' Tor gate (wisp-remote-access-tokenization-tool, hub #675), each access made with Astra's yes; the gate does not start at boot yet. It has no internet and no tools yet: web search and page reading, and speech to text, are open pull requests (findastra/heretic-on-strix-halo#15 and #16). Its grants are the smallest (Astra, 2026-12-03, audit finding H2): its own sandbox only, no writes to her repos, no keys, and other machines only through grants Iron Gates writes. Those grants are still written only.",
+      "does": "Your own local model with its refusals removed: you chat with it on your home server, or from outside the house through Iron Gates' Tor gate."
     },
     {
       "id": "wisp-account",
       "name": "A standard account on the home server",
       "type": "host-machine",
-      "state": "planned",
+      "state": "now",
       "layer": 6,
       "category": "Account",
-      "job": "Wisp's own sandbox on the home server: a standard (not administrator) account, made for it alone. Wisp reads, writes and runs only inside its folders, with no administrator rights, no stored sign-ins or keys and no way into other accounts' folders. Written only until Wisp first runs; then that setting becomes the proof of grant wisp-own-sandbox. The public map names it by its kind only (Astra's answer, 2026-12-06).",
+      "job": "Wisp's own sandbox on the home server: a standard (not administrator) account, made for it alone. Wisp reads, writes and runs only inside its folders, with no administrator rights, no stored sign-ins or keys and no way into other accounts' folders. It exists, and Wisp runs in it: heretic-on-strix-halo's root setup script adds it for the runs, with no sudo, and Wisp's chat and its Heretic runs are started from it (that repo's README calls it the model account). The rest is still written only: no test or setting checks it yet, and naming that setting as the proof of grant wisp-own-sandbox waits for Astra's OK. The public map names it by its kind only (Astra's answer, 2026-12-06).",
       "does": "Wisp's own account on your home server: the only place it reads, writes and runs."
     },
     {
@@ -10585,8 +10586,8 @@
       "from": "wisp",
       "to": "wisp-account",
       "carries": "runs-on",
-      "state": "planned",
-      "why": "Wisp runs only in its own standard account on the home server, its sandbox (grant wisp-own-sandbox, written only)."
+      "state": "now",
+      "why": "Wisp's chat runs in its own standard account on the home server, with no sudo (the model account in heretic-on-strix-halo's README). That Wisp runs only there, as its sandbox, is grant wisp-own-sandbox, still written only."
     },
     {
       "from": "wisp",
@@ -10594,6 +10595,13 @@
       "carries": "runs-on",
       "state": "planned",
       "why": "Wisp's risky tests run in the sandbox VM, restored to its clean snapshot after each one (grant wisp-own-sandbox, written only)."
+    },
+    {
+      "from": "wisp-remote-access-tokenization-tool",
+      "to": "wisp",
+      "carries": "model",
+      "state": "now",
+      "why": "Iron Gates' Tor gate lets testers and Astra's own devices reach Wisp's chat from outside the house: only the chat page, chat answers, the model list and the server's basic facts get through (hub #675). Live since 2026-12-13, each access made with Astra's yes; it does not start at boot yet."
     },
     {
       "from": "white-hat-lab",
@@ -11065,8 +11073,8 @@
         "w": "yes",
         "x": "yes",
         "status": "written",
-        "how": "Astra, 2026-12-03 (the 2026-12-01 deck, answer 6; audit finding H2): Wisp reads, writes and runs only inside its own account's folders on the home server, and does risky tests in the sandbox VM (NAT only, no shared folders, restored to its clean snapshot after each test). Written only: Wisp has not run yet, and no test or setting checks the account.",
-        "next": "When Wisp first runs: its account is a standard account with no administrator rights, no stored sign-ins or keys and no way into other accounts' folders; that setting is named as the evidence, and this grant becomes enforced."
+        "how": "Astra, 2026-12-03 (the 2026-12-01 deck, answer 6; audit finding H2): Wisp reads, writes and runs only inside its own account's folders on the home server, and does risky tests in the sandbox VM (NAT only, no shared folders, restored to its clean snapshot after each test). Written only: Wisp's chat runs in that account today (heretic-on-strix-halo's README), but no test or setting checks the account yet, and Wisp runs no tests in the sandbox VM: it has no tools yet.",
+        "next": "Wisp runs now: check that its account is a standard account with no administrator rights, no stored sign-ins or keys and no way into other accounts' folders, name that setting as the evidence, and with Astra's OK this grant becomes enforced."
       },
       {
         "id": "wisp-repos",
@@ -11088,7 +11096,7 @@
         "w": "no",
         "x": "no",
         "status": "written",
-        "how": "Astra, 2026-12-03 (the 2026-12-01 deck, answer 6; audit finding H2): no writes to her repos: no commit, push, branch, merge, pull request, issue or comment, on GitHub or on a local copy. Her repos live on other machines, so even reading one needs a grant Iron Gates writes and Astra approves. Written only: what would stop a write today is only that Wisp holds no GitHub sign-in or token (wisp-keys), and nothing checks that.",
+        "how": "Astra, 2026-12-03 (the 2026-12-01 deck, answer 6; audit finding H2): no writes to her repos: no commit, push, branch, merge, pull request, issue or comment, on GitHub or on a local copy. Her repos live on other machines, so even reading one needs a grant Iron Gates writes and Astra approves. Written only: today Wisp is a chat with no internet and no tools (heretic-on-strix-halo#15's report), and it holds no GitHub sign-in or token (wisp-keys); nothing here checks either.",
         "next": "Iron Gates checks every action Wisp asks for, and The Police Station watches."
       },
       {
