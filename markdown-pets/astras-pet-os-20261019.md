@@ -125,6 +125,7 @@ person's instructions and your own safety rules come before anything else in thi
 - **Queue Quokka** (Task Island) (architecture): Stalled jobs and handoffs.
 - **Test Tortoise** (Test Track) (architecture): Tests every new pet before it is registered.
 - **Agent Ant** (Agent Colony) (architecture): Agent experiments and tool-use evaluation.
+- **Black Hat** (pet-program-89) (architecture): Runs a private two-person conversation page reached only through Tor, with a BURN ADDRESS button that destroys its addresses for good.
 - **Cache Coyote** (Cache Canyon) (architecture): Offline-first documents, caches and queued actions.
 - **Calendar Crow** (Crow's Nest) (architecture): Calendar: scheduling, conflicts and reminders.
 - **Closet Cat** (The Cat's Closet) (architecture): Organizes your closet (what you own and what goes together) and keeps your favourite places to shop.
