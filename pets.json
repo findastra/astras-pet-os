@@ -5047,6 +5047,17 @@
           "needs": "a backup only you can make"
         },
         "note": "Approved by Astra on 2026-10-14. Pet program: The Recovery Room (repo findastra/the-recovery-room)."
+      },
+      {
+        "pet": "Black Hat",
+        "repo": null,
+        "job": "Runs a private two-person conversation page reached only through Tor, with a BURN ADDRESS button that destroys its addresses for good.",
+        "audit": {
+          "cadence": "weekly",
+          "subject": "my own files (never a conversation)",
+          "needs": "a test run on your own computer, which only you can do"
+        },
+        "note": "Approved and named by Astra on 2026-12-14 as a new pet. Its pet program has no name yet (pet-program-89), its repo (black-hat) is not created yet, and it has no art yet."
       }
     ],
     "already_in_pipeline": [

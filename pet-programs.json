@@ -1277,6 +1277,21 @@
         "text": "Your home engineering, maths and study programs in one place: a process simulator, a calculator, notebooks, graphing, a proof game, your paper library and a plot digitizer, each with a live preview in its own pill.",
         "reviewed": false
       }
+    },
+    {
+      "number": 89,
+      "program": "pet-program-89",
+      "assigned": false,
+      "icon": "Black Hat",
+      "idea": null,
+      "stage": "seed",
+      "repo": "black-hat",
+      "repo_exists": false,
+      "mini_descriptor": {
+        "label": "pet-program-89-v1.0-mini-descriptor-v1.0",
+        "text": "Runs a private two-person conversation page reached only through Tor, with a BURN ADDRESS button that destroys its addresses for good.",
+        "reviewed": false
+      }
     }
   ]
 }
