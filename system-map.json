@@ -759,6 +759,20 @@
       "does": "A sandbox on your Desktop PC for risky tests, restored to a clean copy after each one."
     },
     {
+      "id": "wisp-remote-access-tokenization-tool",
+      "name": "wisp-remote-access-tokenization-tool",
+      "type": "tool",
+      "of": "program-46",
+      "state": "now",
+      "layer": 6,
+      "category": "Tool",
+      "version": "v0.1.0",
+      "label": "iron-gates-v0.1.0-wisp-remote-access-tokenization-tool-v0.1.0",
+      "url": "https://github.com/findastra/iron-gates/pull/10",
+      "job": "A tool of Iron Gates (Astra, 2026-12-13, the trial-keys deck, \"all rec\"): a Tor gate in front of Wisp's chat on the home server, so testers and Astra's own devices can reach it from outside the house. Each access has its own onion service and its own password: a key access (the token is a Tor client key, for computers and AI agents), a phone access (Tor Browser for Android can't hold client keys, so the private address is the token) or an owner access for one of Astra's own devices, with no clock. A tester's trial is 24 hours of use from the first sign-in, paused while Wisp rests; a trial never used ends after 7 days. Only Wisp's chat page, chat answers, the model list and the server's basic facts get through; everything else is refused, and five wrong passwords lock an access for 15 minutes. Passwords are kept only as fingerprints, a key access's private key is never stored, and each token and password is shown once. Code, no AI: Python's standard library and its own tor, Linux only. Runs on the home server since 2026-12-13, each access made with Astra's yes: her phone and PC (owner accesses) and, since 23:04, the first tester's trial (tester-1, grant wisp-trial-testers). It does not start at boot yet. 36 tests passed on the home server; its code is in findastra/iron-gates#10, not merged yet.",
+      "does": "Lets testers and your own devices reach Wisp's chat from outside the house over Tor, each with its own token and password."
+    },
+    {
       "id": "profile",
       "name": "GitHub profile",
       "type": "own-program",
@@ -11119,6 +11133,24 @@
         "status": "written",
         "how": "Astra, 2026-12-03 (the 2026-12-01 deck, answer 6; audit finding H2): Wisp reaches other machines only through grants Iron Gates writes, each one approved by Astra and added to this list; every irreversible step (delete, push, merge, send, spend) still waits on her yes. None is written today, so Wisp reaches no other machine. Written only.",
         "next": "Iron Gates issues and checks these grants; The Police Station watches every call."
+      },
+      {
+        "id": "wisp-trial-testers",
+        "who": "A tester on a Wisp trial (a person, or their AI agent) with a token and a password Astra gave them herself, only through Iron Gates' Tor gate, wisp-remote-access-tokenization-tool",
+        "level": [],
+        "subjects": [
+          "id:wisp-remote-access-tokenization-tool"
+        ],
+        "on": "Wisp's chat on the home server, only through the gate: the chat page, chat answers (messages and pictures in, answers out) and the model list",
+        "resources": [
+          "id:wisp"
+        ],
+        "r": "grant",
+        "w": "no",
+        "x": "grant",
+        "status": "written",
+        "how": "Astra, 2026-12-13 (the trial-keys deck, \"all rec\"): each tester gets a token (a Tor client key, or for a phone the private address) and a separate password, for 24 hours of use that start at the first sign-in and pause while Wisp rests; a trial never used ends after 7 days. Testers may send messages and pictures and read answers, nothing else: no files, no other programs, no internet tools. The gate (36 tests) runs on the home server since 2026-12-13 for Astra's phone and her PC, and since 23:04 for the first tester (tester-1). Astra's own devices use the same gate with no clock (owner accesses), under her owner grant. Iron Gates' own copy of this grant names the testers as its subject and is In code there since 23:04, with the tool's 36 tests as its proof. On the home server the gate's code does hold it, but that code and its tests are in Iron Gates' private repo, not merged yet, and an In code grant here must name its proof in this repo or a setting (Astra, 2026-10-19, option C), so here it is Written only. The map has no node for testers, so here the gate holds it for them.",
+        "next": "In code here once its proof can be named in this repo or as a setting; first the gate's code merges in Iron Gates' repo (findastra/iron-gates#10, after #9). That testers keep both secrets to themselves stays written only."
       },
       {
         "id": "farm-notebook",
