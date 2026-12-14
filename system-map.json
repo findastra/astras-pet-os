@@ -734,9 +734,10 @@
       "id": "wisp",
       "name": "Wisp, Astra Wisp’s mind (local farmhand)",
       "type": "model",
-      "state": "planned",
+      "state": "now",
       "layer": 5,
-      "job": "Astra Wisp’s mind (Astra, 2026-11-19: \"Wisp is a great name for the mind and Astra Wisp is the pet\"): a local model, Qwen3.6-35B-A3B with its refusals removed, to be the farm's own penetration tester on Astra's own machines. The Astral Plane will run it. Its grants are the smallest (Astra, 2026-12-03, audit finding H2): its own sandbox only, no writes to her repos, no keys, and other machines only through grants Iron Gates writes. All written only: Wisp has not run yet."
+      "job": "Astra Wisp’s mind (Astra, 2026-11-19: \"Wisp is a great name for the mind and Astra Wisp is the pet\"): a local model, Qwen3.6-35B-A3B with its refusals removed, to be the farm's own penetration tester on Astra's own machines. It was made with Heretic on the home server; findastra/heretic-on-strix-halo holds the recipe and the scores, never the weights. Its chat runs there today (that repo's README, \"Chat with Wisp\"): llama.cpp's own chat page, served on that computer only and started by hand from the model account (a standard account with no sudo). It never runs during a Heretic run (the two share one lock file), and nothing starts it again by itself after a run or a restart. It runs the layer-21 thinking copy (10 of HarmBench's 300 requests refused, KL 0.0439) with pictures on, and since 2026-12-13 15:48 with a 262,144-token window, Qwen3.6's full length (findastra/heretic-on-strix-halo#20; Astra: \"yes, raise it now, do it all for me\"). Since 2026-12-13 it can also be reached from outside the house through Iron Gates' Tor gate (wisp-remote-access-tokenization-tool, hub #675), each access made with Astra's yes; the gate does not start at boot yet. It has no internet and no tools yet: web search and page reading, and speech to text, are open pull requests (findastra/heretic-on-strix-halo#15 and #16). Its grants are the smallest (Astra, 2026-12-03, audit finding H2): its own sandbox only, no writes to her repos, no keys, and other machines only through grants Iron Gates writes. Those grants are still written only.",
+      "does": "Your own local model with its refusals removed: you chat with it on your home server, or from outside the house through Iron Gates' Tor gate."
     },
     {
       "id": "wisp-account",
