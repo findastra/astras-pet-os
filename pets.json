@@ -4210,7 +4210,7 @@
       "pet": "Gatekeeper Goddess",
       "visibility": "private",
       "status": "hatching",
-      "job": "Security and approvals: human-facing approvals and security monitoring. Issues the grants and the short-lived agent keys; never approves her own.",
+      "job": "Security and approvals: human-facing approvals and security monitoring. Issues the grants and the short-lived agent keys, and runs the Tor gate in front of Wisp's chat (one token and one password per access); never approves her own.",
       "added": "2026-11-02",
       "version": "v0.1.0",
       "audit": {
@@ -4234,7 +4234,17 @@
         "programs": [
           { "node": "yubico-authenticator", "how": "optional", "why": "Checking and managing both YubiKeys: which sites each key holds, and its PIN (Astra, 2026-11-19)." }
         ]
-      }
+      },
+      "tools": [
+        {
+          "name": "wisp-remote-access-tokenization-tool",
+          "label": "iron-gates-v0.1.0-wisp-remote-access-tokenization-tool-v0.1.0",
+          "use": "Reach Wisp's chat from outside the house over Tor: one onion address and one password per tester or device, 24 hours of use from the first sign-in, and only chat answers let through.",
+          "entry": "tools/wisp-remote-access-tokenization-tool/wisp-remote-access-tokenization-tool-20261213.py",
+          "visibility": "private",
+          "version": "v0.1.0"
+        }
+      ]
     },
     {
       "repo": "cipher-hollow",
