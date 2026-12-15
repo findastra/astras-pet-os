@@ -12,7 +12,7 @@ pet programs.
 (v0.4.0-beta, early beta; [Install](#install) says how). An AI agent installing it follows [INSTALL.md](INSTALL.md)
 and nothing else.
 
-[![Astra's PetOS System Map in 3D: every pet, program, AI model and device on its ring sphere, the glass agent harness in the middle, and the Start here key on the left](docs/images/astras-pet-os-system-map-20261212.png)](https://findastra.github.io/astras-pet-os/system-map-20261012.html)
+[![Astra's PetOS System Map in 3D: every pet, program, AI model and device on its ring sphere, the glass agent harness in the middle, and the Start here key on the left](docs/images/astras-pet-os-system-map-20261215.png)](https://findastra.github.io/astras-pet-os/system-map-20261012.html)
 
 **[▶ Open the System Map](https://findastra.github.io/astras-pet-os/system-map-20261012.html)** (the 3D PFD): every
 pet, program, AI model and device on the ring where it lives, who may read, write or run each one, and what flows
@@ -52,7 +52,7 @@ private pets, and staying safe. It works on a phone too.
 
 ## Meet the pets
 
-![Every numbered pet in its newest drawing with its name, in four groups with their counts: registered (Friendly Farmer, GitHub Goldfish, Data Chip and the rest), pipeline, roadmap and seed](docs/images/astras-pet-os-pet-lineup-20261213.png)
+![Every numbered pet in its newest drawing with its name, in four groups with their counts: registered (Friendly Farmer, GitHub Goldfish, Data Chip and the rest), pipeline, roadmap and seed](docs/images/astras-pet-os-pet-lineup-20261215.png)
 
 Every numbered pet in [pet-programs.json](pet-programs.json), in its newest drawing (the one its page and desktop pet
 show), grouped by stage and in pet program order inside each group; the stages are explained just below. Every pet has the same nine moods: idle, blink, happy,
@@ -131,7 +131,7 @@ Every mood of every registered pet is in [ROSTER.md](ROSTER.md). Gone Ghost's we
 
 | The Farm, the Friendly Farmer's pet program | A System Map card |
 |---|---|
-| [<img src="docs/images/astras-pet-os-the-farm-20261212.png" alt="The Farm, version 0.4.0: the Friendly Farmer in his panel, the quick summary, the intelligence-levels panel and the L1 control panel with every third-party program's lights" width="100%">](https://findastra.github.io/astras-pet-os/apps/pet-programs/astras-pet-os-20261018.html) | [<img src="docs/images/astras-pet-os-system-map-grants-20261212.png" alt="The System Map's card for Claude Code: the ring it lives on, who may use it at each level and what it may use, each grant marked In code, Rule only or Not built" width="100%">](https://findastra.github.io/astras-pet-os/system-map-20261012.html#node=claude-code) |
+| [<img src="docs/images/astras-pet-os-the-farm-20261215.png" alt="The Farm, version 0.4.0: the Friendly Farmer in his panel, the quick summary, the intelligence-levels panel and the L1 control panel with every third-party program's lights" width="100%">](https://findastra.github.io/astras-pet-os/apps/pet-programs/astras-pet-os-20261018.html) | [<img src="docs/images/astras-pet-os-system-map-grants-20261215.png" alt="The System Map's card for Claude Code: the ring it lives on, who may use it at each level and what it may use, each grant marked In code, Rule only or Not built" width="100%">](https://findastra.github.io/astras-pet-os/system-map-20261012.html#node=claude-code) |
 | Every pet has a pet program page like this: a control panel with a light for each program, tool and trick, and a chat for the agent in its seat ([the framework](PET-PROGRAM-FRAMEWORK.md)). | Click anything on the map for its card: who may read, write or run it, and whether each rule is **in code**, **rule only** or **not built** ([PROTECTION-RINGS.md](PROTECTION-RINGS.md)). |
 
 <a href="https://findastra.github.io/astras-pet-os/gear-diagram-20261204.html"><img src="docs/images/astras-pet-os-gear-diagram-20261211.png" alt="Astra's PetOS Gear Diagram: a gold money-engine gear in the center turns GitHub, Finance Finch, the Desktop PC and Claude, and each of those turns the pets that depend on it, with GitHub Goldfish on the GitHub gear" width="360" align="right"></a>
