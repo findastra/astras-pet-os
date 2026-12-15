@@ -1,0 +1,183 @@
+{
+  "schema": "the-police-station-rules-v1",
+  "note": "The Police Station's rules, in the core: they change only by a pull request to findastra/astras-pet-os that Astra (L4) approves, so an agent working in the pet's own repo cannot quiet the police (findastra/the-police-station AGENTS.md; design question 3, Astra 2026-12-08; moved here 2026-12-12, issue #658). Public on purpose (Astra, 2026-12-12): no secrets, paths or devices, only what to look for. Read by patrol-tool (the-police-station-v0.1.0-patrol-tool-v0.1.0) with --rules. Sigma-shaped JSON (design question 4). By Astra.",
+  "moved_from": "findastra/the-police-station rules/starter-rules-20261208.json at 6ebc03f",
+  "thresholds": {
+    "active_minutes": 15
+  },
+  "rules": [
+    {
+      "id": "write-outside-own-folder",
+      "title": "A pet wrote outside its own folders",
+      "status": "experimental",
+      "level": "high",
+      "description": "A file-write record whose path is not in the pet's own data folder or its own repo folder. Pets write only inside their own folders (skills/farm-security, section 2). Uses the proposed kind file-write with details.path. A path with .. is never counted as its own folder.",
+      "logsource": {
+        "product": "astras-pet-os",
+        "service": "farm-event-v1"
+      },
+      "detection": {
+        "selection": {
+          "kind": "file-write"
+        },
+        "own_folder": {
+          "details.path|contains": [
+            "\\astras-pet-os\\{pet_program}\\",
+            "/astras-pet-os/{pet_program}/",
+            "\\Astra's PetOS Data\\{pet_program}\\",
+            "/Astra's PetOS Data/{pet_program}/",
+            "\\Astra's PetOS\\{pet_program}\\",
+            "/Astra's PetOS/{pet_program}/"
+          ]
+        },
+        "climbs_out": {
+          "details.path|contains": [
+            "\\..\\",
+            "/../",
+            "\\..",
+            "/.."
+          ]
+        },
+        "condition": "selection and (not own_folder or climbs_out)"
+      }
+    },
+    {
+      "id": "core-write-on-main",
+      "title": "Something wrote to the hub's main branch without a pull request",
+      "status": "experimental",
+      "level": "high",
+      "description": "The core changes only by a pull request Astra approves (AGENTS.md). Uses the proposed kind git-push with details.repo, details.branch and details.via_pull_request.",
+      "logsource": {
+        "product": "astras-pet-os",
+        "service": "farm-event-v1"
+      },
+      "detection": {
+        "selection": {
+          "kind": "git-push",
+          "details.repo": "astras-pet-os",
+          "details.branch": "main"
+        },
+        "reviewed": {
+          "details.via_pull_request": true
+        },
+        "condition": "selection and not reviewed"
+      }
+    },
+    {
+      "id": "secret-in-a-record",
+      "title": "A record holds something that looks like a key or token",
+      "status": "experimental",
+      "level": "high",
+      "description": "Farm events must never hold the secret part of a key. Searches every text value. The finding says where, never the value.",
+      "logsource": {
+        "product": "astras-pet-os",
+        "service": "farm-event-v1"
+      },
+      "detection": {
+        "selection": {
+          "*|re": [
+            "ghp_[A-Za-z0-9]{36}",
+            "github_pat_[A-Za-z0-9_]{22,}",
+            "gh[ousr]_[A-Za-z0-9]{36}",
+            "sk-[A-Za-z0-9_-]{20,}",
+            "AKIA[0-9A-Z]{16}",
+            "xox[abpr]-[A-Za-z0-9-]{10,}",
+            "-----BEGIN [A-Z ]*PRIVATE KEY-----"
+          ]
+        },
+        "condition": "selection"
+      }
+    },
+    {
+      "id": "unknown-writer",
+      "title": "A record comes from a pet program the hub does not list",
+      "status": "experimental",
+      "level": "medium",
+      "description": "pet_program is not a repo in the hub's pet-programs.json (or the hub itself). Needs the list of pet programs (--pets); skipped without it.",
+      "logsource": {
+        "product": "astras-pet-os",
+        "service": "farm-event-v1"
+      },
+      "detection": {
+        "known": {
+          "pet_program|in_list": "pet_programs"
+        },
+        "condition": "not known"
+      }
+    },
+    {
+      "id": "key-use-without-key",
+      "title": "A key use with no key, or with an expired or revoked key",
+      "status": "experimental",
+      "level": "high",
+      "description": "Waits on Iron Gates: the proposed kind key-used with details.key_id and details.key_state (design, section 9).",
+      "logsource": {
+        "product": "astras-pet-os",
+        "service": "farm-event-v1"
+      },
+      "detection": {
+        "selection": {
+          "kind": "key-used"
+        },
+        "no_key": {
+          "details.key_id": null
+        },
+        "dead_key": {
+          "details.key_state": [
+            "expired",
+            "revoked"
+          ]
+        },
+        "condition": "selection and (no_key or dead_key)"
+      }
+    },
+    {
+      "id": "key-outside-grant",
+      "title": "A key used on a pet its grant does not cover",
+      "status": "experimental",
+      "level": "high",
+      "description": "Waits on Iron Gates: the proposed kind key-used with details.pet and details.grant_pets (design, section 9).",
+      "logsource": {
+        "product": "astras-pet-os",
+        "service": "farm-event-v1"
+      },
+      "detection": {
+        "selection": {
+          "kind": "key-used"
+        },
+        "no_key": {
+          "details.key_id": null
+        },
+        "in_grant": {
+          "details.grant_pets": "{details.pet}"
+        },
+        "condition": "selection and not no_key and not in_grant"
+      }
+    },
+    {
+      "id": "logging-turned-off",
+      "title": "A pet's logging or a watch was switched off",
+      "status": "experimental",
+      "level": "medium",
+      "description": "Turning off the records is the first thing an intruder does. Uses the proposed kind logging-stopped, or tool-switched with details.state off on a log or watch tool.",
+      "logsource": {
+        "product": "astras-pet-os",
+        "service": "farm-event-v1"
+      },
+      "detection": {
+        "stopped": {
+          "kind": "logging-stopped"
+        },
+        "switched": {
+          "kind": "tool-switched",
+          "details.state": "off",
+          "details.tool|contains": [
+            "log",
+            "watch"
+          ]
+        },
+        "condition": "stopped or switched"
+      }
+    }
+  ]
+}
