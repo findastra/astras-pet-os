@@ -65,7 +65,8 @@ the pet sleeps. Nothing here reaches your files, accounts or settings.
 | 40 | [Skill Scout](lunas-log-20261019.md) | Luna's Log | Watches the agent and skill files (AGENTS.md, CLAUDE.md, SKILL.md) for every AI assistant and model, and tracks what changed, who changed it and why. | no app yet |
 | 46 | [Gatekeeper Goddess](iron-gates-20261019.md) | Iron Gates | Security and approvals: human-facing approvals and security monitoring. Issues the grants and the short-lived agent keys, and runs the Tor gate in front of Wisp's chat (one token and one password per access); never approves her own. | no app yet |
 | 48 | [Log Lynx](log-den-20261019.md) | Log Den | Observability: correlates logs, traces, health and failures. | no app yet |
-| 49 | [Server Salamander](server-hearth-20261019.md) | Server Hearth | Hosts: home servers, uptime, service health. | no app yet |
+| 49 | [Server Salamander](server-hearth-20261019.md) | Server Hearth | Servers: every server on your computers, whether each one is up, and your home servers. | no app yet |
+| 50 | [Docker Dragon](container-hoard-20261019.md) | Container Hoard | Containers: Docker health and authorized management. | no app yet |
 | 53 | [Packet Piranha](packet-river-20261019.md) | Packet River | Network: packet loss, DNS, latency, routing. | no app yet |
 | 57 | [Update Urchin](update-tidepool-20261019.md) | Update Tidepool | Dependency updates: packages, compatibility, rollback prep. | no app yet |
 | 58 | [Linux Penguin](linux-iceberg-20261019.md) | Linux Iceberg | Linux administration, SSH, systemd, packages. | no app yet |
@@ -86,4 +87,4 @@ the pet sleeps. Nothing here reaches your files, accounts or settings.
 | 86 | [PC Master](pc-master-race-20261019.md) | PC Master Race | Your PC’s core tools and how a computer is organized: every tool’s live preview in its own pill, and lessons with your own parts as the example. | no app yet |
 | 87 | [Flowsheet Flamingo](the-pilot-plant-20261019.md) | The Pilot Plant | Your home engineering, maths and study programs in one place: a process simulator, a calculator, notebooks, graphing, a proof game, your paper library and a plot digitizer, each with a live preview in its own pill. | no app yet |
 
-59 pets: the registered and pipeline pets in the registry. Counts come from the registry, never from memory.
+60 pets: the registered and pipeline pets in the registry. Counts come from the registry, never from memory.

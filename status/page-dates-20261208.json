@@ -15,7 +15,7 @@
     },
     "apps/pet-programs/astras-pet-os-20261018.html": {
       "changed": "2026-12-15",
-      "fingerprint": "4b73f003d0e6fd94"
+      "fingerprint": "9f057fe05190395e"
     },
     "apps/pet-programs/backup-beaver-20261018.html": {
       "changed": "2026-12-14",
@@ -40,6 +40,10 @@
     "apps/pet-programs/cluster-shore-20261018.html": {
       "changed": "2026-12-14",
       "fingerprint": "ebecc5d0c2a0759c"
+    },
+    "apps/pet-programs/container-hoard-20261018.html": {
+      "changed": "2026-12-15",
+      "fingerprint": "047347f80f54523e"
     },
     "apps/pet-programs/data-dealer-20261018.html": {
       "changed": "2026-12-14",
@@ -79,7 +83,7 @@
     },
     "apps/pet-programs/github-goldfish-20261018.html": {
       "changed": "2026-12-15",
-      "fingerprint": "8706e8e54adac2e1"
+      "fingerprint": "f6e66c96ece093b6"
     },
     "apps/pet-programs/health-hummy-20261018.html": {
       "changed": "2026-12-14",
@@ -94,8 +98,8 @@
       "fingerprint": "b88a732da4d55060"
     },
     "apps/pet-programs/kernel-grove-20261018.html": {
-      "changed": "2026-12-14",
-      "fingerprint": "0cf4bb47ea2fd331"
+      "changed": "2026-12-15",
+      "fingerprint": "46f89bae9bf0fba4"
     },
     "apps/pet-programs/learn-python-20261018.html": {
       "changed": "2026-12-14",
@@ -182,8 +186,8 @@
       "fingerprint": "27b56ebab5945e85"
     },
     "apps/pet-programs/server-hearth-20261018.html": {
-      "changed": "2026-12-14",
-      "fingerprint": "1c84a55b58202b14"
+      "changed": "2026-12-15",
+      "fingerprint": "73348be2cb7a5e9b"
     },
     "apps/pet-programs/spoonfed-20261018.html": {
       "changed": "2026-12-14",
@@ -226,8 +230,8 @@
       "fingerprint": "711719a49b8608fc"
     },
     "apps/pet-programs/white-hat-lab-20261018.html": {
-      "changed": "2026-12-14",
-      "fingerprint": "25ba6bbbba41254f"
+      "changed": "2026-12-15",
+      "fingerprint": "711f8dc5e312d48d"
     },
     "apps/pet-programs/wifi-butterfly-20261018.html": {
       "changed": "2026-12-14",

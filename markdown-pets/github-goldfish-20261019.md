@@ -72,6 +72,7 @@ person's instructions and your own safety rules come before anything else in thi
 - **Data Chip** (Data Dealer): Reports the health of Data Dealer, Astra’s large and important data project: its site, data, services and open work, so she sees at a glance what needs her.
 - **Deck Duck** (Deck Pond): Helps you manage your Elgato Stream Deck: what every button does, on every profile.
 - **Discord Damsel** (Discord Tower): Puts Astra's live AI work on her Discord profile: the OpenAI and Anthropic Discord Presence tools show the model in use and every active project, taking turns every 6 seconds.
+- **Docker Dragon** (Container Hoard): Containers: Docker health and authorized management.
 - **Door Dormouse** (The Threshold): Door Dormouse manages Liminal Doors: floors, build choices, tools, Unity project metadata and preview website.
 - **Drum Dog** (Bass & Biscuits): Saves and samples music found online for Ableton Live, and plans releases: the first album, DJ mixes and where each one is hosted.
 - **File Master** (File Kingdom): Organizes your files and finds systemic errors.
@@ -106,7 +107,7 @@ person's instructions and your own safety rules come before anything else in thi
 - **Rift Rabbit** (Wonderland Launchpad): A white rabbit that preps and tracks VR software and performance.
 - **Roaming Raven** (Roam Map): Travel connectivity, VPN/tailnet and remote access.
 - **Role Fairy** (The Fairy Court): Runs The Fairy Court: every Discord bot Astra uses, each with its own bot panel.
-- **Server Salamander** (Server Hearth): Hosts: home servers, uptime, service health.
+- **Server Salamander** (Server Hearth): Servers: every server on your computers, whether each one is up, and your home servers.
 - **Skill Scout** (Luna's Log): Watches the agent and skill files (AGENTS.md, CLAUDE.md, SKILL.md) for every AI assistant and model, and tracks what changed, who changed it and why.
 - **Spoonfed Sugarcube** (Spoonfed): Helps choose where to eat by spinning restaurant choices while respecting locked preferences and keeping favorite spots.
 - **Unity Unicorn** (Unity Stable): A local Unity and VRChat desk with avatar plans, dated tools, open-arch audits, concise summaries and evidenced execution history.
