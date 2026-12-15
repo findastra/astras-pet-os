@@ -840,6 +840,11 @@ namespace AstraDesktopPets {
       // every five seconds and writes it where the desktop pets and the pages read it (PetMoods).
       list.Add(new Entry{Repo="pet-moods",Pet="Pet moods",Exe=node,Marker="pet-moods-20261114",Needs=Path.Combine(PetFiles.Root,"scripts","pet-moods-20261114.mjs")});
       list[list.Count-1].StartArgs=new[]{Quote(list[list.Count-1].Needs),"--background"};
+      // The Farm's remote access (Astra, 2026-12-14: "cant exactly use from my phone, how to fix? push system wide fix on
+      // Friendly Farmer?"; card #682): pet program pages and pet chat on her own devices, over her tailnet. It answers on
+      // 127.0.0.1 only and lets in only the devices on her list, which is kept on this PC; with no list it lets in none.
+      list.Add(new Entry{Repo="farm-remote-access",Pet="Farm remote access",Exe=node,Marker="farm-remote-access-tool",Needs=Path.Combine(PetFiles.Root,"scripts","farm-remote-access-tool-20261214.mjs")});
+      list[list.Count-1].StartArgs=new[]{Quote(list[list.Count-1].Needs),"--background"};
       // White Hat Weasel's port watch (Astra, 2026-11-19: "monitoring ports and asking me intermittently if I can close
       // some"; "All recommended"): one look every 10 minutes, no port of its own. Its menu here names the ports that look
       // left over and closes one of our own servers only when Astra clicks it, and Quit there stops it (2026-11-20). It is
@@ -903,8 +908,9 @@ namespace AstraDesktopPets {
     // and Desktop Commander, which had their own Startup entries (Astra: "Yes, simplify it"), and the Flash Audit helper
     // behind the Run buttons on The Farm's flash-audit checks. Since 2026-11-30 the presences run inside Discord Tower's
     // server. Since 2026-11-28 Light Hive's server too, so her lights
-    // answer after every sign-in and every star restart (it was started by hand until then).
-    static readonly string[] AlsoAtSignIn={"rift-rabbit","pet-chat","benchmark-rock","live-sync","discord-tower","desktop-commander","flash-audit","pet-moods","white-hat-lab","server-hearth","chat-rat","pc-master-race","the-pilot-plant","workflow-whirlpool","rgbee"};
+    // answer after every sign-in and every star restart (it was started by hand until then). Since 2026-12-14 The Farm's
+    // remote access (card #682), so the pet pages and pet chat answer on her own devices.
+    static readonly string[] AlsoAtSignIn={"rift-rabbit","pet-chat","benchmark-rock","live-sync","discord-tower","desktop-commander","flash-audit","pet-moods","farm-remote-access","white-hat-lab","server-hearth","chat-rat","pc-master-race","the-pilot-plant","workflow-whirlpool","rgbee"};
     // Since 2026-11-08 Log Den's program runs Packet Piranha's and Forensic Ferret's watches too (log-den 0.3.0), so the
     // star starts one crash watch, not three. Since 2026-11-28 (card 451, step 2) only the servers placed on this
     // computer's device, and the helpers placed here or on every device (`helpers` in pets.json, 2026-11-30).
@@ -1714,10 +1720,10 @@ namespace AstraDesktopPets {
       int signIn=testActions.Count;StartBackgroundPets();
       var started=new List<string>();bool quiet=true;
       foreach(var a in testActions.GetRange(signIn,testActions.Count-signIn)){started.Add(a.Split(':')[1]);if(started.Count<=4&&!a.EndsWith(":--startup"))quiet=false;}
-      if(String.Join(",",started.ToArray())!="log-den,benchmark-rock,rift-rabbit,pet-chat,live-sync,discord-tower,desktop-commander,flash-audit,pet-moods,white-hat-lab,server-hearth,chat-rat,pc-master-race,the-pilot-plant,workflow-whirlpool,rgbee"||!quiet)throw new Exception("The star must start the one crash watch (Log Den's program), Inference Iguana's watch, Rift Rabbit's launcher, the pet chat helper, Live Sync, Discord Tower's server, Desktop Commander, the Flash Audit helper, pet-moods, the port watch, the server watch, Chat Rat's server, PC Master's server, Flowsheet Flamingo's look, Workflow Whirlpool's server and Light Hive's server quietly, and only them.");
+      if(String.Join(",",started.ToArray())!="log-den,benchmark-rock,rift-rabbit,pet-chat,live-sync,discord-tower,desktop-commander,flash-audit,pet-moods,farm-remote-access,white-hat-lab,server-hearth,chat-rat,pc-master-race,the-pilot-plant,workflow-whirlpool,rgbee"||!quiet)throw new Exception("The star must start the one crash watch (Log Den's program), Inference Iguana's watch, Rift Rabbit's launcher, the pet chat helper, Live Sync, Discord Tower's server, Desktop Commander, the Flash Audit helper, pet-moods, The Farm's remote access, the port watch, the server watch, Chat Rat's server, PC Master's server, Flowsheet Flamingo's look, Workflow Whirlpool's server and Light Hive's server quietly, and only them.");
       int helpers=0;
       foreach(var x in BackgroundPets.AtSignIn()){if(x.Marker==null)continue;helpers++;if(x.Needs==null||Array.IndexOf(x.StartArgs,BackgroundPets.Quote(x.Needs))<0)throw new Exception("Each helper run by node, PowerShell or wscript starts its own script.");}
-      if(helpers!=11)throw new Exception("Eleven helpers are found by their command line (the three Discord presences run inside Discord Tower's server since 2026-11-30).");
+      if(helpers!=12)throw new Exception("Twelve helpers are found by their command line (the three Discord presences run inside Discord Tower's server since 2026-11-30; The Farm's remote access since 2026-12-14).");
       // PC Master's server (2026-11-20) is the node script named in pets.json, in its pet's folder, and is taken over like
       // the other helpers; Flowsheet Flamingo's look runs once with --look and is never taken over.
       {

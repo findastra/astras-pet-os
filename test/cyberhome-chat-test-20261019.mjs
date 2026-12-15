@@ -86,23 +86,25 @@ function pretendHelper(routes, agents) {
   // A made-up port, so no real local service address is written in this public file.
   const port = 40000 + Math.floor(Math.random() * 1000);
   const data = { schema: 'astras-pet-os-pet-chat-v1', tool: 'the-farm-v1.0-pet-chat-helper-v1.0', on: true, url: `http://127.0.0.1:${port}/`, code: 'c0de', agents };
-  const sent = [];
+  // Through The Farm's farm-remote-access-tool (card #682), the tool's own small script says only that pet chat is on.
+  const remoteData = { schema: 'astras-pet-os-pet-chat-remote-v1', tool: 'the-farm-v1.0-farm-remote-access-tool-v0.1.0', on: true };
+  const sent = [], urls = [];
   const json = (o) => ({ headers: { get: () => 'application/json' }, json: async () => o });
   const stream = (lines) => {
     const chunks = lines.map((l) => new TextEncoder().encode(JSON.stringify(l) + '\n'));
     return { headers: { get: () => 'application/x-ndjson; charset=utf-8' }, body: { getReader: () => ({ read: async () => (chunks.length ? { done: false, value: chunks.shift() } : { done: true }) }) } };
   };
   const fetch = async (url, opts) => {
-    const route = url.slice(data.url.length), body = JSON.parse(opts.body);
-    sent.push({ route, body, opts });
+    const route = url.startsWith(data.url) ? url.slice(data.url.length) : url.slice('/farm-remote-access/pet-chat/'.length), body = JSON.parse(opts.body);
+    sent.push({ route, body, opts }); urls.push(url);
     const r = await routes[route](body);
     return Array.isArray(r) ? stream(r) : json(r);
   };
-  return { data, sent, fetch };
+  return { data, remoteData, sent, urls, fetch };
 }
 const settle = async () => { for (let i = 0; i < 20; i++) await new Promise((r) => setImmediate(r)); };
 
-function boot(d, { saved = {}, reduce = false, frames = [], panel: setupPanel = null, helper = null } = {}) {
+function boot(d, { saved = {}, reduce = false, frames = [], panel: setupPanel = null, helper = null, remote = false } = {}) {
   const html = files[pagePath(d.repo)];
   const config = between(html, '<script type="application/json" id="pet-program-data">', '</script>');
   let now = 0;
@@ -154,10 +156,12 @@ function boot(d, { saved = {}, reduce = false, frames = [], panel: setupPanel = 
   sandbox.window = sandbox;
   // Opened from this PC, with the pet chat helper's page data file next to the farm.
   const scripts = [];
+  // Or, with `remote`, opened on one of Astra's own devices from the PC's own tailnet name (a made-up one here), where
+  // The Farm's farm-remote-access-tool serves the page and answers the chat (card #682).
   if (helper) {
-    sandbox.location = { origin: 'null', protocol: 'file:', hostname: '' };
+    sandbox.location = remote ? { origin: 'https://pc.example-tailnet.ts.net:8446', protocol: 'https:', hostname: 'pc.example-tailnet.ts.net' } : { origin: 'null', protocol: 'file:', hostname: '' };
     sandbox.fetch = helper.fetch; sandbox.TextDecoder = TextDecoder;
-    document.head = { appendChild: (s) => { scripts.push(s.getAttribute('src')); sandbox.petChatHelper = helper.data; setImmediate(() => s.onload()); } };
+    document.head = { appendChild: (s) => { scripts.push(s.getAttribute('src')); if (remote) sandbox.petChatRemote = helper.remoteData; else sandbox.petChatHelper = helper.data; setImmediate(() => s.onload()); } };
   }
   vm.createContext(sandbox);
   // Every page loads the chat's link to the helper first, then the page script.
@@ -166,7 +170,7 @@ function boot(d, { saved = {}, reduce = false, frames = [], panel: setupPanel = 
   const read = (k) => JSON.parse(store.get(`astras-pet-os:${d.homeSlug}:${k}`) || 'null');
   const fireWindow = (type, e = {}) => { for (const f of sandbox.windowListeners[type] || []) f(e); };
   const lit = () => moods.filter((f) => f.cls.has('is-now')).map((f) => f.dataset.mood);
-  return { den, levels, who, byId, document, advance, opened, copied, read, fireWindow, lit, scripts };
+  return { den, levels, who, byId, document, advance, opened, copied, read, fireWindow, lit, scripts, win: sandbox };
 }
 
 const panther = pages.find((d) => d.repo === 'learn-python');
@@ -265,7 +269,12 @@ test('Send asks for a message first; with no choice Claude Code answers; a switc
   assert.equal(p.opened.length, 0, 'nothing opens for the seat on this PC');
   const lines = p.read('chat');
   assert.deepEqual(lines.map((m) => m.from), ['me', 'pet']);
-  assert.match(lines[1].text, /^Nobody is in my seat yet\. The seat answers only on the page opened from the PC where the pet chat helper runs\./, 'the pet says honestly why it cannot answer');
+  // A device that cannot reach the seat promises no answer (Astra, 2026-12-14, card #682: her phone, on GitHub Pages).
+  assert.match(lines[1].text, /^Nobody is in my seat yet\. The seat answers on your PC: on the page opened there, or on your own devices through The Farm's remote access \(farm-remote-access-tool, over your tailnet\)\./, 'the pet says honestly why it cannot answer');
+  assert.match(lines[1].text, /I saved your message in python-jungle-backlog in this browser only, on this device: it does not reach your PC by itself\./, 'and that the message stays on this device');
+  assert.ok(!/picks it up/.test(lines[1].text), 'no promise that a seat picks it up');
+  assert.equal(p.byId('chat-status').textContent, 'Saved only on this device, in python-jungle-backlog.');
+  assert.equal(p.byId('chat-seat').textContent, 'Seat: empty · pet chat answers on your PC');
   const off = boot(panther, { saved: { 'chat-with': 'claude', lights: { [`chat:${panther.petSlug}`]: { off: true } } } });
   off.byId('chat-text').value = 'hello';
   off.byId('chat-send').click();
@@ -341,6 +350,47 @@ test('the seat\'s answer streams into the pet\'s bubble; its changes show, and P
   const link = p.byId('chat-status').children.find((c) => c.tagName === 'A');
   assert.equal(link.attrs.href, 'https://github.com/findastra/learn-python/compare/main...codex/pet-chat-learn-python-20261103?expand=1');
   assert.equal(link.attrs.rel, 'noopener');
+});
+
+// Astra, 2026-12-14: "cant exactly use from my phone, how to fix? push system wide fix on Friendly Farmer?" (card #682).
+test('on her own devices the chat talks to The Farm\'s remote access on the same site: no code leaves the page, and Push stays at the PC', async () => {
+  const h = pretendHelper({
+    hello: () => ({ ok: true, agents: AGENTS, pet_ok: true }),
+    ask: () => [{ type: 'say', text: 'Done.' }, { type: 'done', branch: 'codex/pet-chat-learn-python-20261214', changed: ['README.md'], unpushed: 2 }],
+  }, AGENTS);
+  const p = boot(panther, { helper: h, remote: true });
+  assert.equal(p.win.PetChatLink.remote, true);
+  assert.equal(p.win.PetChatLink.onThisPC, false);
+  p.byId('chat-open').click();
+  await settle();
+  assert.equal(p.scripts[0].split('?')[0], '/farm-remote-access/pet-chat-remote-data.js', 'the tool\'s own small script, never the helper\'s file');
+  assert.deepEqual(h.urls, ['/farm-remote-access/pet-chat/hello'], 'the same site, never the helper\'s address');
+  assert.deepEqual(h.sent[0].body, { pet: panther.repo }, 'no code in what the page sends');
+  assert.equal(h.sent[0].opts.headers['Content-Type'], 'text/plain');
+  assert.equal(p.byId('chat-seat').textContent, 'Seat: Codex · ready');
+  assert.match(p.byId('chat-who-says').textContent, /seated in Python Jungle's harness on your PC\. .*say yes on your PC, in the pet chat there\.$/);
+  p.byId('chat-text').value = 'Fix the README';
+  p.byId('chat-send').click();
+  await settle();
+  assert.deepEqual(h.sent[1].body, { pet: panther.repo, agent: 'codex', text: 'Fix the README' });
+  assert.deepEqual(p.read('chat').map((m) => [m.from, m.text]), [['me', 'Fix the README'], ['pet', 'Done.']]);
+  assert.equal(p.byId('chat-push').hidden, true, 'no Push button away from the PC');
+  assert.equal(p.byId('chat-status').textContent, 'Changed on codex/pet-chat-learn-python-20261214: README.md. 2 changes wait on codex/pet-chat-learn-python-20261214: press Push in the pet chat on your PC to send them for review.');
+  p.byId('chat-push').click();
+  await settle();
+  assert.ok(!h.urls.some((u) => /push|quit/.test(u)), 'the page never asks the tool to push');
+  await assert.rejects(p.win.PetChatLink.ask('push', { pet: panther.repo }), /Pushing stays at the PC/);
+  await assert.rejects(p.win.PetChatLink.ask('quit', { pet: panther.repo }), /Pushing stays at the PC/);
+  // With the helper off on the PC, the tool's script says so and nothing is asked.
+  const off = pretendHelper({}, AGENTS);
+  off.remoteData.on = false;
+  const q = boot(panther, { helper: off, remote: true });
+  q.byId('chat-open').click();
+  await settle();
+  q.byId('chat-text').value = 'hello';
+  q.byId('chat-send').click();
+  assert.deepEqual(off.urls, []);
+  assert.match(q.read('chat').at(-1).text, /The pet chat helper on your PC is not answering through The Farm's remote access\..* in this browser only, on this device/);
 });
 
 test('Stop asks the helper to stop the answer; Start over starts a new conversation', async () => {
