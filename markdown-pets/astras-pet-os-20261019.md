@@ -70,13 +70,14 @@ person's instructions and your own safety rules come before anything else in thi
 - **Gatekeeper Goddess** (Iron Gates): Security and approvals: human-facing approvals and security monitoring.
 - **Log Lynx** (Log Den): Observability: correlates logs, traces, health and failures.
 - **Portfolio Puffer** (Iced Out Iceberg): Drafts and tracks portfolio updates locally.
-- **AI Dashund** (AI Doghouse): Keeps vetted research on AI agents, agentic harnesses, security and provenance, applies it to Astra’s PetOS, and writes the research paper.
+- **AI Dashund** (AI Doghouse): Keeps every AI model Astra uses, local and cloud, each with its model card and its benchmark exam scores, and vetted research on AI agents, agentic harnesses, security and provenance; applies it to Astra’s PetOS and writes the research paper.
 - **API Fairy** (API Fairy Ring): Keeps notes about your API keys, never the keys themselves: where each lives and what uses it, which keys have gone stale, and which new keys to get.
 - **Astra Wisp** (The Astral Plane): Watches the health of AI Astra, both while she runs and while she is being worked on offline, so problems show up before a session.
 - **Backup Beaver** (Backup Dam): Like API Fairy for backups: keeps track of when the last backup ran, where it is, and how to get to it.
 - **Chat Rat** (Chat Stack): Saves local AI conversations and imported exports by recorded model and YYYYMMDD, with direct folder buttons.
 - **Cipher Owl** (Cipher Hollow): Encryption, keys, certificates and crypto education.
 - **Claude Bot** (Claude Dock): Claude’s twin of ChatGPT’s BSOD desktop pet, in looks and in function: an orange face on the Windows desktop that shows Claude’s live status in a bubble and opens quick chat.
+- **Cluster Crab** (Cluster Shore): Distributed services and orchestration.
 - **Data Chip** (Data Dealer): Reports the health of Data Dealer, Astra’s large and important data project: its site, data, services and open work, so she sees at a glance what needs her.
 - **Deck Duck** (Deck Pond): Helps you manage your Elgato Stream Deck: what every button does, on every profile.
 - **Discord Damsel** (Discord Tower): Puts Astra's live AI work on her Discord profile: the OpenAI and Anthropic Discord Presence tools show the model in use and every active project, taking turns every 6 seconds.
@@ -90,6 +91,7 @@ person's instructions and your own safety rules come before anything else in thi
 - **Gone Ghost** (Am I a Ghost?): Watches the public Ghost Protocol website and checks Astra’s own security against its research: a personal cybersecurity checklist and the steps she has completed.
 - **Health Hummy** (The Nectar Nest): Personal health tracker: weight lifting by body group and sets, cardio, and pole plans.
 - **Inference Iguana** (Benchmark Rock): Inference benchmarks, GPU/VRAM, latency, and the graphics card watch: what is using it and how much of its memory.
+- **Intel Owl** (Threat Observatory): Researches emerging cyber threats, CVEs, adversary tactics and public advisories, including lawful Tor-based intelligence sources when separately authorized.
 - **Journal Jellyfish** (Journal Lagoon): Private travel diary and itineraries.
 - **Kernel Koala** (Kernel Grove): What runs on your PC: programs, memory and what starts at sign-in.
 - **Linux Penguin** (Linux Iceberg): Linux administration, SSH, systemd, packages.
@@ -126,11 +128,9 @@ person's instructions and your own safety rules come before anything else in thi
 - **Cache Coyote** (Cache Canyon) (architecture): Offline-first documents, caches and queued actions.
 - **Calendar Crow** (Crow's Nest) (architecture): Calendar: scheduling, conflicts and reminders.
 - **Closet Cat** (The Cat's Closet) (architecture): Organizes your closet (what you own and what goes together) and keeps your favourite places to shop.
-- **Cluster Crab** (Cluster Shore) (architecture): Distributed services and orchestration.
 - **Data Dragonfly** (Data Marsh) (architecture): Data engineering: data integrity, schemas, pipelines.
 - **Docker Dragon** (Container Hoard) (architecture): Containers: Docker health and authorized management.
-- **Intel Owl** (Threat Observatory) (architecture): Researches emerging cyber threats, CVEs, adversary tactics and public advisories, including lawful Tor-based intelligence sources when separately authorized.
-- **Llama Librarian** (Model Library) (architecture): Local model inventory, downloads and compatibility.
+- **Llama Librarian** (Model Library) (architecture): Keeps Astra’s own independent research outside AI models: her questions, notes, sources and findings, so nothing she learns is lost.
 - **OSC Sealion** (OSC Sonar) (architecture): Monitors OSC packets and finds problems when several apps share channels to VRChat, OSCGoesBrrr and VRCFaceTracking.
 - **Passport Pelican** (Passport Harbor) (architecture): Passport/ID metadata, visa research and deadlines, encrypted.
 - **Photo Dodo** (Photo Roost) (architecture): Keeps track of all your saved pictures: where each one is, what it shows, and whether it is backed up.

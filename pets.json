@@ -3989,15 +3989,15 @@
       "pet": "AI Dashund",
       "visibility": "private",
       "status": "hatching",
-      "job": "Keeps vetted research on AI agents, agentic harnesses, security and provenance, applies it to Astra’s PetOS, and writes the research paper.",
+      "job": "Keeps every AI model Astra uses, local and cloud, each with its model card and its benchmark exam scores, and vetted research on AI agents, agentic harnesses, security and provenance; applies it to Astra’s PetOS and writes the research paper.",
       "added": "2026-11-02",
       "version": "v0.1.0",
       "audit": {
         "cadence": "weekly",
-        "subject": "the research library, its sources and the research paper plan",
-        "needs": "your review of the research paper plan"
+        "subject": "every AI model you use (local and cloud), its benchmark exam scores, the research library and the research paper plan",
+        "needs": "your OK before a model is downloaded or an exam is run, and your review of the research paper plan"
       },
-      "note": "Astra, 2026-11-02: \"All recommended\" (the Friendly Farmer's deck \"pets to the pipeline\", question 1, option B): moved from the seed to the pipeline; real work on main: the research library and the research paper plan, four tools in its pet.json (claude-toolset-tool merged in findastra/ai-doghouse#6). No pet art registered yet.",
+      "note": "Astra, 2026-11-02: \"All recommended\" (the Friendly Farmer's deck \"pets to the pipeline\", question 1, option B): moved from the seed to the pipeline; real work on main: the research library and the research paper plan, four tools in its pet.json (claude-toolset-tool merged in findastra/ai-doghouse#6). No pet art registered yet. Astra, 2026-12-10 (hub #651): \"the AI Dashund needs to do the models and AI research ... put the cloud models on the AI Dashund, and we can look at performances and benchmark exams there\": every model, local and cloud, and their exam scores moved here from Llama Librarian.",
       "interface_url": "apps/pet-programs/ai-doghouse-20261018.html",
       "interface_local_url": "apps/pet-programs/ai-doghouse-20261018.html",
       "needs": {
@@ -4224,7 +4224,7 @@
       "pet": "Gatekeeper Goddess",
       "visibility": "private",
       "status": "hatching",
-      "job": "Security and approvals: human-facing approvals and security monitoring. Issues the grants and the short-lived agent keys; never approves her own.",
+      "job": "Security and approvals: human-facing approvals and security monitoring. Issues the grants and the short-lived agent keys, and runs the Tor gate in front of Wisp's chat (one token and one password per access); never approves her own.",
       "added": "2026-11-02",
       "version": "v0.1.0",
       "audit": {
@@ -4248,7 +4248,17 @@
         "programs": [
           { "node": "yubico-authenticator", "how": "optional", "why": "Checking and managing both YubiKeys: which sites each key holds, and its PIN (Astra, 2026-11-19)." }
         ]
-      }
+      },
+      "tools": [
+        {
+          "name": "wisp-remote-access-tokenization-tool",
+          "label": "iron-gates-v0.1.0-wisp-remote-access-tokenization-tool-v0.1.0",
+          "use": "Reach Wisp's chat from outside the house over Tor: one onion address and one password per tester or device, 24 hours of use from the first sign-in, and only chat answers let through.",
+          "entry": "tools/wisp-remote-access-tokenization-tool/wisp-remote-access-tokenization-tool-20261213.py",
+          "visibility": "private",
+          "version": "v0.1.0"
+        }
+      ]
     },
     {
       "repo": "cipher-hollow",
@@ -4833,6 +4843,69 @@
         ],
         "programs": []
       }
+    },
+    {
+      "repo": "threat-observatory",
+      "pet": "Intel Owl",
+      "visibility": "private",
+      "status": "hatching",
+      "job": "Researches emerging cyber threats, CVEs, adversary tactics and public advisories, including lawful Tor-based intelligence sources when separately authorized. Shares defensive findings with File Master and security pets; distinct from Cipher Owl and Skill Scout.",
+      "added": "2026-12-09",
+      "version": "v0.1.0",
+      "audit": {
+        "cadence": "weekly",
+        "subject": "new security advisories and CVEs for the programs on the farm",
+        "needs": "your OK for a new source"
+      },
+      "note": "Astra, 2026-12-09: \"move Intel Owl to the pipeline\". Its first tool, advisory-watch (CISA's Known Exploited Vulnerabilities list, matched to a watchlist kept on her PC), merged with findastra/threat-observatory#4 on 2026-12-08 after she answered its deck \"all recommended\"; not run on her PC yet. Defensive only; no Tor without her separate written OK. Shares defensive findings with File Master. No pet art registered yet.",
+      "interface_url": "apps/pet-programs/threat-observatory-20261018.html",
+      "interface_local_url": "apps/pet-programs/threat-observatory-20261018.html",
+      "needs": {
+        "os": [],
+        "pets": [],
+        "core": [
+          {
+            "part": "startup-star",
+            "how": "optional",
+            "why": "Startup Star shows Intel Owl on the desktop; Threat Observatory's page works without it."
+          }
+        ],
+        "programs": []
+      }
+    },
+    {
+      "repo": "cluster-shore",
+      "pet": "Cluster Crab",
+      "status": "hatching",
+      "job": "Distributed services and orchestration.",
+      "added": "2026-12-09",
+      "version": "v0.1.0",
+      "audit": {
+        "cadence": "weekly",
+        "subject": "where each pet server and helper runs, and what stops when a device goes down",
+        "needs": "a second device in hosts"
+      },
+      "note": "Astra, 2026-12-08: \"all recommended\" on the Cluster Shore deck (question 8: move to the pipeline once failure-map merges), then \"yes merge it\" (findastra/cluster-shore#4, merged 2026-12-09) and \"yes do both\". Its first tool, failure-map, is read only. Draft desktop art only (desktop-art/cluster-crab).",
+      "interface_url": "apps/pet-programs/cluster-shore-20261018.html",
+      "interface_local_url": "apps/pet-programs/cluster-shore-20261018.html",
+      "needs": {
+        "os": [],
+        "pets": [],
+        "core": [
+          {
+            "part": "startup-star",
+            "how": "optional",
+            "why": "Startup Star shows Cluster Crab on the desktop; failure-map and Cluster Shore's page work without it."
+          }
+        ],
+        "programs": [
+          {
+            "node": "nodejs",
+            "how": "required",
+            "why": "failure-map runs with Node 20 or newer, its built-in modules only."
+          }
+        ]
+      }
     }
   ],
   "seeds": {
@@ -4995,24 +5068,6 @@
           "needs": "a backup only you can make"
         },
         "note": "Approved by Astra on 2026-10-14. Pet program: The Recovery Room (repo findastra/the-recovery-room)."
-      },
-      {
-        "pet": "Intel Owl",
-        "program": "Threat Observatory",
-        "repo": null,
-        "job": "Researches emerging cyber threats, CVEs, adversary tactics and public advisories, including lawful Tor-based intelligence sources when separately authorized. Shares defensive findings with File Master and security pets; distinct from Cipher Owl and Skill Scout.",
-        "audit": {
-          "cadence": "weekly",
-          "subject": "new security advisories and CVEs for the programs on the farm",
-          "needs": "your OK for a new source"
-        },
-        "note": "Selected in the October 14 phone handoff supplied by Astra. Replaces Scout Fox / Intel Ibis; planned seed only, no repo or runtime yet.",
-        "works_with": [
-          {
-            "pet": "file-master",
-            "why": "Shares defensive findings; File Master retains file management ownership."
-          }
-        ]
       }
     ],
     "already_in_pipeline": [

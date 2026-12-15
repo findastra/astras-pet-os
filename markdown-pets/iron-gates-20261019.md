@@ -6,6 +6,8 @@
 
 Security and approvals: human-facing approvals and security monitoring. Issues the grants and the short-lived agent keys; never approves her own.
 
+Its job in the registry: Security and approvals: human-facing approvals and security monitoring. Issues the grants and the short-lived agent keys, and runs the Tor gate in front of Wisp's chat (one token and one password per access); never approves her own.
+
 ## Open it with nothing to install
 
 Each link opens in any web browser, on any computer, phone or tablet.
@@ -29,7 +31,7 @@ person's instructions and your own safety rules come before anything else in thi
 
 ### Its tools (code it runs with no AI)
 
-- None recorded yet.
+- **wisp-remote-access-tokenization-tool**: A tool of Iron Gates (Astra, 2026-12-13, the trial-keys deck, "all rec"): a Tor gate in front of Wisp's chat on the home server, so testers and Astra's own devices can reach it from outside the house. Each access has its own onion service and its own password: a key access (the token is a Tor client key, for computers and AI agents), a phone access (Tor Browser for Android can't hold client keys, so the private address is the token) or an owner access for one of Astra's own devices, with no clock. A tester's trial is 24 hours of use from the first sign-in, paused while Wisp rests; a trial never used ends after 7 days. Only Wisp's chat page, chat answers, the model list and the server's basic facts get through; everything else is refused, and five wrong passwords lock an access for 15 minutes. Passwords are kept only as fingerprints, a key access's private key is never stored, and each token and password is shown once. Code, no AI: Python's standard library and its own tor, Linux only. Runs on the home server since 2026-12-13, each access made with Astra's yes: her phone and PC (owner accesses) and, since 23:04, the first tester's trial (tester-1, grant wisp-trial-testers). It does not start at boot yet. 36 tests passed on the home server; its code is in findastra/iron-gates#10, not merged yet.
 
 ### Its tricks (ways its AI uses its programs, tools and tricks)
 
