@@ -619,13 +619,17 @@
   var chatSeat = document.getElementById('chat-seat'), chatNow = document.getElementById('chat-who-now');
   var chatPush = document.getElementById('chat-push'), chatNew = document.getElementById('chat-new');
   var whoButtons = panel ? panel.querySelectorAll('button[data-who]') : [];
-  var SEAT_SAYS = ' answers here as ' + config.pet + ', seated in ' + config.home + '\'s harness on this PC. It reads the plan and ' + config.pet + '\'s repo and changes files only on its own branch; nothing reaches GitHub until you press Push and say yes on your PC.';
+  // The pet chat helper on this PC, reached only through pet-chat-link-20261103.js (this script sends nothing itself):
+  // on the PC itself, or from Astra's own devices through The Farm's farm-remote-access-tool (`remote`, card #682).
+  var link = window.PetChatLink || null, onThisPC = !!(link && link.onThisPC), remote = !!(link && link.remote);
+  var PC = onThisPC ? 'this PC' : 'your PC';
+  var SEAT_SAYS = ' answers here as ' + config.pet + ', seated in ' + config.home + '\'s harness on ' + PC + '. It reads the plan and ' + config.pet + '\'s repo and changes files only on its own branch; nothing reaches GitHub until you press Push and say yes on your PC' + (remote ? ', in the pet chat there.' : '.');
   var WHO = {
     'claude-code': { name: 'Claude Code', seat: true, says: 'Claude Code' + SEAT_SAYS },
     codex: { name: 'Codex', seat: true, says: 'Codex' + SEAT_SAYS },
     gemini: { name: 'Gemini CLI', seat: true, says: 'Gemini CLI' + SEAT_SAYS },
-    local: { name: 'a local model', seat: true, says: 'A local model (Ollama, LM Studio or llama.cpp on this PC or your home network) answers as ' + config.pet + ' with the farm notebook in mind. It answers only: it reads and changes no files, and says what Claude Code, Codex or Gemini CLI could change.' },
-    'other-ai': { name: 'another AI on this PC', seat: true, says: 'Another AI the pet chat helper finds on this PC. It names what it found; Claude Code, Codex, Gemini CLI and a local model can be seated so far.' },
+    local: { name: 'a local model', seat: true, says: 'A local model (Ollama, LM Studio or llama.cpp on ' + PC + ' or your home network) answers as ' + config.pet + ' with the farm notebook in mind. It answers only: it reads and changes no files, and says what Claude Code, Codex or Gemini CLI could change.' },
+    'other-ai': { name: 'another AI on this PC', seat: true, says: 'Another AI the pet chat helper finds on ' + PC + '. It names what it found; Claude Code, Codex, Gemini CLI and a local model can be seated so far.' },
     claude: { name: 'your Claude', url: 'https://claude.ai/new?q=',
       says: 'Opens your Claude (claude.ai) in a new tab with your message and ' + config.home + '\'s name typed in. Nothing is sent from this page.' },
     chatgpt: { name: 'your ChatGPT', url: 'https://chatgpt.com/?q=',
@@ -634,8 +638,6 @@
   };
   var saved = read('chat-with', null);
   var chosen = WHO[saved] ? saved : 'claude-code', chatLines = read('chat', []);
-  // The pet chat helper on this PC, reached only through pet-chat-link-20261103.js (this script sends nothing itself).
-  var link = window.PetChatLink || null, onThisPC = !!(link && link.onThisPC);
   // `checking`: the helper was asked who is on this PC and has not answered yet. Until it does, a seat says so, never
   // "not on this PC" (Astra, 2026-11-12, "make sure all these buttons work": the first answer can take a few seconds).
   var helper = false, checking = false, agents = {}, order = [], petOk = false, petWhy = '', answering = false;
@@ -643,20 +645,21 @@
   function ready(k) { var a = agentOf(k); return !!(helper && petOk && a && a.ready); }
   // Why a seat cannot answer right now, in plain words; empty when it can.
   function whyNot(k) {
-    if (!onThisPC) return 'The seat answers only on the page opened from the PC where the pet chat helper runs.';
-    if (checking) return 'The pet chat helper is still looking at what is on this PC.';
-    if (!helper) return 'The pet chat helper is not running on this PC. Startup Star starts it when you sign in; its menu has Pet chat, then Start Pet chat.';
+    // A device that cannot reach the seat says so plainly and promises no answer (Astra, 2026-12-14, card #682).
+    if (!onThisPC && !remote) return 'The seat answers on your PC: on the page opened there, or on your own devices through The Farm\'s remote access (farm-remote-access-tool, over your tailnet).';
+    if (checking) return 'The pet chat helper is still looking at what is on ' + PC + '.';
+    if (!helper) return remote ? 'The pet chat helper on your PC is not answering through The Farm\'s remote access. Startup Star starts it when you sign in on the PC.' : 'The pet chat helper is not running on this PC. Startup Star starts it when you sign in; its menu has Pet chat, then Start Pet chat.';
     if (!petOk) return petWhy || 'No agent can be seated for ' + config.pet + ' here.';
     if (k === 'other-ai') {
       var others = order.filter(function (id) { var a = agentOf(id); return a && a.found && !a.seatable; }).map(function (id) { return agentOf(id).name; });
-      return others.length ? 'Found on this PC: ' + others.join(', ') + '. The pet chat cannot seat ' + (others.length === 1 ? 'it' : 'them') + ' yet; Claude Code, Codex, Gemini CLI and a local model can.' : 'The pet chat helper found no other AI on this PC.';
+      return others.length ? 'Found on ' + PC + ': ' + others.join(', ') + '. The pet chat cannot seat ' + (others.length === 1 ? 'it' : 'them') + ' yet; Claude Code, Codex, Gemini CLI and a local model can.' : 'The pet chat helper found no other AI on ' + PC + '.';
     }
     var a = agentOf(k);
     return !a ? 'The pet chat helper does not know ' + WHO[k].name + '.' : a.ready ? '' : a.name + ': ' + a.why + '.';
   }
   function seatState(k) {
     if (checking) return 'checking…';
-    if (!helper) return onThisPC ? 'helper not running' : 'on this PC';
+    if (!helper) return onThisPC ? 'helper not running' : remote ? 'PC not answering' : 'on your PC';
     if (k === 'other-ai') return order.some(function (id) { var a = agentOf(id); return a && a.found && !a.seatable; }) ? 'found, not yet' : 'none found';
     var a = agentOf(k);
     return !a || !a.found ? 'not on this PC' : !a.seatable ? 'found, not yet' : !a.signed_in ? 'sign in once' : 'ready';
@@ -671,7 +674,8 @@
     var why = WHO[chosen].seat ? whyNot(chosen) : '';
     if (chatSays) chatSays.textContent = WHO[chosen].says + (why ? ' ' + why : '');
     if (chatNow) chatNow.textContent = WHO[chosen].name.replace(/^your /, 'My ').replace(/^another/, 'Another').replace(/^a local/, 'A local');
-    if (chatSeat) chatSeat.textContent = !WHO[chosen].seat ? 'Seat: empty' : checking ? 'Seat: checking…' : ready(chosen) ? 'Seat: ' + WHO[chosen].name + ' · ready' : 'Seat: empty · ' + WHO[chosen].name + ' answers once seated';
+    if (chatSeat) chatSeat.textContent = !WHO[chosen].seat ? 'Seat: empty' : checking ? 'Seat: checking…' : ready(chosen) ? 'Seat: ' + WHO[chosen].name + ' · ready' :
+      !onThisPC && !remote ? 'Seat: empty · pet chat answers on your PC' : 'Seat: empty · ' + WHO[chosen].name + ' answers once seated';
   }
   function askHelper(path, extra) {
     var body = { pet: config.repo };
@@ -706,9 +710,14 @@
   }
   function showPush(n, branch) {
     if (!chatPush) return;
-    chatPush.hidden = !(helper && n > 0);
+    // From another device Push stays at the PC (Astra, 2026-12-14, card #682, answer 3): the changes wait on the branch.
+    chatPush.hidden = !(helper && !remote && n > 0);
     chatPush.textContent = 'Push ' + n + ' change' + (n === 1 ? '' : 's') + ' for review';
     chatPush.title = 'Sends ' + branch + ' to GitHub after you say yes in the box on your PC. Nothing is merged.';
+    if (remote && helper && n > 0 && chatStatus) {
+      var wait = n + ' change' + (n === 1 ? ' waits' : 's wait') + ' on ' + branch + ': press Push in the pet chat on your PC to send ' + (n === 1 ? 'it' : 'them') + ' for review.';
+      if (chatStatus.textContent.indexOf(wait) < 0) chatStatus.textContent = (chatStatus.textContent ? chatStatus.textContent + ' ' : '') + wait;
+    }
   }
   function drawChat() {
     if (!chatLog) return;
@@ -833,8 +842,10 @@
       return true;
     }
     if (!addNote(message)) { chatStatus.textContent = 'This browser would not save it (storage is full or blocked). Copy it somewhere safe.'; return false; }
-    chatStatus.textContent = 'Saved to ' + STORE + '.';
-    if (to.seat) chatSay('pet', 'Nobody is in my seat yet. ' + whyNot(chosen) + ' I put your message in ' + STORE + ', and whoever sits here next picks it up from there. Ask me about this page (the buttons above) and I answer right away.');
+    // Away from the PC the backlog is this browser's own: say so, and promise no answer (card #682).
+    chatStatus.textContent = onThisPC ? 'Saved to ' + STORE + '.' : 'Saved only on this device, in ' + STORE + '.';
+    if (to.seat) chatSay('pet', 'Nobody is in my seat yet. ' + whyNot(chosen) + (onThisPC ? ' I put your message in ' + STORE + ', and whoever sits here next picks it up from there.'
+      : ' I saved your message in ' + STORE + ' in this browser only, on this device: it does not reach your PC by itself.') + ' Ask me about this page (the buttons above) and I answer right away.');
     return true;
   }
   if (chat && panel && chatText && chatSend) {
@@ -874,7 +885,7 @@
       if (send(message)) chatText.value = '';
     });
     if (chatPush) chatPush.addEventListener('click', function () {
-      if (!helper || answering) return;
+      if (!helper || answering || remote) return;
       chatStatus.textContent = 'Say yes or no in the box on your PC…';
       askHelper('push').then(function (r) { return r.json(); }).then(function (d) {
         chatStatus.textContent = d.said || '';

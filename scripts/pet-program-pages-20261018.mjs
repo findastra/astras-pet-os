@@ -1364,11 +1364,12 @@ ${d.isPrivate ? '<p class="small">Private: its data never leaves the PC.</p>' : 
 <div class="chat-who" role="group" aria-label="Who answers">${CHAT_SEATS.map(([k, label, where]) => `<button type="button" class="button" data-who="${k}" aria-pressed="false">${esc(label)} <span class="small"${where === 'on this PC' ? ` data-seat-state="${k}"` : ''}>${esc(where)}</span></button>`).join('')}</div>
 <p class="small" id="chat-who-says"></p>
 <p class="small">Supervised: the seated agent reads the plan and ${esc(d.pet)}'s repo and changes files only on its own branch, in a copy of the repo; the pet chat helper saves each answer's changes there. Nothing reaches GitHub until you press Push and say yes in the box on your PC, and nothing goes to main from here. For anything bigger, such as a merge, a key or an account, it asks you here first.</p>
+<p class="small">Away from your PC: on your own devices, through The Farm's remote access (farm-remote-access-tool, on your tailnet only), the seat answers the same way and Push stays at your PC. Anywhere else nothing can reach the seat, and a message is saved only in that browser, on that device.</p>
 ${d.isPrivate ? `<p class="small">${esc(d.pet)} is private: its data never leaves this PC, and a message to My Claude or My ChatGPT does. A note stays here.</p>` : ''}</details>
 </div>
 ${about({
-    how: `Needs you lists what waits on you on this page, each a link to its place. Ask answers the quick questions from this page; the AI seated in ${esc(d.pet)}’s harness on this PC answers the rest, supervised, and Push asks you first.`,
-    from: 'This page, for Needs you and the quick answers; the pet chat helper on this PC, for the seat; this browser’s backlog, for a note.',
+    how: `Needs you lists what waits on you on this page, each a link to its place. Ask answers the quick questions from this page; the AI seated in ${esc(d.pet)}’s harness on your PC answers the rest, supervised, and Push asks you first, at the PC.`,
+    from: 'This page, for Needs you and the quick answers; the pet chat helper on your PC, for the seat, on the PC or through The Farm’s remote access on your own devices; this browser’s backlog, for a note.',
     rules: yourRules(10, `2026-10-20: like Data Chip’s on Data Dealer; 2026-11-03: Claude Code first, then Codex, the agent changing things only on its own branch${phone ? `; 2026-11-03: ${esc(d.home)}’s chat is ${esc(d.pet)}’s own phone` : ''}`),
     notYet: 'Gemini CLI and GitHub Copilot CLI in the seat; the chat on the public site (it says why a message waits).',
   }, { arrow: true })}

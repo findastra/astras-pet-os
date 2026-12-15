@@ -699,6 +699,18 @@
       "job": "A tool of The Farm (Astra, 2026-11-03: \"it should be Claude Code answering first and then Codex, most likely, unless dictated otherwise. The agents are supposed to be able to change stuff, read the plan\"; cards 061 and 283): the seat behind every pet program page's chat window. A background program with no window, started by Startup Star at sign-in, listening on this PC only with a code kept in the farm's data folder. It finds which agents are installed and signed in (Claude Code, then Codex, then Gemini CLI, then a local model; GitHub Copilot CLI is named but not seated yet), seats the chosen one in its own worktree of the pet's repo on a pet-chat branch, supervised: Claude Code restricted to file tools in that folder, Codex in its sandbox without her config's plugins, Gemini CLI in its auto_edit mode where every tool but file edits is refused, and a local model (an OpenAI-style server on this PC, the home network or a tailnet only) answering without reading or changing any file (Astra, 2026-11-20, all recommended); every seat reads the farm notebook (Astra's PetOS Data\\\\memory: a farm page and a page per pet, never a private pet's) before it answers, and the helper itself adds a short dated note after; it commits each answer's changes itself, pushes only after Astra says yes in its own Windows box, never to main, never for a private pet, and logs every answer (scripts/pet-chat-helper-20261103.cs). On branch claude/pet-chat-helper-20261103, not merged."
     },
     {
+      "id": "farm-remote-access-tool",
+      "name": "farm-remote-access-tool",
+      "type": "tool",
+      "of": "farm",
+      "state": "planned",
+      "layer": 2,
+      "category": "Tool",
+      "version": "v0.1.0",
+      "label": "the-farm-v1.0-farm-remote-access-tool-v0.1.0",
+      "job": "A tool of The Farm (Astra, 2026-12-14: \"cant exactly use from my phone, how to fix? push system wide fix on Friendly Farmer?\"; card #682): the pet program pages and pet chat on her own devices, her phone first, over her tailnet only. A background program with no window, started by Startup Star at sign-in on the desktop PC, answering on 127.0.0.1 only; one Tailscale Serve entry (tailnet only, never Funnel), added by hand with her yes, brings it to her tailnet. It lets in only her Tailscale login from the devices on her list, kept on the PC (none until she adds one), serves the pages git tracks read only, never Astra's PetOS Data, and passes pet chat to the pet chat helper with the helper's code added on the PC, never sent back; pushing stays at the PC (scripts/farm-remote-access-tool-20261214.mjs). In developer terms: an identity-aware reverse proxy with an allowlist. Planned until its Serve entry is added and her phone is on the list."
+    },
+    {
       "id": "claude",
       "name": "Claude (Anthropic)",
       "type": "model",
@@ -10746,6 +10758,20 @@
       "carries": "manages",
       "state": "planned",
       "why": "Zotero’s pill also shows on AI Doghouse, next to its research library (Astra, 2026-11-06). The Pilot Plant keeps it."
+    },
+    {
+      "from": "android",
+      "to": "farm-remote-access-tool",
+      "carries": "directs",
+      "state": "planned",
+      "why": "Astra's phone opens the pet program pages and talks to pet chat through The Farm's remote access, over her tailnet only (Astra, 2026-12-14, card #682). Planned until the tool's Tailscale Serve entry is added on the PC, with her yes, and her phone is on its device list."
+    },
+    {
+      "from": "farm-remote-access-tool",
+      "to": "pet-chat-helper",
+      "carries": "directs",
+      "state": "planned",
+      "why": "Passes pet chat from Astra's own devices to the pet chat helper on the PC, adding the helper's code there: hello, ask, stop and new only. Push and quit stay at the PC, in the helper's own Windows box."
     }
   ],
   "rings": {
@@ -11656,6 +11682,30 @@
         "status": "written",
         "how": "Each is a dry run unless Astra tells it to apply, and writes an undo file (file-master scripts project-mover-20261109.ps1, program-home-restorer-20261109.ps1 and claude-chat-repointer-20261109.js). project-mover stops and restarts what holds a folder only with her yes; program-home-restorer merges and never overwrites; claude-chat-repointer runs only with Claude closed, backs every record up first and changes only where a chat lives, which the Claude app does not support. Nothing outside the scripts enforces this: they run as you. temp-copies-check, the third tool of card 321, is read only and needs no write. Astra’s answer 15 to the 2026-12-01 deck (2026-12-03): written only.",
         "next": "Iron Gates issues the grant; The Police Station watches every write."
+      },
+      {
+        "id": "farm-remote-access-own-devices",
+        "who": "Astra's own devices on her tailnet (her phone first), only through The Farm's farm-remote-access-tool",
+        "level": [
+          "L4"
+        ],
+        "subjects": [
+          "id:android"
+        ],
+        "on": "the pet program pages (read only) and pet chat's seats on the desktop PC: hello, ask, stop and new; never push, quit or Astra's PetOS Data",
+        "resources": [
+          "id:farm-remote-access-tool",
+          "id:pet-chat-helper"
+        ],
+        "r": "grant",
+        "w": "no",
+        "x": "grant",
+        "status": "written",
+        "how": "Astra, 2026-12-14 (card #682, \"yes to all\"): her own devices only, her phone first, each on a device list kept on the PC with her yes. The tool's code lets a request in only through Tailscale Serve, tailnet only (never Funnel), from her Tailscale login, with `tailscale whois` agreeing and the device's Tailscale id on that list; it serves only the pages git tracks, never the data folder, and refuses push and quit from every device (test/farm-remote-access-tool-test-20261214.mjs). Written only until it runs on the PC behind its Serve entry with her phone on the list; the seat it reaches still runs as you.",
+        "next": "In code once the tool runs behind its Tailscale Serve entry on the PC with her phone on the list, with its test as the proof.",
+        "gaps": [
+          2
+        ]
       }
     ]
   },

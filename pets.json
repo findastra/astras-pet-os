@@ -627,6 +627,13 @@
       "host": "windows-pc",
       "job": "Works out every pet's mood every five seconds, for the desktop pets, the pages and the Stream Deck."
     },
+    "farm-remote-access": {
+      "owner": "astras-pet-os",
+      "name": "farm-remote-access-tool",
+      "kind": "tool",
+      "host": "windows-pc",
+      "job": "Brings the pet program pages and pet chat to your own devices, your phone first, over your tailnet only: only the devices on your list, kept on this PC, and pushing stays at the PC (card #682)."
+    },
     "desktop-commander": {
       "owner": "astras-pet-os",
       "name": "Desktop Commander",

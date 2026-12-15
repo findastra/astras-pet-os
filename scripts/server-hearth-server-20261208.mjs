@@ -75,6 +75,7 @@ export const HELPER_MARKERS = {
   'pet-chat': 'pet-chat-helper',
   'flash-audit': 'flash-audit-helper',
   'pet-moods': 'pet-moods-20261114',
+  'farm-remote-access': 'farm-remote-access-tool',
   'desktop-commander': 'desktop-commander',
   'chat-rat': 'chat-rat-20261016.mjs',
   'the-pilot-plant': 'the-pilot-plant-20261112.mjs',
