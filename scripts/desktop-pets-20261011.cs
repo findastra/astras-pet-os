@@ -852,6 +852,17 @@ namespace AstraDesktopPets {
         list[list.Count-1].StartArgs=new[]{Quote(list[list.Count-1].Needs),"--background"};
         list[list.Count-1].MenuPrefix=new[]{Quote(list[list.Count-1].Needs)};
       }
+      // Server Salamander's server watch (Astra, 2026-12-08: "I want to see all the servers that I run on my computer
+      // there, including the ones my pets make, and some kind of thing that automatically checks for servers"; issue
+      // #630): one look every 10 minutes at the farm's servers and helpers placed here, and every other program answering
+      // on a port (from the port watch's list, never a scan of its own). It stops nothing. Server Hearth's server, named
+      // in pets.json (A72), a hub script like the port watch; its menu here offers Look now and Quit.
+      string hearth=ServerIn("server-hearth",PetFiles.Root,null);
+      if(hearth!=null) {
+        list.Add(new Entry{Repo="server-hearth",Pet="Server Salamander",Exe=node,Marker=Path.GetFileName(hearth),Folder=Path.Combine(DataRoot,"server-hearth"),Needs=hearth});
+        list[list.Count-1].StartArgs=new[]{Quote(list[list.Count-1].Needs),"--background"};
+        list[list.Count-1].MenuPrefix=new[]{Quote(list[list.Count-1].Needs)};
+      }
       // Chat Rat's server, behind its page (Astra, 2026-11-19, "All recommended": it starts with the star like the other
       // helpers). An older copy started by hand from its folder (`node chat-rat-20261016.mjs serve`) counts as running.
       list.Add(new Entry{Repo="chat-rat",Pet="Chat Rat",Exe=node,Marker="chat-rat-20261016.mjs",Needs=Path.Combine(parent,"chat-rat","chat-rat-20261016.mjs")});
@@ -893,7 +904,7 @@ namespace AstraDesktopPets {
     // behind the Run buttons on The Farm's flash-audit checks. Since 2026-11-30 the presences run inside Discord Tower's
     // server. Since 2026-11-28 Light Hive's server too, so her lights
     // answer after every sign-in and every star restart (it was started by hand until then).
-    static readonly string[] AlsoAtSignIn={"rift-rabbit","pet-chat","benchmark-rock","live-sync","discord-tower","desktop-commander","flash-audit","pet-moods","white-hat-lab","chat-rat","pc-master-race","the-pilot-plant","workflow-whirlpool","rgbee"};
+    static readonly string[] AlsoAtSignIn={"rift-rabbit","pet-chat","benchmark-rock","live-sync","discord-tower","desktop-commander","flash-audit","pet-moods","white-hat-lab","server-hearth","chat-rat","pc-master-race","the-pilot-plant","workflow-whirlpool","rgbee"};
     // Since 2026-11-08 Log Den's program runs Packet Piranha's and Forensic Ferret's watches too (log-den 0.3.0), so the
     // star starts one crash watch, not three. Since 2026-11-28 (card 451, step 2) only the servers placed on this
     // computer's device, and the helpers placed here or on every device (`helpers` in pets.json, 2026-11-30).
@@ -1692,15 +1703,21 @@ namespace AstraDesktopPets {
           ||weasel.Needs!=Path.Combine(PetFiles.Root,server.Replace('/',Path.DirectorySeparatorChar))||!File.Exists(weasel.Needs)||weasel.Marker!=Path.GetFileName(weasel.Needs)
           ||weasel.StartArgs[0]!=BackgroundPets.Quote(weasel.Needs)||weasel.StartArgs[1]!="--background"||weasel.MenuPrefix[0]!=BackgroundPets.Quote(weasel.Needs))throw new Exception("White Hat Weasel's port watch must be White Hat Lab's server, named in pets.json, in the hub.");
       }
+      // Server Hearth's server (2026-12-08, issue #630) is a hub script too, started and given its menu the same way.
+      { string server;var salamander=BackgroundPets.Find("server-hearth");
+        if(salamander==null||salamander.Pet!="Server Salamander"||!BackgroundPets.Servers().TryGetValue("server-hearth",out server)||!System.Text.RegularExpressions.Regex.IsMatch(server,"^scripts/server-hearth-server-[0-9]{8}\\.mjs$")
+          ||salamander.Needs!=Path.Combine(PetFiles.Root,server.Replace('/',Path.DirectorySeparatorChar))||!File.Exists(salamander.Needs)||salamander.Marker!=Path.GetFileName(salamander.Needs)
+          ||salamander.StartArgs[0]!=BackgroundPets.Quote(salamander.Needs)||salamander.StartArgs[1]!="--background"||salamander.MenuPrefix[0]!=BackgroundPets.Quote(salamander.Needs))throw new Exception("Server Salamander's server watch must be Server Hearth's server, named in pets.json, in the hub.");
+      }
       foreach(string bad in new[]{"../bin/a-server-20990101.exe","C:/bin/a-server-20990101.exe","bin/benchmark-rock-20261023.exe","bin/a-server-2099010.exe","bin/a-server-20990101.exe\" --x","bin\\a-server-20990101.exe","bin/a-server-20990101.bat",""})
         if(BackgroundPets.SafeServer.IsMatch(bad))throw new Exception("A server path was let through: "+bad);
       int signIn=testActions.Count;StartBackgroundPets();
       var started=new List<string>();bool quiet=true;
       foreach(var a in testActions.GetRange(signIn,testActions.Count-signIn)){started.Add(a.Split(':')[1]);if(started.Count<=4&&!a.EndsWith(":--startup"))quiet=false;}
-      if(String.Join(",",started.ToArray())!="log-den,benchmark-rock,rift-rabbit,pet-chat,live-sync,discord-tower,desktop-commander,flash-audit,pet-moods,white-hat-lab,chat-rat,pc-master-race,the-pilot-plant,workflow-whirlpool,rgbee"||!quiet)throw new Exception("The star must start the one crash watch (Log Den's program), Inference Iguana's watch, Rift Rabbit's launcher, the pet chat helper, Live Sync, Discord Tower's server, Desktop Commander, the Flash Audit helper, pet-moods, the port watch, Chat Rat's server, PC Master's server, Flowsheet Flamingo's look, Workflow Whirlpool's server and Light Hive's server quietly, and only them.");
+      if(String.Join(",",started.ToArray())!="log-den,benchmark-rock,rift-rabbit,pet-chat,live-sync,discord-tower,desktop-commander,flash-audit,pet-moods,white-hat-lab,server-hearth,chat-rat,pc-master-race,the-pilot-plant,workflow-whirlpool,rgbee"||!quiet)throw new Exception("The star must start the one crash watch (Log Den's program), Inference Iguana's watch, Rift Rabbit's launcher, the pet chat helper, Live Sync, Discord Tower's server, Desktop Commander, the Flash Audit helper, pet-moods, the port watch, the server watch, Chat Rat's server, PC Master's server, Flowsheet Flamingo's look, Workflow Whirlpool's server and Light Hive's server quietly, and only them.");
       int helpers=0;
       foreach(var x in BackgroundPets.AtSignIn()){if(x.Marker==null)continue;helpers++;if(x.Needs==null||Array.IndexOf(x.StartArgs,BackgroundPets.Quote(x.Needs))<0)throw new Exception("Each helper run by node, PowerShell or wscript starts its own script.");}
-      if(helpers!=10)throw new Exception("Ten helpers are found by their command line (the three Discord presences run inside Discord Tower's server since 2026-11-30).");
+      if(helpers!=11)throw new Exception("Eleven helpers are found by their command line (the three Discord presences run inside Discord Tower's server since 2026-11-30).");
       // PC Master's server (2026-11-20) is the node script named in pets.json, in its pet's folder, and is taken over like
       // the other helpers; Flowsheet Flamingo's look runs once with --look and is never taken over.
       {
