@@ -732,7 +732,7 @@
       "repo_exists": true,
       "mini_descriptor": {
         "label": "pet-program-49-v1.0-mini-descriptor-v1.0",
-        "text": "Hosts: home servers, uptime, service health.",
+        "text": "Servers: every server on your computers, whether each one is up, and your home servers.",
         "reviewed": false
       }
     },
