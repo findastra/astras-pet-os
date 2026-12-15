@@ -4,9 +4,7 @@
 
 ## What it does
 
-Security and approvals: human-facing approvals and security monitoring. Issues the grants and the short-lived agent keys; never approves her own.
-
-Its job in the registry: Security and approvals: human-facing approvals and security monitoring. Issues the grants and the short-lived agent keys, and runs the Tor gate in front of Wisp's chat (one token and one password per access); never approves her own.
+Security and approvals: human-facing approvals and security monitoring. Issues the grants and the short-lived agent keys, and runs the Tor gate in front of Wisp's chat (one token and one password per access); never approves her own.
 
 ## Open it with nothing to install
 

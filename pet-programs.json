@@ -687,7 +687,7 @@
       "repo_exists": true,
       "mini_descriptor": {
         "label": "iron-gates-v1.0-mini-descriptor-v1.0",
-        "text": "Security and approvals: human-facing approvals and security monitoring. Issues the grants and the short-lived agent keys; never approves her own.",
+        "text": "Security and approvals: human-facing approvals and security monitoring. Issues the grants and the short-lived agent keys, and runs the Tor gate in front of Wisp's chat (one token and one password per access); never approves her own.",
         "reviewed": false
       }
     },
