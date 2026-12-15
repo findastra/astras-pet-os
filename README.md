@@ -69,8 +69,8 @@ Every pet is at one stage on its way from an idea to a released pet. The chart i
 ```mermaid
 flowchart LR
   candidate["Candidate · 4"] -->|Astra lets it in| seed["Seed · 10"]
-  candidate -->|Astra lets it in| roadmap["Roadmap · 17"]
-  seed -->|real work in its repo| pipeline["Pipeline · 32"]
+  candidate -->|Astra lets it in| roadmap["Roadmap · 16"]
+  seed -->|real work in its repo| pipeline["Pipeline · 33"]
   roadmap -->|real work in its repo| pipeline
   pipeline -->|art registered| registered["Registered · 26"]
 ```
@@ -79,11 +79,11 @@ flowchart LR
 |---|---|---|---|---|---|
 | **Candidate** | Found, waiting at the gate. A repo or PC folder that might be a pet; Astra has not said yes, so it has no number. | pets.json `candidates` | no | 4 | not counted |
 | **Seed** | Approved pet idea, nothing built. It has a number, a name and a job, and it may have a starter repo (a README and a pet.json), but no working tool yet. | pet-programs.json | no | 10 | 10 |
-| **Roadmap** | Approved for later. A pet the PetOS plan needs (servers, security, sync and the like); it may have a starter repo, but its work has not started. | pet-programs.json | no | 17 | 17 |
-| **Pipeline** | Being built. Its repo has real work (a tool or a page), or Astra has said it is being built; it is an animal in pets.json and has its pet program page. Its art is not registered yet. | pet-programs.json and pets.json `pipeline` | yes | 32 | 32 |
+| **Roadmap** | Approved for later. A pet the PetOS plan needs (servers, security, sync and the like); it may have a starter repo, but its work has not started. | pet-programs.json | no | 16 | 16 |
+| **Pipeline** | Being built. Its repo has real work (a tool or a page), or Astra has said it is being built; it is an animal in pets.json and has its pet program page. Its art is not registered yet. | pet-programs.json and pets.json `pipeline` | yes | 33 | 33 |
 | **Registered** | Released. In pets.json `pets` with its registered art, in the pet table below and on the desktop. | pet-programs.json and pets.json `pets` | yes | 26 | 26 |
 
-85 numbered pet programs and 4 candidates at the gate. 58 have a pet program page (registered and pipeline).
+85 numbered pet programs and 4 candidates at the gate. 59 have a pet program page (registered and pipeline).
 <!-- stages:end -->
 
 **Moving a pet** (Astra, 2026-11-02): when the Friendly Farmer hatches a pet, or an audit (his round, the pet-finder,
