@@ -4264,6 +4264,14 @@
           "entry": "tools/wisp-remote-access-tokenization-tool/wisp-remote-access-tokenization-tool-20261213.py",
           "visibility": "private",
           "version": "v0.1.0"
+        },
+        {
+          "name": "grant-check",
+          "label": "iron-gates-v0.1.0-grant-check-v0.1.0",
+          "use": "Read grant lists, check they are well formed, and answer may X do R, W or X on Y. Read only: approves, issues and writes nothing.",
+          "entry": "tools/grant-check/grant-check-20261208.mjs",
+          "visibility": "private",
+          "version": "v0.1.0"
         }
       ]
     },
@@ -4953,6 +4961,56 @@
           "entry": "tools/hoard-check/hoard-check-20261208.mjs",
           "visibility": "public",
           "version": "v0.1"
+        }
+      ]
+    },
+    {
+      "repo": "update-tidepool",
+      "pet": "Update Urchin",
+      "visibility": "private",
+      "status": "hatching",
+      "job": "Dependency updates: packages, compatibility, rollback prep. Lists what can update on the desktop PC and the way back for each; Patch Cat keeps Windows Update, drivers and security fixes.",
+      "added": "2026-12-15",
+      "version": "v0.2",
+      "audit": {
+        "cadence": "weekly",
+        "subject": "outdated packages in every repo, with a way back for each update",
+        "needs": "your OK before an update"
+      },
+      "note": "Astra, 2026-12-08: \"all recommended\" on the Update Tidepool deck (answer 1: split by kind with Patch Cat; answer 8: weekly by Startup Star's timed tools once the tool runs winget itself), then yes to v0.1 and v0.2 and \"merge\" (findastra/update-tidepool #4, #5, #6, merged by 2026-12-15); 2026-12-15: \"yes do it\" to this hub pull request. Its first tool, update-list, is read only and has not run on a real Windows PC yet. No pet art registered yet.",
+      "interface_url": "apps/pet-programs/update-tidepool-20261018.html",
+      "interface_local_url": "apps/pet-programs/update-tidepool-20261018.html",
+      "needs": {
+        "os": [],
+        "pets": [],
+        "core": [
+          {
+            "part": "startup-star",
+            "how": "optional",
+            "why": "Startup Star shows Update Urchin on the desktop and will run update-list weekly; update-list and Update Tidepool's page work without it."
+          }
+        ],
+        "programs": [
+          {
+            "node": "nodejs",
+            "how": "required",
+            "why": "update-list runs with Node 20 or newer, its built-in modules only."
+          },
+          {
+            "node": "winget",
+            "how": "required",
+            "why": "update-list reads winget's three read-only lists (export, list --upgrade-available, pin list); with --run winget it runs them itself."
+          }
+        ]
+      },
+      "tools": [
+        {
+          "name": "update-list",
+          "label": "update-tidepool-v0.1-update-list-v0.2",
+          "use": "Saves the winget lists (itself with --run winget, or you save them) and writes what can update, what is held back, and the way back for each package. Starts only winget's three read-only commands; installs nothing.",
+          "entry": "tools/update-list/update-list-20261208.mjs",
+          "visibility": "private",
+          "version": "v0.2"
         }
       ]
     }
