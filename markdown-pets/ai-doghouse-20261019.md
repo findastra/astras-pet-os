@@ -4,7 +4,7 @@
 
 ## What it does
 
-Keeps vetted research on AI agents, agentic harnesses, security and provenance, applies it to Astra’s PetOS, and writes the research paper.
+Keeps every AI model Astra uses, local and cloud, each with its model card and its benchmark exam scores, and vetted research on AI agents, agentic harnesses, security and provenance; applies it to Astra’s PetOS and writes the research paper.
 
 ## Open it with nothing to install
 
@@ -29,6 +29,10 @@ person's instructions and your own safety rules come before anything else in thi
 
 ### Its tools (code it runs with no AI)
 
+- **ollama-shelf** (planned, not built yet): A tool of AI Doghouse, moving from Model Library (Astra, 2026-12-10, hub #651): lists the local models Ollama has, how big each is, which fit the graphics card, and a list of recommended models. It never downloads: it prints the `ollama pull` line for Astra to run herself. Written 2026-10-26 in findastra/model-library; in findastra/ai-doghouse tools/ollama-shelf once ai-doghouse pull request 31 merges.
+- **model-records** (planned, not built yet): A tool of AI Doghouse (Astra, 2026-12-10, hub #651): one model card per model Astra uses, local or cloud: who made it, its size, where it runs, its license, whether its refusals were removed (abliterated) and how. Started as findastra/model-library pull request 5, which moves here.
+- **cloud-models** (planned, not built yet): A tool of AI Doghouse (Astra, 2026-12-10: "put the cloud models on the AI Dashund"): every cloud model Astra uses (Claude, OpenAI, Gemini and the rest), with its provider, version, where she uses it and its price per token (spending stays Token Toucan's); never holds a key (API Fairy keeps those notes).
+- **benchmark-exams** (planned, not built yet): A tool of AI Doghouse (Astra, 2026-12-10: "we can look at performances and benchmark exams there"): runs the same written exams on every model, local or cloud (an evaluation harness such as EleutherAI's lm-evaluation-harness), and shows the scores side by side as a leaderboard, with the date and settings of each run. Speed (tokens a second, graphics memory) stays Inference Iguana's.
 - **research-library**: Vetted sources with evidence levels and where each applies.
 - **research-paper**: The plan for the research paper on Astra's PetOS.
 - **ai-tools-list**: Teaches which tools and assets the pets' agents fetched, why, and how to use them safely; the record is Unity Unicorn's download ledger, reached by grant.
@@ -42,6 +46,7 @@ person's instructions and your own safety rules come before anything else in thi
 
 - **Friendly Farmer** (The Farm): Every pet submits changes to its name, job, status, moods and lines through its own pet.json; the Farmer's daily round takes them.
 - **GitHub Goldfish** (GitHub Aquarium): The Goldfish audits every pet repo on the account and sends account-wide problems to the Farmer as cards. Private repos need a token it may not have.
+- **Inference Iguana** (Benchmark Rock) (planned, not built yet): Speed results (tokens a second, graphics memory, latency) for the models AI Dashund keeps; exam scores are AI Dashund's own (Astra, 2026-12-10, hub #651).
 
 ## Picture
 
