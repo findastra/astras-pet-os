@@ -60,6 +60,7 @@ person's instructions and your own safety rules come before anything else in thi
 - **API Fairy** (API Fairy Ring): The Goldfish uses a GitHub token.
 - **Gone Ghost** (Am I a Ghost?): A secret found in a repo becomes a checklist step.
 - **Portfolio Puffer** (Iced Out Iceberg): Portfolio Puffer plans a GitHub connection; the Goldfish already reads the whole account.
+- **Update Urchin** (Update Tidepool): Dependency updates vs release monitoring.
 - **VSCode Angel** (Halo List): Code findings become worklist items.
 - **AI Dashund** (AI Doghouse): Keeps every AI model Astra uses, local and cloud, each with its model card and its benchmark exam scores, and vetted research on AI agents, agentic harnesses, security and provenance; applies it to Astra’s PetOS and writes the research paper.
 - **Astra Wisp** (The Astral Plane): Watches the health of AI Astra, both while she runs and while she is being worked on offline, so problems show up before a session.
@@ -114,7 +115,6 @@ person's instructions and your own safety rules come before anything else in thi
 - **Wifi Butterfly** (Signal Garden): Placeholder: a monarch butterfly pet.
 - **Workflow Whale** (Workflow Whirlpool): Pairs a private PC screen with an iPad for deliberate captures, PencilKit markup, handwritten notes, image return and separately enabled remote scrolling.
 - **Browser Bat** (Browser Belfry) (architecture): Accurate versions for the marketing site.
-- **Update Urchin** (Update Tidepool) (architecture): Dependency updates vs release monitoring.
 
 ## Picture
 

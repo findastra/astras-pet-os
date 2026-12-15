@@ -760,6 +760,20 @@
       "does": "A sandbox on your Desktop PC for risky tests, restored to a clean copy after each one."
     },
     {
+      "id": "grant-check",
+      "name": "grant-check",
+      "type": "tool",
+      "of": "program-46",
+      "state": "now",
+      "layer": 6,
+      "category": "Tool",
+      "version": "v0.1.0",
+      "label": "iron-gates-v0.1.0-grant-check-v0.1.0",
+      "url": "https://github.com/findastra/iron-gates/blob/main/tools/grant-check/grant-check-20261208.mjs",
+      "job": "A tool of Iron Gates (Astra, 2026-12-08: \"all recommended\" on the Iron Gates deck, then yes to building it and \"merge\"): reads grant lists, checks that each is well formed, and answers \"may X read, write or run Y?\" from them. Read only: it approves, issues and writes nothing, so a grant it reads changes nothing until Astra approves it. Code, no AI, Node.js built-in modules only. Merged (iron-gates #8 design and plan, #9 the tool, 2026-12-15), 22 tests.",
+      "does": "Checks the grant lists and says whether a pet may read, write or run something."
+    },
+    {
       "id": "wisp-remote-access-tokenization-tool",
       "name": "wisp-remote-access-tokenization-tool",
       "type": "tool",
@@ -2125,17 +2139,18 @@
       }
     },
     {
-      "id": "update-urchin",
-      "name": "Update Urchin",
-      "type": "roadmap",
-      "state": "planned",
-      "job": "Dependency updates: packages, compatibility, rollback prep.",
-      "layer": 4,
-      "audit": {
-        "cadence": "weekly",
-        "subject": "outdated packages in every repo, with a way back for each update",
-        "needs": "your OK before an update"
-      }
+      "id": "update-list",
+      "name": "update-list",
+      "type": "tool",
+      "of": "program-57",
+      "state": "now",
+      "layer": 6,
+      "category": "Tool",
+      "version": "v0.2",
+      "label": "update-tidepool-v0.1-update-list-v0.2",
+      "url": "https://github.com/findastra/update-tidepool/blob/main/tools/update-list/update-list-20261208.mjs",
+      "job": "A tool of Update Tidepool (Astra, 2026-12-08: \"all recommended\" on the Update Tidepool deck): reads the three winget lists of the desktop PC (winget export --include-versions, winget list --upgrade-available --include-pinned, winget pin list) and writes what can update, what is held back by a pin, and the way back for each package (the version to go back to). With --run winget (v0.2) it runs those three read-only commands itself, winget by its full path with a fixed list of arguments and no shell; otherwise Astra saves the files. Installs, updates and removes nothing. Updates are split by kind (Astra, 2026-12-08, answer 1): Patch Cat keeps Windows Update, drivers and security fixes; Update Urchin keeps app and package versions and the way back for every update. Code, no AI, Node.js built-in modules only. Merged (update-tidepool #5, v0.1; #6, v0.2, 2026-12-15), 54 tests; not run on a real Windows PC yet.",
+      "does": "Lists the programs on your PC that can update, the ones held back, and how to go back for each."
     },
     {
       "id": "shell-squid",
@@ -7420,7 +7435,7 @@
       "why": "Release checks for the website."
     },
     {
-      "from": "update-urchin",
+      "from": "update-tidepool",
       "to": "github-goldfish",
       "carries": "findings",
       "state": "architecture",
@@ -11716,8 +11731,22 @@
         "note": "No code on main yet (GitHub measures none): a starter repo (README and pet.json); waits on Astra's answer about the server she is buying (2026-11-12)."
       },
       "iron-gates": {
-        "languages": [],
-        "note": "No code on main yet (GitHub measures none): a starter repo (README and pet.json); the YubiKey enrollment list is a document; the spending approval is on design/yubikey-spend-approval-20261102."
+        "languages": [
+          {
+            "language": "JavaScript",
+            "percent": 100,
+            "why": "grant-check and its tests: Node.js with its built-in modules only, no packages, run with node --test. The YubiKey enrollment list and the design are documents. Measured from GitHub on 2026-12-15."
+          }
+        ]
+      },
+      "update-tidepool": {
+        "languages": [
+          {
+            "language": "JavaScript",
+            "percent": 100,
+            "why": "update-list, its winget runner and their tests: Node.js with its built-in modules only, no packages, run with node --test. Measured from GitHub on 2026-12-15."
+          }
+        ]
       },
       "cipher-hollow": {
         "languages": [],
@@ -12460,7 +12489,7 @@
     "cipher-hollow": "blue",
     "proxy-axolotl": "blue",
     "docker-dragon": "blue",
-    "update-urchin": "blue",
+    "update-tidepool": "blue",
     "patch-cat": "blue",
     "ghost-protocol": "blue",
     "the-police-station": "blue",

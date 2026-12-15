@@ -67,6 +67,7 @@ the pet sleeps. Nothing here reaches your files, accounts or settings.
 | 48 | [Log Lynx](log-den-20261019.md) | Log Den | Observability: correlates logs, traces, health and failures. | no app yet |
 | 49 | [Server Salamander](server-hearth-20261019.md) | Server Hearth | Hosts: home servers, uptime, service health. | no app yet |
 | 53 | [Packet Piranha](packet-river-20261019.md) | Packet River | Network: packet loss, DNS, latency, routing. | no app yet |
+| 57 | [Update Urchin](update-tidepool-20261019.md) | Update Tidepool | Dependency updates: packages, compatibility, rollback prep. | no app yet |
 | 58 | [Linux Penguin](linux-iceberg-20261019.md) | Linux Iceberg | Linux administration, SSH, systemd, packages. | no app yet |
 | 61 | [Journal Jellyfish](journal-lagoon-20261019.md) | Journal Lagoon | Private travel diary and itineraries. | no app yet |
 | 63 | [Kernel Koala](kernel-grove-20261019.md) | Kernel Grove | What runs on your PC: programs, memory and what starts at sign-in. | no app yet |
@@ -85,4 +86,4 @@ the pet sleeps. Nothing here reaches your files, accounts or settings.
 | 86 | [PC Master](pc-master-race-20261019.md) | PC Master Race | Your PC’s core tools and how a computer is organized: every tool’s live preview in its own pill, and lessons with your own parts as the example. | no app yet |
 | 87 | [Flowsheet Flamingo](the-pilot-plant-20261019.md) | The Pilot Plant | Your home engineering, maths and study programs in one place: a process simulator, a calculator, notebooks, graphing, a proof game, your paper library and a plot digitizer, each with a live preview in its own pill. | no app yet |
 
-58 pets: the registered and pipeline pets in the registry. Counts come from the registry, never from memory.
+59 pets: the registered and pipeline pets in the registry. Counts come from the registry, never from memory.
