@@ -15,7 +15,7 @@
     },
     "apps/pet-programs/astras-pet-os-20261018.html": {
       "changed": "2026-12-14",
-      "fingerprint": "c2c8f89eb8d51d21"
+      "fingerprint": "60ba4eb0af64ee20"
     },
     "apps/pet-programs/backup-beaver-20261018.html": {
       "changed": "2026-12-14",
@@ -40,6 +40,10 @@
     "apps/pet-programs/cluster-shore-20261018.html": {
       "changed": "2026-12-14",
       "fingerprint": "da11369a656f72a7"
+    },
+    "apps/pet-programs/container-hoard-20261018.html": {
+      "changed": "2026-12-14",
+      "fingerprint": "6548b42fb3445692"
     },
     "apps/pet-programs/data-dealer-20261018.html": {
       "changed": "2026-12-14",
@@ -79,7 +83,7 @@
     },
     "apps/pet-programs/github-goldfish-20261018.html": {
       "changed": "2026-12-14",
-      "fingerprint": "b4fc2551de0bad75"
+      "fingerprint": "ab942df4e164f598"
     },
     "apps/pet-programs/health-hummy-20261018.html": {
       "changed": "2026-12-14",
@@ -183,7 +187,7 @@
     },
     "apps/pet-programs/server-hearth-20261018.html": {
       "changed": "2026-12-14",
-      "fingerprint": "4db2c7ee86bcd976"
+      "fingerprint": "faf604e5594c57d1"
     },
     "apps/pet-programs/spoonfed-20261018.html": {
       "changed": "2026-12-14",

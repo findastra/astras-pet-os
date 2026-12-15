@@ -10098,7 +10098,7 @@
   {
    "id": "docker-dragon",
    "name": "Docker Dragon",
-   "interface": "https://github.com/findastra/container-hoard",
+   "interface": "apps/pet-programs/container-hoard-20261018.html",
    "idle": "desktop-art/docker-dragon/idle-20261114.png",
    "blink": "desktop-art/docker-dragon/blink-20261114.png"
   },
