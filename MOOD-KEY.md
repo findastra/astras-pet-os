@@ -83,5 +83,6 @@ A pet changes its own lines by submitting `moods` (and `audit`) in `hub.submit` 
 | **Intel Owl** * | new security advisories and CVEs for the programs on the farm | weekly, Sunday | your OK for a new source |
 | **Cluster Crab** * | where each pet server and helper runs, and what stops when a device goes down | weekly, Monday | a second device in hosts |
 | **Docker Dragon** * | your Docker containers and the sandbox: their health, unused images and disk use | weekly, Tuesday | your OK before a container is stopped or removed |
+| **Update Urchin** * | outdated packages in every repo, with a way back for each update | weekly, Wednesday | your OK before an update |
 
 \* in the pipeline: on GitHub, not registered yet.

@@ -847,7 +847,7 @@
       "assigned": true,
       "icon": "Update Urchin",
       "idea": null,
-      "stage": "roadmap",
+      "stage": "pipeline",
       "repo": "update-tidepool",
       "repo_exists": true,
       "mini_descriptor": {

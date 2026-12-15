@@ -10140,7 +10140,7 @@
   {
    "id": "update-urchin",
    "name": "Update Urchin",
-   "interface": "https://github.com/findastra/update-tidepool",
+   "interface": "apps/pet-programs/update-tidepool-20261018.html",
    "idle": "desktop-art/update-urchin/idle-20261114.png",
    "blink": "desktop-art/update-urchin/blink-20261114.png"
   },

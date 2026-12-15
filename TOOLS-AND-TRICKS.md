@@ -127,7 +127,7 @@ runs, by pet program number. Generated from `system-map.json` and `pet-programs.
 data, never this table. Private pets (Health Hummy, Finance Finch) and private repos are left out.
 
 <!-- registry:start (generated from system-map.json by scripts/system-map-20261012.mjs; do not edit by hand) -->
-512 rows: 24 native programs, 223 native tools, 37 native tricks, 228 third-party programs. A pet program itself is listed in [PET-PROGRAMS.md](PET-PROGRAMS.md); a third-party program is listed once for each pet program that runs it.
+514 rows: 24 native programs, 225 native tools, 37 native tricks, 228 third-party programs. A pet program itself is listed in [PET-PROGRAMS.md](PET-PROGRAMS.md); a third-party program is listed once for each pet program that runs it.
 
 | # | Pet | Pet program | Kind | Name | Label | State |
 |---|---|---|---|---|---|---|
@@ -468,6 +468,7 @@ data, never this table. Private pets (Health Hummy, Finance Finch) and private r
 | 41 | OSC Sealion | OSC Sonar | third-party program | VRCFaceTracking |  | Planned |
 | 42 | Piranesi Nessi | Nessi's Ocean | native program | Piranesi House (world) |  | Works today |
 | 42 | Piranesi Nessi | Nessi's Ocean | third-party program | VRChat |  | Planned |
+| 46 | Gatekeeper Goddess | Iron Gates | native tool | grant-check | `iron-gates-v0.1.0-grant-check-v0.1.0` | Works today |
 | 46 | Gatekeeper Goddess | Iron Gates | native tool | wisp-remote-access-tokenization-tool | `iron-gates-v0.1.0-wisp-remote-access-tokenization-tool-v0.1.0` | Works today |
 | 46 | Gatekeeper Goddess | Iron Gates | third-party program | Yubico Authenticator |  | Works today |
 | 48 | Log Lynx | Log Den | native tool | Crash catcher | `log-den-v1.0-crash-catcher-v1.0` | Works today |
@@ -483,6 +484,7 @@ data, never this table. Private pets (Health Hummy, Finance Finch) and private r
 | 53 | Packet Piranha | Packet River | native tool | Ping sampler | `packet-river-v1.0-ping-sampler-v1.0` | Works today |
 | 53 | Packet Piranha | Packet River | native tool | Reach checker | `packet-river-v1.0-reach-checker-v1.0` | Works today |
 | 53 | Packet Piranha | Packet River | native tool | Route tracer | `packet-river-v1.0-route-tracer-v1.0` | Works today |
+| 57 | Update Urchin | Update Tidepool | native tool | update-list | `update-tidepool-v0.1-update-list-v0.2` | Works today |
 | 58 | Linux Penguin | Linux Iceberg | native tool | Linux check | `linux-iceberg-v0.1-linux-check-v1.0` | Works today |
 | 58 | Linux Penguin | Linux Iceberg | native tool | Mac pre-wipe check | `linux-iceberg-v0.1-mac-prewipe-check-v1.0` | Works today |
 | 58 | Linux Penguin | Linux Iceberg | native trick | debian-family | `linux-iceberg-v0.1-debian-family-trick-v1.0` | Works today |

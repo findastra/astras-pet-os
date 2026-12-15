@@ -117,6 +117,7 @@ person's instructions and your own safety rules come before anything else in thi
 - **Skill Scout** (Luna's Log): Watches the agent and skill files (AGENTS.md, CLAUDE.md, SKILL.md) for every AI assistant and model, and tracks what changed, who changed it and why.
 - **Spoonfed Sugarcube** (Spoonfed): Helps choose where to eat by spinning restaurant choices while respecting locked preferences and keeping favorite spots.
 - **Unity Unicorn** (Unity Stable): A local Unity and VRChat desk with avatar plans, dated tools, open-arch audits, concise summaries and evidenced execution history.
+- **Update Urchin** (Update Tidepool): Dependency updates: packages, compatibility, rollback prep.
 - **Voicemeeter Bug** (Audio Rescue): Requests a supported Voicemeeter audio-engine restart on a manual click or an observed reconnect of a selected hardware output, and keeps Voicemeeter open.
 - **VSCode Angel** (Halo List): Records code-review findings and next steps, then exports a Markdown worklist.
 - **White Hat Weasel** (White Hat Lab): Authorized security assessment and remediation.
@@ -145,7 +146,6 @@ person's instructions and your own safety rules come before anything else in thi
 - **Sync Mink** (Sync Stream) (architecture): Cross-device sync and conflict resolution.
 - **Token Toucan** (Token Canopy) (architecture): AI cost: model tokens, budgets and inference usage.
 - **Triage Tapir** (The Triage Desk) (architecture): Triages the vet-clinic: labels tickets, checks them for leaked secrets, and tests offered cures in isolation.
-- **Update Urchin** (Update Tidepool) (architecture): Dependency updates: packages, compatibility, rollback prep.
 - **Video Vulture** (Video Vault) (architecture): Keeps track of all your saved videos, the same way Photo Dodo does for pictures: where each one is, what it shows, and whether it is backed up.
 
 ## Picture

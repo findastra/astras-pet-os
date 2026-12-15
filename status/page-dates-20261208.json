@@ -15,7 +15,7 @@
     },
     "apps/pet-programs/astras-pet-os-20261018.html": {
       "changed": "2026-12-15",
-      "fingerprint": "faaeab27d82d17c0"
+      "fingerprint": "9f057fe05190395e"
     },
     "apps/pet-programs/backup-beaver-20261018.html": {
       "changed": "2026-12-14",
@@ -83,15 +83,15 @@
     },
     "apps/pet-programs/github-goldfish-20261018.html": {
       "changed": "2026-12-15",
-      "fingerprint": "decf19c059fc150c"
+      "fingerprint": "f6e66c96ece093b6"
     },
     "apps/pet-programs/health-hummy-20261018.html": {
       "changed": "2026-12-14",
       "fingerprint": "ba0292e5c1b1116d"
     },
     "apps/pet-programs/iron-gates-20261018.html": {
-      "changed": "2026-12-14",
-      "fingerprint": "f6cc342dc346de1d"
+      "changed": "2026-12-15",
+      "fingerprint": "b483815530a11148"
     },
     "apps/pet-programs/journal-lagoon-20261018.html": {
       "changed": "2026-12-14",
@@ -216,6 +216,10 @@
     "apps/pet-programs/unity-unicorn-20261018.html": {
       "changed": "2026-12-14",
       "fingerprint": "6e627313930aaaa1"
+    },
+    "apps/pet-programs/update-tidepool-20261018.html": {
+      "changed": "2026-12-15",
+      "fingerprint": "185404d298bb5fa5"
     },
     "apps/pet-programs/voicemeeter-bug-20261018.html": {
       "changed": "2026-12-14",
