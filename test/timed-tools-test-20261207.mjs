@@ -459,6 +459,51 @@ test('a state that cannot be read holds every timed tool, and only a missing one
   }
 });
 
+test('a digest that cannot be written is written at a later look, without running the tool again; its run\'s record says so until then', async () => {
+  const { dir, hub, data } = farm();
+  const said = [];
+  const digest = (id) => join(data, 'farm', id, `${id}-digest.md`);
+  // A digest cannot be written while its new copy's name is taken by a folder.
+  const jam = (id) => mkdirSync(`${digest(id)}.tmp`, { recursive: true });
+  const unjam = (id) => rmSync(`${digest(id)}.tmp`, { recursive: true, force: true });
+  let spawns = 0;
+  const spawnImpl = (...a) => { spawns++; return spawn(...a); };
+  const script = join(hub, 'stand-in.mjs');
+  const spawned = Date.parse('2026-12-07T09:30:00Z');
+  leftBehind(data, { left: { ...LEFT, pid: 4242, spawned, script } });
+  let alive = true;
+  const infoImpl = async () => (alive ? { cmd: `node ${script}`, created: spawned + 400 } : null);
+  const t = createTimedTools({ root: hub, dataRoot: data, tools: [standIn('left'), standIn('one')], now: () => MONDAY, tokenOf: () => null, firstMs: HOUR, everyMs: HOUR,
+    log: (l) => said.push(l), spawnImpl, infoImpl });
+  try {
+    // The note that it waits on the last run: not written, so not taken as said, and written at the next look.
+    jam('left');
+    await t.look();
+    await t.look();
+    assert.ok(!existsSync(digest('left')), 'not written yet');
+    assert.equal(said.filter((l) => l.startsWith('left: could not write its digest')).length, 1, `said once: ${said.join(' | ')}`);
+    unjam('left');
+    await t.look();
+    assert.match(readFileSync(digest('left'), 'utf8'), /waiting on the last run[\s\S]*is still running/, 'written at the next look');
+    assert.equal(said.filter((l) => l.startsWith('left: a run the last helper left is still going')).length, 1, 'and the log said it once');
+    // A run's own digest: the run is done and noted, with its digest not written yet.
+    alive = false;
+    jam('one');
+    await t.look();
+    assert.equal(t.status().running, 'one', 'the last run is over, so the next tool starts');
+    await until(() => stateOf(data).tools.one?.finished);
+    const s = stateOf(data).tools.one;
+    assert.ok(s.ok && s.unwritten, `done, and its digest not written: ${JSON.stringify(s)}`);
+    assert.ok(!existsSync(digest('one')));
+    unjam('one');
+    await t.look();
+    assert.match(readFileSync(digest('one'), 'utf8'), /^# one made it/, 'written at the next look');
+    assert.equal(stateOf(data).tools.one.unwritten, null, 'and its record says so');
+    assert.equal(spawns, 1, 'the tool was not run again for it');
+    assert.ok(said.includes('one: its digest is written now'));
+  } finally { await t.stop(); rmSync(dir, { recursive: true, force: true }); }
+});
+
 test('a run\'s first process is checked by its command line and start time; none is null; what the list does not give is null; a list that cannot be read fails', async () => {
   const { dir, hub } = farm();
   const script = join(hub, 'stand-in.mjs');

@@ -505,7 +505,8 @@ export function createTimedTools({ root = ROOT, dataRoot = DATA_ROOT, node = pro
   // `waitedOn`: what a tool's digest last said about a run the last helper left (still going, or cannot tell and why),
   // so it is written once, not at every look.
   let first = null, timer = null, run = null, current = null, looking = false, stopped = false, pending = Promise.resolve();
-  const waitedOn = new Map();
+  // `logged`: what the log last said about such a run, so it says it once.
+  const waitedOn = new Map(), logged = new Map();
   // The end of a run whose record could not be saved yet: saved at each look until it is, and until then nothing else
   // starts (ChatGPT's review of hub #618, round 1, Must fix 2).
   const endsOwed = new Map();
@@ -540,7 +541,26 @@ export function createTimedTools({ root = ROOT, dataRoot = DATA_ROOT, node = pro
     s.tools[id] = { ...was, ...fields };
     return write(s);
   };
-  const writeDigest = (tool, text) => { try { swapFile(join(dataRoot, ...tool.folder, tool.digest), text); } catch (e) { log(`${tool.id}: could not write its digest: ${e.message}`); } };
+  // Writes a tool's digest: null when it is written, else why not (the log says it once, until it is written).
+  const unwrote = new Map();
+  const writeDigest = (tool, text) => {
+    try { swapFile(join(dataRoot, ...tool.folder, tool.digest), text); } catch (e) {
+      const why = clip(e.message, 200);
+      if (unwrote.get(tool.id) !== why) { unwrote.set(tool.id, why); log(`${tool.id}: could not write its digest: ${why}`); }
+      return why;
+    }
+    if (unwrote.delete(tool.id)) log(`${tool.id}: its digest is written now`);
+    return null;
+  };
+  // A digest that could not be written is written at a later look, without running its tool again, so the weekly task
+  // never reads an older one as this week's; the newest text for a tool wins (ChatGPT's review of hub #618, round 1,
+  // Should fix 5). `finished` names the run whose own digest it is, whose record says it is not written until it is.
+  const digestsOwed = new Map();
+  const publish = (tool, text, finished = null) => {
+    const why = writeDigest(tool, text);
+    if (why) digestsOwed.set(tool.id, { text, finished }); else digestsOwed.delete(tool.id);
+    return why;
+  };
 
   function launch(tool, at) {
     const s = read();
@@ -640,10 +660,11 @@ export function createTimedTools({ root = ROOT, dataRoot = DATA_ROOT, node = pro
     let result;
     try { result = why ? { ok: false, error: why } : await tool.finish({ ...ctx, code, log: text, written }); } catch (e) { result = { ok: false, error: e.message }; }
     const next = !result.ok && tries < MAX_TRIES ? new Date(Date.parse(written) + TRY_AGAIN_MS).toISOString() : null;
-    writeDigest(tool, result.ok ? result.text : failedDigestText(tool, { error: result.error, written, tries, next }));
+    // Its digest; `unwritten` says why it could not be written yet (it is, at a later look).
+    const unwritten = publish(tool, result.ok ? result.text : failedDigestText(tool, { error: result.error, written, tries, next }), written);
     // Its end. One that cannot be saved now is saved at the next look that can, and nothing starts until then (round 1,
     // Must fix 2): a later look must not read this run as one the last helper left.
-    const end = { running: false, finished: written, code, ok: !!result.ok, error: result.ok ? null : clip(result.error, 400), summary: result.summary || null, next, log: logFile ? basename(logFile) : null };
+    const end = { running: false, finished: written, code, ok: !!result.ok, error: result.ok ? null : clip(result.error, 400), summary: result.summary || null, next, log: logFile ? basename(logFile) : null, unwritten };
     if (!save(tool.id, end)) endsOwed.set(tool.id, end);
     current = null;
     log(`${tool.id}: ${result.ok ? `done, ${result.summary}` : `did not finish: ${clip(result.error, 200)}`}`);
@@ -657,12 +678,13 @@ export function createTimedTools({ root = ROOT, dataRoot = DATA_ROOT, node = pro
     const written = new Date(now()).toISOString();
     const tries = js.tries || 1;
     const next = tries < MAX_TRIES ? new Date(Date.parse(written) + TRY_AGAIN_MS).toISOString() : null;
+    const tool = tools.find((t) => t.id === id);
+    const unwritten = tool ? publish(tool, failedDigestText(tool, { error: why, written, tries, next }), written) : null;
     const { launching, ...was } = js;
-    s.tools[id] = { ...was, running: false, finished: written, ok: false, error: why, next };
+    s.tools[id] = { ...was, running: false, finished: written, ok: false, error: why, next, unwritten };
     if (!write(s)) return; // let go at the next look that can save it
     waitedOn.delete(id);
-    const tool = tools.find((t) => t.id === id);
-    if (tool) writeDigest(tool, failedDigestText(tool, { error: why, written, tries, next }));
+    logged.delete(id);
     log(`${id}: ${why}`);
   }
 
@@ -673,7 +695,17 @@ export function createTimedTools({ root = ROOT, dataRoot = DATA_ROOT, node = pro
     if (looking || run || current) return;
     looking = true;
     try {
-      // The end of a run this helper could not save before: saved now, if it can.
+      // What this helper could not write or save before: written and saved now, if it can. A run's own digest, once
+      // written, is no longer noted as unwritten in its record.
+      for (const [id, owed] of digestsOwed) {
+        const tool = tools.find((t) => t.id === id);
+        if (tool && writeDigest(tool, owed.text)) continue;
+        digestsOwed.delete(id);
+        if (!tool || !owed.finished) continue;
+        if (endsOwed.get(id)?.finished === owed.finished) { endsOwed.get(id).unwritten = null; continue; }
+        const s = read();
+        if (s?.tools[id]?.finished === owed.finished && s.tools[id].unwritten) { s.tools[id].unwritten = null; write(s); }
+      }
       for (const [id, end] of endsOwed) if (save(id, end)) endsOwed.delete(id);
       const s0 = read();
       if (!s0) return; // read() said why: every timed tool holds
@@ -688,14 +720,18 @@ export function createTimedTools({ root = ROOT, dataRoot = DATA_ROOT, node = pro
         }
         if (state === 'gone') { letGo(id, 'the helper stopped before the run finished'); continue; }
         held = true;
-        // Its digest is written when what it says changes, not at every look.
+        // Its digest is written when what it says changes, not at every look; what is said is remembered only once it
+        // is written, so a note that could not be written is written at the next look (round 1, Should fix 5).
         const says = `${state}: ${why || ''}`;
         if (waitedOn.get(id) === says) continue;
-        waitedOn.set(id, says);
-        log(state === 'going' ? `${id}: a run the last helper left is still going (process ${left.pid}); nothing starts until it ends`
-          : `${id}: cannot tell whether a run the last helper left is still going (${clip(why, 200)}); nothing starts until it can`);
+        if (logged.get(id) !== says) {
+          logged.set(id, says);
+          log(state === 'going' ? `${id}: a run the last helper left is still going (process ${left.pid}); nothing starts until it ends`
+            : `${id}: cannot tell whether a run the last helper left is still going (${clip(why, 200)}); nothing starts until it can`);
+        }
         const tool = tools.find((t) => t.id === id);
-        if (tool) writeDigest(tool, waitingDigestText(tool, { written: new Date(now()).toISOString(), started: js.started, pid: left.pid || null, why: state === 'going' ? null : why }));
+        if (tool && writeDigest(tool, waitingDigestText(tool, { written: new Date(now()).toISOString(), started: js.started, pid: left.pid || null, why: state === 'going' ? null : why }))) continue;
+        waitedOn.set(id, says);
       }
       if (held || stopped || busy()) return;
       const at = now();
