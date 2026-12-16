@@ -232,8 +232,10 @@ export function sweepDigestText({ plan, previous = null, written, run = {}, plan
 //     GitHub) the root is started in a process group of its own, and the group is stopped. The run is noted as over
 //     only once its root has ended; until then it is stopped again, and nothing else starts. Stop requests go one at a
 //     time (ChatGPT's review of hub #618, round 1): the next is sent only after the last one has been answered, then
-//     STOP_WAIT_MS later, and none once the root has ended. When Node had to stop the root alone, the run's note says
-//     that programs it started may still be running.
+//     STOP_WAIT_MS later, and none once the root has ended. A root that ends while a request is out is noted once that
+//     request is answered (STOP_WAIT_MS at most), and the run's note says only what is known (round 2): unless taskkill
+//     said it stopped everything, programs the tool started may still be running; Node is named only when its own stop
+//     reached the root.
 //   After a helper restart: only the saved root is checked, by its number, then its start time and the tool's script
 //     on its command line (rootState). Three answers:
 //       ended         no process has the number; or the one that has it started outside the minute after the run
@@ -243,14 +245,18 @@ export function sweepDigestText({ plan, previous = null, written, run = {}, plan
 //       cannot tell   the process list, or that process's start time or command line, cannot be read; or the record
 //                     lacks the start time or the script to compare it with.
 //     Still going or cannot tell: the run stays "running", nothing starts, and the tool's digest says it is waiting on
-//     the last run, and why. Which records are checked, and which are let go at once: lastRoot. On Windows the root
-//     ends with its helper anyway: Node starts it inside the helper's own job object, and Windows ends what is in that
-//     job when the helper ends. So there, and only there, a record that names no process is let go at once: this
-//     helper's own before its tool's number is noted (`launching`), and two older shapes, each by its exact keys.
-//   Saving (ChatGPT's review of hub #618, round 1): a run's record is saved before its tool starts, and nothing starts
-//     unless it was; a run whose number cannot be saved is stopped. Only a state file that is not there yet starts a
-//     new schedule: one that cannot be read holds every timed tool. The end of a run that cannot be saved is saved at a
-//     later look, and nothing starts until it is.
+//     the last run, and why. A record that does not say whether its run is going (`running` neither true nor false) is
+//     read as one that may be (round 2). Which records are checked, and which are let go at once: lastRoot. On
+//     Windows the root ends with its helper anyway: Node starts it inside the helper's own job object, and Windows
+//     ends what is in that job when the helper ends. So there, and only there, a record that names no process is let
+//     go at once: this helper's own before its tool's number is noted (`launching`), and two older shapes, each by its
+//     exact keys and the kind of value each key holds.
+//   Saving (ChatGPT's review of hub #618, rounds 1 and 2): a run's record is saved before its tool starts, and nothing
+//     starts unless it was. Its tool's number is noted only in that same record, still marked as starting; a run whose
+//     number cannot be noted is stopped. Only a state file that is not there yet starts a new schedule: one that cannot
+//     be read holds every timed tool. A run's end is saved whole. One that cannot be saved, of a run that finished or
+//     of one the last helper left, is saved at a later look, and nothing starts until it is. A digest that cannot be
+//     written waits in its run's record, so that this helper or the next writes it at a later look.
 // Known gaps and limits:
 //   - A root that ends, by itself or with its helper, can leave running a program it started, or one that program
 //     started, and the timed tools do not track it. Kernel Grove's leftover watch and PC Master Race's Process
@@ -267,8 +273,10 @@ export function sweepDigestText({ plan, previous = null, written, run = {}, plan
 //     (Linux) would read as ended; none of the timed tools' tools does (none sets process.title).
 
 const system32 = () => join(process.env.SystemRoot || process.env.windir || 'C:/Windows', 'System32');
-// What a stopped run's note adds when taskkill did not end its root and Node stopped the root alone.
-const ALONE = 'taskkill did not end it, so Node ended it alone, and programs it started may still be running';
+// What a stopped run's note adds when no stop request said it stopped everything below the root (ChatGPT's review of
+// hub #618, round 2, Should fix 5): with Node's own stop when that reached the root, or without.
+const UNSURE = 'taskkill did not say it stopped everything, so programs it started may still be running';
+const ALONE = 'taskkill did not say it stopped everything, so Node stopped its first process itself, and programs it started may still be running';
 
 /** Tries to stop a run's root and every process below it (above). Settles once the stop is sent: on Windows when
  *  taskkill has finished, failed or run out of time (STOP_WAIT_MS), elsewhere at once. It settles with whether it
@@ -296,9 +304,11 @@ const PS_ONE = (pid) => String.raw`$ErrorActionPreference='Stop'; $p = Get-CimIn
  *  none (on Linux an ended process that is not yet reaped counts as none). `cmd` or `created` is null when the process
  *  list does not give it; then rootState says "cannot tell", unless another part it can read rules the process out (it
  *  started outside the minute, or its command line lacks the script). It rejects when the process list cannot be read,
- *  and the run waits then too. On Linux ps gives how long ago the process started, in whole seconds, and the clock is
- *  read once ps has answered: a slow ps makes the start time late, never early, and late stays inside rootState's
- *  minute (ChatGPT's review of hub #618, round 1). */
+ *  and the run waits then too. On Linux ps gives how long ago the process started, in whole seconds, at some moment
+ *  between when it was asked and when it answered, so the start time is a span: `created` is the latest it can be
+ *  (counted back from when ps answered) and `earliest` the earliest (from when it was asked, a second more for the
+ *  whole seconds). A slow ps makes the span wide, and rootState cannot tell when the span crosses its minute's edge
+ *  (ChatGPT's review of hub #618, rounds 1 and 2). Windows gives the start time itself: no `earliest`. */
 export function processInfo(pid, { platform = process.platform, execFileImpl = execFile } = {}) {
   return new Promise((done, fail) => {
     if (!(Number.isInteger(pid) && pid > 0)) { done(null); return; }
@@ -316,6 +326,7 @@ export function processInfo(pid, { platform = process.platform, execFileImpl = e
         });
         return;
       }
+      const asked = Date.now();
       execFileImpl('ps', ['-ww', '-o', 'stat=,etimes=,args=', '-p', String(pid)], opts, (err, out) => {
         const at = Date.now();
         const text = String(out || '').trim();
@@ -326,7 +337,8 @@ export function processInfo(pid, { platform = process.platform, execFileImpl = e
         if (!m) { fail(new Error(`ps said: ${clip(text, 200)}`)); return; }
         // ps gives the program's name in brackets when it cannot read a process's arguments.
         const args = m[3].trim();
-        done(m[1].startsWith('Z') ? null : { cmd: args && !/^\[.*\]$/.test(args) ? args : null, created: at - Number(m[2]) * 1000 });
+        const ago = Number(m[2]) * 1000;
+        done(m[1].startsWith('Z') ? null : { cmd: args && !/^\[.*\]$/.test(args) ? args : null, created: at - ago, earliest: asked - ago - 1000 });
       });
     } catch (e) { fail(e); }
   });
@@ -346,15 +358,29 @@ const JOB_RUN = 'the helper stopped before the run finished (a helper that kept 
 const LAUNCH_RUN = 'the helper stopped before the run finished (it stopped while starting the run, before it noted its process number; Windows ended the tool with it)';
 // Why those records wait elsewhere than Windows: there a tool can outlive its helper, and they name no process to check.
 const NO_NUMBER = "the last run's record names no process to check, and here (not Windows) a tool can outlive its helper";
-// Whether a record has exactly these keys, and is a running record (running, slot and started among them).
-const shaped = (js, keys) => { const k = Object.keys(js); return k.length === keys.length && keys.every((x) => Object.hasOwn(js, x)) && js.running === true && typeof js.slot === 'string' && typeof js.started === 'string'; };
+// Whether a record has exactly these keys, each with the kind of value those helpers wrote for a run that is going (its
+// launch()): a running record with its week's time, its start time, its try, and nothing of an end (ChatGPT's review of
+// hub #618, round 2, Must fix 1).
+const iso = (v) => typeof v === 'string' && Number.isFinite(Date.parse(v));
+const shaped = (js, keys) => {
+  const k = Object.keys(js);
+  return k.length === keys.length && keys.every((x) => Object.hasOwn(js, x)) && js.running === true && iso(js.slot) && iso(js.started)
+    && Number.isInteger(js.tries) && js.tries >= 1 && js.tries <= MAX_TRIES && js.finished === null && js.code === null && js.ok === false
+    && js.error === null && typeof js.digest === 'string' && js.digest !== '' && (js.log === null || (typeof js.log === 'string' && js.log !== ''));
+};
+// A record whose run is over says so (`running: false`); every helper since #617 writes it so. Any other record, one
+// that does not say or is not a record at all, may be of a run that is still going: it holds every timed tool, and a
+// full Run too, until a chat looks at it (ChatGPT's review of hub #618, round 2, Must fix 1).
+const isOver = (js) => js !== null && typeof js === 'object' && !Array.isArray(js) && js.running === false;
+const UNCLEAR = "the last run's record does not say whether it is still running";
 
 /** What a record of a run the last helper left gives the check after a restart:
  *  - { pid, spawned, script }: that process is checked (rootState). `spawned` is when the run started it, in ms (NaN
  *    when not noted), and `script` the tool's script (null when not noted). This helper notes all three. Earlier builds
  *    of hub #618 (never merged) noted the number with its time as an ISO time and no script (eae6393e), or on Linux a
  *    process group, whose number is its root's (fced4bc4, `box: 'group'`).
- *  - { letGo: why }: on Windows only, a record that names no process, in one of three shapes exactly, by its keys:
+ *  - { letGo: why }: on Windows only, a record that names no process, in one of three shapes exactly, by its keys and
+ *    the kind of value each holds (shaped):
  *    this helper's own before its tool's number is noted (`launching`; LAUNCH_RUN), #617's (OLD_RUN), and fced4bc4's
  *    (`box: 'job'`; JOB_RUN). On Windows the tool ended with its helper (ChatGPT's review of hub #618, round 1).
  *  - { why }: the record cannot be read, or it names no process and this is not Windows, so the run waits. */
@@ -378,13 +404,19 @@ export function lastRoot(js, { platform = process.platform } = {}) {
  *    can be read and lacks the tool's script.
  *  - 'going': it started in that minute, with the script on its command line.
  *  - 'unknown', and why: its start time or command line cannot be read, or the record lacks the start time or the
- *    script to compare it with. The run waits then, as it does when the process list cannot be read. */
+ *    script to compare it with; or (a slow ps on Linux) the span its start time lies in reaches both inside the minute
+ *    and outside it. The run waits then, as it does when the process list cannot be read. */
 export function rootState(info, root) {
   if (!info) return { state: 'gone', why: null };
   const plain = (s) => String(s).replace(/\\/g, '/').toLowerCase();
-  const timed = Number.isFinite(info.created) && Number.isFinite(root.spawned);
+  // When it started: a moment (Windows), or a span (Linux; processInfo): inside the minute, outside it, or both may be
+  // (ChatGPT's review of hub #618, round 2, Should fix 6).
+  const latest = info.created;
+  const earliest = Number.isFinite(info.earliest) ? Math.min(info.earliest, latest) : latest;
+  const timed = Number.isFinite(latest) && Number.isFinite(root.spawned);
   const lined = typeof info.cmd === 'string' && info.cmd.length > 0;
-  const when = timed ? info.created >= root.spawned - 5000 && info.created <= root.spawned + 60000 : null;
+  const from = root.spawned - 5000, to = root.spawned + 60000;
+  const when = !timed ? null : earliest >= from && latest <= to ? true : latest < from || earliest > to ? false : null;
   const what = lined && root.script ? plain(info.cmd).includes(plain(root.script)) : null;
   if (when === false || what === false) return { state: 'gone', why: null };
   if (when && what) return { state: 'going', why: null };
@@ -392,6 +424,7 @@ export function rootState(info, root) {
     !Number.isFinite(root.spawned) && "the last run's record does not say when its tool started",
     !root.script && "the last run's record does not name its tool's script",
     !Number.isFinite(info.created) && `the process list does not say when process ${root.pid} started`,
+    timed && when === null && `the process list answered too slowly to say whether process ${root.pid} started in the minute after the run started its tool`,
     !lined && `the process list does not give process ${root.pid}'s command line`,
   ].filter(Boolean);
   return { state: 'unknown', why: `${missing.join('; ')}, so process ${root.pid} may still be its tool` };
@@ -486,7 +519,7 @@ export function waitingDigestText(tool, { written, started, pid = null, why = nu
       : `- ${its[0].toUpperCase()}${its.slice(1)} is still running, so the timed tools wait for it: nothing else starts until it ends.`,
     pid
       ? '- When it ends, the run counts as one that did not finish, and this file is written again.'
-      : `- This does not change by itself: the record names no process to check. A chat can look at it in the timed tools' state file (${TIMED_STATE.join('\\')}, in Astra's PetOS Data).`,
+      : `- This does not change by itself: the timed tools check no process for this record. A chat can look at it in the timed tools' state file (${TIMED_STATE.join('\\')}, in Astra's PetOS Data).`,
     ''].join('\n');
 }
 
@@ -535,16 +568,30 @@ export function createTimedTools({ root = ROOT, dataRoot = DATA_ROOT, node = pro
     try { swapFile(stateFile, JSON.stringify(s, null, 1)); said = null; return true; }
     catch (e) { say(`timed tools could not save their state (${where}): ${clip(e.message, 200)}`); return false; }
   };
-  // Merges `fields` into tool `id`'s record, which is past starting then (no `launching`), and saves it: false when the
-  // state could not be read or saved.
-  const save = (id, fields) => {
+  // Puts tool `id`'s whole record in the state and saves it: false when the state could not be read or saved.
+  const put = (id, rec) => {
     const s = read();
     if (!s) return false;
-    const { launching, ...was } = s.tools[id] || {};
-    s.tools[id] = { ...was, ...fields };
+    s.tools[id] = rec;
     return write(s);
   };
-  // Writes a tool's digest: null when it is written, else why not (the log says it once, until it is written).
+  // Notes a started tool's process number in its run's record, which must still be the one saved just before it started:
+  // marked as starting (`launching`), with this run's start time (ChatGPT's review of hub #618, round 2, Must fix 1).
+  // Null once noted; else 'changed' (that record is gone, or is another), or 'unsaved' (the state could not be read or
+  // saved).
+  const noteNumber = (id, started, fields) => {
+    const s = read();
+    if (!s) return 'unsaved';
+    const js = s.tools[id];
+    if (!(js !== null && typeof js === 'object' && js.launching === true && js.started === started)) return 'changed';
+    const { launching, ...was } = js;
+    s.tools[id] = { ...was, ...fields };
+    return write(s) ? null : 'unsaved';
+  };
+  // Writes a tool's digest: null when it is written, else why not (the log says it once, until it is written). A run's
+  // digest that cannot be written waits in the run's record (`digestOwed`; `unwritten` says why), and look() writes it
+  // at a later look, this helper or the next, without running the tool again, so the weekly task never reads an older
+  // one as this week's (ChatGPT's review of hub #618, round 1, Should fix 5, and round 2, Should fix 3).
   const unwrote = new Map();
   const writeDigest = (tool, text) => {
     try { swapFile(join(dataRoot, ...tool.folder, tool.digest), text); } catch (e) {
@@ -554,15 +601,6 @@ export function createTimedTools({ root = ROOT, dataRoot = DATA_ROOT, node = pro
     }
     if (unwrote.delete(tool.id)) log(`${tool.id}: its digest is written now`);
     return null;
-  };
-  // A digest that could not be written is written at a later look, without running its tool again, so the weekly task
-  // never reads an older one as this week's; the newest text for a tool wins (ChatGPT's review of hub #618, round 1,
-  // Should fix 5). `finished` names the run whose own digest it is, whose record says it is not written until it is.
-  const digestsOwed = new Map();
-  const publish = (tool, text, finished = null) => {
-    const why = writeDigest(tool, text);
-    if (why) digestsOwed.set(tool.id, { text, finished }); else digestsOwed.delete(tool.id);
-    return why;
   };
 
   function launch(tool, at) {
@@ -577,8 +615,10 @@ export function createTimedTools({ root = ROOT, dataRoot = DATA_ROOT, node = pro
     const ctx = { root, home, folder, stamp, started: new Date(at).toISOString() };
     const logName = `${tool.id}-run-${stamp}.log`;
     // Its record is saved before anything else, with a key of its own (`launching`), so that a helper started later
-    // never reads it as #617's (lastRoot). Nothing starts unless it was saved (round 1, Must fixes 1 and 2).
-    s.tools[tool.id] = { slot, tries, running: true, started: ctx.started, finished: null, code: null, ok: false, error: null, digest: join(...tool.folder, tool.digest), log: logName, launching: true };
+    // never reads it as #617's (lastRoot). Nothing starts unless it was saved (round 1, Must fixes 1 and 2). `base` is
+    // that record without the key, its tool's number added once noted: its end is saved whole from it (round 2).
+    const base = { slot, tries, running: true, started: ctx.started, finished: null, code: null, ok: false, error: null, digest: join(...tool.folder, tool.digest), log: logName };
+    s.tools[tool.id] = { ...base, launching: true };
     if (!write(s)) { log(`${tool.id}: not started, since its record could not be saved`); return; }
     let fd = null, logFile = null;
     try {
@@ -588,7 +628,12 @@ export function createTimedTools({ root = ROOT, dataRoot = DATA_ROOT, node = pro
     } catch (e) { log(`${tool.id}: could not open its log: ${e.message}`); }
     const env = { ...process.env };
     if (tool.token) { const t = tokenOf(); if (t) env.GITHUB_TOKEN = t; }
-    let over = false, cancel = null, again = null, slow = false, stopping = false, alone = false, settle = null, child = null;
+    let over = false, cancel = null, again = null, slow = false, stopping = false, settle = null, child = null;
+    // What is known of a stopped run's end (ChatGPT's review of hub #618, round 2, Should fix 5): whether a stop request
+    // is out (`asking`), whether one said it stopped everything (`confirmed`), whether Node's own stop reached the root
+    // (`byNode`), and whether the root ended while a request was out (`exited`): its note then waits for that answer,
+    // STOP_WAIT_MS at most (`answer`).
+    let asking = false, confirmed = false, byNode = false, exited = false, answer = null;
     const mine = { id: tool.id, halting: null, halt() {}, done: new Promise((r) => { settle = r; }) };
     pending = mine.done;
     const end = (code, why = null) => {
@@ -596,10 +641,14 @@ export function createTimedTools({ root = ROOT, dataRoot = DATA_ROOT, node = pro
       over = true;
       if (cancel) cancel();
       if (again) clearTimeout(again);
+      if (answer) clearTimeout(answer);
       run = null;
       if (fd !== null) { try { closeSync(fd); } catch { /* already closed */ } }
-      finishRun(tool, ctx, code, why, logFile, tries).then(settle, settle);
+      finishRun(tool, ctx, code, why, logFile, base).then(settle, settle);
     };
+    // A stopped run's note: why it was stopped; and, unless taskkill said it stopped everything, that programs the tool
+    // started may still be running. Node is named only when its own stop reached the root.
+    const stoppedNote = () => (confirmed ? mine.halting : `${mine.halting}; ${byNode ? ALONE : UNSURE}`);
     // Its folder is on this PC (look() skips a pet's folder that is not), so a missing script is a failure to report.
     const script = join(home, tool.script);
     if (!existsSync(script)) { end(-1, `its script is missing: ${tool.script} in the ${tool.home ? `${basename(home)} folder` : 'hub folder'}`); return; }
@@ -612,9 +661,13 @@ export function createTimedTools({ root = ROOT, dataRoot = DATA_ROOT, node = pro
       child = spawnImpl(node, [script, ...tool.args(ctx)], { cwd: home, env, windowsHide: true, detached: platform !== 'win32', stdio: ['ignore', fd ?? 'ignore', fd ?? 'ignore'] });
     } catch (e) { end(-1, `it could not start: ${e.message}`); return; }
     child.on('error', (e) => { if (!(child.pid > 0)) end(-1, `it could not start: ${e.message}`); });
-    // The run is over, and the next may start, only once its root has ended. A stopped run's note says when Node had to
-    // stop its root alone: then programs it started may still be running.
-    child.on('exit', (code) => end(mine.halting ? -1 : (code ?? -1), mine.halting && (alone ? `${mine.halting}; ${ALONE}` : mine.halting)));
+    // The run is over, and the next may start, only once its root has ended. A stopped root that ends while a stop
+    // request is out is noted once that request is answered, or STOP_WAIT_MS later (stoppedNote).
+    child.on('exit', (code) => {
+      if (!mine.halting) { end(code ?? -1); return; }
+      if (asking) { exited = true; answer = setTimeout(() => end(-1, stoppedNote()), stopWaitMs); return; }
+      end(-1, stoppedNote());
+    });
     if (!(child.pid > 0)) return; // its 'error' says why
     // Stop requests go one at a time, and none once the root has ended (ChatGPT's review of hub #618, round 1, Must fix
     // 3): the next is sent only after the last one has been answered, STOP_WAIT_MS later, and only while the root goes on.
@@ -625,12 +678,15 @@ export function createTimedTools({ root = ROOT, dataRoot = DATA_ROOT, node = pro
       stopping = true;
       const ask = () => {
         if (over) return;
+        asking = true;
         new Promise((r) => r(stopImpl(child.pid, { platform }))).catch(() => false).then((worked) => {
+          asking = false;
           if (over) return;
+          if (worked === true) confirmed = true;
+          if (exited) { end(-1, stoppedNote()); return; }
           // As Pet Chat's helper does: a root that taskkill did not end, Node stops itself, through the handle it holds
-          // (never by its number).
-          if (worked !== true) alone = true;
-          try { child.kill('SIGKILL'); } catch { /* it ended */ }
+          // (never by its number). The note names it only when it reached the root and taskkill had not said it worked.
+          try { if (child.kill('SIGKILL') && !confirmed) byNode = true; } catch { /* it ended */ }
           again = setTimeout(() => {
             again = null;
             if (over) return;
@@ -642,13 +698,17 @@ export function createTimedTools({ root = ROOT, dataRoot = DATA_ROOT, node = pro
       };
       ask();
     };
-    // Noted, so that a helper started later can tell whether this run's root is still going. A run whose number cannot
-    // be noted is stopped at once: a helper started later could not check it (round 1, Must fix 2).
-    if (!save(tool.id, { pid: child.pid, spawned, script })) {
-      log(`${tool.id}: its process number could not be saved, so it is stopped`);
-      mine.halt('its process number could not be saved, so it was stopped (a helper started later could not have checked it)');
+    // Noted, so that a helper started later can tell whether this run's root is still going, and only in this run's own
+    // record (noteNumber). A run whose number cannot be noted is stopped at once: a helper started later could not check
+    // it (round 1, Must fix 2; round 2, Must fix 1).
+    const unnoted = noteNumber(tool.id, ctx.started, { pid: child.pid, spawned, script });
+    if (unnoted) {
+      const what = unnoted === 'changed' ? 'its record was changed or removed while it was starting' : 'its process number could not be saved';
+      log(`${tool.id}: ${what}, so it is stopped`);
+      mine.halt(`${what}, so it was stopped (a helper started later could not have checked it)`);
       return;
     }
+    Object.assign(base, { pid: child.pid, spawned, script });
     const minutes = Math.round(limitMs / 60000);
     cancel = after(limitMs, () => {
       log(`${tool.id}: still going after ${minutes} minutes, so it is stopped with everything it started`);
@@ -656,36 +716,39 @@ export function createTimedTools({ root = ROOT, dataRoot = DATA_ROOT, node = pro
     });
   }
 
-  async function finishRun(tool, ctx, code, why, logFile, tries) {
+  async function finishRun(tool, ctx, code, why, logFile, base) {
     let text = '';
     try { text = logFile && existsSync(logFile) ? readFileSync(logFile, 'utf8') : ''; } catch { text = ''; }
     const written = new Date(now()).toISOString();
     let result;
     try { result = why ? { ok: false, error: why } : await tool.finish({ ...ctx, code, log: text, written }); } catch (e) { result = { ok: false, error: e.message }; }
+    const { tries } = base;
     const next = !result.ok && tries < MAX_TRIES ? new Date(Date.parse(written) + TRY_AGAIN_MS).toISOString() : null;
-    // Its digest; `unwritten` says why it could not be written yet (it is, at a later look).
-    const unwritten = publish(tool, result.ok ? result.text : failedDigestText(tool, { error: result.error, written, tries, next }), written);
-    // Its end. One that cannot be saved now is saved at the next look that can, and nothing starts until then (round 1,
-    // Must fix 2): a later look must not read this run as one the last helper left.
-    const end = { running: false, finished: written, code, ok: !!result.ok, error: result.ok ? null : clip(result.error, 400), summary: result.summary || null, next, log: logFile ? basename(logFile) : null, unwritten };
-    if (!save(tool.id, end)) endsOwed.set(tool.id, end);
+    // Its digest. One that cannot be written yet waits in the run's record (`digestOwed`), and `unwritten` says why.
+    const digest = result.ok ? result.text : failedDigestText(tool, { error: result.error, written, tries, next });
+    const unwritten = writeDigest(tool, digest);
+    // Its end, saved whole. One that cannot be saved now is saved at the next look that can, and nothing starts until
+    // then (round 1, Must fix 2): a later look must not read this run as one the last helper left.
+    const end = { ...base, running: false, finished: written, code, ok: !!result.ok, error: result.ok ? null : clip(result.error, 400), summary: result.summary || null, next,
+      log: logFile ? basename(logFile) : null, unwritten, digestOwed: unwritten ? digest : null };
+    if (!put(tool.id, end)) endsOwed.set(tool.id, end);
     current = null;
     log(`${tool.id}: ${result.ok ? `done, ${result.summary}` : `did not finish: ${clip(result.error, 200)}`}`);
   }
 
-  // A run the last helper left is over: it counts as a try that did not finish, and its digest says so.
-  function letGo(id, why) {
-    const s = read();
-    const js = s?.tools[id];
-    if (!js?.running) return;
+  // A run the last helper left is over: it counts as a try that did not finish, and its digest says so. `js` is its
+  // record, which says it is running. Its end is saved as finishRun saves one: whole, and one that cannot be saved now
+  // is saved at a later look, with nothing started until then (ChatGPT's review of hub #618, round 2, Should fix 4).
+  function letGo(id, js, why) {
     const written = new Date(now()).toISOString();
-    const tries = js.tries || 1;
+    const tries = Number.isInteger(js.tries) && js.tries > 0 ? js.tries : 1;
     const next = tries < MAX_TRIES ? new Date(Date.parse(written) + TRY_AGAIN_MS).toISOString() : null;
     const tool = tools.find((t) => t.id === id);
-    const unwritten = tool ? publish(tool, failedDigestText(tool, { error: why, written, tries, next }), written) : null;
+    const digest = tool ? failedDigestText(tool, { error: why, written, tries, next }) : null;
+    const unwritten = tool ? writeDigest(tool, digest) : null;
     const { launching, ...was } = js;
-    s.tools[id] = { ...was, running: false, finished: written, ok: false, error: why, next, unwritten };
-    if (!write(s)) return; // let go at the next look that can save it
+    const end = { ...was, running: false, finished: written, ok: false, error: why, next, unwritten, digestOwed: unwritten ? digest : null };
+    if (!put(id, end)) endsOwed.set(id, end);
     waitedOn.delete(id);
     logged.delete(id);
     holds.delete(id);
@@ -699,31 +762,36 @@ export function createTimedTools({ root = ROOT, dataRoot = DATA_ROOT, node = pro
     if (looking || run || current) return;
     looking = true;
     try {
-      // What this helper could not write or save before: written and saved now, if it can. A run's own digest, once
-      // written, is no longer noted as unwritten in its record.
-      for (const [id, owed] of [...digestsOwed]) {
+      // What this helper could not save or write before (ChatGPT's review of hub #618, round 2, Should fixes 3 and 4).
+      // First the ends not saved yet: each one's digest, if it is still owed, then the end itself.
+      for (const [id, end] of [...endsOwed]) {
         const tool = tools.find((t) => t.id === id);
-        if (tool && writeDigest(tool, owed.text)) continue;
-        digestsOwed.delete(id);
-        if (!tool || !owed.finished) continue;
-        if (endsOwed.get(id)?.finished === owed.finished) { endsOwed.get(id).unwritten = null; continue; }
-        const s = read();
-        // A record that cannot be saved now keeps the digest owed, so both are tried again at the next look.
-        if (s?.tools[id]?.finished === owed.finished && s.tools[id].unwritten) { s.tools[id].unwritten = null; if (!write(s)) digestsOwed.set(id, owed); }
+        if (tool && typeof end.digestOwed === 'string' && !writeDigest(tool, end.digestOwed)) Object.assign(end, { unwritten: null, digestOwed: null });
+        if (put(id, end)) endsOwed.delete(id);
       }
-      for (const [id, end] of endsOwed) if (save(id, end)) endsOwed.delete(id);
       const s0 = read();
       if (!s0) return; // read() said why: every timed tool holds
-      let held = endsOwed.size > 0;
+      // Then the digests that saved records still owe. Their text is in the record, so a helper started later writes
+      // them too; if the record cannot be saved now, it keeps the text, and both are done again at a later look.
+      let paid = false;
       for (const [id, js] of Object.entries(s0.tools)) {
-        if (!js?.running || endsOwed.has(id)) continue;
-        const left = lastRoot(js, { platform });
-        if (left.letGo) { letGo(id, left.letGo); continue; }
+        const tool = tools.find((t) => t.id === id);
+        if (!tool || !isOver(js) || typeof js.digestOwed !== 'string' || writeDigest(tool, js.digestOwed)) continue;
+        s0.tools[id] = { ...js, unwritten: null, digestOwed: null };
+        paid = true;
+      }
+      if (paid) write(s0);
+      let held = false;
+      for (const [id, js] of Object.entries(s0.tools)) {
+        if (isOver(js) || endsOwed.has(id)) continue;
+        // A record that does not say whether its run is going may be of one that is: it is waited on (isOver).
+        const left = js?.running === true ? lastRoot(js, { platform }) : { why: UNCLEAR };
+        if (left.letGo) { letGo(id, js, left.letGo); continue; }
         let state = 'unknown', why = left.why || null;
         if (left.pid) {
           try { ({ state, why } = rootState(await infoImpl(left.pid, { platform }), left)); } catch (e) { state = 'unknown'; why = e.message || String(e); }
         }
-        if (state === 'gone') { letGo(id, 'the helper stopped before the run finished'); continue; }
+        if (state === 'gone') { letGo(id, js, 'the helper stopped before the run finished'); continue; }
         held = true;
         holds.set(id, state);
         // Its digest is written when what it says changes, not at every look; what is said is remembered only once it
@@ -736,10 +804,11 @@ export function createTimedTools({ root = ROOT, dataRoot = DATA_ROOT, node = pro
             : `${id}: cannot tell whether a run the last helper left is still going (${clip(why, 200)}); nothing starts until it can`);
         }
         const tool = tools.find((t) => t.id === id);
-        if (tool && writeDigest(tool, waitingDigestText(tool, { written: new Date(now()).toISOString(), started: js.started, pid: left.pid || null, why: state === 'going' ? null : why }))) continue;
+        if (tool && writeDigest(tool, waitingDigestText(tool, { written: new Date(now()).toISOString(), started: iso(js?.started) ? js.started : null, pid: left.pid || null, why: state === 'going' ? null : why }))) continue;
         waitedOn.set(id, says);
       }
-      if (held || stopped || busy()) return;
+      // An end that waits to be saved holds them too, as a run that may still be going does.
+      if (held || endsOwed.size > 0 || stopped || busy()) return;
       const at = now();
       const s = read();
       if (!s) return;
@@ -764,14 +833,15 @@ export function createTimedTools({ root = ROOT, dataRoot = DATA_ROOT, node = pro
   }
   /** Why a full Flash Audit Run should not start now, or null: the Run checks the timed tools as they check it
    *  (ChatGPT's review of hub #618, round 1, Should fix 7). A timed tool is running; or a run the last helper left may
-   *  still be going (not checked yet, still going, or cannot tell); or their state cannot be read, so that cannot be
-   *  told. A run whose end only waits to be saved has ended, and does not count. */
+   *  still be going (not checked yet, still going, or cannot tell; a record that does not say whether its run is over
+   *  counts too); or their state cannot be read, so that cannot be told. A run whose end only waits to be saved has
+   *  ended, and does not count. */
   function working() {
     const nameOf = (id) => tools.find((t) => t.id === id)?.name || id;
     if (current) return `The Farm's timed tools are running ${nameOf(current)}`;
     const s = read();
     if (!s) return "The Farm's timed tools cannot read their state, so they cannot tell whether a run is going";
-    const id = Object.keys(s.tools).find((k) => s.tools[k]?.running && !endsOwed.has(k));
+    const id = Object.keys(s.tools).find((k) => !isOver(s.tools[k]) && !endsOwed.has(k));
     if (!id) return null;
     const what = `a run of ${nameOf(id)} that the last helper left`;
     const found = holds.get(id);
@@ -784,7 +854,10 @@ export function createTimedTools({ root = ROOT, dataRoot = DATA_ROOT, node = pro
     const s = read();
     return { running: current, held: working(), tools: tools.map((t) => {
       const place = placeOf(t, root);
-      return { id: t.id, name: t.name, owner: t.owner, when: t.when, task: t.task, digest: join(...t.folder, t.digest), here: place === 'here', place, last: s?.tools[t.id] || null };
+      // A digest a record still owes stays in the state file; GET /timed says only that it is not written yet.
+      const rec = s?.tools[t.id];
+      const last = rec !== null && typeof rec === 'object' && !Array.isArray(rec) ? { ...rec, digestOwed: undefined } : rec ?? null;
+      return { id: t.id, name: t.name, owner: t.owner, when: t.when, task: t.task, digest: join(...t.folder, t.digest), here: place === 'here', place, last };
     }) };
   }
   return { start, stop, look, status, working, stateFile };

@@ -31,6 +31,8 @@ export const DATA = resolve(ROOT, '..', '..', "Astra's PetOS Data", ...DATA_FOLD
 // Only pages this PC serves may ask for a run: another site in the browser cannot.
 export const LOCAL = /^http:\/\/(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/;
 const today = () => { const d = new Date(); return `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`; };
+// Why a full Run did not start: one is already going.
+const RUNNING = Symbol('a run is already going');
 
 /** The helper's server and state; the test starts it with a stand-in auditor and its own folders. */
 export function createHelper({ root = ROOT, data = DATA, node = process.execPath, auditor = AUDITOR, log = () => {}, walk: walking = false, walkOptions = {}, notWalking = null,
@@ -51,8 +53,12 @@ export function createHelper({ root = ROOT, data = DATA, node = process.execPath
   // them, or while a run a stopped helper left may still be going (ChatGPT's review of hub #618, round 1, Should fix 7).
   const timed = timing ? createTimedTools({ root, dataRoot: DATA_ROOT, node, log, busy: () => state.running, ...timedOptions }) : null;
   const timedWork = () => (timed ? timed.working() : null);
-  function run(check) {
-    if (state.running || timedWork()) return false;
+  // Starts a full Run: null once it has started, else why not (RUNNING, or what the timed tools are doing). One decision,
+  // so /run says what kept this request from starting (ChatGPT's review of hub #618, round 2, Should fix 8).
+  function begin(check) {
+    if (state.running) return RUNNING;
+    const why = timedWork();
+    if (why) return why;
     mkdirSync(data, { recursive: true });
     const out = join(data, `run-${today()}`);
     Object.assign(state, { running: true, check, started: new Date().toISOString(), finished: null, exit: null, error: null });
@@ -73,8 +79,9 @@ export function createHelper({ root = ROOT, data = DATA, node = process.execPath
       Object.assign(state, { running: false, finished: new Date().toISOString() });
       log(`run finished: exit ${state.exit}${state.error ? `, ${state.error}` : ''}`);
     });
-    return true;
+    return null;
   }
+  const run = (check) => begin(check) === null;
   const server = http.createServer((req, res) => {
     const origin = req.headers.origin || '';
     const allowed = LOCAL.test(origin);
@@ -110,10 +117,10 @@ export function createHelper({ root = ROOT, data = DATA, node = process.execPath
         let check = null;
         try { check = JSON.parse(body || '{}').check ?? null; } catch { return send(400, { ok: false, error: 'Not JSON.' }); }
         if (check !== null && !/^A\d{2}$/.test(String(check))) return send(400, { ok: false, error: 'Not a Flash Audit check.' });
-        const why = state.running ? null : timedWork();
-        if (why) return send(409, { ok: false, running: false, busy: true, error: `A full Run cannot start now: ${why}. Press Run again later.` });
-        const started = run(check);
-        send(started ? 202 : 409, started ? { ok: true, running: true } : { ok: false, running: true, error: 'A run is already going: every check updates when it is done.' });
+        const why = begin(check);
+        if (why === null) return send(202, { ok: true, running: true });
+        if (why === RUNNING) return send(409, { ok: false, running: true, error: 'A run is already going: every check updates when it is done.' });
+        send(409, { ok: false, running: false, busy: true, error: `A full Run cannot start now: ${why}. Press Run again later.` });
       });
       return;
     }
