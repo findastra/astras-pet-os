@@ -47,10 +47,12 @@ export function createHelper({ root = ROOT, data = DATA, node = process.execPath
   // pet through scripts/pet-program-link-20261018.mjs.
   const walk = walking ? createWalk({ root, data, node, auditor, log, busy: () => state.running, walked: [...AUTOMATED, 'A59'],
     matrix: existsSync(matrixFile) ? readMatrix(matrixFile).rows : [], onLedger: writeLedger, ...walkOptions }) : null;
-  // The weekly tools (finding E4): only where he walks, never during a full Run.
+  // The weekly tools (finding E4): only where he walks, never during a full Run, and a full Run never during one of
+  // them, or while a run a stopped helper left may still be going (ChatGPT's review of hub #618, round 1, Should fix 7).
   const timed = timing ? createTimedTools({ root, dataRoot: DATA_ROOT, node, log, busy: () => state.running, ...timedOptions }) : null;
+  const timedWork = () => (timed ? timed.working() : null);
   function run(check) {
-    if (state.running) return false;
+    if (state.running || timedWork()) return false;
     mkdirSync(data, { recursive: true });
     const out = join(data, `run-${today()}`);
     Object.assign(state, { running: true, check, started: new Date().toISOString(), finished: null, exit: null, error: null });
@@ -108,6 +110,8 @@ export function createHelper({ root = ROOT, data = DATA, node = process.execPath
         let check = null;
         try { check = JSON.parse(body || '{}').check ?? null; } catch { return send(400, { ok: false, error: 'Not JSON.' }); }
         if (check !== null && !/^A\d{2}$/.test(String(check))) return send(400, { ok: false, error: 'Not a Flash Audit check.' });
+        const why = state.running ? null : timedWork();
+        if (why) return send(409, { ok: false, running: false, busy: true, error: `A full Run cannot start now: ${why}. Press Run again later.` });
         const started = run(check);
         send(started ? 202 : 409, started ? { ok: true, running: true } : { ok: false, running: true, error: 'A run is already going: every check updates when it is done.' });
       });

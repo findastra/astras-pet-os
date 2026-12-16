@@ -3595,7 +3595,7 @@
       "label": "file-kingdom-v1.0-weekly-organizing-proposal-trick-v1.0",
       "cadence": "weekly (Sundays, 19:00)",
       "job": "A trick of File Kingdom (Astra, 2026-11-20: \"they need to be, this was the whole point of the tricks part of Astra's PetOS\"): File Master's weekly check-in, a Claude scheduled task on Astra's PC (master: file-master scheduled-tasks/file-master-weekly/SKILL.md, installed by Luna's Log's skill-install-tool). Since 2026-12-07 (card 511, finding E4) it reads only the digest The Farm's timed tools write two hours earlier, after they run the file-scan tool through the file-scan-digest tool, so no permission prompt stops it, and it writes a short summary: what is new or worse, new projects and the setup each is missing, repos with unpushed work, and the top three actions with their plan rows. It never applies the plan; that waits for Astra's yes.",
-      "does": "Every Sunday: scans your files and projects, read only, and proposes the week's cleanups for your yes."
+      "does": "Every Sunday at 19:00: reads the digest of that day's 17:00 file scan and proposes the week's cleanups for your yes."
     },
     {
       "id": "everything-search-tool",

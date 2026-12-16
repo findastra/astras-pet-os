@@ -1035,6 +1035,57 @@ test('the Flash Audit helper runs them only when asked, and GET /timed says so',
   }
 });
 
+test('a full Flash Audit Run waits while a timed tool runs, and while a run the last helper left may still be going', async (tc) => {
+  const { dir, hub, data } = farm();
+  // A stand-in auditor that writes an empty ledger at once.
+  mkdirSync(join(hub, 'scripts'), { recursive: true });
+  writeFileSync(join(hub, 'scripts', 'fake-auditor.mjs'), "import { mkdirSync, writeFileSync } from 'node:fs';\nmkdirSync(process.argv[2], { recursive: true });\nwriteFileSync(process.argv[2] + '/ledger.json', '[]');\n");
+  const limit = limitByHand();
+  const h = createHelper({ root: hub, data: join(dir, 'audit'), auditor: 'scripts/fake-auditor.mjs', timed: true,
+    timedOptions: { dataRoot: data, tools: [standIn('weekly', { sleep: 120000 })], now: () => MONDAY, tokenOf: () => null, after: limit.after, firstMs: HOUR, everyMs: HOUR } });
+  let left = null;
+  tc.after(cleanUp(dir, () => left?.kill('SIGKILL'), () => h.timed.stop(), () => new Promise((r) => h.server.close(r)), () => reap(outOf(data, 'weekly'), join(dir, 'left'))));
+  await new Promise((r) => h.server.listen(0, '127.0.0.1', r));
+  const base = `http://127.0.0.1:${h.server.address().port}`;
+  const post = async () => { const r = await fetch(`${base}/run`, { method: 'POST', headers: { 'Content-Type': 'application/json', Origin: 'http://127.0.0.1:40080' }, body: JSON.stringify({ check: 'A55' }) }); return { code: r.status, ...(await r.json()) }; };
+  const audited = async () => { await until(() => !h.state.running, 30000, 'the full Run finished'); assert.equal(h.state.exit, 0, h.state.error || 'it ran'); };
+  // The timed tool first: a full Run waits, and says on what.
+  await h.timed.look();
+  assert.equal(h.timed.status().running, 'weekly');
+  const busy = await post();
+  assert.deepEqual([busy.code, busy.ok, busy.busy, busy.running], [409, false, true, false]);
+  assert.equal(busy.error, "A full Run cannot start now: The Farm's timed tools are running Stand-in weekly. Press Run again later.");
+  assert.equal(h.run('A55'), false, 'run() itself waits too');
+  assert.match((await (await fetch(`${base}/timed`)).json()).held, /^The Farm's timed tools are running Stand-in weekly$/, 'GET /timed says why');
+  limit.fire();
+  await until(() => stateOf(data).tools.weekly?.running === false, 30000, 'the timed run ended');
+  assert.equal(h.timed.working(), null);
+  assert.equal((await post()).code, 202, 'once it is over, a full Run starts');
+  await audited();
+  // A run the last helper left, whose first process is still going: a full Run waits before the first look, and after it.
+  const script = join(hub, 'stand-in.mjs');
+  const spawned = Date.now();
+  left = spawn(process.execPath, [script, '--out', join(dir, 'left'), '--exit', '0', '--sleep', '120000'], { stdio: 'ignore' });
+  const s = stateOf(data);
+  s.tools.weekly = { ...s.tools.weekly, running: true, finished: null, error: null, pid: left.pid, spawned, script };
+  writeFileSync(join(data, ...TIMED_STATE), JSON.stringify(s));
+  assert.equal(h.timed.working(), "The Farm's timed tools have not yet checked whether a run of Stand-in weekly that the last helper left is still going");
+  await h.timed.look();
+  assert.equal(h.timed.working(), 'a run of Stand-in weekly that the last helper left is still going');
+  assert.match((await post()).error, /^A full Run cannot start now: a run of Stand-in weekly that the last helper left is still going\./);
+  left.kill('SIGKILL');
+  await ended(left);
+  await h.timed.look();
+  assert.equal(stateOf(data).tools.weekly.running, false, 'over once it has ended');
+  assert.equal((await post()).code, 202, 'and a full Run starts');
+  await audited();
+  // State that cannot be read: whether a run is going cannot be told, so a full Run waits.
+  writeFileSync(join(data, ...TIMED_STATE), '{ not json');
+  assert.match((await post()).error, /^A full Run cannot start now: The Farm's timed tools cannot read their state/);
+  const page = readFileSync(join(root, 'apps', 'flash-audit-control-20261108.js'), 'utf8');
+  assert.match(page, /if \(!j\.ok && j\.busy\) \{ button\.disabled = false; say\(id, j\.error/, 'the page shows the helper\'s reason, and Run can be pressed again');
+});
+
 test('the weekly click test task only reads the digest; the map and the helper say who runs what, and when', () => {
   const task = readFileSync(join(root, 'scheduled-tasks', 'farm-click-check-weekly', 'SKILL.md'), 'utf8');
   assert.ok(task.includes(CLICK_DIGEST), 'the weekly task reads the digest');
@@ -1051,6 +1102,8 @@ test('the weekly click test task only reads the digest; the map and the helper s
   assert.match(pets.helpers['flash-audit'].job, /click test \(Saturdays, 08:00\), GitHub Aquarium's branch sweep \(Sundays, 08:00\) and File Kingdom's file scan \(Sundays, 17:00\)/);
   assert.match(node('file-scan').cadence, /Sundays, 17:00/);
   assert.match(node('weekly-organizing-proposal').job, /reads only the digest/);
+  assert.match(node('weekly-organizing-proposal').does, /reads the digest of that day's 17:00 file scan/, 'its short line, on the program page, too (ChatGPT\'s review of hub #618, round 1)');
+  assert.doesNotMatch(node('weekly-organizing-proposal').does, /scans/);
   assert.match(node('weekly-organizing-proposal').cadence, /Sundays, 19:00/, 'the trick keeps its own time, two hours after the scan');
   assert.equal(node('file-scan-digest')?.of, 'file-kingdom', 'File Master\'s digest tool is on the map, under its pet');
   assert.ok([SWEEP_DIGEST, CLICK_DIGEST, FILE_MASTER_DIGEST].every((n) => n.endsWith('-20261207.md')), 'fixed names, dated the day they began');

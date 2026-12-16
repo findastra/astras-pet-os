@@ -18,7 +18,8 @@
 // A tool from another pet's folder runs only where that folder is on this PC; elsewhere it is skipped. A tool whose folder
 // is here but whose script is not fails, and its digest says so (Codex's review of hub #618, round 1).
 // A tool whose time has passed runs at the next look (every five minutes), so a PC that was off on Saturday morning runs
-// it when it is back. One tool at a time, never during a full Flash Audit Run. A run that fails is tried again an hour
+// it when it is back. One tool at a time, never during a full Flash Audit Run, and a full Run waits for them too
+// (working(); ChatGPT's review of hub #618, round 1). A run that fails is tried again an hour
 // later, three times at most that week. One that runs past two hours, or is going when the helper stops, is stopped
 // with every process below its first one, and the next may start only once that first process has ended; a run that
 // a stopped helper left is waited on while its first process is still going, or while the timed tools cannot tell
@@ -491,7 +492,8 @@ export function waitingDigestText(tool, { written, started, pid = null, why = nu
 
 /**
  * The timed tools' clock: every `everyMs` it looks whether a tool is due and runs it (one at a time), then writes its
- * digest. `busy()` holds a run back (a full Flash Audit Run is going). `now`, `tokenOf`, `tools`, `after` (the timer for
+ * digest. `busy()` holds a run back (a full Flash Audit Run is going), and working() says why a full Run should wait
+ * for them. `now`, `tokenOf`, `tools`, `after` (the timer for
  * a run's time limit), `spawnImpl`, `stopImpl` (stopTool), `infoImpl` (processInfo), `stopWaitMs` and `platform` are
  * for the test. start() begins looking (the helper calls it once it holds its port); stop() ends it and stops a run
  * that is going, and what it returns settles once that run is noted.
@@ -505,8 +507,9 @@ export function createTimedTools({ root = ROOT, dataRoot = DATA_ROOT, node = pro
   // `waitedOn`: what a tool's digest last said about a run the last helper left (still going, or cannot tell and why),
   // so it is written once, not at every look.
   let first = null, timer = null, run = null, current = null, looking = false, stopped = false, pending = Promise.resolve();
-  // `logged`: what the log last said about such a run, so it says it once.
-  const waitedOn = new Map(), logged = new Map();
+  // `logged`: what the log last said about such a run, so it says it once. `holds`: what the last look found about it
+  // ('going', or 'unknown': cannot tell), for working().
+  const waitedOn = new Map(), logged = new Map(), holds = new Map();
   // The end of a run whose record could not be saved yet: saved at each look until it is, and until then nothing else
   // starts (ChatGPT's review of hub #618, round 1, Must fix 2).
   const endsOwed = new Map();
@@ -685,6 +688,7 @@ export function createTimedTools({ root = ROOT, dataRoot = DATA_ROOT, node = pro
     if (!write(s)) return; // let go at the next look that can save it
     waitedOn.delete(id);
     logged.delete(id);
+    holds.delete(id);
     log(`${id}: ${why}`);
   }
 
@@ -720,6 +724,7 @@ export function createTimedTools({ root = ROOT, dataRoot = DATA_ROOT, node = pro
         }
         if (state === 'gone') { letGo(id, 'the helper stopped before the run finished'); continue; }
         held = true;
+        holds.set(id, state);
         // Its digest is written when what it says changes, not at every look; what is said is remembered only once it
         // is written, so a note that could not be written is written at the next look (round 1, Should fix 5).
         const says = `${state}: ${why || ''}`;
@@ -756,13 +761,30 @@ export function createTimedTools({ root = ROOT, dataRoot = DATA_ROOT, node = pro
     if (run) run.halt('the Flash Audit helper stopped, so the run was stopped too');
     return pending;
   }
-  /** For GET /timed: each tool's time and its last run. */
+  /** Why a full Flash Audit Run should not start now, or null: the Run checks the timed tools as they check it
+   *  (ChatGPT's review of hub #618, round 1, Should fix 7). A timed tool is running; or a run the last helper left may
+   *  still be going (not checked yet, still going, or cannot tell); or their state cannot be read, so that cannot be
+   *  told. A run whose end only waits to be saved has ended, and does not count. */
+  function working() {
+    const nameOf = (id) => tools.find((t) => t.id === id)?.name || id;
+    if (current) return `The Farm's timed tools are running ${nameOf(current)}`;
+    const s = read();
+    if (!s) return "The Farm's timed tools cannot read their state, so they cannot tell whether a run is going";
+    const id = Object.keys(s.tools).find((k) => s.tools[k]?.running && !endsOwed.has(k));
+    if (!id) return null;
+    const what = `a run of ${nameOf(id)} that the last helper left`;
+    const found = holds.get(id);
+    return found === 'going' ? `${what} is still going`
+      : found === 'unknown' ? `The Farm's timed tools cannot tell whether ${what} is still going`
+        : `The Farm's timed tools have not yet checked whether ${what} is still going`;
+  }
+  /** For GET /timed: each tool's time and its last run, and why a full Run would wait now (working). */
   function status() {
     const s = read();
-    return { running: current, tools: tools.map((t) => {
+    return { running: current, held: working(), tools: tools.map((t) => {
       const place = placeOf(t, root);
       return { id: t.id, name: t.name, owner: t.owner, when: t.when, task: t.task, digest: join(...t.folder, t.digest), here: place === 'here', place, last: s?.tools[t.id] || null };
     }) };
   }
-  return { start, stop, look, status, stateFile };
+  return { start, stop, look, status, working, stateFile };
 }
