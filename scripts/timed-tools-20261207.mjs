@@ -227,9 +227,12 @@ export function sweepDigestText({ plan, previous = null, written, run = {}, plan
 //   Stopping a run, past its time limit or when the helper stops: taskkill /pid <root> /t /f, the way Pet Chat's helper
 //     stops its agent (scripts/pet-chat-helper-20261103.cs, Run.Kill). It tries to stop the root and every process
 //     below it that is still running, found through the parent each process keeps. When taskkill has finished or
-//     failed and the root goes on, Node stops the root alone. Elsewhere (only the tests on GitHub) the root is started
-//     in a process group of its own, and the group is stopped. The run is noted as over only once its root has ended;
-//     until then it is stopped again every STOP_WAIT_MS, and nothing else starts.
+//     failed and the root goes on, Node stops the root alone, through the handle it holds. Elsewhere (only the tests on
+//     GitHub) the root is started in a process group of its own, and the group is stopped. The run is noted as over
+//     only once its root has ended; until then it is stopped again, and nothing else starts. Stop requests go one at a
+//     time (ChatGPT's review of hub #618, round 1): the next is sent only after the last one has been answered, then
+//     STOP_WAIT_MS later, and none once the root has ended. When Node had to stop the root alone, the run's note says
+//     that programs it started may still be running.
 //   After a helper restart: only the saved root is checked, by its number, then its start time and the tool's script
 //     on its command line (rootState). Three answers:
 //       ended         no process has the number; or the one that has it started outside the minute after the run
@@ -256,27 +259,30 @@ export function sweepDigestText({ plan, previous = null, written, run = {}, plan
 //     helper has the same). It finds a process's children by the parent number each one keeps, so an older process
 //     whose parent once had the root's number could be stopped with it. And it looks the root up by number a moment
 //     after the helper starts it, so if the root ends in that moment and Windows gives its number to a new process at
-//     once, that process could be stopped instead (Codex's review of hub #618, round 4).
+//     once, that process could be stopped instead (Codex's review of hub #618, round 4). With one request at a time,
+//     that moment is only the one request that is out when the root ends.
 //   - After a restart, a process that took the root's number within that minute, with the script on its command line,
 //     reads as the run: the run waits until it ends, and nothing is stopped. A tool that rewrote its own command line
 //     (Linux) would read as ended; none of the timed tools' tools does (none sets process.title).
 
 const system32 = () => join(process.env.SystemRoot || process.env.windir || 'C:/Windows', 'System32');
+// What a stopped run's note adds when taskkill did not end its root and Node stopped the root alone.
+const ALONE = 'taskkill did not end it, so Node ended it alone, and programs it started may still be running';
 
 /** Tries to stop a run's root and every process below it (above). Settles once the stop is sent: on Windows when
- *  taskkill has finished, failed or run out of time (STOP_WAIT_MS), elsewhere at once. It never fails: whether the root
- *  ended is what counts, and a root that goes on is stopped by Node itself (launch). */
+ *  taskkill has finished, failed or run out of time (STOP_WAIT_MS), elsewhere at once. It settles with whether it
+ *  worked: true when taskkill said so (or, elsewhere, the process group was signalled), false otherwise. It never
+ *  fails: whether the root ended is what counts, and a root that goes on is stopped by Node itself (launch). */
 export function stopTool(pid, { platform = process.platform, execFileImpl = execFile } = {}) {
   return new Promise((done) => {
-    if (!(pid > 0)) { done(); return; }
+    if (!(pid > 0)) { done(false); return; }
     if (platform !== 'win32') {
-      try { process.kill(-pid, 'SIGKILL'); } catch { /* it ended, or it is stopped again */ }
-      done();
+      try { process.kill(-pid, 'SIGKILL'); done(true); } catch { done(false); /* it ended, or it is stopped again */ }
       return;
     }
     try {
-      execFileImpl(join(system32(), 'taskkill.exe'), ['/pid', String(pid), '/t', '/f'], { windowsHide: true, timeout: STOP_WAIT_MS }, () => done());
-    } catch { done(); }
+      execFileImpl(join(system32(), 'taskkill.exe'), ['/pid', String(pid), '/t', '/f'], { windowsHide: true, timeout: STOP_WAIT_MS }, (err) => done(!err));
+    } catch { done(false); }
   });
 }
 
@@ -556,7 +562,7 @@ export function createTimedTools({ root = ROOT, dataRoot = DATA_ROOT, node = pro
     } catch (e) { log(`${tool.id}: could not open its log: ${e.message}`); }
     const env = { ...process.env };
     if (tool.token) { const t = tokenOf(); if (t) env.GITHUB_TOKEN = t; }
-    let over = false, cancel = null, again = null, slow = false, settle = null, child = null;
+    let over = false, cancel = null, again = null, slow = false, stopping = false, alone = false, settle = null, child = null;
     const mine = { id: tool.id, halting: null, halt() {}, done: new Promise((r) => { settle = r; }) };
     pending = mine.done;
     const end = (code, why = null) => {
@@ -580,28 +586,35 @@ export function createTimedTools({ root = ROOT, dataRoot = DATA_ROOT, node = pro
       child = spawnImpl(node, [script, ...tool.args(ctx)], { cwd: home, env, windowsHide: true, detached: platform !== 'win32', stdio: ['ignore', fd ?? 'ignore', fd ?? 'ignore'] });
     } catch (e) { end(-1, `it could not start: ${e.message}`); return; }
     child.on('error', (e) => { if (!(child.pid > 0)) end(-1, `it could not start: ${e.message}`); });
-    // The run is over, and the next may start, only once its root has ended.
-    child.on('exit', (code) => end(mine.halting ? -1 : (code ?? -1), mine.halting));
+    // The run is over, and the next may start, only once its root has ended. A stopped run's note says when Node had to
+    // stop its root alone: then programs it started may still be running.
+    child.on('exit', (code) => end(mine.halting ? -1 : (code ?? -1), mine.halting && (alone ? `${mine.halting}; ${ALONE}` : mine.halting)));
     if (!(child.pid > 0)) return; // its 'error' says why
+    // Stop requests go one at a time, and none once the root has ended (ChatGPT's review of hub #618, round 1, Must fix
+    // 3): the next is sent only after the last one has been answered, STOP_WAIT_MS later, and only while the root goes on.
     mine.halt = (why) => {
       if (over) return;
       if (mine.halting === null) mine.halting = why;
-      if (again) return; // already being stopped, and stopped again on its own timer
-      const stopNow = () => {
+      if (stopping) return; // already being stopped, until it ends
+      stopping = true;
+      const ask = () => {
         if (over) return;
-        new Promise((r) => r(stopImpl(child.pid, { platform }))).catch(() => {}).then(() => {
-          // As Pet Chat's helper does: a root that taskkill did not end, Node stops itself.
-          if (!over) { try { child.kill('SIGKILL'); } catch { /* it ended */ } }
-        });
-        again = setTimeout(() => {
-          again = null;
+        new Promise((r) => r(stopImpl(child.pid, { platform }))).catch(() => false).then((worked) => {
           if (over) return;
-          if (!slow) log(`${tool.id}: it has not ended since it was stopped, so it is stopped again until it ends; nothing else starts until then`);
-          slow = true;
-          stopNow();
-        }, stopWaitMs);
+          // As Pet Chat's helper does: a root that taskkill did not end, Node stops itself, through the handle it holds
+          // (never by its number).
+          if (worked !== true) alone = true;
+          try { child.kill('SIGKILL'); } catch { /* it ended */ }
+          again = setTimeout(() => {
+            again = null;
+            if (over) return;
+            if (!slow) log(`${tool.id}: it has not ended since it was stopped, so it is stopped again until it ends; nothing else starts until then`);
+            slow = true;
+            ask();
+          }, stopWaitMs);
+        });
       };
-      stopNow();
+      ask();
     };
     // Noted, so that a helper started later can tell whether this run's root is still going. A run whose number cannot
     // be noted is stopped at once: a helper started later could not check it (round 1, Must fix 2).

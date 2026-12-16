@@ -257,35 +257,46 @@ test('a tool that ends by itself is noted at once, by its own exit code; what it
   } finally { await t.stop(); await reap(tree); rmSync(dir, { recursive: true, force: true }); }
 });
 
-test('a run whose first process will not end stays running and is stopped again; nothing else starts until it ends', async () => {
+test('a run whose first process will not end stays running and is stopped again, one request at a time: none while one is out, none once it has ended', async () => {
   const { dir, hub, data } = farm();
   const said = [];
   const limit = limitByHand();
-  // taskkill stands in here, and "does not work": the tool keeps going until the test ends it.
-  let stops = 0;
-  const stopImpl = () => { stops++; return new Promise(() => {}); };
+  // taskkill stands in: each request waits until the test answers it, and ends nothing. Node's own stop of the root is
+  // counted, and does nothing, so the tool keeps going until the test ends it.
+  const asks = [];
+  const stopImpl = () => new Promise((r) => asks.push(r));
+  let kills = 0;
+  const spawnImpl = (...a) => { const c = spawn(...a); c.kill = () => { kills++; return false; }; return c; };
   const t = createTimedTools({ root: hub, dataRoot: data, tools: [standIn('stuck', { sleep: 120000 }), standIn('next')], now: () => MONDAY, tokenOf: () => null,
-    after: limit.after, firstMs: HOUR, everyMs: HOUR, log: (l) => said.push(l), stopImpl, stopWaitMs: 200 });
+    after: limit.after, firstMs: HOUR, everyMs: HOUR, log: (l) => said.push(l), stopImpl, spawnImpl, stopWaitMs: 200 });
   let pid = 0;
   try {
     t.look();
     pid = stateOf(data).tools.stuck.pid;
     await until(() => existsSync(join(data, 'farm', 'stuck', '20261207', 'made.txt')));
     limit.fire();
-    assert.equal(stops, 1, 'the time limit stopped it');
-    await until(() => stops >= 3, 30000, 'stopped again while it has not ended');
+    assert.equal(asks.length, 1, 'the time limit asked taskkill to stop it');
+    await wait(1000);
+    assert.deepEqual([asks.length, kills], [1, 0], 'while that request is out, no other is sent, and Node does not stop the root by itself');
+    asks[0](false); // taskkill answers: it did not work
+    await until(() => asks.length === 2, 30000, 'once it was answered, and the root went on, it was asked again');
+    assert.equal(kills, 1, 'in between, Node stopped the root itself, through the handle it holds');
     assert.equal(said.filter((l) => l.startsWith('stuck: it has not ended since it was stopped')).length, 1, `said once: ${said.join(' | ')}`);
     assert.equal(stateOf(data).tools.stuck.running, true, 'still running while its first process has not ended');
     await t.look();
     assert.equal(t.status().running, 'stuck', 'the next tool waits');
     assert.equal(stateOf(data).tools.next, undefined);
-    process.kill(pid, 'SIGKILL'); // now it has ended
+    process.kill(pid, 'SIGKILL'); // now it has ended, while the second request is out
     await until(() => stateOf(data).tools.stuck.running === false);
-    assert.match(stateOf(data).tools.stuck.error, /still going after/);
+    asks[1](true); // answered only after the root has ended
+    await wait(600);
+    assert.deepEqual([asks.length, kills], [2, 1], 'nothing more is sent once the root has ended');
+    assert.match(stateOf(data).tools.stuck.error, /^it was still going after \d+ minutes, so it was stopped; taskkill did not end it, so Node ended it alone, and programs it started may still be running$/);
     await t.look();
     assert.equal(t.status().running, 'next', 'and the next tool may start');
     await until(() => stateOf(data).tools.next?.finished);
   } finally {
+    for (const answer of asks) answer(false);
     if (pid && running(pid)) { try { process.kill(pid, 'SIGKILL'); } catch { /* gone */ } }
     await t.stop();
     rmSync(dir, { recursive: true, force: true });
@@ -296,16 +307,17 @@ test('stopping a root: Windows\' own taskkill on the root and the processes belo
   const calls = [];
   // taskkill stands in, and answers as Node's execFile does: with an error when it fails or is stopped at its limit.
   const taskkill = (err) => (file, args, opts, cb) => { calls.push({ file, args, opts }); setImmediate(() => cb(err, '', '')); };
-  await stopTool(1234, { platform: 'win32', execFileImpl: taskkill(null) });
+  assert.equal(await stopTool(1234, { platform: 'win32', execFileImpl: taskkill(null) }), true, 'taskkill said it worked');
   assert.match(calls[0].file.replace(/\\/g, '/'), /\/System32\/taskkill\.exe$/i, 'from System32, not from the path');
   assert.deepEqual(calls[0].args, ['/pid', '1234', '/t', '/f']);
   assert.deepEqual([calls[0].opts.timeout, calls[0].opts.windowsHide], [STOP_WAIT_MS, true], 'it may take STOP_WAIT_MS at most');
-  await stopTool(1234, { platform: 'win32', execFileImpl: taskkill(Object.assign(new Error('Command failed: taskkill'), { code: 128 })) });
-  await stopTool(1234, { platform: 'win32', execFileImpl: taskkill(Object.assign(new Error('Command failed: taskkill'), { killed: true, signal: 'SIGTERM' })) });
-  await stopTool(1234, { platform: 'win32', execFileImpl: () => { throw new Error('spawn EPERM'); } });
-  assert.equal(calls.length, 3, 'a failure, a time out, and a taskkill that could not start: each settled');
-  await stopTool(0, { platform: 'win32', execFileImpl: taskkill(null) });
+  assert.equal(await stopTool(1234, { platform: 'win32', execFileImpl: taskkill(Object.assign(new Error('Command failed: taskkill'), { code: 128 })) }), false);
+  assert.equal(await stopTool(1234, { platform: 'win32', execFileImpl: taskkill(Object.assign(new Error('Command failed: taskkill'), { killed: true, signal: 'SIGTERM' })) }), false);
+  assert.equal(await stopTool(1234, { platform: 'win32', execFileImpl: () => { throw new Error('spawn EPERM'); } }), false);
+  assert.equal(calls.length, 3, 'a failure, a time out, and a taskkill that could not start: each settled, as not worked');
+  assert.equal(await stopTool(0, { platform: 'win32', execFileImpl: taskkill(null) }), false);
   assert.equal(calls.length, 3, 'no root: nothing is run');
+  assert.equal(await stopTool(2147483644, { platform: 'linux' }), false, 'elsewhere: no such process group');
 });
 
 test('a stop that settles while the first process goes on: Node stops it itself, and the run stays running until it has ended', async () => {
