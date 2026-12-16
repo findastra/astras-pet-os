@@ -1047,7 +1047,8 @@ test('a full Flash Audit Run waits while a timed tool runs, and while a run the 
   tc.after(cleanUp(dir, () => left?.kill('SIGKILL'), () => h.timed.stop(), () => new Promise((r) => h.server.close(r)), () => reap(outOf(data, 'weekly'), join(dir, 'left'))));
   await new Promise((r) => h.server.listen(0, '127.0.0.1', r));
   const base = `http://127.0.0.1:${h.server.address().port}`;
-  const post = async () => { const r = await fetch(`${base}/run`, { method: 'POST', headers: { 'Content-Type': 'application/json', Origin: 'http://127.0.0.1:40080' }, body: JSON.stringify({ check: 'A55' }) }); return { code: r.status, ...(await r.json()) }; };
+  // Asked as a page this PC serves would ask (the helper's own address stands in for it).
+  const post = async () => { const r = await fetch(`${base}/run`, { method: 'POST', headers: { 'Content-Type': 'application/json', Origin: base }, body: JSON.stringify({ check: 'A55' }) }); return { code: r.status, ...(await r.json()) }; };
   const audited = async () => { await until(() => !h.state.running, 30000, 'the full Run finished'); assert.equal(h.state.exit, 0, h.state.error || 'it ran'); };
   // The timed tool first: a full Run waits, and says on what.
   await h.timed.look();
