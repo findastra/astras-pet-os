@@ -8,6 +8,10 @@ File Master's weekly check-in (the Claude task `file-master-weekly`, Sundays 19:
 click test and the branch sweep timed tools. This adds File Kingdom's scan, the last of the three E4 named after the
 Flash Audit.
 
+Changed after ChatGPT's review, round 1 (2026-12-16): see `changes/timed-tools-review-fixes-20261216.md`. Records
+without a number are let go only on Windows, stop requests go one at a time, and a full Flash Audit Run waits for the
+timed tools.
+
 - **The third timed tool** (`scripts/timed-tools-20261207.mjs`): `file-master`, Sundays at 17:00, two hours before the
   task reads.
   - It runs File Master's own digest tool from the file-master folder beside the hub: file-master
