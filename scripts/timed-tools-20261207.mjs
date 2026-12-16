@@ -241,7 +241,12 @@ export function sweepDigestText({ plan, previous = null, written, run = {}, plan
 //     Still going or cannot tell: the run stays "running", nothing starts, and the tool's digest says it is waiting on
 //     the last run, and why. Which records are checked, and which are let go at once: lastRoot. On Windows the root
 //     ends with its helper anyway: Node starts it inside the helper's own job object, and Windows ends what is in that
-//     job when the helper ends.
+//     job when the helper ends. So there, and only there, a record that names no process is let go at once: this
+//     helper's own before its tool's number is noted (`launching`), and two older shapes, each by its exact keys.
+//   Saving (ChatGPT's review of hub #618, round 1): a run's record is saved before its tool starts, and nothing starts
+//     unless it was; a run whose number cannot be saved is stopped. Only a state file that is not there yet starts a
+//     new schedule: one that cannot be read holds every timed tool. The end of a run that cannot be saved is saved at a
+//     later look, and nothing starts until it is.
 // Known gaps and limits:
 //   - A root that ends, by itself or with its helper, can leave running a program it started, or one that program
 //     started, and the timed tools do not track it. Kernel Grove's leftover watch and PC Master Race's Process
@@ -317,31 +322,42 @@ export function processInfo(pid, { platform = process.platform, execFileImpl = e
   });
 }
 
-// The keys a helper from before hub #618 (#617) writes in a run's record.
-const OLD_KEYS = new Set(['slot', 'tries', 'running', 'started', 'finished', 'code', 'ok', 'error', 'digest', 'log', 'summary', 'next']);
+// The keys a helper from before hub #618 (#617) writes in the record of a run that is going, exactly (its launch();
+// `summary` and `next` come only once the run is over). Every build since writes them too, and adds its own.
+const RUN_KEYS = ['slot', 'tries', 'running', 'started', 'finished', 'code', 'ok', 'error', 'digest', 'log'];
 // Why a run from a helper older than hub #618 is let go at once: that helper noted no process number, and it started
 // its tool inside its own job object, so Windows ended the tool with it (hub #617).
 const OLD_RUN = 'the helper stopped before the run finished (a helper from before hub #618, which noted no process number; Windows ended its tool with it)';
 // The same for a run noted by an earlier build of hub #618 (fced4bc4, never merged; `box: 'job'`): it kept each run in
 // a job object that ended everything in it when closed, held only by a keeper that ended with its helper.
 const JOB_RUN = 'the helper stopped before the run finished (a helper that kept the run in a job object and noted no process number; Windows ended the run with that job)';
+// The same for this helper's own record before its tool's number is noted (`launching`): the helper stopped while it
+// was starting the run, before it noted the number, and Windows ended the tool with it (or nothing had started yet).
+const LAUNCH_RUN = 'the helper stopped before the run finished (it stopped while starting the run, before it noted its process number; Windows ended the tool with it)';
+// Why those records wait elsewhere than Windows: there a tool can outlive its helper, and they name no process to check.
+const NO_NUMBER = "the last run's record names no process to check, and here (not Windows) a tool can outlive its helper";
+// Whether a record has exactly these keys, and is a running record (running, slot and started among them).
+const shaped = (js, keys) => { const k = Object.keys(js); return k.length === keys.length && keys.every((x) => Object.hasOwn(js, x)) && js.running === true && typeof js.slot === 'string' && typeof js.started === 'string'; };
 
 /** What a record of a run the last helper left gives the check after a restart:
  *  - { pid, spawned, script }: that process is checked (rootState). `spawned` is when the run started it, in ms (NaN
  *    when not noted), and `script` the tool's script (null when not noted). This helper notes all three. Earlier builds
  *    of hub #618 (never merged) noted the number with its time as an ISO time and no script (eae6393e), or on Linux a
  *    process group, whose number is its root's (fced4bc4, `box: 'group'`).
- *  - { letGo: why }: the run ended with its helper (OLD_RUN, JOB_RUN), only for those two records exactly.
- *  - { why }: the record cannot be read, so the run waits. */
-export function lastRoot(js) {
+ *  - { letGo: why }: on Windows only, a record that names no process, in one of three shapes exactly, by its keys:
+ *    this helper's own before its tool's number is noted (`launching`; LAUNCH_RUN), #617's (OLD_RUN), and fced4bc4's
+ *    (`box: 'job'`; JOB_RUN). On Windows the tool ended with its helper (ChatGPT's review of hub #618, round 1).
+ *  - { why }: the record cannot be read, or it names no process and this is not Windows, so the run waits. */
+export function lastRoot(js, { platform = process.platform } = {}) {
   const spawned = typeof js.spawned === 'number' ? js.spawned : typeof js.spawned === 'string' ? Date.parse(js.spawned) : NaN;
   const script = typeof js.script === 'string' && js.script ? js.script : null;
   const at = (n) => (Number.isInteger(n) && n > 0 ? { pid: n, spawned, script } : { why: "the last run's record has a process number the timed tools cannot read" });
   if ('pid' in js) return at(js.pid);
   if (js.box === 'group') return at(js.group);
-  const rest = Object.keys(js).filter((k) => !OLD_KEYS.has(k));
-  if (js.box === 'job' && rest.length === 1) return { letGo: JOB_RUN };
-  if (!rest.length) return { letGo: OLD_RUN };
+  const ended = (why) => (platform === 'win32' ? { letGo: why } : { why: NO_NUMBER });
+  if (js.launching === true && shaped(js, [...RUN_KEYS, 'launching'])) return ended(LAUNCH_RUN);
+  if (js.box === 'job' && shaped(js, [...RUN_KEYS, 'box'])) return ended(JOB_RUN);
+  if (shaped(js, RUN_KEYS)) return ended(OLD_RUN);
   return { why: "the last run's record is in a shape the timed tools do not read" };
 }
 
@@ -481,15 +497,45 @@ export function createTimedTools({ root = ROOT, dataRoot = DATA_ROOT, node = pro
   // so it is written once, not at every look.
   let first = null, timer = null, run = null, current = null, looking = false, stopped = false, pending = Promise.resolve();
   const waitedOn = new Map();
+  // The end of a run whose record could not be saved yet: saved at each look until it is, and until then nothing else
+  // starts (ChatGPT's review of hub #618, round 1, Must fix 2).
+  const endsOwed = new Map();
+  // What the log last said about the state, so it says each trouble once, not at every look.
+  let said = null;
+  const say = (line) => { if (line !== said) { said = line; log(line); } };
+  const where = TIMED_STATE.join('\\');
+  // Their state. Only a file that is not there yet starts a new schedule. One that cannot be read, or is not the timed
+  // tools' state, holds every timed tool (null), so a run a helper noted is never forgotten (round 1, Must fix 2).
   const read = () => {
-    try { const s = readJson(stateFile); if (s?.schema === TIMED_SCHEMA && s.tools && typeof s.tools === 'object') return s; } catch { /* a new one */ }
-    return { schema: TIMED_SCHEMA, tools: {} };
+    let s;
+    try { s = readJson(stateFile); } catch (e) {
+      if (e.code === 'ENOENT') return { schema: TIMED_SCHEMA, tools: {} };
+      say(`timed tools hold: their state (${where}) could not be read: ${clip(e.message, 200)}`);
+      return null;
+    }
+    if (s?.schema === TIMED_SCHEMA && s.tools && typeof s.tools === 'object' && !Array.isArray(s.tools)) return s;
+    say(`timed tools hold: their state (${where}) is not the timed tools' state`);
+    return null;
   };
-  const write = (s) => { try { swapFile(stateFile, JSON.stringify(s, null, 1)); } catch (e) { log(`timed tools could not save: ${e.message}`); } };
+  // Saves the state: false when it could not be saved (the log says why, once).
+  const write = (s) => {
+    try { swapFile(stateFile, JSON.stringify(s, null, 1)); said = null; return true; }
+    catch (e) { say(`timed tools could not save their state (${where}): ${clip(e.message, 200)}`); return false; }
+  };
+  // Merges `fields` into tool `id`'s record, which is past starting then (no `launching`), and saves it: false when the
+  // state could not be read or saved.
+  const save = (id, fields) => {
+    const s = read();
+    if (!s) return false;
+    const { launching, ...was } = s.tools[id] || {};
+    s.tools[id] = { ...was, ...fields };
+    return write(s);
+  };
   const writeDigest = (tool, text) => { try { swapFile(join(dataRoot, ...tool.folder, tool.digest), text); } catch (e) { log(`${tool.id}: could not write its digest: ${e.message}`); } };
 
   function launch(tool, at) {
     const s = read();
+    if (!s) return; // read() said why
     const slot = new Date(slotBefore(at, tool.day, tool.hour)).toISOString();
     const before = s.tools[tool.id] || {};
     const tries = before.slot === slot ? (before.tries || 0) + 1 : 1;
@@ -497,16 +543,19 @@ export function createTimedTools({ root = ROOT, dataRoot = DATA_ROOT, node = pro
     const folder = join(dataRoot, ...tool.folder);
     const home = homeOf(tool, root);
     const ctx = { root, home, folder, stamp, started: new Date(at).toISOString() };
+    const logName = `${tool.id}-run-${stamp}.log`;
+    // Its record is saved before anything else, with a key of its own (`launching`), so that a helper started later
+    // never reads it as #617's (lastRoot). Nothing starts unless it was saved (round 1, Must fixes 1 and 2).
+    s.tools[tool.id] = { slot, tries, running: true, started: ctx.started, finished: null, code: null, ok: false, error: null, digest: join(...tool.folder, tool.digest), log: logName, launching: true };
+    if (!write(s)) { log(`${tool.id}: not started, since its record could not be saved`); return; }
     let fd = null, logFile = null;
     try {
       mkdirSync(folder, { recursive: true });
-      logFile = join(folder, `${tool.id}-run-${stamp}.log`);
-      fd = openSync(logFile, 'w');
+      fd = openSync(join(folder, logName), 'w');
+      logFile = join(folder, logName);
     } catch (e) { log(`${tool.id}: could not open its log: ${e.message}`); }
     const env = { ...process.env };
     if (tool.token) { const t = tokenOf(); if (t) env.GITHUB_TOKEN = t; }
-    s.tools[tool.id] = { slot, tries, running: true, started: ctx.started, finished: null, code: null, ok: false, error: null, digest: join(...tool.folder, tool.digest), log: logFile ? basename(logFile) : null };
-    write(s);
     let over = false, cancel = null, again = null, slow = false, settle = null, child = null;
     const mine = { id: tool.id, halting: null, halt() {}, done: new Promise((r) => { settle = r; }) };
     pending = mine.done;
@@ -534,9 +583,6 @@ export function createTimedTools({ root = ROOT, dataRoot = DATA_ROOT, node = pro
     // The run is over, and the next may start, only once its root has ended.
     child.on('exit', (code) => end(mine.halting ? -1 : (code ?? -1), mine.halting));
     if (!(child.pid > 0)) return; // its 'error' says why
-    // Noted, so that a helper started later can tell whether this run's root is still going.
-    const kept = read();
-    if (kept.tools[tool.id]?.running) { kept.tools[tool.id] = { ...kept.tools[tool.id], pid: child.pid, spawned, script }; write(kept); }
     mine.halt = (why) => {
       if (over) return;
       if (mine.halting === null) mine.halting = why;
@@ -557,6 +603,13 @@ export function createTimedTools({ root = ROOT, dataRoot = DATA_ROOT, node = pro
       };
       stopNow();
     };
+    // Noted, so that a helper started later can tell whether this run's root is still going. A run whose number cannot
+    // be noted is stopped at once: a helper started later could not check it (round 1, Must fix 2).
+    if (!save(tool.id, { pid: child.pid, spawned, script })) {
+      log(`${tool.id}: its process number could not be saved, so it is stopped`);
+      mine.halt('its process number could not be saved, so it was stopped (a helper started later could not have checked it)');
+      return;
+    }
     const minutes = Math.round(limitMs / 60000);
     cancel = after(limitMs, () => {
       log(`${tool.id}: still going after ${minutes} minutes, so it is stopped with everything it started`);
@@ -570,11 +623,12 @@ export function createTimedTools({ root = ROOT, dataRoot = DATA_ROOT, node = pro
     const written = new Date(now()).toISOString();
     let result;
     try { result = why ? { ok: false, error: why } : await tool.finish({ ...ctx, code, log: text, written }); } catch (e) { result = { ok: false, error: e.message }; }
-    const s = read();
     const next = !result.ok && tries < MAX_TRIES ? new Date(Date.parse(written) + TRY_AGAIN_MS).toISOString() : null;
     writeDigest(tool, result.ok ? result.text : failedDigestText(tool, { error: result.error, written, tries, next }));
-    s.tools[tool.id] = { ...(s.tools[tool.id] || {}), running: false, finished: written, code, ok: !!result.ok, error: result.ok ? null : clip(result.error, 400), summary: result.summary || null, next };
-    write(s);
+    // Its end. One that cannot be saved now is saved at the next look that can, and nothing starts until then (round 1,
+    // Must fix 2): a later look must not read this run as one the last helper left.
+    const end = { running: false, finished: written, code, ok: !!result.ok, error: result.ok ? null : clip(result.error, 400), summary: result.summary || null, next, log: logFile ? basename(logFile) : null };
+    if (!save(tool.id, end)) endsOwed.set(tool.id, end);
     current = null;
     log(`${tool.id}: ${result.ok ? `done, ${result.summary}` : `did not finish: ${clip(result.error, 200)}`}`);
   }
@@ -582,13 +636,14 @@ export function createTimedTools({ root = ROOT, dataRoot = DATA_ROOT, node = pro
   // A run the last helper left is over: it counts as a try that did not finish, and its digest says so.
   function letGo(id, why) {
     const s = read();
-    const js = s.tools[id];
+    const js = s?.tools[id];
     if (!js?.running) return;
     const written = new Date(now()).toISOString();
     const tries = js.tries || 1;
     const next = tries < MAX_TRIES ? new Date(Date.parse(written) + TRY_AGAIN_MS).toISOString() : null;
-    s.tools[id] = { ...js, running: false, finished: written, ok: false, error: why, next };
-    write(s);
+    const { launching, ...was } = js;
+    s.tools[id] = { ...was, running: false, finished: written, ok: false, error: why, next };
+    if (!write(s)) return; // let go at the next look that can save it
     waitedOn.delete(id);
     const tool = tools.find((t) => t.id === id);
     if (tool) writeDigest(tool, failedDigestText(tool, { error: why, written, tries, next }));
@@ -602,10 +657,14 @@ export function createTimedTools({ root = ROOT, dataRoot = DATA_ROOT, node = pro
     if (looking || run || current) return;
     looking = true;
     try {
-      let held = false;
-      for (const [id, js] of Object.entries(read().tools)) {
-        if (!js?.running) continue;
-        const left = lastRoot(js);
+      // The end of a run this helper could not save before: saved now, if it can.
+      for (const [id, end] of endsOwed) if (save(id, end)) endsOwed.delete(id);
+      const s0 = read();
+      if (!s0) return; // read() said why: every timed tool holds
+      let held = endsOwed.size > 0;
+      for (const [id, js] of Object.entries(s0.tools)) {
+        if (!js?.running || endsOwed.has(id)) continue;
+        const left = lastRoot(js, { platform });
         if (left.letGo) { letGo(id, left.letGo); continue; }
         let state = 'unknown', why = left.why || null;
         if (left.pid) {
@@ -625,6 +684,7 @@ export function createTimedTools({ root = ROOT, dataRoot = DATA_ROOT, node = pro
       if (held || stopped || busy()) return;
       const at = now();
       const s = read();
+      if (!s) return;
       const tool = tools.find((t) => isDue(t, s.tools[t.id], at) && placeOf(t, root) !== 'absent');
       if (tool) launch(tool, at);
     } catch (e) { log(`timed tools could not look: ${e.message}`); } finally { looking = false; }
@@ -649,7 +709,7 @@ export function createTimedTools({ root = ROOT, dataRoot = DATA_ROOT, node = pro
     const s = read();
     return { running: current, tools: tools.map((t) => {
       const place = placeOf(t, root);
-      return { id: t.id, name: t.name, owner: t.owner, when: t.when, task: t.task, digest: join(...t.folder, t.digest), here: place === 'here', place, last: s.tools[t.id] || null };
+      return { id: t.id, name: t.name, owner: t.owner, when: t.when, task: t.task, digest: join(...t.folder, t.digest), here: place === 'here', place, last: s?.tools[t.id] || null };
     }) };
   }
   return { start, stop, look, status, stateFile };

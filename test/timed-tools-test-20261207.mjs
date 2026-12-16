@@ -8,7 +8,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { existsSync, mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { join, resolve } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import * as cc from '../scripts/click-check-20261019.mjs';
@@ -103,6 +103,8 @@ const leftBehind = (data, tools) => { mkdirSync(join(data, TIMED_STATE[0]), { re
 const ended = (child) => new Promise((r) => (child.exitCode !== null || child.signalCode !== null ? r() : child.once('exit', r)));
 // Monday 2026-12-07, 02:42 in Denver: Saturday's and Sunday's times have passed.
 const MONDAY = Date.parse('2026-12-07T09:42:00Z');
+// A record of a running run as #617 noted it, exactly its keys. Each later build noted these and added its own.
+const LEFT = { slot: '2026-12-05T15:00:00.000Z', tries: 1, running: true, started: '2026-12-07T09:30:00.000Z', finished: null, code: null, ok: false, error: null, digest: 'x.md', log: 'x.log' };
 
 test('each tool has its weekly time in Astra\'s time zone, in summer and in winter', () => {
   assert.equal(new Date(slotBefore(MONDAY, 6, 8)).toISOString(), '2026-12-05T15:00:00.000Z', 'Saturday 08:00 MST');
@@ -357,6 +359,94 @@ test('a run that cannot start fails, says why, and is tried again an hour later'
   } finally { await t.stop(); rmSync(dir, { recursive: true, force: true }); }
 });
 
+test('a run\'s record is saved before its tool starts, marked as starting until its number is noted; a helper that stopped in between leaves a record let go on Windows only', async () => {
+  const { dir, hub, data } = farm();
+  let before = null;
+  // The record on disk at the moment the tool is started.
+  const spawnImpl = (...a) => { before = stateOf(data).tools.one; return spawn(...a); };
+  const t = createTimedTools({ root: hub, dataRoot: data, tools: [standIn('one')], now: () => MONDAY, tokenOf: () => null, firstMs: HOUR, everyMs: HOUR, spawnImpl });
+  try {
+    t.look();
+    assert.deepEqual([before.running, before.launching, 'pid' in before], [true, true, false], `saved before it started, with a key of its own: ${JSON.stringify(before)}`);
+    const noted = stateOf(data).tools.one;
+    assert.ok(noted.pid > 0 && !('launching' in noted), 'once it has started, its number takes that key\'s place');
+    await until(() => stateOf(data).tools.one?.finished);
+    assert.ok(!('launching' in stateOf(data).tools.one));
+    // A helper that stopped between those two saves left `before`. The next helper (busy, so it starts nothing here):
+    for (const [platform, letGo] of [['win32', true], ['linux', false]]) {
+      const at = join(dir, platform);
+      leftBehind(at, { one: before });
+      const u = createTimedTools({ root: hub, dataRoot: at, tools: [standIn('one')], now: () => MONDAY, tokenOf: () => null, firstMs: HOUR, everyMs: HOUR, platform, busy: () => true });
+      await u.look();
+      const s = stateOf(at).tools.one;
+      assert.equal(s.running, !letGo, `${platform}: ${JSON.stringify(s)}`);
+      if (letGo) assert.match(s.error, /while starting the run, before it noted its process number/, 'on Windows its tool ended with its helper');
+      else assert.match(readFileSync(join(at, 'farm', 'one', 'one-digest.md'), 'utf8'), /waiting on the last run[\s\S]*names no process to check/, 'elsewhere it may still run');
+      await u.stop();
+    }
+  } finally { await t.stop(); rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('a state that cannot be read holds every timed tool, and only a missing one starts a new schedule; nothing starts unless its record is saved, and a run whose number cannot be saved is stopped', async () => {
+  const { dir, hub, data } = farm();
+  const said = [];
+  const file = join(data, ...TIMED_STATE);
+  // The state can still be read, but no longer saved: its new copy's name is taken by a folder.
+  const jam = () => mkdirSync(`${file}.tmp`, { recursive: true });
+  const unjam = () => rmSync(`${file}.tmp`, { recursive: true, force: true });
+  const kids = [];
+  let onSpawn = () => {};
+  const spawnImpl = (...a) => { const c = spawn(...a); kids.push(c); onSpawn(); return c; };
+  const t = createTimedTools({ root: hub, dataRoot: data, tools: [standIn('slow', { sleep: 120000 }), standIn('one')], now: () => MONDAY, tokenOf: () => null, firstMs: HOUR, everyMs: HOUR,
+    log: (l) => said.push(l), spawnImpl, stopWaitMs: 200 });
+  try {
+    mkdirSync(dirname(file), { recursive: true });
+    for (const text of ['{"schema": "astras-pet-os-timed-tools-v1", "tools": {', JSON.stringify({ schema: 'something-else', tools: {} }), JSON.stringify({ schema: TIMED_SCHEMA, tools: [] })]) {
+      writeFileSync(file, text);
+      await t.look();
+      await t.look();
+      assert.equal(t.status().running, null, `held: ${text}`);
+      assert.equal(readFileSync(file, 'utf8'), text, 'and the file is left as it was');
+    }
+    const holds = said.filter((l) => l.startsWith('timed tools hold'));
+    assert.equal(holds.length, 2, `each trouble is said once: ${holds.join(' | ')}`);
+    assert.match(holds[0], /could not be read: .*JSON/);
+    assert.match(holds[1], /is not the timed tools' state/);
+    // No file: a new schedule. But a run whose record cannot be saved does not start.
+    rmSync(file);
+    jam();
+    await t.look();
+    assert.equal(t.status().running, null, 'its record could not be saved, so nothing started');
+    assert.ok(said.includes('slow: not started, since its record could not be saved'), said.join(' | '));
+    assert.equal(kids.length, 0, 'the tool was not started');
+    // Its record is saved, then its number cannot be: it is stopped.
+    unjam();
+    onSpawn = jam;
+    await t.look();
+    assert.equal(kids.length, 1);
+    assert.ok(said.includes('slow: its process number could not be saved, so it is stopped'), said.join(' | '));
+    await until(() => t.status().running === null, 30000, 'stopped, and over once its first process has ended');
+    assert.ok(kids[0].exitCode !== null || kids[0].signalCode !== null, 'its first process has ended');
+    // Its end cannot be saved yet: nothing starts, and the record still says it is starting.
+    await t.look();
+    assert.equal(t.status().running, null, 'nothing starts while its end is not saved');
+    assert.equal(stateOf(data).tools.slow.launching, true);
+    unjam();
+    onSpawn = () => {};
+    await t.look();
+    const s = stateOf(data).tools.slow;
+    assert.deepEqual([s.running, s.ok, 'launching' in s], [false, false, false]);
+    assert.match(s.error, /^its process number could not be saved, so it was stopped/);
+    assert.equal(t.status().running, 'one', 'once its end is saved, the next tool starts');
+    await until(() => stateOf(data).tools.one?.finished);
+  } finally {
+    unjam();
+    await t.stop();
+    for (const c of kids) { if (c.exitCode === null && c.signalCode === null) { c.kill('SIGKILL'); await ended(c); } }
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 test('a run\'s first process is checked by its command line and start time; none is null; what the list does not give is null; a list that cannot be read fails', async () => {
   const { dir, hub } = farm();
   const script = join(hub, 'stand-in.mjs');
@@ -416,9 +506,9 @@ test('after a restart, a run the last helper left is waited on while its first p
     await until(() => treeOf(data, 'left'));
     tree = treeOf(data, 'left');
     assert.equal(stateOf(data).tools.left.pid, tree.tool);
-    // A run noted by a helper from before #618, which noted no process number.
+    // A run noted by a helper from before #618, which noted no process number (#617's record, exactly).
     const s0 = stateOf(data);
-    s0.tools.old = { slot: s0.tools.left.slot, tries: 1, running: true, started: '2026-12-07T09:00:00.000Z' };
+    s0.tools.old = { ...LEFT, slot: s0.tools.left.slot, started: '2026-12-07T09:00:00.000Z' };
     writeFileSync(join(data, ...TIMED_STATE), JSON.stringify(s0));
     helper.kill('SIGKILL');
     await ended(helper);
@@ -438,9 +528,15 @@ test('after a restart, a run the last helper left is waited on while its first p
     }
     await u.look();
     const s = stateOf(data).tools;
-    assert.deepEqual([s.left.running, s.old.running], [false, false]);
+    assert.equal(s.left.running, false);
     assert.equal(s.left.error, 'the helper stopped before the run finished');
-    assert.match(s.old.error, /^the helper stopped before the run finished \(a helper from before hub #618/, 'a run from before #618 is let go at once');
+    if (process.platform === 'win32') {
+      assert.equal(s.old.running, false);
+      assert.match(s.old.error, /^the helper stopped before the run finished \(a helper from before hub #618/, 'on Windows a run from before #618 is let go at once');
+    } else {
+      assert.equal(s.old.running, true, 'elsewhere it waits: it names no process, and its tool may outlive its helper');
+      assert.match(readFileSync(join(data, 'farm', 'old', 'old-digest.md'), 'utf8'), /names no process to check/);
+    }
     assert.match(readFileSync(join(data, 'farm', 'left', 'left-digest.md'), 'utf8'), /did not finish[\s\S]*Tries this week: 1 of 3/, 'its digest says so');
     assert.equal(u.status().running, null, 'each counts as a try, and the next one waits an hour');
   } finally {
@@ -498,22 +594,35 @@ test('after a restart, a run whose first process cannot be checked is waited on;
   } finally { await t.stop(); rmSync(dir, { recursive: true, force: true }); }
 });
 
-// Each record shape a helper has noted for a running run: this helper's, two from earlier builds of hub #618 (never
-// merged), and #617's.
-const LEFT = { slot: '2026-12-05T15:00:00.000Z', tries: 1, running: true, started: '2026-12-07T09:30:00.000Z', finished: null, code: null, ok: false, error: null, digest: 'x.md', log: 'x.log' };
-
-test('after a restart: which records are checked by their process number, and the check\'s three answers', () => {
+// Each record shape a helper has noted for a running run: this helper's (before and after its tool's number), two from
+// earlier builds of hub #618 (never merged), and #617's (LEFT).
+test('after a restart: which records are checked by their process number, which are let go (on Windows only), and the check\'s three answers', () => {
   const spawned = Date.parse('2026-12-07T09:30:00Z');
+  const win = { platform: 'win32' }, linux = { platform: 'linux' };
   assert.deepEqual(lastRoot({ ...LEFT, pid: 42, spawned, script: 'C:/farm/tool.mjs' }), { pid: 42, spawned, script: 'C:/farm/tool.mjs' }, 'this helper\'s');
+  assert.deepEqual(lastRoot({ ...LEFT, launching: true, pid: 42, spawned, script: 'x' }, linux).pid, 42, 'a number is checked, whatever else the record has');
   assert.deepEqual(lastRoot({ ...LEFT, pid: 42, spawned: '2026-12-07T09:30:00.000Z' }), { pid: 42, spawned, script: null }, 'eae6393e\'s: its time as an ISO time, no script');
-  const group = lastRoot({ ...LEFT, box: 'group', group: 43 });
+  const group = lastRoot({ ...LEFT, box: 'group', group: 43 }, linux);
   assert.ok(group.pid === 43 && Number.isNaN(group.spawned) && group.script === null, 'fced4bc4\'s on Linux: its process group, whose number is its root\'s');
-  assert.match(lastRoot({ ...LEFT, box: 'job' }).letGo, /kept the run in a job object/, 'fced4bc4\'s on Windows: ended with its job');
-  assert.match(lastRoot(LEFT).letGo, /a helper from before hub #618/, '#617\'s: ended with its helper');
-  assert.match(lastRoot({ ...LEFT, summary: null, next: null }).letGo, /before hub #618/);
-  for (const odd of [{ ...LEFT, pid: '42' }, { ...LEFT, pid: -1 }, { ...LEFT, box: 'group' }, { ...LEFT, box: 'job', group: 7 }, { ...LEFT, spawned }, { ...LEFT, script: 'x' }, { ...LEFT, box: 'tent' }, { ...LEFT, more: 1 }]) {
-    const r = lastRoot(odd);
-    assert.ok(r.why && !r.letGo && !r.pid, `waits: ${JSON.stringify(odd)} gave ${JSON.stringify(r)}`);
+  // The records that name no process: let go at once on Windows, where the tool ended with its helper; elsewhere a tool
+  // can outlive its helper, so they wait (ChatGPT's round 1, Must fix 1).
+  assert.match(lastRoot({ ...LEFT, launching: true }, win).letGo, /while starting the run, before it noted its process number/, 'this helper\'s own, before its tool\'s number was noted');
+  assert.match(lastRoot({ ...LEFT, box: 'job' }, win).letGo, /kept the run in a job object/, 'fced4bc4\'s on Windows: ended with its job');
+  assert.match(lastRoot(LEFT, win).letGo, /a helper from before hub #618/, '#617\'s: ended with its helper');
+  for (const none of [{ ...LEFT, launching: true }, { ...LEFT, box: 'job' }, LEFT]) {
+    const r = lastRoot(none, linux);
+    assert.ok(!r.letGo && /names no process to check, and here \(not Windows\) a tool can outlive its helper/.test(r.why), `waits elsewhere: ${JSON.stringify(r)}`);
+  }
+  // Only those exact shapes: a record with fewer keys, more keys, or keys of the wrong kind waits, on Windows too.
+  const { tries, finished, ...noTries } = LEFT;
+  const odds = [{ ...LEFT, pid: '42' }, { ...LEFT, pid: -1 }, { ...LEFT, box: 'group' }, { ...LEFT, box: 'job', group: 7 }, { ...LEFT, spawned }, { ...LEFT, script: 'x' },
+    { ...LEFT, box: 'tent' }, { ...LEFT, more: 1 }, { ...LEFT, summary: null, next: null }, { running: true }, { slot: LEFT.slot, running: true, started: LEFT.started }, noTries,
+    { ...LEFT, running: 'yes' }, { ...LEFT, slot: 5 }, { ...LEFT, launching: 'yes' }, { ...LEFT, launching: true, box: 'job' }];
+  for (const odd of odds) {
+    for (const where of [win, linux]) {
+      const r = lastRoot(odd, where);
+      assert.ok(r.why && !r.letGo && !r.pid, `waits on ${where.platform}: ${JSON.stringify(odd)} gave ${JSON.stringify(r)}`);
+    }
   }
   const root = { pid: 42, spawned, script: 'C:\\Farm\\Tool.mjs' };
   const at = (ms) => spawned + ms;
@@ -533,26 +642,40 @@ test('after a restart: which records are checked by their process number, and th
 
 test('after a restart, each earlier record is checked by its number or let go for its own reason; a record the timed tools cannot read waits', async () => {
   const { dir, hub, data } = farm();
-  leftBehind(data, {
+  const records = {
     iso: { ...LEFT, pid: 4242, spawned: '2026-12-07T09:30:00.000Z' },
     group: { ...LEFT, box: 'group', group: 4343 },
     job: { ...LEFT, box: 'job' },
     old: { ...LEFT },
+    launching: { ...LEFT, launching: true },
     odd: { ...LEFT, box: 'tent' },
-  });
+  };
+  leftBehind(data, records);
   let alive = new Set([4242, 4343]);
   const asked = [];
   const infoImpl = async (pid) => { asked.push(pid); return alive.has(pid) ? { cmd: 'node C:/farm/stand-in.mjs', created: Date.parse('2026-12-07T09:30:00.400Z') } : null; };
-  const ids = ['iso', 'group', 'job', 'old', 'odd'];
-  const t = createTimedTools({ root: hub, dataRoot: data, tools: [...ids.map((id) => standIn(id)), standIn('next')], now: () => MONDAY, tokenOf: () => null, firstMs: HOUR, everyMs: HOUR, infoImpl });
-  const digest = (id) => readFileSync(join(data, 'farm', id, `${id}-digest.md`), 'utf8');
+  const ids = Object.keys(records);
+  // As on Windows, where a record that names no process is let go at once. Nothing is started by this test.
+  const t = createTimedTools({ root: hub, dataRoot: data, tools: [...ids.map((id) => standIn(id)), standIn('next')], now: () => MONDAY, tokenOf: () => null, firstMs: HOUR, everyMs: HOUR, infoImpl, platform: 'win32' });
+  const digest = (id, at = data) => readFileSync(join(at, 'farm', id, `${id}-digest.md`), 'utf8');
+  const elsewhere = join(dir, 'linux');
+  const u = createTimedTools({ root: hub, dataRoot: elsewhere, tools: ids.map((id) => standIn(id)), now: () => MONDAY, tokenOf: () => null, firstMs: HOUR, everyMs: HOUR, infoImpl: async () => null, platform: 'linux' });
   try {
     await t.look();
     const s = stateOf(data).tools;
     assert.deepEqual(asked, [4242, 4343], 'only the records with a number are looked up, by that number');
-    assert.deepEqual(ids.map((id) => s[id].running), [true, true, false, false, true]);
+    assert.deepEqual(ids.map((id) => s[id].running), [true, true, false, false, false, true]);
     assert.match(s.job.error, /kept the run in a job object/);
     assert.match(s.old.error, /a helper from before hub #618/);
+    assert.match(s.launching.error, /while starting the run, before it noted its process number/);
+    assert.ok(!('launching' in s.launching), 'a run let go is past starting');
+    // Elsewhere than Windows the same three wait, and their digests say why: their tools may still run.
+    leftBehind(elsewhere, records);
+    await u.look();
+    const e = stateOf(elsewhere).tools;
+    assert.deepEqual(ids.map((id) => e[id].running), [false, false, true, true, true, true], 'the two with a number nobody has are over; the rest wait');
+    for (const id of ['job', 'old', 'launching']) assert.match(digest(id, elsewhere), /names no process to check, and here \(not Windows\) a tool can outlive its helper[\s\S]*does not change by itself/);
+    assert.equal(u.status().running, null);
     assert.match(digest('iso'), /cannot tell whether its tool \(process 4242\) is still running: the last run's record does not name its tool's script/);
     assert.match(digest('group'), /process 4343[\s\S]*does not say when its tool started/);
     assert.match(digest('odd'), /cannot tell whether its tool is still running: the last run's record is in a shape the timed tools do not read[\s\S]*does not change by itself/);
@@ -563,7 +686,7 @@ test('after a restart, each earlier record is checked by its number or let go fo
     assert.deepEqual([after.iso.running, after.group.running, after.odd.running], [false, false, true], 'once no process has their numbers they are over; the record that cannot be read still waits');
     assert.equal(after.iso.error, 'the helper stopped before the run finished');
     assert.equal(t.status().running, null, 'so nothing starts yet');
-  } finally { await t.stop(); rmSync(dir, { recursive: true, force: true }); }
+  } finally { await t.stop(); await u.stop(); rmSync(dir, { recursive: true, force: true }); }
 });
 
 test('after a restart, a first process that goes on is found by the real process check, waited on, and let go once it has ended', async () => {
