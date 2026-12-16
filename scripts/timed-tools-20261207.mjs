@@ -701,14 +701,15 @@ export function createTimedTools({ root = ROOT, dataRoot = DATA_ROOT, node = pro
     try {
       // What this helper could not write or save before: written and saved now, if it can. A run's own digest, once
       // written, is no longer noted as unwritten in its record.
-      for (const [id, owed] of digestsOwed) {
+      for (const [id, owed] of [...digestsOwed]) {
         const tool = tools.find((t) => t.id === id);
         if (tool && writeDigest(tool, owed.text)) continue;
         digestsOwed.delete(id);
         if (!tool || !owed.finished) continue;
         if (endsOwed.get(id)?.finished === owed.finished) { endsOwed.get(id).unwritten = null; continue; }
         const s = read();
-        if (s?.tools[id]?.finished === owed.finished && s.tools[id].unwritten) { s.tools[id].unwritten = null; write(s); }
+        // A record that cannot be saved now keeps the digest owed, so both are tried again at the next look.
+        if (s?.tools[id]?.finished === owed.finished && s.tools[id].unwritten) { s.tools[id].unwritten = null; if (!write(s)) digestsOwed.set(id, owed); }
       }
       for (const [id, end] of endsOwed) if (save(id, end)) endsOwed.delete(id);
       const s0 = read();
