@@ -489,6 +489,10 @@ test('a run\'s first process is checked by its command line and start time; none
     const bare = await processInfo(1234, { platform: 'linux', execFileImpl: answer(null, 'S 5 [node]\n') });
     assert.ok(bare.cmd === null && Number.isFinite(bare.created), 'ps cannot read its arguments: no command line');
     assert.equal((await processInfo(1234, { platform: 'linux', execFileImpl: answer(null, 'S 5 node /x/tool.mjs --out y\n') })).cmd, 'node /x/tool.mjs --out y');
+    // A ps that answers late: the start time is counted back from when it answered, so it is late, never early.
+    const asked = Date.now();
+    const late = await processInfo(1234, { platform: 'linux', execFileImpl: (file, args, opts, cb) => setTimeout(() => cb(null, 'S 0 node /x/tool.mjs\n'), 400) });
+    assert.ok(late.created >= asked + 390, `counted from when ps answered: ${late.created - asked} ms after it was asked`);
     await assert.rejects(processInfo(1234, { platform: 'linux', execFileImpl: answer(Object.assign(new Error('spawn ps ENOENT'), { code: 'ENOENT' }), '') }), /could not read the process list/);
   } finally {
     child.kill('SIGKILL');

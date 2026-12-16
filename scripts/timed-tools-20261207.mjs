@@ -293,8 +293,11 @@ const PS_ONE = (pid) => String.raw`$ErrorActionPreference='Stop'; $p = Get-CimIn
 
 /** The process numbered `pid` now: { cmd (its command line), created (when it started, in ms) }, or null when there is
  *  none (on Linux an ended process that is not yet reaped counts as none). `cmd` or `created` is null when the process
- *  list does not give it. Rejects when the process list cannot be read. Either way rootState says "cannot tell", never
- *  "gone". */
+ *  list does not give it; then rootState says "cannot tell", unless another part it can read rules the process out (it
+ *  started outside the minute, or its command line lacks the script). It rejects when the process list cannot be read,
+ *  and the run waits then too. On Linux ps gives how long ago the process started, in whole seconds, and the clock is
+ *  read once ps has answered: a slow ps makes the start time late, never early, and late stays inside rootState's
+ *  minute (ChatGPT's review of hub #618, round 1). */
 export function processInfo(pid, { platform = process.platform, execFileImpl = execFile } = {}) {
   return new Promise((done, fail) => {
     if (!(Number.isInteger(pid) && pid > 0)) { done(null); return; }
@@ -312,8 +315,8 @@ export function processInfo(pid, { platform = process.platform, execFileImpl = e
         });
         return;
       }
-      const at = Date.now();
       execFileImpl('ps', ['-ww', '-o', 'stat=,etimes=,args=', '-p', String(pid)], opts, (err, out) => {
+        const at = Date.now();
         const text = String(out || '').trim();
         // ps ends with 1, and says nothing, when there is no such process.
         if (err && !(err.code === 1 && !text)) { fail(new Error(`ps could not read the process list: ${clip(err.message, 200)}`)); return; }
