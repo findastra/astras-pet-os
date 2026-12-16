@@ -70,7 +70,7 @@ A pet changes its own lines by submitting `moods` (and `audit`) in `hub.submit` 
 | **Inference Iguana** * | the graphics cards: their memory, how busy they are and what is using them | weekly, Monday | a look at a program that keeps the graphics card busy with no window, or at what fills its memory |
 | **Skill Scout** * | the agent and skill files of every assistant, and its skill catalog | weekly, Tuesday | your OK on which skills to adopt, fix or retire |
 | **Journal Jellyfish** * | the diary, its nightly reminder and its backups | weekly, Wednesday | a look at the diary on your PC |
-| **AI Dashund** * | the research library, its sources and the research paper plan | weekly, Thursday | your review of the research paper plan |
+| **AI Dashund** * | every AI model you use (local and cloud), its benchmark exam scores, the research library and the research paper plan | weekly, Thursday | your OK before a model is downloaded or an exam is run, and your review of the research paper plan |
 | **Door Dormouse** * | The Threshold's page, the Liminal Doors floors and the tools tracker | weekly, Friday | nothing yet |
 | **White Hat Weasel** * | authorized security tests, port checks of your devices and the scan log | weekly, Saturday | your OK before every test |
 | **Gatekeeper Goddess** * | the grants, agent keys and YubiKey enrollment | weekly, Sunday | the YubiKey steps only you can do |
@@ -80,5 +80,9 @@ A pet changes its own lines by submitting `moods` (and `audit`) in `hub.submit` 
 | **PC Master** * | your PC’s core tools: which are on the PC, signed and up to date | weekly, Thursday | your OK to accept a tool’s license or install one |
 | **Flowsheet Flamingo** * | your engineering, maths and study programs: which are on the PC, signed and up to date | weekly, Friday | your OK to download or update a program |
 | **Server Salamander** * | your home servers: what runs on each, whether it is up, and its health | weekly, Saturday | a server to look after |
+| **Intel Owl** * | new security advisories and CVEs for the programs on the farm | weekly, Sunday | your OK for a new source |
+| **Cluster Crab** * | where each pet server and helper runs, and what stops when a device goes down | weekly, Monday | a second device in hosts |
+| **Docker Dragon** * | your Docker containers and the sandbox: their health, unused images and disk use | weekly, Tuesday | your OK before a container is stopped or removed |
+| **Update Urchin** * | outdated packages in every repo, with a way back for each update | weekly, Wednesday | your OK before an update |
 
 \* in the pipeline: on GitHub, not registered yet.

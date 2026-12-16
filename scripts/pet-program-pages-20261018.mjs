@@ -14,6 +14,7 @@
 // Claude Opus 5.5 (claude-opus-5-5), 2026-10-18.
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { LAST_CHANGE, LAST_CHANGE_SHORT, readDates, writeDates, stampDates, today, withSampleDate } from './page-dates-20261208.mjs';
 import { moodKey } from './farmer-rounds-20261009.mjs';
 import { systemMapData } from './system-map-20261012.mjs';
 import { assertPublic } from './public-safety-20261014.mjs';
@@ -34,6 +35,8 @@ export const OWNER = upstream().owner;
 export const HUB = upstream().hub;
 export const PAGES = upstream().pages;
 export const DIR = 'apps/pet-programs';
+// The date in this spawner's file names, the day it was made (the farm's naming rule). It is never the date a page
+// shows: each page shows the day it last changed, kept by the build (scripts/page-dates-20261208.mjs, hub #623).
 export const DATE = '20261018';
 export const INDEX = `${DIR}/pet-program-spawner-${DATE}.html`;
 export const ASSETS = { css: `pet-program-page-${DATE}.css`, js: `pet-program-page-${DATE}.js` };
@@ -401,7 +404,7 @@ export function pageData({ reg, prog, registry, map, frameIndex, drafts, status,
 
   return {
     repo: reg.repo, pet: reg.pet, petSlug, home, homeSlug, number: prog.number, assigned: !!prog.assigned, stage: prog.stage,
-    summary: prog.mini_descriptor?.text || reg.job || '', job: reg.job || '', status: reg.status || null, added: reg.added || null, version: versionOf(reg),
+    summary: prog.mini_descriptor?.text || reg.job || '', job: reg.job || '', status: reg.status || null, added: reg.added || null, lastChange: null, version: versionOf(reg),
     visibility: reg.visibility || null, isPrivate, publicRepo, host: reg.role === 'host',
     owner, repoUrl: `https://github.com/${owner}/${reg.repo}`, appHref, appPrivate, appIsPage, vetClinicPrivate, mapNode: homeNode && !homeNode.private ? homeNode.id : reg.repo,
     ring: (homeNode && !homeNode.private ? homeNode : petNode)?.ring || null,
@@ -1085,9 +1088,12 @@ ${about({
   // (Astra, 2026-10-21: "these always stay together on one line until too collapsed, version line then goes below").
   // The version is the pet's own (versionOf): "remember to assign version #s" (the same screenshot).
   const v = d.version;
+  // The date beside the version is the day this page last changed (Astra, 2026-12-08, hub #623: "the dates are not
+  // getting updated"). It was the day the pet joined pets.json, which never moves; that day is now the Pet ID's Born.
+  const changed = d.lastChange || { short: LAST_CHANGE_SHORT, long: LAST_CHANGE };
   const versionTip = v.core ? (v.assigned ? `Version ${v.core}: the starting version, assigned by the hub. ${d.repo}'s pet.json has no version yet.` : `Version ${v.full}, from ${d.repo}'s pet.json`) : 'No version recorded in the hub yet';
   const title = `<div class="title">
-<h1><span class="title-name">${esc(d.home)}</span> <span class="version" title="${esc(versionTip)}">${v.core ? `v${esc(v.core)}` : 'v?'} // ${esc(ymd(d.added) || DATE)}</span></h1>
+<h1><span class="title-name">${esc(d.home)}</span> <span class="version" title="${esc(versionTip)}">${v.core ? `v${esc(v.core)}` : 'v?'} // ${changed.short}</span></h1>
 ${panel(`${d.homeSlug}-quick-summary-panel`, `<p>${esc(d.summary)}</p>`, { cls: 'summary', fold: false })}</div>`;
   // No buttons under the title (Astra, 2026-10-21: an X over "Open today's app" and one over "Repo" on her screenshot,
   // then "1. A" in her slides): the app and the repo are linked in the footer and in L4's Pet ID.
@@ -1192,7 +1198,8 @@ ${about({
   const petStamps = `<dl class="status stamps">
 <dt>Data</dt><dd>yours, in this browser only${d.isPrivate ? '. Private: its data never leaves the PC' : ''}</dd>
 <dt>Last entry</dt><dd id="last-entry">none yet</dd>
-<dt>Updated</dt><dd>page spawned ${esc(DATE)}; ${d.version.core ? `version ${esc(d.version.full)}${d.version.assigned ? ' (the starting version, assigned by the hub)' : ` (from ${esc(d.repo)}'s pet.json)`}` : 'the program\'s own version is not recorded in the hub yet'}</dd>
+<dt>Born</dt><dd>${esc(day(d.added) || 'not recorded')}, the day it joined the hub</dd>
+<dt>Updated</dt><dd>last changed ${d.lastChange ? d.lastChange.long : LAST_CHANGE} (the build dates this page each time it changes); ${d.version.core ? `version ${esc(d.version.full)}${d.version.assigned ? ' (the starting version, assigned by the hub)' : ` (from ${esc(d.repo)}'s pet.json)`}` : 'the program\'s own version is not recorded in the hub yet'}</dd>
 <dt>Seat</dt><dd>empty</dd>
 <dt>Last check</dt><dd>${roundLine}</dd>
 <dt>On the map</dt><dd><a href="${esc(map)}">${esc(d.mapNode)}</a></dd></dl>`;
@@ -1314,7 +1321,7 @@ ${about({
 <div class="footer-group footer-more"><span class="footer-title">Find Out More</span><span class="footer-icons">${FOOTER_LINKS.map(([label, href, icon]) => `<a href="${esc(href)}" title="${esc(label)}" aria-label="${esc(label)}">${icon}</a>`).join('')}</span></div>
 </div>
 ${d.isPrivate ? '<p class="small">Private: its data never leaves the PC.</p>' : ''}</footer>
-<!-- Spawned by the Friendly Farmer's pet program spawner (${TOOL_LABEL}) from pets.json, pet-programs.json and the System Map, ${DATE}. npm run build rewrites this page; do not edit it by hand. -->`, { cls: 'footer', fold: false });
+<!-- Spawned by the Friendly Farmer's pet program spawner (${TOOL_LABEL}) from pets.json, pet-programs.json and the System Map; last changed ${d.lastChange ? d.lastChange.long : LAST_CHANGE}. npm run build rewrites this page; do not edit it by hand. -->`, { cls: 'footer', fold: false });
 
   // The chat window, like Data Chip's on Data Dealer (Astra, 2026-10-20: "he was fully interactive"; 2026-11-03: "the
   // way that it works on data dealer is the only one that works right. So this concept combined with that"): the pet's
@@ -1357,11 +1364,12 @@ ${d.isPrivate ? '<p class="small">Private: its data never leaves the PC.</p>' : 
 <div class="chat-who" role="group" aria-label="Who answers">${CHAT_SEATS.map(([k, label, where]) => `<button type="button" class="button" data-who="${k}" aria-pressed="false">${esc(label)} <span class="small"${where === 'on this PC' ? ` data-seat-state="${k}"` : ''}>${esc(where)}</span></button>`).join('')}</div>
 <p class="small" id="chat-who-says"></p>
 <p class="small">Supervised: the seated agent reads the plan and ${esc(d.pet)}'s repo and changes files only on its own branch, in a copy of the repo; the pet chat helper saves each answer's changes there. Nothing reaches GitHub until you press Push and say yes in the box on your PC, and nothing goes to main from here. For anything bigger, such as a merge, a key or an account, it asks you here first.</p>
+<p class="small">Away from your PC: on your own devices, through The Farm's remote access (farm-remote-access-tool, on your tailnet only), the seat answers the same way and Push stays at your PC. Anywhere else nothing can reach the seat, and a message is saved only in that browser, on that device.</p>
 ${d.isPrivate ? `<p class="small">${esc(d.pet)} is private: its data never leaves this PC, and a message to My Claude or My ChatGPT does. A note stays here.</p>` : ''}</details>
 </div>
 ${about({
-    how: `Needs you lists what waits on you on this page, each a link to its place. Ask answers the quick questions from this page; the AI seated in ${esc(d.pet)}’s harness on this PC answers the rest, supervised, and Push asks you first.`,
-    from: 'This page, for Needs you and the quick answers; the pet chat helper on this PC, for the seat; this browser’s backlog, for a note.',
+    how: `Needs you lists what waits on you on this page, each a link to its place. Ask answers the quick questions from this page; the AI seated in ${esc(d.pet)}’s harness on your PC answers the rest, supervised, and Push asks you first, at the PC.`,
+    from: 'This page, for Needs you and the quick answers; the pet chat helper on your PC, for the seat, on the PC or through The Farm’s remote access on your own devices; this browser’s backlog, for a note.',
     rules: yourRules(10, `2026-10-20: like Data Chip’s on Data Dealer; 2026-11-03: Claude Code first, then Codex, the agent changing things only on its own branch${phone ? `; 2026-11-03: ${esc(d.home)}’s chat is ${esc(d.pet)}’s own phone` : ''}`),
     notYet: 'Gemini CLI and GitHub Copilot CLI in the seat; the chat on the public site (it says why a message waits).',
   }, { arrow: true })}
@@ -1496,7 +1504,7 @@ export function modelProgramData(src) {
   return {
     repo: reg.repo, pet: reg.pet, petSlug: 'pet-name', home: 'Pet Program Name', homeSlug: 'pet-program-name', number: 0, assigned: true, stage: 'pipeline',
     summary: 'The model pet program: every tool panel, every kind of item and every light, with placeholder names. One or two sentences on what the pet program does go here.',
-    job: 'What Pet Name does, in one sentence.', status: 'hatching', added: 'YYYY-MM-DD', version: { core: '0.0.0', full: '0.0.0', assigned: false },
+    job: 'What Pet Name does, in one sentence.', status: 'hatching', added: 'YYYY-MM-DD', lastChange: { short: 'YYYYMMDD', long: 'YYYY-MM-DD' }, version: { core: '0.0.0', full: '0.0.0', assigned: false },
     visibility: 'private', isPrivate: false, publicRepo: false, host: false, owner: OWNER, repoUrl: `https://github.com/${OWNER}/${reg.repo}`,
     appHref: null, appPrivate: null, appIsPage: false, vetClinicPrivate: true, mapNode: 'astras-pet-os', ring: '3',
     art: { frames, plain: frames, source: 'model-pet-program' }, petFit: modelFit(MOODS), flashAudit: null, lines: moodKey(src.registry, reg), audit: reg.audit,
@@ -1610,6 +1618,8 @@ export function readSpawnerSources(root = '.') {
     registry: j('pets.json'), programs: j('pet-programs.json').programs, extra: j('system-map.json'),
     frameIndex: opt('art/frames/index.json', { pets: {} }), drafts: opt('desktop-art/desktop-drafts-20261018.json', { pets: [] }),
     status: opt('status/pets-status.json', null),
+    // The day each page last changed (hub #623).
+    pageDates: readDates(root),
     // The Flash Audit's checks and its last saved run, for The Farm's flash-audit tool box (2026-11-08).
     flashAudit: { matrix: existsSync(`${root}/docs/flash-audit-20261014.md`) ? readMatrix(`${root}/docs/flash-audit-20261014.md`).rows : [], ledger: latestLedger(root) },
     measure: (p, over) => { try { return drawnBox(`${root}/${p}`, over); } catch (e) { return null; } },
@@ -1648,7 +1658,7 @@ export const movedPage = (now) => '<!doctype html>\n<html lang="en">\n<head>\n<m
   + `</head>\n<body>\n<p>This pet program page moved: <a href="${now}-${DATE}.html">open it here</a>.</p>\n</body>\n</html>\n`;
 export const movedFiles = () => Object.fromEntries(Object.entries(MOVED_PAGES).map(([was, now]) => [pagePath(was), movedPage(now)]));
 
-export function spawnerFiles(src) {
+function undatedSpawnerFiles(src) {
   const pages = spawnerPages(src);
   const model = buildPetProgramPage(modelProgramData(src));
   const built = Object.fromEntries(pages.map((d) => [pagePath(d.repo), buildPetProgramPage(d)]));
@@ -1657,14 +1667,29 @@ export function spawnerFiles(src) {
   // its flash-audit tool box do not change.
   const farm = pages.find((d) => d.repo === HUB);
   if (farm?.flashAudit?.matrix?.length) {
-    const template = templateAudit(model, pages.map((d) => ({ repo: d.repo, pet: d.pet, home: d.home, page: pagePath(d.repo), html: built[pagePath(d.repo)] })));
+    const template = templateAudit(model, pages.map((d) => ({ repo: d.repo, pet: d.pet, home: d.home, page: pagePath(d.repo), html: withSampleDate(built[pagePath(d.repo)]) })));
     built[pagePath(HUB)] = buildPetProgramPage({ ...farm, flashAudit: { ...farm.flashAudit, template } });
   }
   return { ...built, [INDEX]: buildSpawnerIndex(pages), [MODEL_PROGRAM.page]: model, [MODEL_PROGRAM.tool]: buildModelProgramTool() };
 }
 
+/** Every file the spawner writes, each page with the day it last changed. With `day` (a build), a page that changed
+ *  gets that day; without it (the tests), a changed page shows "not built" and so differs from the one on disk. */
+export function datedSpawnerFiles(src, { day = null } = {}) {
+  return stampDates(undatedSpawnerFiles(src), src.pageDates, { day });
+}
+export const spawnerFiles = (src) => datedSpawnerFiles(src).files;
+/** The day a page last changed, as the build recorded it, for a page drawn on its own (a pet pack's copy, Codex's review
+ *  of #628): `{ short, long }` to put in its data as `lastChange`. A page the build never dated says so. */
+export function recordedChange(src, repo) {
+  const day = src.pageDates?.pages?.[pagePath(repo)]?.changed;
+  return day ? { short: day.replace(/-/g, ''), long: day } : { short: 'date not recorded', long: 'not recorded' };
+}
+
 export function writePetProgramPages(root = '.') {
-  const files = spawnerFiles(readSpawnerSources(root));
+  const src = readSpawnerSources(root);
+  const { files, record } = datedSpawnerFiles(src, { day: today() });
+  writeDates(root, record);
   mkdirSync(`${root}/${DIR}`, { recursive: true });
   mkdirSync(`${root}/${MODEL_PROGRAM.art}`, { recursive: true });
   for (const [path, html] of Object.entries({ ...files, ...movedFiles(), ...modelProgramAssets() })) writeFileSync(`${root}/${path}`, html);

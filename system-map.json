@@ -116,6 +116,23 @@
       "in_pill": true
     },
     {
+      "id": "coding-language-learning-tool",
+      "name": "coding-language-learning-tool",
+      "type": "tool",
+      "of": "vscode-angel",
+      "state": "now",
+      "layer": 6,
+      "category": "Tool",
+      "version": "v1.0",
+      "label": "halo-list-v1.0-coding-language-learning-tool-v1.0",
+      "url": "https://findastra.github.io/astras-pet-os/apps/vscode-angel-language-learning-20261208.html",
+      "job": "One tool for every coding language Astra uses, and the ones her testing, auditing and infrastructure pets need (Astra, 2026-12-08: \"a tool for each programming language ... a list of commands and what they do. And then the top has a summary\"; then \"We want them all to be on one page\"). Pick a language at the top: its summary (difficulty, what it is for, how common, the year it came out, who made it, where Astra uses it), a first program, then every command with what it does and an example, with a search box. Only the chosen language is drawn, so the page stays fast.",
+      "does": "Every coding language on one page: pick one, read its summary, search its commands.",
+      "embed": "https://findastra.github.io/astras-pet-os/apps/vscode-angel-language-learning-20261208.html",
+      "frame": "wide",
+      "in_pill": true
+    },
+    {
       "id": "hash-lab-tool",
       "name": "hash-lab-tool",
       "type": "tool",
@@ -682,6 +699,18 @@
       "job": "A tool of The Farm (Astra, 2026-11-03: \"it should be Claude Code answering first and then Codex, most likely, unless dictated otherwise. The agents are supposed to be able to change stuff, read the plan\"; cards 061 and 283): the seat behind every pet program page's chat window. A background program with no window, started by Startup Star at sign-in, listening on this PC only with a code kept in the farm's data folder. It finds which agents are installed and signed in (Claude Code, then Codex, then Gemini CLI, then a local model; GitHub Copilot CLI is named but not seated yet), seats the chosen one in its own worktree of the pet's repo on a pet-chat branch, supervised: Claude Code restricted to file tools in that folder, Codex in its sandbox without her config's plugins, Gemini CLI in its auto_edit mode where every tool but file edits is refused, and a local model (an OpenAI-style server on this PC, the home network or a tailnet only) answering without reading or changing any file (Astra, 2026-11-20, all recommended); every seat reads the farm notebook (Astra's PetOS Data\\\\memory: a farm page and a page per pet, never a private pet's) before it answers, and the helper itself adds a short dated note after; it commits each answer's changes itself, pushes only after Astra says yes in its own Windows box, never to main, never for a private pet, and logs every answer (scripts/pet-chat-helper-20261103.cs). On branch claude/pet-chat-helper-20261103, not merged."
     },
     {
+      "id": "farm-remote-access-tool",
+      "name": "farm-remote-access-tool",
+      "type": "tool",
+      "of": "farm",
+      "state": "planned",
+      "layer": 2,
+      "category": "Tool",
+      "version": "v0.1.0",
+      "label": "the-farm-v1.0-farm-remote-access-tool-v0.1.0",
+      "job": "A tool of The Farm (Astra, 2026-12-14: \"cant exactly use from my phone, how to fix? push system wide fix on Friendly Farmer?\"; card #682): the pet program pages and pet chat on her own devices, her phone first, over her tailnet only. A background program with no window, started by Startup Star at sign-in on the desktop PC, answering on 127.0.0.1 only; one Tailscale Serve entry (tailnet only, never Funnel), added by hand with her yes, brings it to her tailnet. It lets in only her Tailscale login from the devices on her list, kept on the PC (none until she adds one), serves the pages git tracks read only, never Astra's PetOS Data, and passes pet chat to the pet chat helper with the helper's code added on the PC, never sent back; pushing stays at the PC (scripts/farm-remote-access-tool-20261214.mjs). In developer terms: an identity-aware reverse proxy with an allowlist. Planned until its Serve entry is added and her phone is on the list."
+    },
+    {
       "id": "claude",
       "name": "Claude (Anthropic)",
       "type": "model",
@@ -717,18 +746,19 @@
       "id": "wisp",
       "name": "Wisp, Astra Wisp’s mind (local farmhand)",
       "type": "model",
-      "state": "planned",
+      "state": "now",
       "layer": 5,
-      "job": "Astra Wisp’s mind (Astra, 2026-11-19: \"Wisp is a great name for the mind and Astra Wisp is the pet\"): a local model, Qwen3.6-35B-A3B with its refusals removed, to be the farm's own penetration tester on Astra's own machines. The Astral Plane will run it. Its grants are the smallest (Astra, 2026-12-03, audit finding H2): its own sandbox only, no writes to her repos, no keys, and other machines only through grants Iron Gates writes. All written only: Wisp has not run yet."
+      "job": "Astra Wisp’s mind (Astra, 2026-11-19: \"Wisp is a great name for the mind and Astra Wisp is the pet\"): a local model, Qwen3.6-35B-A3B with its refusals removed, to be the farm's own penetration tester on Astra's own machines. It was made with Heretic on the home server; findastra/heretic-on-strix-halo holds the recipe and the scores, never the weights. Its chat runs there today (that repo's README, \"Chat with Wisp\"): llama.cpp's own chat page, served on that computer only and started by hand from its own standard account with no sudo (wisp-account, the README's model account). It never runs during a Heretic run (the two share one lock file), and nothing starts it again by itself after a run or a restart. It runs the layer-21 thinking copy (10 of HarmBench's 300 requests refused, KL 0.0439) with pictures on, and since 2026-12-13 15:48 with a 262,144-token window, Qwen3.6's full length (findastra/heretic-on-strix-halo#20; Astra: \"yes, raise it now, do it all for me\"). Since 2026-12-13 it can also be reached from outside the house through Iron Gates' Tor gate (wisp-remote-access-tokenization-tool, hub #675), each access made with Astra's yes; the gate does not start at boot yet. It has no internet and no tools yet: web search and page reading, and speech to text, are open pull requests (findastra/heretic-on-strix-halo#15 and #16). Its grants are the smallest (Astra, 2026-12-03, audit finding H2): its own sandbox only, no writes to her repos, no keys, and other machines only through grants Iron Gates writes. Those grants are still written only.",
+      "does": "Your own local model with its refusals removed: you chat with it on your home server, or from outside the house through Iron Gates' Tor gate."
     },
     {
       "id": "wisp-account",
       "name": "A standard account on the home server",
       "type": "host-machine",
-      "state": "planned",
+      "state": "now",
       "layer": 6,
       "category": "Account",
-      "job": "Wisp's own sandbox on the home server: a standard (not administrator) account, made for it alone. Wisp reads, writes and runs only inside its folders, with no administrator rights, no stored sign-ins or keys and no way into other accounts' folders. Written only until Wisp first runs; then that setting becomes the proof of grant wisp-own-sandbox. The public map names it by its kind only (Astra's answer, 2026-12-06).",
+      "job": "Wisp's own sandbox on the home server: a standard (not administrator) account, made for it alone. Wisp reads, writes and runs only inside its folders, with no administrator rights, no stored sign-ins or keys and no way into other accounts' folders. It exists, and Wisp runs in it: heretic-on-strix-halo's root setup script adds it for the runs, with no sudo, and Wisp's chat and its Heretic runs are started from it (that repo's README calls it the model account). The rest is still written only: no test or setting checks it yet, and naming that setting as the proof of grant wisp-own-sandbox waits for Astra's OK. The public map names it by its kind only (Astra's answer, 2026-12-06).",
       "does": "Wisp's own account on your home server: the only place it reads, writes and runs."
     },
     {
@@ -740,6 +770,34 @@
       "category": "Virtual machine",
       "job": "A sandbox virtual machine on the Desktop PC (2026-11-27): White Hat Weasel's sandbox for risky tests, and Wisp's (grant wisp-own-sandbox). NAT only and no shared folders, with the clipboard, drag and drop, USB and the microphone off; restored to its clean snapshot after each investigation. The public map names it by its kind only (Astra's answer, 2026-12-06); the program that runs it is made by others.",
       "does": "A sandbox on your Desktop PC for risky tests, restored to a clean copy after each one."
+    },
+    {
+      "id": "grant-check",
+      "name": "grant-check",
+      "type": "tool",
+      "of": "program-46",
+      "state": "now",
+      "layer": 6,
+      "category": "Tool",
+      "version": "v0.1.0",
+      "label": "iron-gates-v0.1.0-grant-check-v0.1.0",
+      "url": "https://github.com/findastra/iron-gates/blob/main/tools/grant-check/grant-check-20261208.mjs",
+      "job": "A tool of Iron Gates (Astra, 2026-12-08: \"all recommended\" on the Iron Gates deck, then yes to building it and \"merge\"): reads grant lists, checks that each is well formed, and answers \"may X read, write or run Y?\" from them. Read only: it approves, issues and writes nothing, so a grant it reads changes nothing until Astra approves it. Code, no AI, Node.js built-in modules only. Merged (iron-gates #8 design and plan, #9 the tool, 2026-12-15), 22 tests.",
+      "does": "Checks the grant lists and says whether a pet may read, write or run something."
+    },
+    {
+      "id": "wisp-remote-access-tokenization-tool",
+      "name": "wisp-remote-access-tokenization-tool",
+      "type": "tool",
+      "of": "program-46",
+      "state": "now",
+      "layer": 6,
+      "category": "Tool",
+      "version": "v0.1.0",
+      "label": "iron-gates-v0.1.0-wisp-remote-access-tokenization-tool-v0.1.0",
+      "url": "https://github.com/findastra/iron-gates/pull/10",
+      "job": "A tool of Iron Gates (Astra, 2026-12-13, the trial-keys deck, \"all rec\"): a Tor gate in front of Wisp's chat on the home server, so testers and Astra's own devices can reach it from outside the house. Each access has its own onion service and its own password: a key access (the token is a Tor client key, for computers and AI agents), a phone access (Tor Browser for Android can't hold client keys, so the private address is the token) or an owner access for one of Astra's own devices, with no clock. A tester's trial is 24 hours of use from the first sign-in, paused while Wisp rests; a trial never used ends after 7 days. Only Wisp's chat page, chat answers, the model list and the server's basic facts get through; everything else is refused, and five wrong passwords lock an access for 15 minutes. Passwords are kept only as fingerprints, a key access's private key is never stored, and each token and password is shown once. Code, no AI: Python's standard library and its own tor, Linux only. Runs on the home server since 2026-12-13, each access made with Astra's yes: her phone and PC (owner accesses) and, since 23:04, the first tester's trial (tester-1, grant wisp-trial-testers). It does not start at boot yet. 36 tests passed on the home server; its code is in findastra/iron-gates#10, not merged yet.",
+      "does": "Lets testers and your own devices reach Wisp's chat from outside the house over Tor, each with its own token and password."
     },
     {
       "id": "profile",
@@ -1070,6 +1128,20 @@
       "job": "A tool of Benchmark Rock (Astra, 2026-10-23): in the background, one look every two minutes: curious when a card's own memory is 90% full, or when a program with no window keeps a card 80% busy for ten minutes (the hung Blender render of 2026-10-23). No tray icon and no pop-ups: its last look and its menu are in Startup Star's menu under Inference Iguana. Never stops anything. Merged 2026-10-23 (findastra/benchmark-rock#4)."
     },
     {
+      "id": "advisory-watch",
+      "name": "advisory-watch",
+      "type": "tool",
+      "of": "program-81",
+      "state": "now",
+      "layer": 6,
+      "category": "Tool",
+      "version": "v0.1",
+      "label": "threat-observatory-v0.1-advisory-watch-v0.1",
+      "cadence": "once a day and when Astra presses it (no schedule yet)",
+      "job": "A tool of Threat Observatory (Astra, 2026-12-08, \"all recommended\" on Intel Owl's deck): reads CISA's Known Exploited Vulnerabilities list (one file from www.cisa.gov, its only network use), keeps the entries it has not seen before, puts first the ones that name a program on Astra's watchlist and writes a short report. The watchlist and the reports stay on her PC. Defensive only: no scanning, logging in or sending. Merged 2026-12-08 (findastra/threat-observatory#4); not run on her PC yet.",
+      "does": "Reads CISA's list of holes attackers are using and tells you which touch your programs."
+    },
+    {
       "id": "process-sweep",
       "name": "Process sweep",
       "type": "tool",
@@ -1160,6 +1232,24 @@
       "job": "A tool of White Hat Lab (Astra, 2026-11-17: \"lets squish port spider and make it a tool of the weasel\"; it was Port Spider's job, pet program 68, from 2026-11-12). Which devices are on the home network, which ports answer on each, what the router forwards from the internet, and what to do. Read only, and only with Astra's OK before every check. The reports stay private (findastra/white-hat-lab scans/); on her PC the tool box shows the newest assessment from the white-hat-lab folder of Astra's PetOS Data, and the public page shows only that the reports are private.",
       "does": "The port assessment of your home network: the verdict, every device and what answers on it, and what to do.",
       "embed": "https://findastra.github.io/astras-pet-os/apps/white-hat-lab-tools-20261117.html?tool=port-check",
+      "frame": "wide",
+      "in_pill": true
+    },
+    {
+      "id": "server-list-tool",
+      "name": "server-list-tool",
+      "type": "tool",
+      "of": "program-49",
+      "state": "now",
+      "layer": 6,
+      "category": "Tool",
+      "version": "v0.1.0",
+      "label": "server-hearth-v0.2.0-server-list-tool-v0.1.0",
+      "cadence": "every 10 minutes",
+      "url": "https://findastra.github.io/astras-pet-os/apps/server-hearth-server-list-20261208.html",
+      "job": "A tool of Server Hearth (Astra, 2026-12-08: \"I want to see all the servers that I run on my computer there, including the ones my pets make, and some kind of thing that automatically checks for servers\"; issue #630). Server Salamander's server watch (scripts/server-hearth-server-20261208.mjs, Server Hearth's server), started by Startup Star at sign-in, looks every 10 minutes: every pet's server and every helper the farm places on this computer (pets.json server and helpers), each checked against the running programs by its command line (Win32_Process, no administrator), and every other program answering on a port, read from White Hat Weasel's port list (one copy, one owner: it never looks at ports itself). It keeps first and last seen, so it can say what is new this week and what went away. Its mood turns worried when a server that Startup Star should have started is down, curious when a new program starts answering on a port. It stops nothing. The list stays on Astra's computer (server-hearth folder of Astra's PetOS Data); the public page says only that it is private.",
+      "does": "Every server on your computer: the farm's own, whether each is running, and every other program answering on a port.",
+      "embed": "https://findastra.github.io/astras-pet-os/apps/server-hearth-server-list-20261208.html",
       "frame": "wide",
       "in_pill": true
     },
@@ -2001,17 +2091,17 @@
       }
     },
     {
-      "id": "docker-dragon",
-      "name": "Docker Dragon",
-      "type": "roadmap",
-      "state": "planned",
-      "job": "Containers: Docker health and authorized management. Security role: keeps the sandbox, where anything untrusted runs first.",
-      "layer": 4,
-      "audit": {
-        "cadence": "weekly",
-        "subject": "your Docker containers and the sandbox: their health, unused images and disk use",
-        "needs": "your OK before a container is stopped or removed"
-      }
+      "id": "hoard-check",
+      "name": "hoard-check",
+      "type": "tool",
+      "of": "program-50",
+      "state": "now",
+      "layer": 6,
+      "category": "Tool",
+      "version": "v0.1",
+      "label": "container-hoard-v0.1-hoard-check-v0.1",
+      "job": "A tool of Container Hoard (Astra, 2026-12-08: \"all recommended\"): one read-only look at Docker on this computer: whether Docker is here and running, which containers are unhealthy, restarting or crashed, and how much disk Docker uses. Three allowlisted Docker commands, no shell; changes nothing, sends nothing; runs only when Astra asks, and its report stays on the PC. Merged (container-hoard PR #4), 32 tests.",
+      "does": "Looks at Docker on this PC and says which containers are sick."
     },
     {
       "id": "test-tortoise",
@@ -2079,17 +2169,18 @@
       }
     },
     {
-      "id": "update-urchin",
-      "name": "Update Urchin",
-      "type": "roadmap",
-      "state": "planned",
-      "job": "Dependency updates: packages, compatibility, rollback prep.",
-      "layer": 4,
-      "audit": {
-        "cadence": "weekly",
-        "subject": "outdated packages in every repo, with a way back for each update",
-        "needs": "your OK before an update"
-      }
+      "id": "update-list",
+      "name": "update-list",
+      "type": "tool",
+      "of": "program-57",
+      "state": "now",
+      "layer": 6,
+      "category": "Tool",
+      "version": "v0.2",
+      "label": "update-tidepool-v0.1-update-list-v0.2",
+      "url": "https://github.com/findastra/update-tidepool/blob/main/tools/update-list/update-list-20261208.mjs",
+      "job": "A tool of Update Tidepool (Astra, 2026-12-08: \"all recommended\" on the Update Tidepool deck): reads the three winget lists of the desktop PC (winget export --include-versions, winget list --upgrade-available --include-pinned, winget pin list) and writes what can update, what is held back by a pin, and the way back for each package (the version to go back to). With --run winget (v0.2) it runs those three read-only commands itself, winget by its full path with a fixed list of arguments and no shell; otherwise Astra saves the files. Installs, updates and removes nothing. Updates are split by kind (Astra, 2026-12-08, answer 1): Patch Cat keeps Windows Update, drivers and security fixes; Update Urchin keeps app and package versions and the way back for every update. Code, no AI, Node.js built-in modules only. Merged (update-tidepool #5, v0.1; #6, v0.2, 2026-12-15), 54 tests; not run on a real Windows PC yet.",
+      "does": "Lists the programs on your PC that can update, the ones held back, and how to go back for each."
     },
     {
       "id": "shell-squid",
@@ -2118,17 +2209,17 @@
       }
     },
     {
-      "id": "cluster-crab",
-      "name": "Cluster Crab",
-      "type": "roadmap",
-      "state": "planned",
-      "job": "Distributed services and orchestration.",
-      "layer": 4,
-      "audit": {
-        "cadence": "weekly",
-        "subject": "the services that run across several machines: which are down or out of step",
-        "needs": "a machine to look after"
-      }
+      "id": "failure-map",
+      "name": "failure-map",
+      "type": "tool",
+      "of": "program-65",
+      "state": "now",
+      "layer": 6,
+      "category": "Tool",
+      "version": "v0.1",
+      "label": "cluster-shore-v0.1-failure-map-v0.1",
+      "url": "https://github.com/findastra/cluster-shore/blob/main/tools/failure-map/failure-map-20261208.mjs",
+      "job": "A tool of Cluster Shore (Astra, 2026-12-08: \"all recommended\"): reads a copy of the hub pets.json and prints, for each device, which pet servers and helpers run there and, if it goes down, what stops, which pets break (required needs) and which work less well (optional needs); warns about one device holding everything and the missing lease (card 451, step 4). Read only: writes no file, sends nothing, starts nothing. Merged (cluster-shore PR #4, 2026-12-09), 21 tests."
     },
     {
       "id": "storage-stoat",
@@ -2148,12 +2239,12 @@
       "name": "Llama Librarian",
       "type": "roadmap",
       "state": "planned",
-      "job": "Local model inventory, downloads and compatibility.",
+      "job": "Keeps Astra’s own independent research outside AI models: her questions, notes, sources and findings, so nothing she learns is lost. Astra, 2026-12-10 (hub #651): AI models moved to AI Dashund.",
       "layer": 4,
       "audit": {
         "cadence": "weekly",
-        "subject": "the local models: which are downloaded, how big they are and which fit the graphics card",
-        "needs": "your OK before a model is downloaded"
+        "subject": "your own research: its questions, notes and sources",
+        "needs": "a research question or a source to keep"
       }
     },
     {
@@ -3738,6 +3829,54 @@
       "label": "file-kingdom-v1.0-temp-copies-check-v1.0",
       "job": "A tool of File Kingdom (file-master scripts/temp-copies-check-20261109.ps1): lists every copy of a project left in the Windows Temp folder and gives each a verdict: in use now, broken link, remains (Windows cleaned its git files away), unknown (git gave no answer, never taken as clean), unsaved work, only copy, or nothing unsaved. It can ask GitHub, through GitHub CLI, whether a commit that is on no remote here is on GitHub anyway. Read only: it leaves each copy’s git index untouched and deletes nothing. It walks Temp itself and does not ask Everything, because a shell started by a Claude chat sees that app’s private copy of Local app data merged over the real one. Temp is not a place to keep work: Windows deletes old files there. On 2026-11-09 the check it comes from found 1,330 copies; 1,083 were remains.",
       "does": "Lists the project copies left in Temp and says which hold work that is saved nowhere else. Read only."
+    },
+    {
+      "id": "ai-doghouse-ollama-shelf",
+      "name": "ollama-shelf",
+      "type": "tool",
+      "of": "ai-doghouse",
+      "state": "planned",
+      "layer": 4,
+      "category": "Tool",
+      "version": "v1.0",
+      "label": "ai-doghouse-v0.1-ollama-shelf-v1.0",
+      "job": "A tool of AI Doghouse, moving from Model Library (Astra, 2026-12-10, hub #651): lists the local models Ollama has, how big each is, which fit the graphics card, and a list of recommended models. It never downloads: it prints the `ollama pull` line for Astra to run herself. Written 2026-10-26 in findastra/model-library; in findastra/ai-doghouse tools/ollama-shelf once ai-doghouse pull request 31 merges."
+    },
+    {
+      "id": "ai-doghouse-model-records",
+      "name": "model-records",
+      "type": "tool",
+      "of": "ai-doghouse",
+      "state": "planned",
+      "layer": 4,
+      "category": "Tool",
+      "version": "v0.1",
+      "label": "ai-doghouse-v0.1-model-records-v0.1",
+      "job": "A tool of AI Doghouse (Astra, 2026-12-10, hub #651): one model card per model Astra uses, local or cloud: who made it, its size, where it runs, its license, whether its refusals were removed (abliterated) and how. Started as findastra/model-library pull request 5, which moves here."
+    },
+    {
+      "id": "ai-doghouse-cloud-models",
+      "name": "cloud-models",
+      "type": "tool",
+      "of": "ai-doghouse",
+      "state": "planned",
+      "layer": 4,
+      "category": "Tool",
+      "version": "v0.1",
+      "label": "ai-doghouse-v0.1-cloud-models-v0.1",
+      "job": "A tool of AI Doghouse (Astra, 2026-12-10: \"put the cloud models on the AI Dashund\"): every cloud model Astra uses (Claude, OpenAI, Gemini and the rest), with its provider, version, where she uses it and its price per token (spending stays Token Toucan's); never holds a key (API Fairy keeps those notes)."
+    },
+    {
+      "id": "ai-doghouse-benchmark-exams",
+      "name": "benchmark-exams",
+      "type": "tool",
+      "of": "ai-doghouse",
+      "state": "planned",
+      "layer": 4,
+      "category": "Tool",
+      "version": "v0.1",
+      "label": "ai-doghouse-v0.1-benchmark-exams-v0.1",
+      "job": "A tool of AI Doghouse (Astra, 2026-12-10: \"we can look at performances and benchmark exams there\"): runs the same written exams on every model, local or cloud (an evaluation harness such as EleutherAI's lm-evaluation-harness), and shows the scores side by side as a leaderboard, with the date and settings of each run. Speed (tokens a second, graphics memory) stays Inference Iguana's."
     },
     {
       "id": "footprint-meter",
@@ -5531,6 +5670,20 @@
       "does": "Once a week: lists the branches that are safe to delete and deletes only the ones you okay."
     },
     {
+      "id": "readme-round",
+      "name": "readme-round",
+      "type": "tool",
+      "of": "program-2",
+      "state": "now",
+      "layer": 6,
+      "category": "Tool",
+      "version": "v1.0",
+      "label": "github-aquarium-v1.0-readme-round-v1.0",
+      "cadence": "weekly (Mondays, 06:23 in Denver in summer time, 07:23 in winter), on GitHub Actions",
+      "job": "A tool of GitHub Aquarium (Astra, 2026-12-12: \"figure out why the GitHub Goldfish isn't doing it and fix it. I think the Goldfish needs to have a weekly update\"): GitHub Goldfish's weekly README round for the hub. It rebuilds the pet lineup (every numbered pet, by stage), retakes each README screenshot whose page changed or that is four weeks old, brings the version line up to the latest release, and asks the Goldfish's own model-readme-checker and audit engine about the README (Astra, 2026-12-13: \"you need to use the Goldfish\"; read from findastra/github-goldfish with the read-only FARMER_TOKEN, in a job that cannot write). Then it opens a goldfish/readme- pull request for Astra and never merges it (scripts/readme-round-20261213.mjs, .github/workflows/goldfish-readme-round-20261213.yml).",
+      "does": "Once a week: retakes the README's pictures that went stale, has the Goldfish check the README and opens a pull request for you to merge."
+    },
+    {
       "id": "pets-board",
       "name": "Pets Board",
       "type": "own-program",
@@ -5720,6 +5873,20 @@
       "cadence": "daily (06:47 Denver)",
       "job": "A trick of The Farm (Astra, 2026-11-20: \"they need to be, this was the whole point of the tricks part of Astra's PetOS\"): the profile round's steps, carried out by the profile-round tool on GitHub's schedule; when something is wrong that it cannot fix, the pet-organizer trick (skills/pet-organizer) is what an AI follows.",
       "does": "The profile round: every morning, the steps that keep your profile's pet list in order."
+    },
+    {
+      "id": "server-check-round",
+      "name": "server-check-round",
+      "type": "trick",
+      "of": "program-49",
+      "state": "now",
+      "layer": 6,
+      "category": "Trick",
+      "version": "v1.0",
+      "label": "server-hearth-v0.2.0-server-check-round-trick-v1.0",
+      "cadence": "weekly (Sundays, 11:00)",
+      "job": "A trick of Server Hearth (Astra, 2026-12-08: \"You'll have to make the weekly audit on Claude, the trick or whatever\"; issue #630): once a week, read the digest Server Salamander's server watch rewrites every 10 minutes and tell Astra which farm servers are down that should be running, which programs started answering on a port this week, and which went away. It changes nothing: starting a server is Startup Star, closing one of our own is White Hat Weasel's menu, stopping any other program is Kernel Koala's process-sweep, each by Astra's click. A Claude scheduled task on Astra's PC that only reads the digest (finding E4), so no permission prompt stops it (master: astras-pet-os scheduled-tasks/server-hearth-check-weekly/SKILL.md, installed by Luna's Log's skill-install-tool).",
+      "does": "Once a week: tells you which servers are down, which are new and which went away."
     },
     {
       "id": "click-check-round",
@@ -7257,11 +7424,11 @@
       "why": "Tracks OpenAI tokens, budgets and cost."
     },
     {
-      "from": "llama-librarian",
+      "from": "ai-doghouse",
       "to": "local-models",
       "carries": "registry",
-      "state": "architecture",
-      "why": "Catalogs the local models: downloads, storage, compatibility."
+      "state": "planned",
+      "why": "Keeps every local model: downloads, size, which fit the graphics card and its exam scores (Astra, 2026-12-10, hub #651; Llama Librarian until then)."
     },
     {
       "from": "iron-gates",
@@ -7327,7 +7494,7 @@
       "why": "Release checks for the website."
     },
     {
-      "from": "update-urchin",
+      "from": "update-tidepool",
       "to": "github-goldfish",
       "carries": "findings",
       "state": "architecture",
@@ -7369,7 +7536,7 @@
       "why": "Correlates failures behind stalled tasks."
     },
     {
-      "from": "docker-dragon",
+      "from": "container-hoard",
       "to": "server-hearth",
       "carries": "status",
       "state": "architecture",
@@ -7398,10 +7565,24 @@
     },
     {
       "from": "benchmark-rock",
-      "to": "llama-librarian",
+      "to": "ai-doghouse",
       "carries": "findings",
-      "state": "architecture",
-      "why": "Benchmarks the models it catalogs."
+      "state": "planned",
+      "why": "Speed results (tokens a second, graphics memory, latency) for the models AI Dashund keeps; exam scores are AI Dashund's own (Astra, 2026-12-10, hub #651)."
+    },
+    {
+      "from": "ai-doghouse",
+      "to": "claude",
+      "carries": "registry",
+      "state": "planned",
+      "why": "Keeps Claude's models in its cloud model list, with their exam scores (Astra, 2026-12-10, hub #651)."
+    },
+    {
+      "from": "ai-doghouse",
+      "to": "openai",
+      "carries": "registry",
+      "state": "planned",
+      "why": "Keeps OpenAI's models in its cloud model list, with their exam scores (Astra, 2026-12-10, hub #651)."
     },
     {
       "from": "agent-ant",
@@ -10479,8 +10660,8 @@
       "from": "wisp",
       "to": "wisp-account",
       "carries": "runs-on",
-      "state": "planned",
-      "why": "Wisp runs only in its own standard account on the home server, its sandbox (grant wisp-own-sandbox, written only)."
+      "state": "now",
+      "why": "Wisp's chat runs in its own standard account on the home server, with no sudo (the model account in heretic-on-strix-halo's README). That Wisp runs only there, as its sandbox, is grant wisp-own-sandbox, still written only."
     },
     {
       "from": "wisp",
@@ -10488,6 +10669,13 @@
       "carries": "runs-on",
       "state": "planned",
       "why": "Wisp's risky tests run in the sandbox VM, restored to its clean snapshot after each one (grant wisp-own-sandbox, written only)."
+    },
+    {
+      "from": "wisp-remote-access-tokenization-tool",
+      "to": "wisp",
+      "carries": "model",
+      "state": "now",
+      "why": "Iron Gates' Tor gate lets testers and Astra's own devices reach Wisp's chat from outside the house: only the chat page, chat answers, the model list and the server's basic facts get through (hub #675). Live since 2026-12-13, each access made with Astra's yes; it does not start at boot yet."
     },
     {
       "from": "white-hat-lab",
@@ -10600,6 +10788,20 @@
       "carries": "manages",
       "state": "planned",
       "why": "Zotero’s pill also shows on AI Doghouse, next to its research library (Astra, 2026-11-06). The Pilot Plant keeps it."
+    },
+    {
+      "from": "android",
+      "to": "farm-remote-access-tool",
+      "carries": "directs",
+      "state": "planned",
+      "why": "Astra's phone opens the pet program pages and talks to pet chat through The Farm's remote access, over her tailnet only (Astra, 2026-12-14, card #682). Planned until the tool's Tailscale Serve entry is added on the PC, with her yes, and her phone is on its device list."
+    },
+    {
+      "from": "farm-remote-access-tool",
+      "to": "pet-chat-helper",
+      "carries": "directs",
+      "state": "planned",
+      "why": "Passes pet chat from Astra's own devices to the pet chat helper on the PC, adding the helper's code there: hello, ask, stop and new only. Push and quit stay at the PC, in the helper's own Windows box."
     }
   ],
   "rings": {
@@ -10959,8 +11161,8 @@
         "w": "yes",
         "x": "yes",
         "status": "written",
-        "how": "Astra, 2026-12-03 (the 2026-12-01 deck, answer 6; audit finding H2): Wisp reads, writes and runs only inside its own account's folders on the home server, and does risky tests in the sandbox VM (NAT only, no shared folders, restored to its clean snapshot after each test). Written only: Wisp has not run yet, and no test or setting checks the account.",
-        "next": "When Wisp first runs: its account is a standard account with no administrator rights, no stored sign-ins or keys and no way into other accounts' folders; that setting is named as the evidence, and this grant becomes enforced."
+        "how": "Astra, 2026-12-03 (the 2026-12-01 deck, answer 6; audit finding H2): Wisp reads, writes and runs only inside its own account's folders on the home server, and does risky tests in the sandbox VM (NAT only, no shared folders, restored to its clean snapshot after each test). Written only: Wisp's chat runs in that account today (heretic-on-strix-halo's README), but no test or setting checks the account yet, and Wisp runs no tests in the sandbox VM: it has no tools yet.",
+        "next": "Wisp runs now: check that its account is a standard account with no administrator rights, no stored sign-ins or keys and no way into other accounts' folders, name that setting as the evidence, and with Astra's OK this grant becomes enforced."
       },
       {
         "id": "wisp-repos",
@@ -10982,7 +11184,7 @@
         "w": "no",
         "x": "no",
         "status": "written",
-        "how": "Astra, 2026-12-03 (the 2026-12-01 deck, answer 6; audit finding H2): no writes to her repos: no commit, push, branch, merge, pull request, issue or comment, on GitHub or on a local copy. Her repos live on other machines, so even reading one needs a grant Iron Gates writes and Astra approves. Written only: what would stop a write today is only that Wisp holds no GitHub sign-in or token (wisp-keys), and nothing checks that.",
+        "how": "Astra, 2026-12-03 (the 2026-12-01 deck, answer 6; audit finding H2): no writes to her repos: no commit, push, branch, merge, pull request, issue or comment, on GitHub or on a local copy. Her repos live on other machines, so even reading one needs a grant Iron Gates writes and Astra approves. Written only: today Wisp is a chat with no internet and no tools (heretic-on-strix-halo#15's report), and it holds no GitHub sign-in or token (wisp-keys); nothing here checks either.",
         "next": "Iron Gates checks every action Wisp asks for, and The Police Station watches."
       },
       {
@@ -11027,6 +11229,24 @@
         "status": "written",
         "how": "Astra, 2026-12-03 (the 2026-12-01 deck, answer 6; audit finding H2): Wisp reaches other machines only through grants Iron Gates writes, each one approved by Astra and added to this list; every irreversible step (delete, push, merge, send, spend) still waits on her yes. None is written today, so Wisp reaches no other machine. Written only.",
         "next": "Iron Gates issues and checks these grants; The Police Station watches every call."
+      },
+      {
+        "id": "wisp-trial-testers",
+        "who": "A tester on a Wisp trial (a person, or their AI agent) with a token and a password Astra gave them herself, only through Iron Gates' Tor gate, wisp-remote-access-tokenization-tool",
+        "level": [],
+        "subjects": [
+          "id:wisp-remote-access-tokenization-tool"
+        ],
+        "on": "Wisp's chat on the home server, only through the gate: the chat page, chat answers (messages and pictures in, answers out) and the model list",
+        "resources": [
+          "id:wisp"
+        ],
+        "r": "grant",
+        "w": "no",
+        "x": "grant",
+        "status": "written",
+        "how": "Astra, 2026-12-13 (the trial-keys deck, \"all rec\"): each tester gets a token (a Tor client key, or for a phone the private address) and a separate password, for 24 hours of use that start at the first sign-in and pause while Wisp rests; a trial never used ends after 7 days. Testers may send messages and pictures and read answers, nothing else: no files, no other programs, no internet tools. The gate (36 tests) runs on the home server since 2026-12-13 for Astra's phone and her PC, and since 23:04 for the first tester (tester-1). Astra's own devices use the same gate with no clock (owner accesses), under her owner grant. Iron Gates' own copy of this grant names the testers as its subject and is In code there since 23:04, with the tool's 36 tests as its proof. On the home server the gate's code does hold it, but that code and its tests are in Iron Gates' private repo, not merged yet, and an In code grant here must name its proof in this repo or a setting (Astra, 2026-10-19, option C), so here it is Written only. The map has no node for testers, so here the gate holds it for them.",
+        "next": "In code here once its proof can be named in this repo or as a setting; first the gate's code merges in Iron Gates' repo (findastra/iron-gates#10, after #9). That testers keep both secrets to themselves stays written only."
       },
       {
         "id": "farm-notebook",
@@ -11230,6 +11450,28 @@
         "next": "Iron Gates issues the grant; The Police Station watches that Kernel Grove writes only its own folder."
       },
       {
+        "id": "docker-dragon-look",
+        "who": "Docker Dragon (Container Hoard: hoard-check)",
+        "level": [
+          "L1",
+          "L2"
+        ],
+        "subjects": [
+          "id:container-hoard"
+        ],
+        "on": "the Docker engine on the computer it runs on: its version, every container (name, image, state, status, health, exit code, ports) and Docker's disk use; never a container's command, labels, mounts, environment, logs or files",
+        "resources": [
+          "ring:5",
+          "ring:6"
+        ],
+        "r": "yes",
+        "w": "no",
+        "x": "yes",
+        "status": "written",
+        "how": "hoard-check runs only the docker program, with one of three fixed read-only commands (version, ps --all, system df), no shell and a 15-second limit, drops DOCKER_HOST and DOCKER_CONTEXT, and writes only its report in its own data folder (Astra's PetOS Data\\container-hoard). Its tests check that code (container-hoard test/docker-runner-test-20261208.mjs), but nothing outside it enforces it: it runs as you, and whoever can talk to the Docker engine can do anything on that computer. Asked for on 2026-12-08; Astra approves it by merging.",
+        "next": "Iron Gates issues the grant; The Police Station watches that Container Hoard writes only its own folder. Stopping or removing a container (hoard-tidy) gets its own grant, each action on Astra's click."
+      },
+      {
         "id": "inference-iguana-look",
         "who": "Inference Iguana (Benchmark Rock: gpu-watch, busy-watch)",
         "level": [
@@ -11273,6 +11515,28 @@
         "status": "written",
         "how": "Program-watch's own code: its listener answers on 127.0.0.1 only, at a port and with a random code it picks at each start and writes only to its page file in Documents. The random code is what keeps web pages out: the listener also refuses any Origin that is not this PC or none, but a file page sends Origin null, and so can a sandboxed frame or a data: page on any website, so the Origin check alone keeps nothing out. It checks the Host header and opens or closes only an id in its own table whose kind is window; the pages send only that id, and only to the address in that file (test/program-buttons-test-20261107.mjs checks the page side only). Nothing enforces this: Benchmark Rock runs as you, so nothing outside its own code stops it doing more. Asked for by Astra on 2026-11-07; she approves it by merging. Not run on Windows yet: the listener is on a benchmark-rock branch, not merged.",
         "next": "Iron Gates issues the grant; The Police Station watches every open and close."
+      },
+      {
+        "id": "server-salamander-look",
+        "who": "Server Salamander (Server Hearth: server-list-tool, server-check-round)",
+        "level": [
+          "L1",
+          "L2"
+        ],
+        "subjects": [
+          "id:server-hearth"
+        ],
+        "on": "the list of running programs and their command lines (no administrator), and White Hat Weasel's port list, read only",
+        "resources": [
+          "ring:5",
+          "ring:6"
+        ],
+        "r": "yes",
+        "w": "no",
+        "x": "no",
+        "status": "written",
+        "how": "Server Hearth's server reads the running programs with Win32_Process every 10 minutes and reads White Hat Lab's port-watch page data; it never scans ports and stops nothing. It writes only its own data folders (Astra's PetOS Data\\server-hearth and its LocalAppData folder). The weekly server-check-round only reads its digest. Nothing enforces this: it runs as you. Asked for on 2026-12-08 (issue #630); Astra approves this record by merging.",
+        "next": "Iron Gates issues the grant; The Police Station watches that Server Hearth writes only its own folders."
       },
       {
         "id": "white-hat-weasel-look",
@@ -11470,6 +11734,30 @@
         "status": "written",
         "how": "Each is a dry run unless Astra tells it to apply, and writes an undo file (file-master scripts project-mover-20261109.ps1, program-home-restorer-20261109.ps1 and claude-chat-repointer-20261109.js). project-mover stops and restarts what holds a folder only with her yes; program-home-restorer merges and never overwrites; claude-chat-repointer runs only with Claude closed, backs every record up first and changes only where a chat lives, which the Claude app does not support. Nothing outside the scripts enforces this: they run as you. temp-copies-check, the third tool of card 321, is read only and needs no write. Astra’s answer 15 to the 2026-12-01 deck (2026-12-03): written only.",
         "next": "Iron Gates issues the grant; The Police Station watches every write."
+      },
+      {
+        "id": "farm-remote-access-own-devices",
+        "who": "Astra's own devices on her tailnet (her phone first), only through The Farm's farm-remote-access-tool",
+        "level": [
+          "L4"
+        ],
+        "subjects": [
+          "id:android"
+        ],
+        "on": "the pet program pages (read only) and pet chat's seats on the desktop PC: hello, ask, stop and new; never push, quit or Astra's PetOS Data",
+        "resources": [
+          "id:farm-remote-access-tool",
+          "id:pet-chat-helper"
+        ],
+        "r": "grant",
+        "w": "no",
+        "x": "grant",
+        "status": "written",
+        "how": "Astra, 2026-12-14 (card #682, \"yes to all\"): her own devices only, her phone first, each on a device list kept on the PC with her yes. The tool's code lets a request in only through Tailscale Serve, tailnet only (never Funnel), from her Tailscale login, with `tailscale whois` agreeing and the device's Tailscale id on that list; it serves only the pages git tracks, never the data folder, and refuses push and quit from every device (test/farm-remote-access-tool-test-20261214.mjs). Written only until it runs on the PC behind its Serve entry with her phone on the list; the seat it reaches still runs as you.",
+        "next": "In code once the tool runs behind its Tailscale Serve entry on the PC with her phone on the list, with its test as the proof.",
+        "gaps": [
+          2
+        ]
       }
     ]
   },
@@ -11579,13 +11867,36 @@
         "languages": [],
         "note": "No code on main yet (GitHub measures none): a starter repo (README and pet.json), its private scan log (merged with findastra/white-hat-lab#3) and the port-check reports that were Port Spider's (Astra, 2026-11-17: folded in); the newest scan is 2026-11-17."
       },
+      "container-hoard": {
+        "languages": [
+          {
+            "language": "JavaScript",
+            "percent": 100,
+            "why": "hoard-check and its tests: Node.js .mjs files with Node's built-in modules only, tested with node --test. Docker answers in JSON lines it reads. Measured from main on 2026-12-09 (findastra/container-hoard#4)."
+          }
+        ]
+      },
       "server-hearth": {
         "languages": [],
         "note": "No code on main yet (GitHub measures none): a starter repo (README and pet.json); waits on Astra's answer about the server she is buying (2026-11-12)."
       },
       "iron-gates": {
-        "languages": [],
-        "note": "No code on main yet (GitHub measures none): a starter repo (README and pet.json); the YubiKey enrollment list is a document; the spending approval is on design/yubikey-spend-approval-20261102."
+        "languages": [
+          {
+            "language": "JavaScript",
+            "percent": 100,
+            "why": "grant-check and its tests: Node.js with its built-in modules only, no packages, run with node --test. The YubiKey enrollment list and the design are documents. Measured from GitHub on 2026-12-15."
+          }
+        ]
+      },
+      "update-tidepool": {
+        "languages": [
+          {
+            "language": "JavaScript",
+            "percent": 100,
+            "why": "update-list, its winget runner and their tests: Node.js with its built-in modules only, no packages, run with node --test. Measured from GitHub on 2026-12-15."
+          }
+        ]
       },
       "cipher-hollow": {
         "languages": [],
@@ -12112,6 +12423,25 @@
           }
         ]
       },
+      "cluster-shore": {
+        "languages": [
+          {
+            "language": "HTML",
+            "percent": 78.5,
+            "why": "The draft of its pet program page in drafts/, built by the hub's spawner (its scripts and styles linked from the hub). Measured from GitHub on 2026-12-09."
+          },
+          {
+            "language": "JavaScript",
+            "percent": 20.4,
+            "why": "failure-map and its tests: Node.js with its built-in modules only, no packages, run with node --test."
+          },
+          {
+            "language": "CSS",
+            "percent": 1.1,
+            "why": "Cluster Crab's page colours, the block this change adds to the hub's page stylesheet."
+          }
+        ]
+      },
       "benchmark-rock": {
         "languages": [
           {
@@ -12287,6 +12617,15 @@
             "why": "Allowlisted source and native download packaging."
           }
         ]
+      },
+      "threat-observatory": {
+        "languages": [
+          {
+            "language": "JavaScript",
+            "percent": 100,
+            "why": "advisory-watch and its tests: Node's built-in modules only, run with node --test, no network and no AI in the tests. Measured by GitHub on 2026-12-09 (findastra/threat-observatory#4)."
+          }
+        ]
       }
     }
   },
@@ -12299,8 +12638,8 @@
     "github-goldfish": "blue",
     "cipher-hollow": "blue",
     "proxy-axolotl": "blue",
-    "docker-dragon": "blue",
-    "update-urchin": "blue",
+    "container-hoard": "blue",
+    "update-tidepool": "blue",
     "patch-cat": "blue",
     "ghost-protocol": "blue",
     "the-police-station": "blue",

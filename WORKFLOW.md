@@ -54,6 +54,9 @@ it (with Astra's OK); for the board, this page wins.
   with the apostrophe, a `/c/` path ends up in a stray `C:\c` folder (finding D17). If a branch of the same name
   already has its folder there (the same task in another repo), add `-<repo>` to the new folder's name.
 - Branch names: `claude/<topic>-YYYYMMDD`, `codex/<topic>-YYYYMMDD`, and so on for each assistant.
+- **Check whether it already exists before you build it** (Astra, 2026-12-08). If what the task asks for has a
+  standard name, pattern or ready-made tool, tell Astra in chat first, with the term in ***bold italics***, and label
+  that standard term on the page or program next to her word ([skills/dev-mindset](skills/dev-mindset/SKILL.md)).
 - Keep the pull request small: one task, built on `main`, never on another open branch. Stacked pull requests waited
   days for each other (finding A7).
 - Push before every pause (`git push -u origin <branch>` the first time).

@@ -687,7 +687,7 @@
       "repo_exists": true,
       "mini_descriptor": {
         "label": "iron-gates-v1.0-mini-descriptor-v1.0",
-        "text": "Security and approvals: human-facing approvals and security monitoring. Issues the grants and the short-lived agent keys; never approves her own.",
+        "text": "Security and approvals: human-facing approvals and security monitoring. Issues the grants and the short-lived agent keys, and runs the Tor gate in front of Wisp's chat (one token and one password per access); never approves her own.",
         "reviewed": false
       }
     },
@@ -732,7 +732,7 @@
       "repo_exists": true,
       "mini_descriptor": {
         "label": "pet-program-49-v1.0-mini-descriptor-v1.0",
-        "text": "Hosts: home servers, uptime, service health.",
+        "text": "Servers: every server on your computers, whether each one is up, and your home servers.",
         "reviewed": false
       }
     },
@@ -742,7 +742,7 @@
       "assigned": true,
       "icon": "Docker Dragon",
       "idea": null,
-      "stage": "roadmap",
+      "stage": "pipeline",
       "repo": "container-hoard",
       "repo_exists": true,
       "mini_descriptor": {
@@ -847,7 +847,7 @@
       "assigned": true,
       "icon": "Update Urchin",
       "idea": null,
-      "stage": "roadmap",
+      "stage": "pipeline",
       "repo": "update-tidepool",
       "repo_exists": true,
       "mini_descriptor": {
@@ -967,7 +967,7 @@
       "assigned": true,
       "icon": "Cluster Crab",
       "idea": null,
-      "stage": "roadmap",
+      "stage": "pipeline",
       "repo": "cluster-shore",
       "repo_exists": true,
       "mini_descriptor": {
@@ -1047,7 +1047,7 @@
       "repo_exists": true,
       "mini_descriptor": {
         "label": "pet-program-71-v1.0-mini-descriptor-v1.0",
-        "text": "Local model inventory, downloads and compatibility.",
+        "text": "Keeps Astra’s own independent research outside AI models: her questions, notes, sources and findings, so nothing she learns is lost.",
         "reviewed": false
       }
     },
@@ -1167,7 +1167,7 @@
       "repo_exists": true,
       "mini_descriptor": {
         "label": "ai-doghouse-v1.0-mini-descriptor-v1.0",
-        "text": "Keeps vetted research on AI agents, agentic harnesses, security and provenance, applies it to Astra’s PetOS, and writes the research paper.",
+        "text": "Keeps every AI model Astra uses, local and cloud, each with its model card and its benchmark exam scores, and vetted research on AI agents, agentic harnesses, security and provenance; applies it to Astra’s PetOS and writes the research paper.",
         "reviewed": false
       }
     },
@@ -1192,7 +1192,7 @@
       "assigned": true,
       "icon": "Intel Owl",
       "idea": null,
-      "stage": "seed",
+      "stage": "pipeline",
       "repo": "threat-observatory",
       "repo_exists": true,
       "mini_descriptor": {

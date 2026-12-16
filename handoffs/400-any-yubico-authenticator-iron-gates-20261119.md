@@ -1,6 +1,7 @@
 # 400 · any · Yubico Authenticator on Gatekeeper Goddess (2026-11-19)
 
-- Status: done (merged as #523 on 2026-12-02, rebuilt from #397 for card 511)
+status: done (merged as #523 on 2026-12-02, rebuilt from #397 for card 511)
+
 - State: READY_FOR_REVIEW
 - Branch: `claude/yubico-authenticator-iron-gates-20261119`
 - By: Claude Opus 5.5 (`claude-opus-5-5`)

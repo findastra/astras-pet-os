@@ -67,8 +67,13 @@ export function isLocalUrl(u) {
   try {
     const { protocol, hostname } = new URL(u);
     if (!/^(https?|wss?):$/.test(protocol)) return false;
-    const h = hostname.replace(/^\[|\]$/g, '');
-    return h === 'localhost' || h.endsWith('.localhost') || h === '::1' || h === '0.0.0.0' || /^127\./.test(h);
+    // The URL parser writes every IPv4 spelling as four numbers and IPv6 in short hex, so ::ffff:127.0.0.1 arrives as
+    // ::ffff:7f00:1. Loopback is 127.0.0.0/8, ::1, the same addresses mapped into IPv6, and the "any" addresses, which
+    // reach this PC too; localhost may end in a dot (Codex's review of #638, round 3, 2026-12-08). Any name starting
+    // "127." counts, so 127.0.0.1.nip.io, a name that leads back here, does too.
+    const h = hostname.replace(/^\[|\]$/g, '').replace(/\.$/, '').toLowerCase();
+    return h === 'localhost' || h.endsWith('.localhost') || h === '::1' || h === '::' || h === '0.0.0.0' ||
+      /^127\./.test(h) || /^::(ffff:)?(7f[0-9a-f]{2}:[0-9a-f]{1,4}|0:0)$/.test(h);
   } catch { return false; }
 }
 
@@ -282,6 +287,13 @@ export function findBrowser(explicit = process.env.CLICK_CHECK_BROWSER) {
 
 export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
+/** What a browser said before it quit: its FATAL and ERROR lines when it printed any (not a crash dump's tail). */
+export function browserWords(stderr) {
+  const lines = String(stderr).split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+  const key = lines.filter((l) => /FATAL|ERROR|sandbox|Check failed/i.test(l)).slice(0, 4);
+  return (key.length ? key.join('\n') : lines.join('\n')).slice(-600);
+}
+
 const BROWSER_ARGS = ['--headless=new', '--disable-gpu', '--no-first-run', '--no-default-browser-check', '--disable-extensions',
   '--mute-audio', '--disable-sync', '--disable-component-update', '--no-pings', '--hide-scrollbars', '--disable-background-timer-throttling',
   '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows'];
@@ -291,12 +303,12 @@ const BROWSER_ARGS = ['--headless=new', '--disable-gpu', '--no-first-run', '--no
  * through a DevTools port on this computer's own address (127.0.0.1) for this run only. Edge on Windows restarts
  * itself as a new process at once and the pipe is lost (seen on Astra's PC with Edge 155, 2026-10-19).
  */
-async function connect(exe, profile, mode) {
+async function connect(exe, profile, mode, extra = []) {
   const listeners = new Set(), closers = new Set();
   const message = (text) => { for (const fn of listeners) fn(text); };
   const closed = (why) => { for (const fn of closers) fn(why); closers.clear(); };
   if (mode === 'pipe') {
-    const child = spawn(exe, [...BROWSER_ARGS, '--remote-debugging-pipe', `--user-data-dir=${profile}`, 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe', 'pipe', 'pipe'], windowsHide: true });
+    const child = spawn(exe, [...BROWSER_ARGS, ...extra, '--remote-debugging-pipe', `--user-data-dir=${profile}`, 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe', 'pipe', 'pipe'], windowsHide: true });
     let stderr = '', buf = Buffer.alloc(0);
     child.on('error', (e) => closed(e.message));
     child.stderr.on('data', (d) => { stderr = (stderr + d).slice(-4000); });
@@ -305,28 +317,43 @@ async function connect(exe, profile, mode) {
       let i;
       while ((i = buf.indexOf(0)) >= 0) { message(buf.subarray(0, i).toString('utf8')); buf = buf.subarray(i + 1); }
     });
-    child.on('exit', () => closed(stderr.slice(-600)));
+    child.on('exit', () => closed(browserWords(stderr)));
     // A browser that drops the pipe (Edge on Windows) makes a write fail with EPIPE: that is a close, not a crash.
     for (const stream of [child.stdio[3], child.stdio[4]]) stream.on('error', (e) => closed(e.message));
     return { write: (s) => { try { child.stdio[3].write(s + '\0'); } catch (e) { closed(e.message); } },
-      onMessage: (fn) => listeners.add(fn), onClose: (fn) => closers.add(fn), kill: () => child.kill() };
+      onMessage: (fn) => listeners.add(fn), onClose: (fn) => closers.add(fn),
+      // Stopped on purpose: its late "closed" must not land on the next try's browser.
+      kill: () => { closers.clear(); listeners.clear(); try { child.kill(); } catch { /* gone */ } for (const s of child.stdio) s?.destroy(); child.unref(); } };
   }
-  const child = spawn(exe, [...BROWSER_ARGS, '--remote-debugging-port=0', '--remote-debugging-address=127.0.0.1', `--user-data-dir=${profile}`, 'about:blank'], { stdio: 'ignore', windowsHide: true });
-  child.on('error', () => {});
+  const child = spawn(exe, [...BROWSER_ARGS, ...extra, '--remote-debugging-port=0', '--remote-debugging-address=127.0.0.1', `--user-data-dir=${profile}`, 'about:blank'], { stdio: process.platform === 'win32' ? 'ignore' : ['ignore', 'ignore', 'pipe'], windowsHide: true });
+  // Edge on Windows quits at once and goes on as a new process, so an early exit is only reported, never waited out.
+  // Its output is not kept there (the new process would hold the pipe open); elsewhere it says why a browser failed.
+  let stderr = '', gone = null;
+  child.stderr?.on('data', (d) => { stderr = (stderr + d).slice(-4000); });
+  child.on('error', (e) => { gone = e.message; });
+  child.on('exit', (code, signal) => { gone = gone || `it quit (${signal || `exit code ${code}`})`; });
   const file = path.join(profile, 'DevToolsActivePort');
   for (let i = 0; i < 150 && !fs.existsSync(file); i++) await sleep(100);
-  if (!fs.existsSync(file)) throw new Error('The browser did not open its DevTools port.');
+  if (!fs.existsSync(file)) {
+    try { child.kill(); } catch { /* gone */ }
+    throw new Error(`The browser did not open its DevTools port${gone ? `: ${gone}` : ''}.${stderr.trim() ? `\n${browserWords(stderr)}` : ''}`);
+  }
+  child.stderr?.destroy();
   const [port, where] = fs.readFileSync(file, 'utf8').split(/\r?\n/);
   const ws = new WebSocket(`ws://127.0.0.1:${Number(port)}${where}`);
   await new Promise((resolve, reject) => { ws.onopen = resolve; ws.onerror = () => reject(new Error('Could not reach the browser\'s DevTools port.')); });
   ws.onmessage = (m) => message(String(m.data));
   ws.onclose = () => closed('');
-  return { write: (s) => ws.send(s), onMessage: (fn) => listeners.add(fn), onClose: (fn) => closers.add(fn), kill: () => { try { ws.close(); } catch { /* closed */ } } };
+  return { write: (s) => ws.send(s), onMessage: (fn) => listeners.add(fn), onClose: (fn) => closers.add(fn), kill: () => { closers.clear(); listeners.clear(); try { ws.close(); } catch { /* closed */ } try { child.kill(); } catch { /* gone */ } child.unref(); } };
 }
 
-/** Open the browser. Every page gets its own private context, so pages never share what they save. */
-export async function openBrowser(exe, { timeoutMs = 30000 } = {}) {
-  const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'click-check-'));
+/**
+ * Open the browser. Every page gets its own private context, so pages never share what they save. `args` adds switches
+ * for one run, only from this repo's own code (GitHub Goldfish's README round turns on software WebGL on Linux runners).
+ */
+export async function openBrowser(exe, { timeoutMs = 30000, args = [] } = {}) {
+  if (!Array.isArray(args) || args.some((a) => typeof a !== 'string' || !/^--[a-z0-9-]+(=[\w.,-]+)?$/.test(a))) throw new Error('openBrowser: args must be --switches.');
+  let profile = fs.mkdtempSync(path.join(os.tmpdir(), 'click-check-'));
   let nextId = 0, dead = null, link = null;
   const pending = new Map(), handlers = new Map();
   const receive = (text) => {
@@ -334,6 +361,7 @@ export async function openBrowser(exe, { timeoutMs = 30000 } = {}) {
     if (msg.id && pending.has(msg.id)) {
       const p = pending.get(msg.id);
       pending.delete(msg.id);
+      clearTimeout(p.timer);
       if (msg.error) p.reject(new Error(`${p.method}: ${msg.error.message}`)); else p.resolve(msg.result);
     } else if (msg.method) {
       for (const fn of [...(handlers.get(`${msg.sessionId || ''} ${msg.method}`) || [])]) { try { fn(msg.params); } catch { /* a listener's own trouble */ } }
@@ -344,8 +372,9 @@ export async function openBrowser(exe, { timeoutMs = 30000 } = {}) {
     const id = ++nextId;
     link.write(JSON.stringify({ id, method, params, ...(sessionId ? { sessionId } : {}) }));
     return new Promise((resolve, reject) => {
-      pending.set(id, { resolve, reject, method });
-      setTimeout(() => { if (pending.delete(id)) reject(new Error(`${method}: no answer in ${ms / 1000} s`)); }, ms);
+      // The timer goes once the answer comes, so a finished run is not kept alive by it.
+      const timer = setTimeout(() => { if (pending.delete(id)) reject(new Error(`${method}: no answer in ${ms / 1000} s`)); }, ms);
+      pending.set(id, { resolve, reject, method, timer });
     });
   };
   const on = (sessionId, method, fn) => {
@@ -354,23 +383,29 @@ export async function openBrowser(exe, { timeoutMs = 30000 } = {}) {
     handlers.get(key).add(fn);
     return () => handlers.get(key)?.delete(fn);
   };
-  let version = null;
+  let version = null, pipeWhy = '';
   for (const mode of ['pipe', 'port']) {
     dead = null;
     try {
-      link = await connect(exe, profile, mode);
+      link = await connect(exe, profile, mode, args);
       link.onMessage(receive);
       link.onClose((why) => {
         dead = new Error(`The browser closed.${why ? `\n${why}` : ''}`);
-        for (const p of pending.values()) p.reject(dead);
+        for (const p of pending.values()) { clearTimeout(p.timer); p.reject(dead); }
         pending.clear();
       });
-      version = await send('Browser.getVersion', {}, undefined, 8000);
+      version = await send('Browser.getVersion', {}, undefined, 20000);
       break;
     } catch (e) {
       if (link) link.kill();
-      if (mode === 'port') throw e;
+      if (mode === 'port') {
+        try { fs.rmSync(profile, { recursive: true, force: true }); } catch { /* still held; the OS clears it */ }
+        throw new Error(`${e.message}${pipeWhy ? `\nThrough its DevTools pipe: ${pipeWhy}` : ''}\n(browser: ${exe})`);
+      }
+      pipeWhy = e.message.slice(0, 700);
       await sleep(300);
+      try { fs.rmSync(profile, { recursive: true, force: true }); } catch { /* still held; the OS clears it */ }
+      profile = fs.mkdtempSync(path.join(os.tmpdir(), 'click-check-'));
     }
   }
   const downloads = new Map();
@@ -383,8 +418,8 @@ export async function openBrowser(exe, { timeoutMs = 30000 } = {}) {
     const { sessionId } = await send('Target.attachToTarget', { targetId, flatten: true });
     const s = (method, params, ms) => send(method, params, sessionId, ms);
     const next = (event, ms = timeoutMs) => new Promise((resolve) => {
-      const off = on(sessionId, event, (p) => { off(); resolve(p || {}); });
-      setTimeout(() => { off(); resolve(null); }, ms);
+      const timer = setTimeout(() => { off(); resolve(null); }, ms);
+      const off = on(sessionId, event, (p) => { off(); clearTimeout(timer); resolve(p || {}); });
     });
     return {
       targetId, send: s, next,
@@ -710,15 +745,46 @@ const IN_PAGE = String.raw`(() => {
 
 // ---------- Where a click went: is it there? ----------
 
+/**
+ * What the tab that looks where a link goes does with one request: the error to stop it with, or null to let it go.
+ * It never reaches a program on this PC and never sends anything, like the page's own tab; its own page leaving for
+ * this PC is 'Aborted', so the page stays (2026-12-08). It loads no frames either: a frame from another site runs in a
+ * process of its own, which this tab's guard does not reach, and looking where a link goes never needs a frame (Codex's
+ * review of #638, round 3).
+ */
+export function lookerStops({ url, method, resourceType, frameId }, pageId) {
+  const own = resourceType === 'Document' && frameId === pageId;
+  if (isLocalUrl(url)) return own ? 'Aborted' : 'BlockedByClient';
+  if (resourceType === 'Document' && !own) return 'BlockedByClient';
+  if (!['GET', 'HEAD', 'OPTIONS'].includes(method)) return 'BlockedByClient';
+  return null;
+}
+
 /** One checker per run: outside links are looked at once each, however many pages have them. */
 export function destinationChecker({ browser, userAgent, offline = false, root = ROOT }) {
   const cache = new Map();
   const ignored = gitIgnored(root);
   let lookerTab = null, looker = Promise.resolve();
   const withLooker = (fn) => (looker = looker.then(async () => {
-    if (!lookerTab) lookerTab = await browser.newPage();
+    if (!lookerTab) lookerTab = await guarded(await browser.newPage());
     return fn(lookerTab);
   }, () => null));
+
+  // The tab that looks where a link goes never reaches a program on this PC and never sends anything either, like the
+  // page's own tab: a light page it opens to look for a #place goes to Light Hive's server by itself when the server
+  // runs (2026-12-08), so that move is stopped and the page stays, with its #place still there to find (Codex's
+  // review of #638, round 2).
+  let leaving = null;   // set while a page opens in the looking tab: told when that page starts to leave for this PC
+  async function guarded(tab) {
+    tab.on('Fetch.requestPaused', ({ requestId, request, resourceType, frameId }) => {
+      const why = lookerStops({ url: request.url, method: request.method, resourceType, frameId }, tab.targetId);
+      if (why === 'Aborted' && leaving) leaving();
+      if (why) return tab.send('Fetch.failRequest', { requestId, errorReason: why }).catch(() => {});
+      return tab.send('Fetch.continueRequest', { requestId }).catch(() => {});
+    });
+    await tab.send('Fetch.enable', { patterns: [{ urlPattern: '*', requestStage: 'Request' }] });
+    return tab;
+  }
 
   async function inBrowser(url) {
     return withLooker(async (tab) => {
@@ -738,9 +804,12 @@ export function destinationChecker({ browser, userAgent, offline = false, root =
   async function anchorOnPage(url, id) {
     return withLooker(async (tab) => {
       await tab.send('Page.enable').catch(() => {});
+      // A page kept here as it starts to leave never fires its load event (see checkPage's load), so that counts too.
+      const left = new Promise((done) => { leaving = () => done(true); });
       const loaded = tab.next('Page.loadEventFired', 20000);
       await tab.send('Page.navigate', { url });
-      await loaded;
+      await Promise.race([loaded, left]);
+      leaving = null;
       await sleep(400);
       return tab.evaluate(`!!(document.getElementById(${JSON.stringify(id)}) || document.getElementsByName(${JSON.stringify(id)})[0])`).catch(() => null);
     });
@@ -901,6 +970,7 @@ export async function checkPage(browser, pageAbs, ctx) {
   const url = pathToFileURL(pageAbs).href;
   const tab = await browser.newPage();
   let phase = 'load', ev = freshEvents();
+  let leaving = null;   // set while the page opens: told when it starts to leave for a program on this PC by itself
   const requests = new Map();
   const local = new Set();
 
@@ -908,7 +978,15 @@ export async function checkPage(browser, pageAbs, ctx) {
     const { requestId, request, resourceType, frameId } = p;
     const u = request.url, m = request.method;
     const stop = (errorReason) => tab.send('Fetch.failRequest', { requestId, errorReason }).catch(() => {});
-    if (isLocalUrl(u) && !ctx.liveLocal) { ev.blocked.push({ kind: 'local', method: m, url: u }); local.add(u); return stop('BlockedByClient'); }
+    // A page that goes to a program on this PC by itself, not after a click (Light Hive's pages opened from their
+    // files go to the server's own copy of themselves, 2026-12-08), stays where it is, so its own buttons are still
+    // clicked: a blocked navigation would leave only the browser's error page to click.
+    const own = phase !== 'click' && resourceType === 'Document' && frameId === tab.targetId;
+    if (isLocalUrl(u) && !ctx.liveLocal) {
+      ev.blocked.push({ kind: 'local', method: m, url: u, own }); local.add(u);
+      if (own && leaving) leaving();
+      return stop(own ? 'Aborted' : 'BlockedByClient');
+    }
     if (!['GET', 'HEAD', 'OPTIONS'].includes(m)) { ev.blocked.push({ kind: 'send', method: m, url: u }); return stop('BlockedByClient'); }
     // Where a click goes is noted and the page stays put (files too): the destination is checked on its own.
     if (phase === 'click' && resourceType === 'Document' && frameId === tab.targetId) { ev.navs.push(u); ev.stopped.add(u); ev.navPending = false; return stop('Aborted'); }
@@ -960,9 +1038,14 @@ export async function checkPage(browser, pageAbs, ctx) {
 
   const load = async () => {
     phase = 'load'; ev = freshEvents(); requests.clear();
+    // A page that starts to leave for a program on this PC as it opens (a Light Hive page opened from its file) never
+    // fires its load event once the tester keeps it here: the browser stops loading a page that starts to leave. So
+    // that counts as opened, not as "never finished opening", and the tester does not wait 20 s for it (2026-12-08).
+    const left = new Promise((done) => { leaving = () => done('left'); });
     const loaded = tab.next('Page.loadEventFired', 20000);
     await tab.send('Page.navigate', { url });
-    const ok = await loaded;
+    const ok = await Promise.race([loaded, left]);
+    leaving = null;
     await tab.evaluate('__cc.settle(150, 2000)').catch(() => {});
     const seen = ev; ev = freshEvents(); phase = 'idle';
     return { ok: !!ok, seen };
@@ -1000,9 +1083,11 @@ export async function checkPage(browser, pageAbs, ctx) {
       } else finding({ verdict: 'dead-end', label: '(a picture or file the page loads)', target, why: `it is not there (${f.text})`, effects: [] });
     }
     const loadLocal = [...new Set(first.seen.blocked.filter((b) => b.kind === 'local').map((b) => b.url))];
+    const goesLocal = new Set(first.seen.blocked.filter((b) => b.kind === 'local' && b.own).map((b) => b.url));
     for (const u of loadLocal) {
       const r = await ctx.dests.check(u);
-      finding({ verdict: r.verdict === 'service-off' ? 'service-off' : 'unsure', label: '(the page itself, when it opens)', target: u, why: r.verdict === 'service-off' ? r.why : `it asks a program on this PC; ${r.why}`, effects: [] });
+      const asks = goesLocal.has(u) ? 'it goes to a program on this PC by itself (the tester keeps it here)' : 'it asks a program on this PC';
+      finding({ verdict: r.verdict === 'service-off' ? 'service-off' : 'unsure', label: '(the page itself, when it opens)', target: u, why: r.verdict === 'service-off' ? r.why : `${asks}; ${r.why}`, effects: [] });
     }
 
     // What the page does by itself, and what any click anywhere does: never counted for a button.
@@ -1195,6 +1280,14 @@ export async function checkPage(browser, pageAbs, ctx) {
       }
       const known = KNOWN.find((k) => k.page === rel && k.path === r.base.path);
       if (known && f.verdict === 'nowhere') { f.verdict = 'ok'; f.why = ''; f.effects = [`known: ${known.why}`]; }
+      // A page that goes to a program on this PC by itself as it opens (a Light Hive tool page opened from its file goes
+      // to the server's own copy of itself, and asks the server nothing from the file) is clicked on the copy the tester
+      // kept. A button that does nothing there may work on the copy the page goes to, which the tester never opens: it
+      // cannot tell (2026-12-08). Where the page stays (on GitHub, no address file), it is judged as before, and so is a
+      // pet program page (apps/pet-programs/): RGBee's goes to the server's copy too (server-switch-20261206.js), but a
+      // pet program page does the same from a file as from this PC's server, and the Flash Audit reads its lights (A48).
+      const petProgramPage = /\/apps\/pet-programs\/[^/]+\.html?$/i.test(pageAbs.split(path.sep).join('/'));
+      if (goesLocal.size && f.verdict === 'nowhere' && !petProgramPage) { f.verdict = 'unsure'; f.why = 'clicking it does nothing on the copy the tester kept: the page goes to a program on this PC by itself as it opens, and the tester never opens it there'; }
       finding(f);
     }
   } catch (e) {
