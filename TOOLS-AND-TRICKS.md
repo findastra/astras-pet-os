@@ -127,7 +127,7 @@ runs, by pet program number. Generated from `system-map.json` and `pet-programs.
 data, never this table. Private pets (Health Hummy, Finance Finch) and private repos are left out.
 
 <!-- registry:start (generated from system-map.json by scripts/system-map-20261012.mjs; do not edit by hand) -->
-515 rows: 24 native programs, 226 native tools, 37 native tricks, 228 third-party programs. A pet program itself is listed in [PET-PROGRAMS.md](PET-PROGRAMS.md); a third-party program is listed once for each pet program that runs it.
+516 rows: 24 native programs, 226 native tools, 37 native tricks, 229 third-party programs. A pet program itself is listed in [PET-PROGRAMS.md](PET-PROGRAMS.md); a third-party program is listed once for each pet program that runs it.
 
 | # | Pet | Pet program | Kind | Name | Label | State |
 |---|---|---|---|---|---|---|
@@ -417,6 +417,7 @@ data, never this table. Private pets (Health Hummy, Finance Finch) and private r
 | 29 | Rift Rabbit | Wonderland Launchpad | third-party program | Base Station FOV Viewer |  | Planned |
 | 29 | Rift Rabbit | Wonderland Launchpad | third-party program | BS Manager |  | Planned |
 | 29 | Rift Rabbit | Wonderland Launchpad | third-party program | Object Track VR |  | Planned |
+| 29 | Rift Rabbit | Wonderland Launchpad | third-party program | openhouse |  | Planned |
 | 29 | Rift Rabbit | Wonderland Launchpad | third-party program | OVR Pager |  | Planned |
 | 29 | Rift Rabbit | Wonderland Launchpad | third-party program | OVR Toolkit |  | Planned |
 | 29 | Rift Rabbit | Wonderland Launchpad | third-party program | QuestLHSync |  | Planned |

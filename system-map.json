@@ -1612,6 +1612,16 @@
       "does": "Lines the Lighthouse trackers up with a rooted Quest's own tracking: the headset's cameras see the base stations' laser flashes, so no tracker rides on the headset."
     },
     {
+      "id": "openhouse",
+      "name": "openhouse",
+      "type": "program",
+      "state": "planned",
+      "layer": 6,
+      "category": "SteamVR driver",
+      "job": "A launch option of Rift Rabbit's VRChat setups (Astra, 2026-12-16: \"put it in Rift Rabbit's Wonderland Launchpad as another launch option\"): a tick on each headset that works with every mode. Not installed yet: Astra installs it with its own installer (Install Driver), from YusufOzmen01/openhouse (MIT). Rift Rabbit's launcher only reads which Lighthouse driver SteamVR has, and stops a launch whose tick does not match. Claude Opus 5.5 (claude-opus-5-5), 2026-12-16.",
+      "does": "Replaces SteamVR's own Lighthouse tracking driver with an open-source one that keeps one learned room for every device and is built to hold tracking through fast moves and half-hidden trackers."
+    },
+    {
       "id": "singularity",
       "name": "Singularity",
       "type": "program",
@@ -6469,6 +6479,20 @@
       "carries": "manages",
       "state": "planned",
       "why": "Mode x.4 of the VRChat setups (Astra, 2026-10-25)."
+    },
+    {
+      "from": "vr-launch",
+      "to": "openhouse",
+      "carries": "status",
+      "state": "planned",
+      "why": "Reads which Lighthouse driver SteamVR has, only, and stops a launch whose openhouse tick does not match (Astra, 2026-12-16)."
+    },
+    {
+      "from": "rift-rabbit",
+      "to": "openhouse",
+      "carries": "manages",
+      "state": "planned",
+      "why": "A launch option of the VRChat setups: the openhouse tick on each headset (Astra, 2026-12-16)."
     },
     {
       "from": "vr-launch",

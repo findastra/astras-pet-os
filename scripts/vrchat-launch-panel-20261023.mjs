@@ -119,7 +119,8 @@ export function launchOrder(headset, mode) {
     { streamer: true, name: STREAMERS[0][1] },
     { name: headset.device },
     { streamer: true, name: STREAMERS[0][1], after: ` on the ${headset.device}` },
-    { name: 'SteamVR', note: 'which opens', opens: [...(headset.face ? [{ name: 'VRCFaceTracking', extra: 'face' }] : []), { name: 'OVR Advanced Settings' }, { name: 'OVR Dynamic Resolution' }, ...mode.runs.map((r) => ({ name: r }))] },
+    // openhouse (Astra, 2026-12-16) is a SteamVR driver, so it runs inside SteamVR rather than opening on its own.
+    { name: 'SteamVR', note: 'which opens', opens: [{ name: 'openhouse, in place of SteamVR’s Lighthouse driver', extra: 'openhouse' }, ...(headset.face ? [{ name: 'VRCFaceTracking', extra: 'face' }] : []), { name: 'OVR Advanced Settings' },{ name: 'OVR Dynamic Resolution' }, ...mode.runs.map((r) => ({ name: r }))] },
     { name: 'Then open', opens: [{ name: 'DoubleHip DoubleChest Tracker', extra: 'double-hip' }, { name: 'Object Track VR', extra: 'object-track' }, { name: 'OVR Smooth Tracking' }, { name: 'Base Station FOV Viewer', extra: 'fov' }, { name: 'VR Pole Overlay', extra: 'pole' }, { name: 'OSCGoesBrrr', extra: 'oscgoesbrrr' }, { name: 'Woojer vest (Voicemeeter)', extra: 'woojer' }, ...LOVENSE.map(([id, name]) => ({ name: `Lovense ${name} (connect it in its app)`, extra: `lovense-${id}` }))] },
     { wait: 'Wait until all of those are connected and the trackers look smooth.' },
     { name: 'VRChat' },
@@ -143,6 +144,11 @@ ${/* Her two overlays: a tick adds it to the launch, which opens it in order (20
    sequence until launched"). */ ''}${sw('fov', 'Base Station FOV Viewer', false)}
 ${sw('pole', 'VR Pole Overlay', false)}
 ${sw('oscgoesbrrr', 'OSCGoesBrrr', true)}
+${/* openhouse (Astra, 2026-12-16: "put it in Rift Rabbit's Wonderland Launchpad as another launch option"): an
+   open-source replacement for SteamVR's Lighthouse tracking driver (YusufOzmen01/openhouse, MIT), so it works under
+   every mode and is a tick, not a sixth mode. Ticked, a launch expects openhouse; unticked, SteamVR's own driver. The
+   launcher only reads which one SteamVR has and stops a launch that does not match; installing stays in openhouse's own
+   installer. Claude Opus 5.5 (claude-opus-5-5), 2026-12-16. */ ''}${sw('openhouse', 'openhouse (Lighthouse Driver)', false)}
 ${/* Mode x.4 needs the headset rooted with Magisk (Astra, 2026-10-25); she ticks this once it is. A headset setting, so
    it is in the software colour (2026-10-26: "the root one is wrong color too"). */ ''}${sw('rooted', 'Rooted with Magisk', false)}
 ${/* One program, three ways to use it (Astra, 2026-10-24: "DoubleHip and DoubleChest can be used independently, or
