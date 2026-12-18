@@ -3,7 +3,8 @@
 // the last helper left (only its first process is checked: ended, still going, or cannot tell, for each record shape),
 // the digests, File Kingdom's scan run from its own folder, and the weekly tasks that only read them. Stand-in scripts
 // and made-up reports and plans only: no browser, no network, no GitHub, no real scan. Every process the stand-ins start
-// ends by itself once its test's lifeline file is gone, and the tests' cleanup never stops a process by its number.
+// ends by itself once its test's lifeline file is gone, and the tests' cleanup waits for that (reap, calm): it stops a
+// run by its number only when the run did not end that way, which fails the test.
 // Claude Opus 5.5 (claude-opus-5-5), 2026-12-07.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -75,7 +76,9 @@ const KID = [
   "note(process.argv[1], 'grandkid', g.pid, from, Date.now());",
   'setTimeout(() => process.exit(0), 120000);',
 ].join('\n');
-// The tree's PowerShell: starts a sleeper, notes it, and waits for it (and starts nothing once the lifeline is gone).
+// The tree's PowerShell: starts a sleeper, notes it, and waits for it (and starts nothing once the lifeline is gone). It
+// waits through the process object Start-Process gave it, never by the sleeper's number, and stops waiting once the
+// lifeline is gone (ChatGPT's review of hub #618, round 3, Should fix 4).
 const PS_KID = [
   'if (-not (Test-Path -LiteralPath $env:TIMED_TEST_LIFE)) { exit }',
   '$from = [DateTimeOffset]::Now.ToUnixTimeMilliseconds()',
@@ -84,7 +87,7 @@ const PS_KID = [
   "$f = Join-Path $env:OWN_DIR 'own-pskid.json'",
   "Set-Content -LiteralPath ($f + '.tmp') -Value ('{\"name\":\"pskid\",\"pid\":' + $p.Id + ',\"from\":' + $from + ',\"to\":' + $to + '}')",
   "Move-Item -LiteralPath ($f + '.tmp') -Destination $f -Force",
-  'Wait-Process -Id $p.Id',
+  'while (-not $p.HasExited) { if (-not (Test-Path -LiteralPath $env:TIMED_TEST_LIFE)) { exit }; Start-Sleep -Milliseconds 100 }',
 ].join('\n');
 // A stand-in that starts processes of its own, as the click test starts Edge and File Master's scan starts PowerShell:
 // a node kid that starts a node grandkid (three generations); one more node process, which on Windows is started
@@ -162,25 +165,50 @@ const notedIn = (out) => {
   try { files = readdirSync(out).filter((f) => /^own-\w+\.json$/.test(f)); } catch { return []; }
   return files.flatMap((f) => { try { return [JSON.parse(readFileSync(join(out, f), 'utf8'))]; } catch { return []; } });
 };
-// Whether the process numbered p.pid is still the one noted in p: it started while it was being started. Windows gives
-// the start time to the millisecond; ps (Linux) in whole seconds, counted back from when it answered, so later.
+// Whether a process that started as `info` says may be the one noted in p, which started from p.from to p.to (a second
+// more each side). Windows gives the start time to the millisecond. ps (Linux) gives a span (processInfo: from
+// `earliest` to `created`), a second wide at least: one inside the window is the test's own ('yes'), one outside it is
+// not (false), and one across its edge cannot be told apart ('cannot tell'). That one counts as the test's own too, so
+// that a slow ps never hides a process that is still running (ChatGPT's review of hub #618, round 3, Should fix 5).
+const startedInWindow = (info, p) => {
+  const latest = info.created, earliest = Number.isFinite(info.earliest) ? Math.min(info.earliest, latest) : latest;
+  const from = p.from - 1000, to = p.to + 1000;
+  if (latest < from || earliest > to) return false;
+  return earliest >= from && latest <= to ? 'yes' : 'cannot tell';
+};
+// Whether the process numbered p.pid may still be the one noted in p (startedInWindow).
 const stillOurs = async (p) => {
   const info = await processInfo(p.pid);
   if (!info) return false;
   assert.ok(Number.isFinite(info.created), `cannot tell whether process ${p.pid} (${p.name}) is still the test's own: no start time`);
-  return info.created >= p.from - 1000 && info.created <= p.to + (process.platform === 'win32' ? 1000 : 5000);
+  return startedInWindow(info, p);
 };
 // After a test: removes its lifeline, so that everything its stand-ins started ends by itself, and waits until no
 // process they noted in these out folders runs, reading the notes again each time (a note may come late). It never
-// stops a process: one that still runs `ms` later fails the test if it is still the test's own, by its start time; a
-// number that went to another program since does not (ChatGPT's review of hub #618, round 1, Should fix 6, and round 2,
-// Should fixes 2 and 7).
+// stops a process: one that still runs `ms` later fails the test if it may still be the test's own, by its start time;
+// a number that went to another program since does not (ChatGPT's review of hub #618, round 1, Should fix 6, and round
+// 2, Should fixes 2 and 7).
 const reap = async (dir, outs, ms = 10000) => {
   rmSync(join(dir, 'life'), { force: true });
   const up = () => outs.flatMap(notedIn).filter((p) => running(p.pid));
   for (let t = 0; t < ms && up().length > 0; t += 50) await wait(50);
-  const still = (await Promise.all(up().map(async (p) => ((await stillOurs(p)) ? `${p.name} (process ${p.pid})` : null)))).filter(Boolean);
+  const still = (await Promise.all(up().map(async (p) => {
+    const ours = await stillOurs(p);
+    return !ours ? null : `${p.name} (process ${p.pid}${ours === 'yes' ? '' : "; cannot tell whether it is still the test's own: ps gives its start time too loosely"})`;
+  }))).filter(Boolean);
   assert.deepEqual(still, [], `processes the test started are still running: ${still.join(', ')}`);
+};
+// Stops a test's helper only once its run is over, so that teardown never hands taskkill a process number that may have
+// gone to another program (ChatGPT's review of hub #618, round 3, Should fix 3). The lifeline goes first; the run's
+// first process ends by itself, and the helper notes the run as over; then t.stop() has no run left to stop. A run still
+// going `ms` later fails the test, and only then is it stopped, as the helper stops any run: while it is still going,
+// and so still holds its number. The test bodies still use that stop on purpose.
+const calm = async (t, dir, ms = 10000) => {
+  rmSync(join(dir, 'life'), { force: true });
+  for (let n = 0; n < ms && t.status().running !== null; n += 25) await wait(25);
+  const going = t.status().running;
+  await t.stop();
+  assert.equal(going, null, `a run of ${going} was still going ${ms / 1000} seconds after the test's lifeline was removed`);
 };
 // A test's cleanup, for node:test's after hook: removes its lifeline first, then each step runs in order, even when one
 // before it failed, and then the test's folder is removed. The first failure fails the test, unless it had failed
@@ -243,7 +271,7 @@ test('a run: the tool runs from the farm, gets the token, and its digest and sta
     assert.ok(existsSync(join(data, 'farm', 'one', 'one-run-20261207.log')), 'its log stays beside it');
     t.look();
     assert.equal(t.status().running, null, 'done this week: not again');
-  } finally { await t.stop(); rmSync(dir, { recursive: true, force: true }); }
+  } finally { await calm(t, dir); rmSync(dir, { recursive: true, force: true }); }
 });
 
 test('one tool at a time, never during a full Flash Audit Run', async () => {
@@ -263,7 +291,7 @@ test('one tool at a time, never during a full Flash Audit Run', async () => {
     assert.equal(t.status().running, 'b');
     await until(() => stateOf(data).tools.b?.finished);
     assert.match(readFileSync(join(data, 'farm', 'a', 'a-digest.md'), 'utf8'), /token: none/, 'no sign-in: it runs without a token');
-  } finally { await t.stop(); rmSync(dir, { recursive: true, force: true }); }
+  } finally { await calm(t, dir); rmSync(dir, { recursive: true, force: true }); }
 });
 
 test('a run that fails leaves a note for the weekly task, and is tried again an hour later, three times at most', async () => {
@@ -291,7 +319,7 @@ test('a run that fails leaves a note for the weekly task, and is tried again an 
     now += TRY_AGAIN_MS;
     t.look();
     assert.equal(t.status().running, null, 'three tries: it waits for next week');
-  } finally { await t.stop(); rmSync(dir, { recursive: true, force: true }); }
+  } finally { await calm(t, dir); rmSync(dir, { recursive: true, force: true }); }
 });
 
 // ---------- Stopping a run, and a run the last helper left ----------
@@ -300,7 +328,7 @@ test('a run past its time limit is stopped with everything it started, and noted
   const { dir, hub, data } = farm();
   const limit = limitByHand();
   const t = createTimedTools({ root: hub, dataRoot: data, tools: [treeTool('slow')], now: () => MONDAY, tokenOf: () => null, after: limit.after, firstMs: HOUR, everyMs: HOUR });
-  tc.after(cleanUp(dir, () => t.stop(), () => reap(dir, [outOf(data, 'slow')])));
+  tc.after(cleanUp(dir, () => calm(t, dir), () => reap(dir, [outOf(data, 'slow')])));
   t.look();
   await until(() => treeOf(data, 'slow'));
   const tree = treeOf(data, 'slow');
@@ -321,7 +349,7 @@ test('a run past its time limit is stopped with everything it started, and noted
 test('stopping the helper stops a run with everything it started', async (tc) => {
   const { dir, hub, data } = farm();
   const t = createTimedTools({ root: hub, dataRoot: data, tools: [treeTool('cut')], now: () => MONDAY, tokenOf: () => null, firstMs: HOUR, everyMs: HOUR });
-  tc.after(cleanUp(dir, () => t.stop(), () => reap(dir, [outOf(data, 'cut')])));
+  tc.after(cleanUp(dir, () => calm(t, dir), () => reap(dir, [outOf(data, 'cut')])));
   t.look();
   await until(() => treeOf(data, 'cut'));
   const tree = treeOf(data, 'cut');
@@ -336,7 +364,7 @@ test('stopping the helper stops a run with everything it started', async (tc) =>
 test('a tool that ends by itself is noted at once, by its own exit code; what it leaves running is not tracked (the known gap)', async (tc) => {
   const { dir, hub, data } = farm();
   const t = createTimedTools({ root: hub, dataRoot: data, tools: [treeTool('leaves', 'exit')], now: () => MONDAY, tokenOf: () => null, firstMs: HOUR, everyMs: HOUR });
-  tc.after(cleanUp(dir, () => t.stop(), () => reap(dir, [outOf(data, 'leaves')])));
+  tc.after(cleanUp(dir, () => calm(t, dir), () => reap(dir, [outOf(data, 'leaves')])));
   t.look();
   await until(() => stateOf(data).tools.leaves?.finished);
   const tree = treeOf(data, 'leaves');
@@ -360,7 +388,7 @@ test('a run whose first process will not end stays running and is stopped again,
   const spawnImpl = (...a) => { const c = spawn(...a); ends.push(c.kill.bind(c)); c.kill = () => { kills++; return false; }; return c; };
   const t = createTimedTools({ root: hub, dataRoot: data, tools: [standIn('stuck', { sleep: 120000 }), standIn('next')], now: () => MONDAY, tokenOf: () => null,
     after: limit.after, firstMs: HOUR, everyMs: HOUR, log: (l) => said.push(l), stopImpl, spawnImpl, stopWaitMs: 200 });
-  tc.after(cleanUp(dir, () => { for (const answer of asks) answer(false); for (const end of ends) end('SIGKILL'); }, () => t.stop(),
+  tc.after(cleanUp(dir, () => { for (const answer of asks) answer(false); for (const end of ends) end('SIGKILL'); }, () => calm(t, dir),
     () => reap(dir, [outOf(data, 'stuck'), outOf(data, 'next')])));
   t.look();
   await until(() => existsSync(join(outOf(data, 'stuck'), 'made.txt')));
@@ -403,8 +431,14 @@ test('the tests\' own cleanup stops no process: once the lifeline is gone their 
   note('ours', ours);
   note('other', other);
   note('stranger', stranger, HOUR);
-  await assert.rejects(reap(dir, [out], 3000), (e) => /still running: other \(process \d+\)(\n|$)/.test(e.message) && !/stranger|ours/.test(e.message),
+  await assert.rejects(reap(dir, [out], 3000), (e) => /still running: other \(process \d+(; cannot tell [^)]*)?\)(\n|$)/.test(e.message) && !/stranger|ours/.test(e.message),
     'the test\'s own that goes on fails it; the stranger does not');
+  // How a start time is told apart: Windows gives it to the millisecond, ps as a span, which may reach across the edge of
+  // the time the process was started in; then it cannot be told apart, and counts as the test's own (ChatGPT's review of
+  // hub #618, round 3, Should fix 5).
+  const p = { from: 10000, to: 10050 };
+  assert.deepEqual([{ created: 10020 }, { created: 30000 }, { created: 10400, earliest: 9500 }, { created: 11400, earliest: 9900 }, { created: 9500, earliest: 8000 },
+    { created: 30000, earliest: 28000 }].map((info) => startedInWindow(info, p)), ['yes', false, 'yes', 'cannot tell', 'cannot tell', false]);
   await Promise.all([ended(ours.c), ended(unnoted.c)]);
   assert.deepEqual([ours.c.exitCode, unnoted.c.exitCode], [0, 0], 'the two that watch the lifeline ended by themselves, the unnoted one too');
   assert.deepEqual([running(other.c.pid), running(stranger.c.pid)], [true, true], 'and nothing was stopped by its number');
@@ -437,7 +471,7 @@ test('a stop that settles while the first process goes on: Node stops it itself,
   const spawnImpl = (...a) => { const c = spawn(...a); const kill = c.kill.bind(c); c.kill = (sig) => { kills++; return letKill ? kill(sig) : false; }; return c; };
   const t = createTimedTools({ root: hub, dataRoot: data, tools: [standIn('tough', { sleep: 120000 }), standIn('next')], now: () => MONDAY, tokenOf: () => null,
     after: limit.after, firstMs: HOUR, everyMs: HOUR, stopImpl, spawnImpl, stopWaitMs: 200 });
-  tc.after(cleanUp(dir, () => { letKill = true; return t.stop(); }, () => reap(dir, [outOf(data, 'tough'), outOf(data, 'next')])));
+  tc.after(cleanUp(dir, () => { letKill = true; return calm(t, dir); }, () => reap(dir, [outOf(data, 'tough'), outOf(data, 'next')])));
   t.look();
   const pid = stateOf(data).tools.tough.pid;
   await until(() => existsSync(join(outOf(data, 'tough'), 'made.txt')));
@@ -514,7 +548,7 @@ test('a run that cannot start fails, says why, and is tried again an hour later'
     assert.ok(s.next, 'tried again in an hour');
     assert.match(readFileSync(join(data, 'farm', 'nostart', 'nostart-digest.md'), 'utf8'), /did not finish/);
     assert.equal(t.status().running, null);
-  } finally { await t.stop(); rmSync(dir, { recursive: true, force: true }); }
+  } finally { await calm(t, dir); rmSync(dir, { recursive: true, force: true }); }
 });
 
 test('a run\'s record is saved before its tool starts, marked as starting until its number is noted; a helper that stopped in between leaves a record let go on Windows only', async () => {
@@ -542,7 +576,7 @@ test('a run\'s record is saved before its tool starts, marked as starting until 
       else assert.match(readFileSync(join(at, 'farm', 'one', 'one-digest.md'), 'utf8'), /waiting on the last run[\s\S]*names no process to check/, 'elsewhere it may still run');
       await u.stop();
     }
-  } finally { await t.stop(); rmSync(dir, { recursive: true, force: true }); }
+  } finally { await calm(t, dir); rmSync(dir, { recursive: true, force: true }); }
 });
 
 test('a state that cannot be read holds every timed tool, and only a missing one starts a new schedule; nothing starts unless its record is saved, and a run whose number cannot be noted in that record is stopped', async () => {
@@ -611,9 +645,110 @@ test('a state that cannot be read holds every timed tool, and only a missing one
     assert.match(c.error, /^its record was changed or removed while it was starting, so it was stopped/);
   } finally {
     unjam();
-    await t.stop();
-    for (const c of kids) { if (c.exitCode === null && c.signalCode === null) { c.kill('SIGKILL'); await ended(c); } }
-    rmSync(dir, { recursive: true, force: true });
+    // Its runs end by themselves (calm); one that did not is stopped only through the handle the test keeps.
+    try { await calm(t, dir); } finally {
+      for (const c of kids) { if (c.exitCode === null && c.signalCode === null) { c.kill('SIGKILL'); await ended(c); } }
+      rmSync(dir, { recursive: true, force: true });
+    }
+  }
+});
+
+test('a run whose record another run\'s replaces while it starts is stopped, and saves neither its end nor its digest over that run\'s, which goes on holding the timed tools', async () => {
+  const { dir, hub, data } = farm();
+  const said = [];
+  const file = join(data, ...TIMED_STATE);
+  const digest = join(data, 'farm', 'taken', 'taken-digest.md');
+  // Another run of the same tool, still going by the process check, whose record takes this run's place while this run
+  // starts (ChatGPT's review of hub #618, round 3, Must fix 1).
+  const script = join(hub, 'stand-in.mjs');
+  const spawned = Date.parse(LEFT.started);
+  const other = { ...LEFT, pid: 4243, spawned, script };
+  const infoImpl = async (pid) => (pid === other.pid ? { cmd: `node ${script}`, created: spawned + 400 } : null);
+  const kids = [];
+  const spawnImpl = (...a) => {
+    const c = spawn(...a);
+    kids.push(c);
+    const s = JSON.parse(readFileSync(file, 'utf8'));
+    writeFileSync(file, JSON.stringify({ ...s, tools: { ...s.tools, taken: other } }));
+    return c;
+  };
+  const t = createTimedTools({ root: hub, dataRoot: data, tools: [standIn('taken', { sleep: 120000 }), standIn('next')], now: () => MONDAY, tokenOf: () => null,
+    firstMs: HOUR, everyMs: HOUR, log: (l) => said.push(l), spawnImpl, infoImpl, stopWaitMs: 200 });
+  try {
+    await t.look();
+    assert.equal(kids.length, 1);
+    assert.ok(said.includes('taken: its record was changed or removed while it was starting, so it is stopped'), said.join(' | '));
+    await until(() => t.status().running === null, 30000, 'stopped, and over once its first process has ended');
+    assert.ok(kids[0].exitCode !== null || kids[0].signalCode !== null, 'its first process has ended');
+    assert.ok(said.includes("taken: its record is another run's now: that record stays as it is, and neither this run's end nor its digest is saved"), said.join(' | '));
+    assert.deepEqual(stateOf(data).tools.taken, other, 'the other run\'s record stays as it was');
+    assert.ok(!existsSync(digest), 'and this run\'s digest was not written in its place');
+    // The other run goes on: it holds the timed tools, the next tool too, and a full Run, as any run that may still be
+    // going does.
+    await t.look();
+    await t.look();
+    assert.deepEqual([kids.length, t.status().running], [1, null], 'nothing starts while the other run goes on');
+    assert.equal(said.filter((l) => l.startsWith('taken: a run the last helper left is still going (process 4243)')).length, 1, said.join(' | '));
+    assert.match(readFileSync(digest, 'utf8'), /waiting on the last run[\s\S]*\(process 4243\) is still running/, 'and its digest says it waits on that run');
+    assert.equal(t.working(), 'a run of Stand-in taken that the last helper left is still going', 'and a full Run waits for it too');
+  } finally {
+    // This run ended by itself (calm); had it not, it would be stopped only through the handle the test keeps.
+    try { await calm(t, dir); } finally {
+      for (const c of kids) { if (c.exitCode === null && c.signalCode === null) { c.kill('SIGKILL'); await ended(c); } }
+      rmSync(dir, { recursive: true, force: true });
+    }
+  }
+});
+
+test('a run that ends while the state cannot be read keeps its end and its digest until it can, then saves both only over its own record', async () => {
+  const { dir, hub, data } = farm();
+  const said = [];
+  const file = join(data, ...TIMED_STATE);
+  const digest = (id) => join(data, 'farm', id, `${id}-digest.md`);
+  const script = join(hub, 'stand-in.mjs');
+  const spawned = Date.parse(LEFT.started);
+  const other = { ...LEFT, pid: 4243, spawned, script };
+  const infoImpl = async (pid) => (pid === other.pid ? { cmd: `node ${script}`, created: spawned + 400 } : null);
+  // From the moment each tool starts, the state cannot be read: its number cannot be noted, so it is stopped, and it ends
+  // while the state still cannot be read. `kept` is the state as it was.
+  const kids = [];
+  let kept = null;
+  const spawnImpl = (...a) => { const c = spawn(...a); kids.push(c); kept = readFileSync(file, 'utf8'); writeFileSync(file, '{ not json'); return c; };
+  const t = createTimedTools({ root: hub, dataRoot: data, tools: [standIn('back', { sleep: 120000 }), standIn('lost', { sleep: 120000 }), standIn('next')], now: () => MONDAY,
+    tokenOf: () => null, firstMs: HOUR, everyMs: HOUR, log: (l) => said.push(l), spawnImpl, infoImpl, stopWaitMs: 200 });
+  try {
+    await t.look();
+    assert.ok(said.includes('back: its process number could not be saved, so it is stopped'), said.join(' | '));
+    await until(() => t.status().running === null, 30000, 'stopped, and over once its first process has ended');
+    assert.ok(!existsSync(digest('back')), 'whose record is there cannot be told yet, so its digest waits with its end (ChatGPT\'s round 3, Must fix 1)');
+    await t.look();
+    assert.deepEqual([kids.length, t.status().running], [1, null], 'and nothing starts');
+    // The state is back, with this run's own record: its digest is written and its end saved, then the next tool starts.
+    writeFileSync(file, kept);
+    await t.look();
+    assert.match(readFileSync(digest('back'), 'utf8'), /did not finish[\s\S]*its process number could not be saved/, 'written once its record could be told its own');
+    assert.equal(kids.length, 2, 'the next tool started');
+    const b = JSON.parse(kept).tools.back;
+    assert.deepEqual([b.running, b.ok, b.unwritten, b.digestOwed], [false, false, null, null], `its end, saved before the next tool started: ${JSON.stringify(b)}`);
+    // That one ends while the state cannot be read too, and meanwhile another run's record takes its place, one still
+    // going: once the state can be read, neither this run's end nor its digest is saved over that run's.
+    await until(() => t.status().running === null, 30000, 'stopped, and over once its first process has ended');
+    assert.ok(!existsSync(digest('lost')), 'its digest waits with its end');
+    const s = JSON.parse(kept);
+    writeFileSync(file, JSON.stringify({ ...s, tools: { ...s.tools, lost: other } }));
+    await t.look();
+    await t.look();
+    assert.ok(said.includes("lost: its record is another run's now: that record stays as it is, and neither this run's end nor its digest is saved"), said.join(' | '));
+    assert.deepEqual(stateOf(data).tools.lost, other, 'the other run\'s record stays as it was');
+    const note = readFileSync(digest('lost'), 'utf8');
+    assert.doesNotMatch(note, /its process number could not be saved/, 'this run\'s digest was never written');
+    assert.match(note, /waiting on the last run[\s\S]*\(process 4243\) is still running/, 'its digest says it waits on the other run');
+    assert.deepEqual([kids.length, t.status().running], [2, null], 'which holds the timed tools');
+  } finally {
+    try { await calm(t, dir); } finally {
+      for (const c of kids) { if (c.exitCode === null && c.signalCode === null) { c.kill('SIGKILL'); await ended(c); } }
+      rmSync(dir, { recursive: true, force: true });
+    }
   }
 });
 
@@ -675,8 +810,55 @@ test('a digest that cannot be written is written at a later look, by this helper
       const r = stateOf(data).tools.one;
       assert.deepEqual([r.ok, r.unwritten, r.digestOwed], [true, null, null], 'and its record says so');
       assert.equal(spawns, 1, 'the tool was not run again for it');
-    } finally { await u.stop(); }
-  } finally { await t.stop(); rmSync(dir, { recursive: true, force: true }); }
+    } finally { await calm(u, dir); }
+  } finally { await calm(t, dir); rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('a tool whose last digest is still owed does not run again until it is written, so its record keeps the text for this helper or the next', async () => {
+  const { dir, hub, data } = farm();
+  const said = [];
+  const digest = join(data, 'farm', 'bad', 'bad-digest.md');
+  const jam = () => mkdirSync(`${digest}.tmp`, { recursive: true });
+  const unjam = () => rmSync(`${digest}.tmp`, { recursive: true, force: true });
+  let now = MONDAY, spawns = 0;
+  const make = () => createTimedTools({ root: hub, dataRoot: data, tools: [standIn('bad', { exit: 2 })], now: () => now, tokenOf: () => null, firstMs: HOUR, everyMs: HOUR,
+    log: (l) => said.push(l), spawnImpl: (...a) => { spawns++; return spawn(...a); } });
+  const t = make();
+  let u = null;
+  const WAITS = 'bad: its next run waits until its last digest is written';
+  try {
+    // Its first try fails, and its digest cannot be written: its record keeps it.
+    jam();
+    await t.look();
+    await until(() => stateOf(data).tools.bad?.finished && t.status().running === null);
+    const first = stateOf(data).tools.bad;
+    assert.deepEqual([first.ok, first.tries, typeof first.digestOwed], [false, 1, 'string'], JSON.stringify(first));
+    // An hour later its next try is due, and the digest still cannot be written (ChatGPT's review of hub #618, round 3,
+    // Should fix 2): the next try waits, so its record, the only place that keeps the text, is not replaced.
+    now += TRY_AGAIN_MS;
+    await t.look();
+    await t.look();
+    assert.deepEqual([spawns, t.status().running], [1, null], 'the next try waits for the digest');
+    assert.deepEqual(stateOf(data).tools.bad, first, 'and the record is left as it was');
+    assert.equal(said.filter((l) => l === WAITS).length, 1, `said once: ${said.join(' | ')}`);
+    await calm(t, dir);
+    // The helper restarts, and the digest can be written now: the next helper writes it from the record, and then the
+    // next try starts.
+    unjam();
+    writeFileSync(join(dir, 'life'), '');
+    u = make();
+    await u.look();
+    assert.match(readFileSync(digest, 'utf8'), /did not finish[\s\S]*Tries this week: 1 of/, 'the first try\'s own digest, written by the next helper');
+    assert.equal(u.status().running, 'bad', 'then the next try starts');
+    await until(() => stateOf(data).tools.bad?.tries === 2 && stateOf(data).tools.bad.running === false && u.status().running === null);
+    assert.match(readFileSync(digest, 'utf8'), /Tries this week: 2 of/, 'and its digest is the next try\'s');
+    assert.equal(stateOf(data).tools.bad.digestOwed, null);
+  } finally {
+    unjam();
+    if (u) await calm(u, dir);
+    await calm(t, dir);
+    rmSync(dir, { recursive: true, force: true });
+  }
 });
 
 test('after a restart, a record that does not say whether its run is going holds every timed tool, and a full Run too', async () => {
@@ -701,7 +883,7 @@ test('after a restart, a record that does not say whether its run is going holds
         /at a time it does not say[\s\S]*cannot tell whether its tool is still running: the last run's record does not say whether it is still running[\s\S]*does not change by itself/, id);
     }
     assert.equal(t.working(), "The Farm's timed tools cannot tell whether a run of Stand-in odd that the last helper left is still going", 'a full Run waits too');
-  } finally { await t.stop(); rmSync(dir, { recursive: true, force: true }); }
+  } finally { await calm(t, dir); rmSync(dir, { recursive: true, force: true }); }
 });
 
 test('a run\'s first process is checked by its command line and start time; none is null; what the list does not give is null; a list that cannot be read fails', async () => {
@@ -768,7 +950,7 @@ test('after a restart, a run the last helper left is waited on while its first p
   const said = [];
   const u = createTimedTools({ root: hub, dataRoot: data, tools: [treeTool('left'), standIn('old')], now: () => MONDAY, tokenOf: () => null, firstMs: HOUR, everyMs: HOUR, log: (l) => said.push(l) });
   // The helper is stopped through the handle the test keeps; what its tool started stops itself once the lifeline is gone.
-  tc.after(cleanUp(dir, () => u.stop(), () => { helper.kill('SIGKILL'); return ended(helper); }, () => reap(dir, [outOf(data, 'left')])));
+  tc.after(cleanUp(dir, () => calm(u, dir), () => { helper.kill('SIGKILL'); return ended(helper); }, () => reap(dir, [outOf(data, 'left')])));
   await until(() => treeOf(data, 'left'));
   const tree = treeOf(data, 'left');
   assert.equal(stateOf(data).tools.left.pid, tree.tool);
@@ -858,7 +1040,7 @@ test('after a restart, a run whose first process cannot be checked is waited on;
     assert.match(digest(), /did not finish/, 'its digest no longer says it is waiting');
     assert.equal(t.status().running, 'next', 'once it is over, the next tool starts');
     await until(() => stateOf(data).tools.next?.finished);
-  } finally { await t.stop(); rmSync(dir, { recursive: true, force: true }); }
+  } finally { await calm(t, dir); rmSync(dir, { recursive: true, force: true }); }
 });
 
 // Each record shape a helper has noted for a running run: this helper's (before and after its tool's number), two from
@@ -889,7 +1071,10 @@ test('after a restart: which records are checked by their process number, which 
     { ...LEFT, running: 'yes' }, { ...LEFT, slot: 5 }, { ...LEFT, launching: 'yes' }, { ...LEFT, launching: true, box: 'job' },
     { ...LEFT, tries: 'bad' }, { ...LEFT, tries: 0 }, { ...LEFT, tries: MAX_TRIES + 1 }, { ...LEFT, tries: 1.5 }, { ...LEFT, finished: '2026-12-07T09:40:00.000Z' },
     { ...LEFT, ok: true }, { ...LEFT, code: 0 }, { ...LEFT, error: 'x' }, { ...LEFT, digest: 5 }, { ...LEFT, digest: '' }, { ...LEFT, log: 5 }, { ...LEFT, log: '' },
-    { ...LEFT, started: 'yesterday' }, { ...LEFT, slot: 'soon' }, { ...LEFT, launching: true, tries: 'bad' }, { ...LEFT, box: 'job', ok: true }];
+    { ...LEFT, started: 'yesterday' }, { ...LEFT, slot: 'soon' }, { ...LEFT, launching: true, tries: 'bad' }, { ...LEFT, box: 'job', ok: true },
+    // Times that Date.parse reads, but not as the timed tools write them (toISOString; ChatGPT's round 3, Should fix 6).
+    { ...LEFT, started: '0' }, { ...LEFT, slot: '0' }, { ...LEFT, started: '2026-12-07T09:30:00Z' }, { ...LEFT, launching: true, started: 'December 7, 2026' }];
+  assert.ok(['0', '2026-12-07T09:30:00Z', 'December 7, 2026'].every((v) => Number.isFinite(Date.parse(v))), 'each of those times is one Date.parse reads');
   for (const odd of odds) {
     for (const where of [win, linux]) {
       const r = lastRoot(odd, where);
@@ -968,7 +1153,7 @@ test('after a restart, each earlier record is checked by its number or let go fo
     assert.deepEqual([after.iso.running, after.group.running, after.odd.running], [false, false, true], 'once no process has their numbers they are over; the record that cannot be read still waits');
     assert.equal(after.iso.error, 'the helper stopped before the run finished');
     assert.equal(t.status().running, null, 'so nothing starts yet');
-  } finally { await t.stop(); await u.stop(); rmSync(dir, { recursive: true, force: true }); }
+  } finally { await calm(t, dir); await calm(u, dir); rmSync(dir, { recursive: true, force: true }); }
 });
 
 test('after a restart, a first process that goes on is found by the real process check, waited on, and let go once it has ended', async () => {
@@ -998,7 +1183,7 @@ test('after a restart, a first process that goes on is found by the real process
   } finally {
     child.kill('SIGKILL');
     await ended(child);
-    await t.stop();
+    await calm(t, dir);
     rmSync(dir, { recursive: true, force: true });
   }
 });
@@ -1153,7 +1338,7 @@ test('a tool from another pet\'s folder runs in that folder, and is skipped wher
     await until(() => stateOf(data).tools.there?.finished);
     assert.equal(readFileSync(join(data, 'farm', 'there', 'there-digest.md'), 'utf8').toLowerCase(), pet.toLowerCase(), 'it ran in its own folder');
     assert.equal(stateOf(data).tools.away, undefined, 'nothing is noted for a tool that is not on this PC');
-  } finally { await t.stop(); rmSync(dir, { recursive: true, force: true }); }
+  } finally { await calm(t, dir); rmSync(dir, { recursive: true, force: true }); }
 });
 
 test('a pet folder that is not on this PC is skipped; a folder that is here without its script fails, and its digest says so', async () => {
@@ -1177,7 +1362,7 @@ test('a pet folder that is not on this PC is skipped; a folder that is here with
     t.look();
     assert.equal(stateOf(data).tools.lost.error, 'its script is missing: scripts/lost.mjs in the hub folder', 'the hub\'s own tools too');
     assert.equal(stateOf(data).tools.away, undefined, 'the absent pet folder: skipped, nothing noted');
-  } finally { await t.stop(); rmSync(dir, { recursive: true, force: true }); }
+  } finally { await calm(t, dir); rmSync(dir, { recursive: true, force: true }); }
 });
 
 // ---------- Where they run, and who reads them ----------
@@ -1212,7 +1397,7 @@ test('a full Flash Audit Run waits while a timed tool runs, and while a run the 
   const h = createHelper({ root: hub, data: join(dir, 'audit'), auditor: 'scripts/fake-auditor.mjs', timed: true,
     timedOptions: { dataRoot: data, tools: [standIn('weekly', { sleep: 120000 })], now: () => MONDAY, tokenOf: () => null, after: limit.after, firstMs: HOUR, everyMs: HOUR } });
   let left = null;
-  tc.after(cleanUp(dir, () => left?.kill('SIGKILL'), () => h.timed.stop(), () => new Promise((r) => h.server.close(r)), () => reap(dir, [outOf(data, 'weekly'), join(dir, 'left')])));
+  tc.after(cleanUp(dir, () => left?.kill('SIGKILL'), () => calm(h.timed, dir), () => new Promise((r) => h.server.close(r)), () => reap(dir, [outOf(data, 'weekly'), join(dir, 'left')])));
   await new Promise((r) => h.server.listen(0, '127.0.0.1', r));
   const base = `http://127.0.0.1:${h.server.address().port}`;
   // Asked as a page this PC serves would ask (the helper's own address stands in for it).

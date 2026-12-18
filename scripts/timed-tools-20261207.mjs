@@ -250,13 +250,15 @@ export function sweepDigestText({ plan, previous = null, written, run = {}, plan
 //     Windows the root ends with its helper anyway: Node starts it inside the helper's own job object, and Windows
 //     ends what is in that job when the helper ends. So there, and only there, a record that names no process is let
 //     go at once: this helper's own before its tool's number is noted (`launching`), and two older shapes, each by its
-//     exact keys and the kind of value each key holds.
-//   Saving (ChatGPT's review of hub #618, rounds 1 and 2): a run's record is saved before its tool starts, and nothing
+//     exact keys and the kind of value each key holds (times exactly as toISOString writes them).
+//   Saving (ChatGPT's review of hub #618, rounds 1 to 3): a run's record is saved before its tool starts, and nothing
 //     starts unless it was. Its tool's number is noted only in that same record, still marked as starting; a run whose
 //     number cannot be noted is stopped. Only a state file that is not there yet starts a new schedule: one that cannot
-//     be read holds every timed tool. A run's end is saved whole. One that cannot be saved, of a run that finished or
-//     of one the last helper left, is saved at a later look, and nothing starts until it is. A digest that cannot be
-//     written waits in its run's record, so that this helper or the next writes it at a later look.
+//     be read holds every timed tool. A run's end is saved whole, and only over its own record (its start time and its
+//     number): a record another run put there since stays as it is, and so does that run's digest. An end that cannot
+//     be saved, of a run that finished or of one the last helper left, is saved at a later look, and nothing starts
+//     until it is. A digest that cannot be written waits in its run's record, so that this helper or the next writes
+//     it at a later look, and its tool does not run again until it is written.
 // Known gaps and limits:
 //   - A root that ends, by itself or with its helper, can leave running a program it started, or one that program
 //     started, and the timed tools do not track it. Kernel Grove's leftover watch and PC Master Race's Process
@@ -361,7 +363,9 @@ const NO_NUMBER = "the last run's record names no process to check, and here (no
 // Whether a record has exactly these keys, each with the kind of value those helpers wrote for a run that is going (its
 // launch()): a running record with its week's time, its start time, its try, and nothing of an end (ChatGPT's review of
 // hub #618, round 2, Must fix 1).
-const iso = (v) => typeof v === 'string' && Number.isFinite(Date.parse(v));
+// A time exactly as the timed tools write one (toISOString): Date.parse also reads text no helper wrote, such as "0"
+// (ChatGPT's review of hub #618, round 3, Should fix 6).
+const iso = (v) => typeof v === 'string' && Number.isFinite(Date.parse(v)) && new Date(v).toISOString() === v;
 const shaped = (js, keys) => {
   const k = Object.keys(js);
   return k.length === keys.length && keys.every((x) => Object.hasOwn(js, x)) && js.running === true && iso(js.slot) && iso(js.started)
@@ -373,6 +377,10 @@ const shaped = (js, keys) => {
 // full Run too, until a chat looks at it (ChatGPT's review of hub #618, round 2, Must fix 1).
 const isOver = (js) => js !== null && typeof js === 'object' && !Array.isArray(js) && js.running === false;
 const UNCLEAR = "the last run's record does not say whether it is still running";
+// What the log says when a run's record is another run's by the time the run ends (closeRun; round 3, Must fix 1), and
+// why a run's digest waits while the state cannot be read.
+const NOT_OWN = "its record is another run's now: that record stays as it is, and neither this run's end nor its digest is saved";
+const UNREAD = "the timed tools' state could not be read, so whether its record is still its own could not be told";
 
 /** What a record of a run the last helper left gives the check after a restart:
  *  - { pid, spawned, script }: that process is checked (rootState). `spawned` is when the run started it, in ms (NaN
@@ -568,12 +576,18 @@ export function createTimedTools({ root = ROOT, dataRoot = DATA_ROOT, node = pro
     try { swapFile(stateFile, JSON.stringify(s, null, 1)); said = null; return true; }
     catch (e) { say(`timed tools could not save their state (${where}): ${clip(e.message, 200)}`); return false; }
   };
-  // Puts tool `id`'s whole record in the state and saves it: false when the state could not be read or saved.
-  const put = (id, rec) => {
+  // Whether `js`, the record now in the state, is still the run's own that `end` ends: none is there (its record, or the
+  // whole state file, was removed), or it has the run's start time and its process number (none, before that was noted).
+  // A record another run put there since is never replaced (ChatGPT's review of hub #618, round 3, Must fix 1).
+  const owns = (js, end) => js === undefined || (js !== null && typeof js === 'object' && !Array.isArray(js) && js.started === end.started && js.pid === end.pid);
+  // Saves a run's end, whole, over its own record (owns): 'saved'; 'other' when another run's record is there now, which
+  // stays as it is; or 'unsaved' when the state could not be read or saved.
+  const putEnd = (id, end) => {
     const s = read();
-    if (!s) return false;
-    s.tools[id] = rec;
-    return write(s);
+    if (!s) return 'unsaved';
+    if (!owns(s.tools[id], end)) return 'other';
+    s.tools[id] = end;
+    return write(s) ? 'saved' : 'unsaved';
   };
   // Notes a started tool's process number in its run's record, which must still be the one saved just before it started:
   // marked as starting (`launching`), with this run's start time (ChatGPT's review of hub #618, round 2, Must fix 1).
@@ -602,6 +616,32 @@ export function createTimedTools({ root = ROOT, dataRoot = DATA_ROOT, node = pro
     if (unwrote.delete(tool.id)) log(`${tool.id}: its digest is written now`);
     return null;
   };
+  // Ends a run, one this helper started or one the last helper left: writes its digest, then saves its end, whole, but
+  // both only while its record is still its own (owns). A record another run put there since stays as it is, and that
+  // run's digest is not written over either (ChatGPT's review of hub #618, round 3, Must fix 1). While the state cannot
+  // be read, that cannot be told, so the digest waits with the end. A digest that cannot be written yet waits in the end
+  // (`digestOwed`; `unwritten` says why). An end that cannot be saved yet waits here (endsOwed): it is saved at a later
+  // look, and nothing starts until it is (round 1, Must fix 2).
+  const closeRun = (id, end, digest) => {
+    const s = read();
+    if (!s) {
+      if (typeof digest === 'string') Object.assign(end, { unwritten: UNREAD, digestOwed: digest });
+      endsOwed.set(id, end);
+      return;
+    }
+    if (!owns(s.tools[id], end)) { endsOwed.delete(id); log(`${id}: ${NOT_OWN}`); return; }
+    const tool = tools.find((t) => t.id === id);
+    if (tool && typeof digest === 'string') {
+      const unwritten = writeDigest(tool, digest);
+      Object.assign(end, { unwritten, digestOwed: unwritten ? digest : null });
+    }
+    const saved = putEnd(id, end);
+    if (saved === 'unsaved') { endsOwed.set(id, end); return; }
+    endsOwed.delete(id);
+    if (saved === 'other') log(`${id}: ${NOT_OWN}`);
+  };
+  // The tools whose next run waits for their last digest (below, in look()), so that the log says it once each.
+  const owedSaid = new Set();
 
   function launch(tool, at) {
     const s = read();
@@ -724,31 +764,27 @@ export function createTimedTools({ root = ROOT, dataRoot = DATA_ROOT, node = pro
     try { result = why ? { ok: false, error: why } : await tool.finish({ ...ctx, code, log: text, written }); } catch (e) { result = { ok: false, error: e.message }; }
     const { tries } = base;
     const next = !result.ok && tries < MAX_TRIES ? new Date(Date.parse(written) + TRY_AGAIN_MS).toISOString() : null;
-    // Its digest. One that cannot be written yet waits in the run's record (`digestOwed`), and `unwritten` says why.
     const digest = result.ok ? result.text : failedDigestText(tool, { error: result.error, written, tries, next });
-    const unwritten = writeDigest(tool, digest);
-    // Its end, saved whole. One that cannot be saved now is saved at the next look that can, and nothing starts until
-    // then (round 1, Must fix 2): a later look must not read this run as one the last helper left.
+    // Its end, saved whole, with its digest (closeRun): a later look must not read this run as one the last helper left.
     const end = { ...base, running: false, finished: written, code, ok: !!result.ok, error: result.ok ? null : clip(result.error, 400), summary: result.summary || null, next,
-      log: logFile ? basename(logFile) : null, unwritten, digestOwed: unwritten ? digest : null };
-    if (!put(tool.id, end)) endsOwed.set(tool.id, end);
+      log: logFile ? basename(logFile) : null, unwritten: null, digestOwed: null };
+    closeRun(tool.id, end, digest);
     current = null;
     log(`${tool.id}: ${result.ok ? `done, ${result.summary}` : `did not finish: ${clip(result.error, 200)}`}`);
   }
 
   // A run the last helper left is over: it counts as a try that did not finish, and its digest says so. `js` is its
-  // record, which says it is running. Its end is saved as finishRun saves one: whole, and one that cannot be saved now
-  // is saved at a later look, with nothing started until then (ChatGPT's review of hub #618, round 2, Should fix 4).
+  // record, which says it is running. Its end is saved as finishRun saves one (closeRun): whole, only over that same
+  // record, and one that cannot be saved now is saved at a later look, with nothing started until then (ChatGPT's review
+  // of hub #618, round 2, Should fix 4, and round 3, Must fix 1).
   function letGo(id, js, why) {
     const written = new Date(now()).toISOString();
     const tries = Number.isInteger(js.tries) && js.tries > 0 ? js.tries : 1;
     const next = tries < MAX_TRIES ? new Date(Date.parse(written) + TRY_AGAIN_MS).toISOString() : null;
     const tool = tools.find((t) => t.id === id);
-    const digest = tool ? failedDigestText(tool, { error: why, written, tries, next }) : null;
-    const unwritten = tool ? writeDigest(tool, digest) : null;
     const { launching, ...was } = js;
-    const end = { ...was, running: false, finished: written, ok: false, error: why, next, unwritten, digestOwed: unwritten ? digest : null };
-    if (!put(id, end)) endsOwed.set(id, end);
+    const end = { ...was, running: false, finished: written, ok: false, error: why, next, unwritten: null, digestOwed: null };
+    closeRun(id, end, tool ? failedDigestText(tool, { error: why, written, tries, next }) : null);
     waitedOn.delete(id);
     logged.delete(id);
     holds.delete(id);
@@ -763,11 +799,11 @@ export function createTimedTools({ root = ROOT, dataRoot = DATA_ROOT, node = pro
     looking = true;
     try {
       // What this helper could not save or write before (ChatGPT's review of hub #618, round 2, Should fixes 3 and 4).
-      // First the ends not saved yet: each one's digest, if it is still owed, then the end itself.
+      // First the ends not saved yet, once the state can be read: each one's digest, if it is still owed, then the end
+      // itself, each only while the record is still the run's own (closeRun).
       for (const [id, end] of [...endsOwed]) {
-        const tool = tools.find((t) => t.id === id);
-        if (tool && typeof end.digestOwed === 'string' && !writeDigest(tool, end.digestOwed)) Object.assign(end, { unwritten: null, digestOwed: null });
-        if (put(id, end)) endsOwed.delete(id);
+        if (!read()) break; // read() said why
+        closeRun(id, end, end.digestOwed);
       }
       const s0 = read();
       if (!s0) return; // read() said why: every timed tool holds
@@ -778,6 +814,7 @@ export function createTimedTools({ root = ROOT, dataRoot = DATA_ROOT, node = pro
         const tool = tools.find((t) => t.id === id);
         if (!tool || !isOver(js) || typeof js.digestOwed !== 'string' || writeDigest(tool, js.digestOwed)) continue;
         s0.tools[id] = { ...js, unwritten: null, digestOwed: null };
+        owedSaid.delete(id);
         paid = true;
       }
       if (paid) write(s0);
@@ -812,7 +849,16 @@ export function createTimedTools({ root = ROOT, dataRoot = DATA_ROOT, node = pro
       const at = now();
       const s = read();
       if (!s) return;
-      const tool = tools.find((t) => isDue(t, s.tools[t.id], at) && placeOf(t, root) !== 'absent');
+      // A tool whose last digest is still owed does not run again until that digest is written: its run's record is the
+      // only place that keeps the text, and a new run's record would replace it (ChatGPT's review of hub #618, round 3,
+      // Should fix 2). It is tried again at each look, above.
+      const owes = (t) => {
+        const js = s.tools[t.id];
+        if (!(isOver(js) && typeof js.digestOwed === 'string')) { owedSaid.delete(t.id); return false; }
+        if (!owedSaid.has(t.id)) { owedSaid.add(t.id); log(`${t.id}: its next run waits until its last digest is written`); }
+        return true;
+      };
+      const tool = tools.find((t) => isDue(t, s.tools[t.id], at) && placeOf(t, root) !== 'absent' && !owes(t));
       if (tool) launch(tool, at);
     } catch (e) { log(`timed tools could not look: ${e.message}`); } finally { looking = false; }
   }
