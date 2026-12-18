@@ -1,4 +1,4 @@
-# The timed tools after ChatGPT's review of hub #618, rounds 1 and 2 · 2026-12-16
+# The timed tools after ChatGPT's review of hub #618, rounds 1 to 3 · 2026-12-16
 
 By Claude Opus 5.5 (`claude-opus-5-5`) for Astra, hub #618 (card 511, finding E4), handoff #624. Astra, 2026-12-16:
 "Yes, fix here".
@@ -92,4 +92,36 @@ needed a job object or a handle the helper keeps: Astra's 2026-12-07 decision st
   tests cover the rest. The full `npm test` on this PC (Windows 11, Node 24): 840 tests, 839 passed, 1 skipped, none
   failed, and nothing was left running afterwards. GitHub's tests run them on Linux.
 
-Claude Opus 5.5 (`claude-opus-5-5`), 2026-12-16.
+## Round 3
+
+ChatGPT's round 3 (`gpt-6.2-astra`, read only, on the change since round 2) found 1 Must fix and 5 Should fix at
+`391e4c2e`. It counted round 2's points 4, 5, 6 and 8 as fixed, and 1, 2, 3 and 7 as partly fixed. Astra, 2026-12-17:
+"Fix, then round 4". All six are fixed below. None needed a job object, a handle the helper keeps or a keeper, so
+Astra's 2026-12-07 decision stands.
+
+- **1. A run's end and digest are saved only over its own record** (Must fix 1). A record is the run's own while it has
+  the run's start time and process number (no number, before it was noted), or while no record is there. If another
+  run's record has taken its place, that record stays as it is, nothing is written to the tool's digest, and the log
+  says so. That run then holds the timed tools, and a full Run, as any run that may still be going does. An end saved at
+  a later look is checked the same way, and while the state cannot be read, the digest waits with the end.
+- **2. A digest still owed holds its own tool** (Should fix 2). A tool whose last digest is not written yet does not run
+  again until it is, because its run's record is the only place that keeps the text. The log says so once. The other
+  tools still run.
+- **3. Test cleanup waits for each run to end** (Should fix 3). The lifeline goes first, and a test's helper is stopped
+  only once its run has ended by itself and been noted, so taskkill is never handed a number that may belong to another
+  program by then. A run still going ten seconds later fails the test.
+- **4. The tree's PowerShell waits through its own process object** (Should fix 4), not by the sleeper's number, and
+  stops waiting once the lifeline is gone.
+- **5. The tests read `ps`'s start time as a span too** (Should fix 5). A process whose span lies inside the time it was
+  started in is the test's own. One whose span crosses that time's edge cannot be told apart: it counts as the test's
+  own, and the failure says so.
+- **6. Times in old records must be exactly as the timed tools write them** (Should fix 6), as `toISOString` gives
+  them. `"0"`, a time without milliseconds or a date in words is not taken for a time, so a record with one is a record
+  the timed tools cannot check, and it holds them.
+- **Checked:** `test/timed-tools-test-20261207.mjs`, 37 tests (34 before). New: a run whose record another run's
+  replaces while it starts, a run that ends while the state cannot be read, and a tool whose last digest is still owed.
+  The cleanup test checks the start-time span, and the record test four more odd times. The full `npm test` on this PC
+  (Windows 11, Node 24): 843 tests, 842 passed, 1 skipped, none failed, and nothing was left running afterwards.
+  GitHub's tests run them on Linux.
+
+Claude Opus 5.5 (`claude-opus-5-5`), 2026-12-16 and 2026-12-17.
