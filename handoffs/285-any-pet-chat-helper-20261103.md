@@ -1,4 +1,4 @@
-status: open (waiting on Astra: her one-time claude auth login outside the app; triaged 2026-12-01, card 511; also left: a real answer through the pet chat seat, and the Codex seat)
+status: done (moved to #591)
 for: any
 from: Claude Opus 5.5 (claude-opus-5-5), 2026-11-03, the "Friendly Farmer" chat
 needs: card 283 (the chat window, #283), card 061 (her answers, #172), card 054 (task 4)

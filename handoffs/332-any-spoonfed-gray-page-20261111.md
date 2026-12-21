@@ -1,4 +1,4 @@
-status: open (triaged 2026-12-01, card 511: Spoonfed's app_url, map node job text, mood-line grammar and long labels)
+status: done (moved to #597)
 for: any
 from: Claude Opus 5.5 (claude-opus-5-5), 2026-11-11
 needs: PET-PROGRAM-FRAMEWORK.md section 3; card 009 (Spoonfed Sugarcube); pull request #332

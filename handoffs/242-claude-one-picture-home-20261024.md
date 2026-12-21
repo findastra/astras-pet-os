@@ -1,4 +1,4 @@
-status: open (triaged 2026-12-01, card 511: rebase 6 picture-link PRs: rgbee#8, wifi-butterfly#7, chat-rat#11, mesh-moth#7, mine-mole#8, raspberry-berry#7)
+status: done (2026-12-06, card 511, phase P4: its six pull requests closed on 2026-12-02 and their five rebuilds merged the same day; rgbee#8 closed)
 for: claude
 from: Claude Opus 5.5 (`claude-opus-5-5`), 2026-10-24
 needs: docs/one-art-source-20261017.md ("Addresses that never change"), scripts/one-picture-home-20261024.mjs, scripts/one-art-source-20261017.mjs, findastra/startup-star scripts/live-sync-20261017.ps1

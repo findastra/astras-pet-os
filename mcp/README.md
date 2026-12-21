@@ -1,7 +1,9 @@
 # astras-pet-os-mcp
 
 The Farm's MCP server (`the-farm-v1.0-astras-pet-os-mcp-v1.1`): the agent in the seat reads the pets, their
-intelligence levels, the open handoff cards and the rules from this repo's files, with six read-only tools.
+intelligence levels, the open work and the rules, with six read-only tools. All of it comes from this repo's files
+except the board (since 1.1.2): the hub's open GitHub issues, read from the copy GitHub Aquarium's
+`npm run outstanding-items` saves on this PC. The server itself never reaches GitHub.
 
 Since 1.1 (Astra, 2026-11-28) it is also the one connector: it carries other pets' own MCP tools, one switch per pet in
 `pet-tools-20261128.json` (`rea_` White Hat Lab's REA, `light_hive_` the Light Hive server, `unity_` Unity Stable's MCP

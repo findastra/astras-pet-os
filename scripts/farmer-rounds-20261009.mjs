@@ -134,7 +134,9 @@ export function auditPet(registry, pet, snap, last = null) {
   else if (snap.agents != null && !/astras-pet-(apps|os)/.test(snap.agents)) f('warn', 'AGENTS.md does not point at the hub (astras-pet-os), so I do not know how to submit changes to the Farmer.', 'my AGENTS.md should point at the hub');
   if (!has('CLAUDE.md')) f('note', 'No CLAUDE.md.', 'add CLAUDE.md');
   if (!snap.private && !has('LICENSE')) f('warn', 'No LICENSE.', 'add a LICENSE');
-  if (!snap.private && Array.isArray(snap.topics) && !snap.topics.includes('pet-app')) f('warn', 'Missing the pet-app topic, so the Farmer and the Goldfish cannot find me by topic.', 'add the pet-app topic');
+  // The GitHub topic pet-app is retired (Astra, 2026-12-02: removed from every repo, and it kept coming back while this
+  // round asked for it). Pets are found by pet.json; carrying the topic is the finding now.
+  if (Array.isArray(snap.topics) && snap.topics.includes('pet-app')) f('warn', 'My repo still carries the retired GitHub topic pet-app. No repo carries it (Astra, 2026-12-02).', 'remove the pet-app topic');
 
   const needs = needsFromSnapshot(pet, snap);
   const problems = findings.filter((x) => x.sev !== 'note');
@@ -326,11 +328,12 @@ export async function runRound({ registry, status, token, ownerToken, validatePr
   const byName = new Map([...repos, ...borrowed].map((r) => [at(r.owner, r.name), r]));
   const report = { today, discovered: [], submissions: [], names: [], visibility: [], audited: [], unreadable: [], missing: [] };
 
-  // 1. Discovery: a repo with a pet.json or the pet-app topic asks to be a pet. It waits at the gate (candidates).
+  // 1. Discovery: a repo with a pet.json asks to be a pet. It waits at the gate (candidates). The pet-app topic no
+  // longer counts: it is retired (Astra, 2026-12-02).
   const unknown = repos.filter((r) => !allPets(registry).some((p) => p.repo === r.name) && r.name !== registry.hub && !r.fork && !r.archived);
   for (const r of unknown) {
     const snap = await github.snapshot(r, ownerToken || token, false);
-    r.isPet = !!(snap.petJson || r.topics.includes('pet-app'));
+    r.isPet = !!snap.petJson;
     r.petJson = snap.petJson;
   }
   report.discovered = discover(registry, unknown, today, approved).map((p) => p.repo);

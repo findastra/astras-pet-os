@@ -1,4 +1,4 @@
-status: open (waiting on Astra: six File Kingdom tool names, the Claude app as a 3rd party program, the written-only grant, on the 2026-12-01 deck)
+status: done (moved to findastra/white-hat-lab#23)
 for: any
 from: Claude Fable 5.2 (`claude-fable-5-2`), 2026-11-09
 needs: changes/file-kingdom-recovery-tools-20261109.md, pull request 321, findastra/file-master pull request 14 and its card 014, card 320
@@ -109,3 +109,19 @@ Record receipt, review findings and anything changed under the next heading.
   (`5aefb73`). `main` had moved by seven commits (pull request 319), so it was merged into this branch; no file overlapped.
   Still open, item 4 is done: the three job lines and INTELLIGENCE-LEVELS.md no longer say "not merged", and the pages
   were built again. Then this pull request was merged with this card.
+
+## 2026-12-03: Astra's answers (deck answer 15)
+
+Astra's answer 15 to the 2026-12-01 deck (2026-12-03, all recommended), carried out by Claude Opus 5.5 (`claude-opus-5-5`), a helper of the card 511 chat.
+- **Still open 1, the names:** program-home-restorer, claude-chat-repointer and temp-copies-check stay, with card 320's
+  file-scan, cleanup-plan and undo-plan.
+- **Still open 5, the Claude app:** `system-map.json` has a `manages` link from claude-chat-repointer to `claude-app`, so
+  the Claude app is one of File Kingdom's 3rd party programs; File Master's `needs` in `pets.json` lists it (optional).
+- **Still open 6, the grant:** `file-kingdom-writes-outside` in `system-map.json`, **written only**: project-mover,
+  program-home-restorer and claude-chat-repointer may write outside File Master's own folder (project folders and what
+  points at them, program homes in the user folder, Claude's home and the app's chat records), only when Astra runs one
+  with apply after its dry run. These are the three that write there: temp-copies-check is read only. cleanup-plan and
+  undo-plan also move files outside his folder, from a plan she marks; no grant names them yet.
+- `npm run build` carried both to the pages' R W X panels, PROTECTION-RINGS.md, TOOLS-AND-TRICKS.md and the map.
+- Left: still open 2 and 3 (the page in a browser with fit-check and click-check; one look with the new save map), and
+  card 320's items. Record: `changes/file-kingdom-claude-app-and-grant-20261203.md`.

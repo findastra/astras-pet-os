@@ -9,28 +9,46 @@
      line inside the strip: under the desk lost red, the corner by the mirror lost green. A broken line can't be lit, so
      the corrector finds the section each spot is in and has light-hive-server send that section only the colours it can
      still show, so the whole section matches its spot. Claude Opus 5.5 (claude-opus-5-5), 2026-11-20. -->
+<!-- 2026-12-07 (Astra: "can you make the Automatic/On/Off buttons for this one too and default it for automatic? Make sure
+     this one overrides all of the other RGB light tools (similar to the guest sleeping tool)"): the tick box became
+     Automatic / On / Off on the title row, like dbd-sync-openrgb's page (POST /corrections {"mode"}), Automatic first.
+     Later that evening only the sections stayed (Astra: "You are supposed to be figuring it out", "get rid of the Under
+     the desk to Corner by the mirror boxes entirely too", "FIND should make it flash so I know what segment it is"):
+     Automatic / On / Off, the 15 sections and Find (blinks it).
+     The server is Light Hive with OpenRGB's (findastra/rgbee openrgb-server/, 1.8.0 and later), which fixes every color
+     the strip gets, from every tool. An older server (no "mode" in its reply) still works as On and Off.
+     Claude Opus 5.5 (claude-opus-5-5), 2026-12-07.
+     Round 2 of Codex's review of hub #622, same night: a request with no answer in 10 s counts as no answer, a press
+     whose first ask can't tell which server it is sends nothing, and a press whose answer is lost makes the next press
+     ask the server first. Claude Opus 5.5 (claude-opus-5-5), 2026-12-07.
+     Round 3: only the newest look for Light Hive's address sets it, so a look that ran out of time can't undo a newer
+     one that found the server. Claude Opus 5.5 (claude-opus-5-5), 2026-12-07. -->
 <style>
 :root{color-scheme:dark;--bg:#050507;--card:rgba(255,255,255,.045);--card-line:rgba(255,255,255,.10);--ink:#f2f5f8;--soft:#c3ccd5;--dim:#9aa6b2;
   --green:#39ff88;--cyan:#00e5ff;--pink:#ff2bd6;--red:#ff4d5e}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,'Segoe UI',sans-serif}
 html.in-tool,html.in-tool body{background:transparent}
-main{padding:20px 16px;display:grid;gap:16px;max-width:1100px}
+main{padding:20px 16px;display:grid;gap:14px;max-width:1100px}
 html.in-tool main{padding:4px 2px 8px}
 html.in-tool .alone{display:none}
-h1{font-size:22px;margin:0}
+h1{font-size:19px;margin:0;letter-spacing:.02em;white-space:nowrap}
 p{margin:0}
 button,select{font:inherit;color:var(--ink)}
 button{cursor:pointer}
+/* The title row, as on dbd-sync-openrgb's page: the title, then Automatic / On / Off. In Light Hive's tool box only
+   the buttons show. */
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:center;height:40px;padding:0 18px;font-size:14px;border-radius:999px;
+  border:1px solid var(--card-line);background:rgba(255,255,255,.03)}
+.chip:hover{border-color:rgba(255,255,255,.28)}
+.chip[aria-pressed=true]{border-color:var(--cyan);background:rgba(0,229,255,.16);color:var(--ink);box-shadow:0 0 0 2px var(--cyan),0 0 16px rgba(0,229,255,.45)}
+.chip:disabled{opacity:.45;cursor:not-allowed}
+.mode-said{color:var(--soft);font-size:15px}
 .quiet{font-size:14px;border-radius:999px;padding:6px 14px;border:1px solid var(--card-line);background:transparent;color:var(--soft)}
 .quiet:hover{color:var(--ink);border-color:rgba(255,255,255,.28)}
-.row{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}
-.switch{display:flex;align-items:center;gap:8px;color:var(--soft)}
 .said{min-height:1.5em;color:var(--cyan);font-size:15px}
-.spots{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
-.spot{padding:12px 14px;border-radius:14px;background:var(--card);border:1px solid var(--card-line)}
-.spot b{display:block}
-.spot span{color:var(--dim);font-size:14px}
 .sections{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(132px,1fr))}
 .sec{display:grid;gap:6px;padding:10px;border-radius:14px;background:var(--card);border:1px solid var(--card-line)}
 .sec[data-lost=red]{border-color:var(--red)}
@@ -38,7 +56,7 @@ button{cursor:pointer}
 .sec[data-lost=blue]{border-color:#4d7bff}
 .sec b{font-size:14px}
 select{font-size:14px;background:#101016;border:1px solid var(--card-line);border-radius:10px;padding:5px 8px;width:100%}
-button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+button:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
 details{color:var(--soft)}
 summary{cursor:pointer}
 dl{display:grid;grid-template-columns:max-content 1fr;gap:6px 14px;margin:10px 0 0}
@@ -49,17 +67,10 @@ dd{margin:0}
 </head>
 <body>
 <main>
-  <header class="alone"><h1>rgbee-color-corrector</h1></header>
-
-  <section class="spots" aria-label="The two spots">
-    <div class="spot"><b>Under the desk, left of the leg</b><span>Lost red: white shows cyan, amber shows green.</span></div>
-    <div class="spot"><b>Corner by the mirror</b><span>Lost green: white shows pink, amber shows red.</span></div>
-  </section>
-
-  <div class="row">
-    <label class="switch"><input type="checkbox" id="on" checked> Correct colours</label>
-    <button class="quiet" id="guess" type="button">Use my guess (5 red, 11 green)</button>
-  </div>
+  <div class="top"><h1 class="alone">rgbee-color-corrector</h1><div class="chips" id="modes" role="group" aria-label="rgbee-color-corrector: Automatic, On or Off">
+    <button class="chip" type="button" data-mode="auto" aria-pressed="true">Automatic</button><button class="chip" type="button" data-mode="on" aria-pressed="false">On</button><button class="chip" type="button" data-mode="off" aria-pressed="false">Off</button>
+  </div></div>
+  <p class="mode-said" id="modeSaid" aria-live="polite"></p>
   <p class="said" id="said" role="status"></p>
 
   <section class="sections" id="sections" aria-label="Light Strip sections, from the plug by the PC"></section>
@@ -67,10 +78,10 @@ dd{margin:0}
   <details class="about">
     <summary>More details</summary>
     <dl>
-      <dt>How it works</dt><dd>Find lights one section white. Set the colour a section lost; every colour sent there then leaves it out, so the whole section matches its spot.</dd>
-      <dt>Where it comes from</dt><dd>Light Hive’s server, light-hive-server, on this PC (findastra/rgbee <code>server/</code>). Corrections stay on this PC. The live site only previews.</dd>
-      <dt>Your rules</dt><dd>Find the nodes and work around them (2026-11-20).</dd>
-      <dt>Not built yet</dt><dd>A broken line can’t light; repairing the strip is the real fix. Only the Light Strip so far.</dd>
+      <dt>How it works</dt><dd>Find (blinks it) shows which section is which on the wall. Set the color a section lost; Automatic, On or Off decides when the whole section leaves that color out, so it matches its broken spot. The broken spot itself can’t show that color again. The corrector sits on top of every Light Hive tool; only the guest sleeper’s dark guest-room end wins over it. It works over the home network and Bluetooth, not Govee’s cloud, where each change would be one more cloud request.</dd>
+      <dt>Where it comes from</dt><dd>Light Hive with OpenRGB’s server on this PC (findastra/rgbee <code>openrgb-server/</code>). Corrections stay on this PC. The live site only previews.</dd>
+      <dt>Your rules</dt><dd>Find the nodes and work around them (2026-11-20). Automatic, On and Off, with Automatic first, over every other light tool, like the guest sleeper (2026-12-07). Find makes a section blink, so you know which one it is (2026-12-07).</dd>
+      <dt>Not built yet</dt><dd>A map of every single LED (2026-12-07); the strip is set by its 15 sections. A broken line can’t light; repairing the strip is the real fix. Only the Light Strip so far.</dd>
     </dl>
   </details>
 </main>
@@ -86,59 +97,182 @@ document.querySelector('.about').addEventListener('toggle', tell);
 // Light Hive's helper, found the house way: only a page opened on this PC reads the address it writes.
 const ON_THIS_PC = location.protocol === 'file:' || /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
 const HELPER_DATA = "../../../Astra's PetOS Data/rgbee/light-hive-helper-data.js";
-let HELPER = null;
+let HELPER = null, lastFind = 0, finding = 0;
+// No answer in 10 seconds counts as no answer, so one request that never ends can't hold up the presses and looks
+// behind it (Codex's review of #622, round 2). Light Hive answers in well under a second; 10 s leaves room for a slow
+// Bluetooth send before it answers.
+const WAIT_MS = 10000;
+// Opened from its file (Deck Duck's knob, the desktop pet), the page goes to the server's own copy of itself once the
+// address file says the server runs: Light Hive with OpenRGB 1.10.1 refuses the "null" Origin a file sends, since a
+// sandboxed frame on any website sends it too. From the file it asks the server nothing; it goes once, keeping its
+// ?query and #place. Claude Opus 5.5 (claude-opus-5-5), 2026-12-08.
+const SERVED_COPY = '/light-hive/apps/rgbee-color-corrector-20261120.html';
+let leaving = false;
+// Fresh means the server wrote the address in the last minute, and not "in the future" (a clock set back since).
+function writtenLately(time) { const age = Date.now() - new Date(time).getTime(); return age >= 0 && age < 60000; }
+function servedCopy(control) {
+  if (!control || location.protocol !== 'file:') return control;
+  if (!leaving) { leaving = true; location.replace(control + SERVED_COPY + location.search + location.hash); }
+  return null;
+}
+if (location.protocol === 'file:') findHelper();   // at once, so a file page goes before anything on it is pressed
 function findHelper() {
+  lastFind = Date.now();
   return new Promise((done) => {
-    if (location.pathname.startsWith('/light-hive/')) { HELPER = location.origin; done(); return; } // served by light-hive-server (this PC or Astra's phone)
+    if (location.pathname.startsWith('/light-hive/')) { HELPER = location.origin; done(); return; } // served by Light Hive's server (this PC or Astra's phone)
     if (!ON_THIS_PC) { HELPER = null; done(); return; }
+    // Only the newest look sets HELPER, and once a look is over, a late load or error of its file changes nothing
+    // (round 3 of the review: a look that ran out of time could undo a newer one that had found the server).
+    const mine = ++finding;
     const s = document.createElement('script'); s.src = HELPER_DATA + '?t=' + Date.now();
-    s.onload = () => { s.remove(); const d = window.lightHiveHelper; HELPER = d && d.schema === 'light-hive-helper-v1' && Date.now() - new Date(d.time).getTime() < 60000 && /^http:\/\/(127\.0\.0\.1|localhost):\d+$/.test(d.control) ? d.control : null; done(); };
-    s.onerror = () => { s.remove(); HELPER = null; done(); };
+    let over = false;
+    // Only the newest look that is not over may send a file page to the server's copy (Codex's review of #638).
+    const end = (control) => {
+      if (over) return;
+      over = true; clearTimeout(late); s.onload = s.onerror = null; s.remove();
+      if (mine === finding) HELPER = servedCopy(control);
+      done();
+    };
+    const late = setTimeout(() => end(null), WAIT_MS);
+    s.onload = () => { const d = window.lightHiveHelper; end(d && d.schema === 'light-hive-helper-v1' && writtenLately(d.time) && /^http:\/\/(127\.0\.0\.1|localhost):\d+$/.test(d.control) ? d.control : null); };
+    s.onerror = () => end(null);
     document.head.appendChild(s);
   });
 }
+// Looks again at most every 5 seconds, as the guest sleeper does, so a restarted server is found again.
 async function ask(path, body) {
-  if (!HELPER) await findHelper();
+  if (!HELPER && Date.now() - lastFind > 5000) await findHelper();
   if (!HELPER) return null;
-  try { const r = await fetch(HELPER + path, body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : {}); return await r.json(); }
-  catch (e) { return null; }
+  const stop = typeof AbortController === 'function' ? new AbortController() : null;
+  const opts = body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : {};
+  if (stop) opts.signal = stop.signal;
+  let timer = 0;
+  const late = new Promise((_, no) => { timer = setTimeout(() => { if (stop) stop.abort(); no(new Error('no answer')); }, WAIT_MS); });
+  try { return await Promise.race([fetch(HELPER + path, opts).then((r) => r.json()), late]); }
+  catch (e) { HELPER = null; return null; }
+  finally { clearTimeout(timer); }
 }
 const offline = () => ON_THIS_PC ? 'Server not running: preview only.' : 'Live page: preview only.';
+const OLDER = 'This server is older: rebuild it for corrections.';
 
-let state = { on: true, lost: {}, sections: 15 };
-function draw() {
-  $('on').checked = state.on;
-  const box = $('sections'); box.textContent = '';
+// Automatic / On / Off (2026-12-07): the mode decides when a marked section takes the color its broken spot can still
+// show. The broken LEDs can't make the lost color, so the spot itself never turns white again. Automatic is the default.
+const MODES = [
+  ['auto', 'Automatic', 'each marked section takes the color its broken spot can still show, so the whole section matches the spot (the twin section on the other half changes too). It leaves a section alone when that would leave almost nothing lit, like Dead by Daylight’s dim red on the section that lost red.'],
+  ['on', 'On', 'always leaves the lost color out, even when that turns the whole section dark.'],
+  ['off', 'Off', 'no fixing; every section shows the color it’s sent.'],
+];
+const COLORS = ['red', 'green', 'blue'];
+
+let state = { mode: 'auto', lost: {}, sections: 15 };
+let older = false;            // a server from before Automatic: its reply has "on" and no "mode"
+let known = false;            // the server has answered once, so it is known whether it takes "mode"
+// Presses reach the server one at a time, in the order they were made (2026-12-07, Codex's review of #622: two quick
+// presses could land in the wrong order, and two drop-down changes could each send a list without the other's change).
+// Each press makes its message only when its turn comes, from the server's newest answer. A look never draws over a
+// press that is waiting or on its way, and only one look is out at a time.
+let queue = Promise.resolve(), waiting = 0, sends = 0, looking = false;
+
+const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+// The server's reply, checked: only the three modes, sections 1 to its count and the three colors get in.
+function take(r) {
+  const sections = Number.isInteger(r.sections) && r.sections > 0 && r.sections <= 100 ? r.sections : state.sections;
+  older = typeof r.mode !== 'string';
+  const mode = older ? (r.on === false ? 'off' : 'on') : MODES.some((m) => m[0] === r.mode) ? r.mode : state.mode;
+  const lost = {};
+  if (r.lost && typeof r.lost === 'object') for (const k of Object.keys(r.lost)) {
+    const i = Number(k);
+    if (Number.isInteger(i) && i >= 1 && i <= sections && COLORS.includes(r.lost[k])) lost[i] = r.lost[k];
+  }
+  state = { mode, lost, sections }; known = true;
+}
+
+// The section cards are made once (again only if the count changes), so a look never closes an open drop-down.
+let built = 0;
+function build() {
+  const box = $('sections'); box.replaceChildren();
   for (let i = 1; i <= state.sections; i++) {
-    const card = document.createElement('div'); card.className = 'sec'; card.dataset.lost = state.lost[i] || '';
+    const card = document.createElement('div'); card.className = 'sec'; card.dataset.section = String(i);
     const name = document.createElement('b'); name.textContent = 'Section ' + i + (i === 1 ? ' (plug)' : '');
-    const pick = document.createElement('select'); pick.setAttribute('aria-label', 'Section ' + i + ': colour it lost');
+    const pick = document.createElement('select'); pick.setAttribute('aria-label', 'Section ' + i + ': color it lost');
     for (const [v, t] of [['', 'OK'], ['red', 'Lost red'], ['green', 'Lost green'], ['blue', 'Lost blue']]) { const o = document.createElement('option'); o.value = v; o.textContent = t; pick.appendChild(o); }
-    pick.value = state.lost[i] || '';
-    pick.addEventListener('change', () => { const lost = { ...state.lost }; if (pick.value) lost[i] = pick.value; else delete lost[i]; save({ lost }); });
-    const find = document.createElement('button'); find.className = 'quiet'; find.type = 'button'; find.textContent = 'Find';
+    pick.addEventListener('change', () => { const v = pick.value; save(() => { const lost = { ...state.lost }; if (v) lost[i] = v; else delete lost[i]; return { lost }; }); });
+    // Find makes that section blink on the wall (Astra, 2026-12-07: "FIND should make it flash so I know what segment it is").
+    const find = document.createElement('button'); find.className = 'quiet'; find.type = 'button'; find.textContent = 'Find (blinks it)';
+    find.setAttribute('aria-label', 'Find section ' + i + ' (blinks it)');   // each one says which section it finds
     find.addEventListener('click', async () => { const r = await ask('/find', { section: i }); $('said').textContent = r ? r.said : offline(); });
     card.append(name, pick, find); box.appendChild(card);
   }
+  built = state.sections;
+}
+function draw() {
+  if (built !== state.sections) build();
+  for (const b of document.querySelectorAll('#modes [data-mode]')) {
+    b.setAttribute('aria-pressed', String(state.mode === b.dataset.mode));
+    b.disabled = older && b.dataset.mode === 'auto';
+  }
+  const m = MODES.find((x) => x[0] === state.mode);
+  const line = m[1] + ': ' + m[2] + (older ? ' This server is older, so only On and Off work.' : '');
+  // Written only when it changes, so a screen reader doesn't read it out again at every look.
+  if ($('modeSaid').textContent !== line) $('modeSaid').textContent = line;
+  for (const card of $('sections').children) {
+    const v = own(state.lost, card.dataset.section) ? state.lost[card.dataset.section] : '';
+    card.dataset.lost = v; card.querySelector('select').value = v;
+  }
   tell();
 }
-async function save(change) {
-  const next = { on: change.on !== undefined ? change.on : state.on, lost: change.lost || state.lost };
-  const r = await ask('/corrections', next);
-  if (!r) { $('said').textContent = offline(); draw(); return; }
-  if (!r.ok) { $('said').textContent = 'This server is older: rebuild it for corrections.'; draw(); return; }
-  state = r; const n = Object.keys(r.lost).length;
-  $('said').textContent = !r.on ? 'Corrections off.' : n ? 'Correcting ' + n + ' section' + (n > 1 ? 's' : '') + '.' : 'No sections to correct.';
-  draw();
+
+// make() builds the message when its turn comes. A press made before the server's first answer asks first, so an older
+// server gets {"on"} and never a "mode" it doesn't know. When that first ask gets no answer, or an answer without
+// corrections, nothing is sent (Codex's review of #622, round 2). A press whose answer is lost may still have been
+// saved, so the next press asks first again and is built from what the server really holds, never from an old list.
+function save(make) {
+  waiting++;
+  const turn = queue.then(async () => {
+    sends++;
+    try {
+      if (!known) {
+        const k = await ask('/corrections');
+        if (!k || !k.ok) return k;
+        take(k);
+      }
+      const r = await ask('/corrections', make());
+      if (!r) known = false;
+      return r;
+    } finally { sends++; }
+  });
+  queue = turn.catch(() => null);
+  return turn.then((r) => {
+    waiting--;
+    if (r && r.ok) take(r);
+    if (waiting) return;   // more presses are on their way; the last answer draws
+    draw();
+    if (!r) { $('said').textContent = offline(); return; }
+    if (!r.ok) { $('said').textContent = OLDER; return; }
+    const n = Object.keys(state.lost).length;
+    $('said').textContent = state.mode === 'off' ? 'Corrections off.' : n ? 'Correcting ' + n + ' section' + (n > 1 ? 's' : '') + '.' : 'No sections to correct.';
+  }, () => { waiting--; if (!waiting) { draw(); $('said').textContent = offline(); } });
 }
-$('on').addEventListener('change', () => save({ on: $('on').checked }));
-$('guess').addEventListener('click', () => save({ lost: { 5: 'red', 11: 'green' } }));
-(async () => {
-  draw();
-  const r = await ask('/corrections');
-  if (!r) { $('said').textContent = offline(); return; }
-  if (r.ok) { state = r; draw(); } else $('said').textContent = 'This server is older: rebuild it for corrections.';
-})();
+// What the server holds now, every 5 seconds while the page is on screen (another page or Astra's phone can change it).
+let lastSaid = null;
+async function look() {
+  if (waiting || looking || document.hidden) return;
+  looking = true; const at = sends;
+  let r = null;
+  try { r = await ask('/corrections'); } finally { looking = false; }
+  if (waiting || at !== sends) return;   // a press was made or answered meanwhile: its answer is the newer one
+  if (r && r.ok) { take(r); draw(); }
+  const say = !r ? offline() : r.ok ? '' : OLDER;
+  if (say !== lastSaid) { if (say || $('said').textContent === lastSaid) $('said').textContent = say; lastSaid = say; }
+}
+
+for (const b of document.querySelectorAll('#modes [data-mode]')) {
+  const m = MODES.find((x) => x[0] === b.dataset.mode);
+  b.title = m[1] + ': ' + m[2];
+  // An older server knows only on and off (decided when the press's turn comes).
+  b.addEventListener('click', () => save(() => (older ? { on: m[0] !== 'off' } : { mode: m[0] })));
+}
+draw(); look(); setInterval(look, 5000);
 </script>
 </body>
 </html>

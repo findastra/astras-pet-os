@@ -1,0 +1,6 @@
+{
+  "schema": "pet-teams-v1",
+  "about": "Pet teams: several Markdown pets that work together on one job, in one folder, for someone who wants the agents without installing Astra's PetOS. Read by scripts/pet-teams-20261120.mjs, which writes pet-teams/ on npm run build. Each pet's name, job, tools and picture come from the registry (the same data as its Markdown pet); this file holds only the team, each pet's role in it and the read-only checks it may suggest. Astra, 2026-11-20: \"people that need stuff, they might not want to download my operating system at all ... I can just sell them my agents\". Claude Opus 5.5 (claude-opus-5-5), 2026-11-20.",
+  "not_here_yet": "No team is in the public hub yet. The first, the Security Team, waits until Astra has read it (her deck answer 11, 2026-12-03: the name \"pet team\" yes; the Security Team stays out of the public hub until she has read it). It is kept in a private repo; card 402 says where. Claude Opus 5.5 (claude-opus-5-5), 2026-12-03.",
+  "teams": []
+}

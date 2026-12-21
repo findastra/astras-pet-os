@@ -1,6 +1,6 @@
 // Usage: node scripts/check-pets-20261018.mjs [--online] (npm run check). Was check-pets.mjs until the old pets page was removed, 2026-10-18.
 // Checks pets.json and the README table. --online also asks GitHub whether each pet's repo
-// exists, carries the pet-app topic, and has a pet.json.
+// exists, has a pet.json, and is free of the retired pet-app topic (Astra, 2026-12-02).
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { validate } from './lib.mjs';
@@ -19,7 +19,7 @@ if (process.argv.includes('--online')) {
     if (r.status === 404) { problems.push(`${pet.repo}: not on GitHub yet (or private)`); continue; }
     if (!r.ok) { problems.push(`${pet.repo}: GitHub answered ${r.status}`); continue; }
     const repo = await r.json();
-    if (!(repo.topics || []).includes('pet-app')) problems.push(`${pet.repo}: add the GitHub topic pet-app`);
+    if ((repo.topics || []).includes('pet-app')) problems.push(`${pet.repo}: remove the retired GitHub topic pet-app (Astra, 2026-12-02); never add it`);
     const pj = await fetch(`https://raw.githubusercontent.com/${owner}/${pet.repo}/${repo.default_branch}/pet.json`);
     if (!pj.ok) problems.push(`${pet.repo}: no pet.json on ${repo.default_branch}`);
   }

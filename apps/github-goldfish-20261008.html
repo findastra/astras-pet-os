@@ -703,7 +703,7 @@ const Goldfish = (() => {
       const R = (where, text, kind) => S(name, where, text, kind);
       const topics = r.topics || [];
       const hasPetJson = r.files['pet.json'] != null;
-      const isPet = hasPetJson || topics.includes('pet-app'); // the hub's own repo is a pet app too (the Friendly Farmer)
+      const isPet = hasPetJson; // pets are found by pet.json; the hub's own repo has one too (the Friendly Farmer)
       if (isPet) petRepos.push(r);
 
       /* text surfaces */
@@ -766,9 +766,10 @@ const Goldfish = (() => {
       }
 
       /* ---- Pet files ---- */
+      // The GitHub topic "pet-app" is retired (Astra, 2026-12-02: removed from every repo, and it kept coming back), so it
+      // is a finding on any repo that carries it, and no check asks for it.
+      if (topics.includes('pet-app')) add('Document control', 'error', name, 'topics', 'Carries the retired GitHub topic "pet-app". No repo carries it (Astra, 2026-12-02).', { fix: 'Repo page, gear next to About, remove the topic pet-app. Never add it back.' });
       if (isPet) {
-        if (!topics.includes('pet-app')) add('Document control', 'error', name, 'topics', 'Has pet.json but not the GitHub topic "pet-app", so the Farmer\'s round cannot find it.', { fix: 'Repo page, gear next to About, add topic pet-app.' });
-        if (!hasPetJson) add('Document control', 'error', name, 'pet.json', 'Tagged pet-app but has no pet.json.', { fix: `Add pet.json (see ${HUB}/PET-FILES.md).` });
         if (pet) {
           const unbuilt = UNBUILT.includes(pet.status);
           for (const k of unbuilt ? PET_KEYS : PET_KEYS.concat(BUILT_KEYS)) if (pet[k] == null || pet[k] === '') add('Document control', 'error', name, 'pet.json', `pet.json is missing "${k}".`);
@@ -1088,7 +1089,7 @@ const Goldfish = (() => {
       const readme = (r.files && r.files['README.md']) || '';
       const tree = r.tree || [];
       const topics = r.topics || [];
-      const isPet = r.files && r.files['pet.json'] != null || topics.includes('pet-app');
+      const isPet = r.files && r.files['pet.json'] != null;
       const c = { section: l.section, blurb: l.blurb, homepage: r.homepage || '', topics, tree, readme, isPet,
         self: [l.blurb, r.description || '', topics.join(' ')].join(' '),
         all: [l.section, l.blurb, r.description || '', topics.join(' '), readme.slice(0, 600)].join(' ') };

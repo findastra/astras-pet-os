@@ -51,9 +51,13 @@
   "from": "desktop-art/closet-cat/idle-20261114.png",
   "blob": "78e0e9221d7de54e5854a919dd856ce72d0031e0"
  },
- "art/icons/cluster-crab-20261012.png": {
+ "art/icons/cluster-shore-20261012.png": {
   "from": "desktop-art/cluster-crab/idle-20261114.png",
   "blob": "07bcb0472ae4619e89c4fa75b877259ddaaf5200"
+ },
+ "art/icons/container-hoard-20261012.png": {
+  "from": "desktop-art/docker-dragon/idle-20261114.png",
+  "blob": "839e4576ae067e32c1edd682f42a74e5f30df8c9"
  },
  "art/icons/data-dealer-20261012.png": {
   "from": "desktop-art/chip/idle-20261011.png",
@@ -70,10 +74,6 @@
  "art/icons/discord-tower-20261012.png": {
   "from": "desktop-art/discord-damsel/idle-20261114.png",
   "blob": "e461983221573528e660cdefe66c294f54f223bf"
- },
- "art/icons/docker-dragon-20261012.png": {
-  "from": "desktop-art/docker-dragon/idle-20261114.png",
-  "blob": "839e4576ae067e32c1edd682f42a74e5f30df8c9"
  },
  "art/icons/drum-dog-20261012.png": {
   "from": "desktop-art/drum-dog/idle-20261114.png",
@@ -110,10 +110,6 @@
  "art/icons/health-hummy-20261012.png": {
   "from": "desktop-art/health-hummy/idle-20261114.png",
   "blob": "15c7a3d43d4d47c80502630313edb053ae2d1e73"
- },
- "art/icons/intel-owl-20261012.png": {
-  "from": "desktop-art/intel-owl/idle-20261114.png",
-  "blob": "fa23349d43743e6809fe65d61276dd2e86969e01"
  },
  "art/icons/iron-gates-20261012.png": {
   "from": "desktop-art/gatekeeper-goddess/idle-20261114.png",
@@ -173,7 +169,7 @@
  },
  "art/icons/paper-girl-20261012.png": {
   "from": "desktop-art/paper-girl/idle-20261114.png",
-  "blob": "9328e1c5f3e493b444e34a6f5ee670c9b56595ff"
+  "blob": "669032c105abdd01f2a44383127bd92cc9e1e35b"
  },
  "art/icons/passport-pelican-20261012.png": {
   "from": "desktop-art/passport-pelican/idle-20261114.png",
@@ -295,6 +291,10 @@
   "from": "desktop-art/door-dormouse/idle-20261114.png",
   "blob": "79faeb39e2c03f7e8b7d00a37a38ffbef4a0e876"
  },
+ "art/icons/threat-observatory-20261012.png": {
+  "from": "desktop-art/intel-owl/idle-20261114.png",
+  "blob": "fa23349d43743e6809fe65d61276dd2e86969e01"
+ },
  "art/icons/token-toucan-20261012.png": {
   "from": "desktop-art/token-toucan/idle-20261114.png",
   "blob": "5683516586a3479dc8362b5fc1f46e6da60ece29"
@@ -307,7 +307,7 @@
   "from": "desktop-art/unity-unicorn/idle-20261114.png",
   "blob": "a58455565b1beb4c2a3702d5a6d69fab8feec219"
  },
- "art/icons/update-urchin-20261012.png": {
+ "art/icons/update-tidepool-20261012.png": {
   "from": "desktop-art/update-urchin/idle-20261114.png",
   "blob": "5a0695dfd838a9e10e8d9ee805c69c2a2369f5be"
  },

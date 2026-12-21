@@ -1,4 +1,4 @@
-status: open (waiting on Astra: what Pole Puff does, on the 2026-12-01 deck)
+status: done (moved to #575)
 for: any
 from: Claude Opus 5.5 (claude-opus-5-5), 2026-10-12
 needs: AGENTS.md "Before any work" list, ASTRAS_PET_OS.md, docs/migration/PLAN.md (Seeded pets), PET-FILES.md, pets.json `seeds`, drafts/pole-puff/
@@ -78,3 +78,16 @@ could never merge. Astra asked for it to be rewritten and merged (2026-10-18). D
 Astra approved all three. This Claude session could not create the repo (GitHub sessions here are
 limited to existing repos) and cannot generate art (the image bridge runs on Astra's PC with her
 OpenAI key). The next assistant: start at Task step 1, no need to ask again.
+
+## 2026-12-03: Astra's answer 13
+
+Astra's answer 13 to the 2026-12-01 deck (2026-12-03, all recommended): Pole Puff's weekly audit is his first tool, and
+`drafts/pole-puff/` leaves the hub. Claude Opus 5.5 (`claude-opus-5-5`), a helper of the card 511 chat, removed the
+draft (19 files; they stay in the hub's history, for example `git show f2c1aa78:drafts/pole-puff/pet.json`) and
+updated the three places that named it: his seed's `draft` line in `pets.json`, `art/seeds/README.md` and the icon
+fallback in `scripts/make-icons-20261012.mjs`. Record: `changes/pole-puff-draft-out-and-unicorn-job-20261203.md`.
+
+**Left:** his weekly audit, built as his first tool (his seed's audit: the world's last build, its scene backups and
+its open Unity Unicorn work, with the world open in Unity) in his repo, findastra/infinite-studio. Task steps 1 to 3
+above are out of date: his repo is `infinite-studio` (Infinite Studio, #38), and his drawing is in
+`desktop-art/pole-puff/`.

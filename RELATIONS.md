@@ -59,7 +59,7 @@ flowchart LR
   subgraph Stage["Stage"]
     mommys_mommies["Mommy's Mommies"]
     drum_dog["Drum Dog"]
-    rgbee["RGBee *"]
+    rgbee["RGBee"]
     deck_duck["Deck Duck *"]
     claude_bot["Claude Bot *"]
     discord_tower["Discord Damsel"]
@@ -68,6 +68,9 @@ flowchart LR
     health_hummy["Health Hummy"]
     finance_finch["Finance Finch"]
   end
+  white_hat_lab["White Hat Weasel *"]
+  server_hearth["Server Salamander *"]
+  kernel_grove["Kernel Koala *"]
   pets["Every pet"]
   astra(["Astra"])
   profile["Profile README"]
@@ -83,7 +86,8 @@ flowchart LR
   evidence_locker["Forensic Ferret"]
   the_threshold["Door Dormouse *"]
   pc_master_race["PC Master *"]
-  kernel_grove["Kernel Koala *"]
+  white_hat_lab ==>|findings| server_hearth
+  server_hearth ==>|findings| kernel_grove
   pets ==>|registry| astras_pet_os
   astras_pet_os ==>|status| pets
   astras_pet_os ==>|status| astra
@@ -143,6 +147,8 @@ flowchart LR
 
 | From | To | Carries | State | Why |
 |---|---|---|---|---|
+| White Hat Weasel * | Server Salamander * | `findings` | now | White Hat Weasel's port watch lists every port open on the PC every 10 minutes; Server Salamander reads that list (never a second scan) to find every server that is not the farm's own (Astra, 2026-12-08, issue #630). |
+| Server Salamander * | Kernel Koala * | `findings` | now | Server Salamander only lists servers and stops nothing; to stop one, he points to Kernel Koala's process-sweep, and for one of our own servers to White Hat Weasel's menu in Startup Star. |
 | Every pet | Friendly Farmer | `registry` | now | Every pet submits changes to its name, job, status, moods and lines through its own pet.json; the Farmer's daily round takes them. |
 | Friendly Farmer | Every pet | `status` | now | The daily round runs each pet's self-audit on its day and writes its mood and bubble. |
 | Friendly Farmer | Astra | `status` | now | Every sick pet's need is listed on the Farmer's desk under Needs you. |
@@ -155,16 +161,16 @@ flowchart LR
 | GitHub Goldfish | VSCode Angel | `findings` | idea | Code findings become worklist items. |
 | GitHub Goldfish | Gone Ghost | `findings` | idea | A secret found in a repo becomes a checklist step. |
 | API Fairy | Gone Ghost | `keys` | idea | An old or exposed key becomes a checklist step. |
-| RGBee * | API Fairy | `keys` | now | Govee’s cloud key came through an API Fairy key request; Light Hive with OpenRGB reads it by name (the Mirror, and Govee’s own effects) and never writes it down. |
+| RGBee | API Fairy | `keys` | now | Govee’s cloud key came through an API Fairy key request; Light Hive with OpenRGB reads it by name (the Mirror, and Govee’s own effects) and never writes it down. |
 | Claude Bot * | API Fairy | `keys` | idea | Quick chat uses an Anthropic key. |
 | Data Chip | API Fairy | `keys` | idea | Data Dealer uses several service keys. |
 | GitHub Goldfish | API Fairy | `keys` | idea | The Goldfish uses a GitHub token. |
 | Friendly Farmer | Portfolio Puffer | `shipped` | idea | What the daily round saw change becomes draft portfolio updates. |
 | Claude Bot * | Discord Damsel | `status` | idea | Claude Bot's status feeds the Anthropic presence card. |
-| Mommy's Mommies | RGBee * | `cue` | idea | A class or show starts its lighting scene. |
+| Mommy's Mommies | RGBee | `cue` | idea | A class or show starts its lighting scene. |
 | Mommy's Mommies | Drum Dog | `cue` | idea | A session pulls its track list. |
-| Drum Dog | RGBee * | `cue` | idea | Lights follow the track's beat. |
-| Deck Duck * | RGBee * | `cue` | idea | Stream Deck buttons switch scenes. |
+| Drum Dog | RGBee | `cue` | idea | Lights follow the track's beat. |
+| Deck Duck * | RGBee | `cue` | idea | Stream Deck buttons switch scenes. |
 | Deck Duck * | Claude Bot * | `cue` | idea | A Stream Deck button opens quick chat. |
 | Rift Rabbit * | Unity Unicorn | `findings` | idea | VR performance notes feed world build tasks. |
 | Gif Giraffe * | Meme Fiend * | `art` | idea | GIFs Gif Giraffe makes go to the meme collection. |
@@ -189,4 +195,4 @@ Health Hummy, Finance Finch. These pets' data never leaves the PC. Other pets do
 
 ### On their own so far
 
-Python Panther, Astra Wisp, Paper Patty, Voicemeeter Bug, Platform Platypus, Spoonfed Sugarcube *, Patch Cat *, Fuzzboi Friend *, Chat Rat *, Workflow Whale *, Linux Penguin *, Inference Iguana *, Skill Scout *, Journal Jellyfish *, AI Dashund *, White Hat Weasel *, Gatekeeper Goddess *, Cipher Owl *, Roaming Raven *, Pet Police Officer *, Flowsheet Flamingo *, Server Salamander *. Every pet still submits to the Farmer and audits itself; these have no links to other pets yet.
+Python Panther, Astra Wisp, Papermon Pet, Voicemeeter Bug, Platform Platypus, Spoonfed Sugarcube, Patch Cat *, Fuzzboi Friend *, Chat Rat *, Workflow Whale *, Linux Penguin *, Inference Iguana *, Skill Scout *, Journal Jellyfish *, AI Dashund *, Gatekeeper Goddess *, Cipher Owl *, Roaming Raven *, Pet Police Officer *, Flowsheet Flamingo *, Intel Owl *, Cluster Crab *, Docker Dragon *, Update Urchin *. Every pet still submits to the Farmer and audits itself; these have no links to other pets yet.

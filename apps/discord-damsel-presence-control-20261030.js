@@ -15,8 +15,13 @@
   var controls = {}, presence = null;
   function loopback(url) { return typeof url === 'string' && /^http:\/\/(?:127\.0\.0\.1|localhost):\d{2,5}\/$/.test(url) ? url : null; }
   var lights = document.querySelectorAll('button.onoff[data-presence-managed]');
+  // Since discord-tower#12 (Astra's answer K3, 2026-12-03) her presence controls answer only pages served from
+  // 127.0.0.1: a page opened from a file is refused, so double-clicking her desktop pet would not help it. Each app's
+  // own Open controls link still works from a file. Claude Opus 5.5, 2026-12-03.
+  var fromFile = location.protocol === 'file:';
+  var refused = 'Discord Damsel’s presence controls answer only pages served from 127.0.0.1, never a page opened from a file. Open this page from 127.0.0.1 for Start and open and Stop sharing; each app’s Open controls link works from here.';
   function description(s) {
-    if (!s) return 'Not connected to Discord Damsel. Double-click her desktop pet to reconnect.';
+    if (!s) return fromFile ? 'Not connected: Discord Damsel’s presence controls answer only pages served from 127.0.0.1.' : 'Not connected to Discord Damsel. Double-click her desktop pet to reconnect.';
     if (s.blocked) return s.message || 'Another installation uses this control port. Nothing was changed.';
     if (!s.installed) return 'Not installed beside Discord Tower.';
     if (!s.running) return 'App stopped. Start and open to run it.';
@@ -44,7 +49,7 @@
   }
   function lost(message) {
     sequence++; connection++; data = null; statuses = {}; clearTimeout(timer);
-    note.textContent = message || 'Discord Damsel is not answering. Double-click her desktop pet, then reload this page.';
+    note.textContent = message || (fromFile ? refused : 'Discord Damsel is not answering. Double-click her desktop pet, then reload this page.');
     paint();
   }
   function ask(path, app) {

@@ -1,4 +1,4 @@
-status: open (waiting on Astra: register Spoonfed Sugarcube with the drawings it has now?, on the 2026-12-01 deck)
+status: done (registered 2026-12-03 with the drawing it has; Astra's answer 9 to the 2026-12-01 deck)
 for: farmer
 from: OpenAI Codex (GPT-6), 2026-10-11
 needs: PET-FILES.md, PET-WORDS.md, pets.json, Spoonfed pet.json
@@ -27,3 +27,17 @@ One approved character has nine usable transparent 256px moods; Spoonfed visibly
 Record exact changed paths, validation, commits, and live/local state here. Set done only when the integration is actually complete.
 
 2026-10-11 publication update: Sugarcube art is now published in private findastra/spoonfed (see docs/pet-release-20261011.md). Paid-generation approval wait above is obsolete. Desktop local draft loader now previews Sugarcube; permanent shared registry registration remains separate.
+
+## What I did (2026-12-03)
+
+Claude Opus 5.5 (`claude-opus-5-5`), a helper of the card 511 chat. Astra's answer 9 to the 2026-12-01 deck
+(2026-12-03, all recommended): register RGBee, Fuzzboi Friend and Sugarcube with the drawings they have.
+- `pets.json`: Spoonfed Sugarcube moved from `pipeline` to `pets` (`role: "pet"`, `art: "spoonfed-sugarcube"`,
+  `kind: "tech"`, `asset_date: "20261114"`); the note's out-of-date lines about an artwork-only repo and a local draft
+  app are replaced by the registration. `pet-programs.json` #20: stage `registered`.
+- `art/sheets/spoonfed-sugarcube-20261114.png`: GPT-6-Astra's nine faces of 2026-11-14
+  (`desktop-art/spoonfed-sugarcube/sheet-20261114.png`, the drawing the desktop pet and page already show) laid on the
+  hub's grey. Nothing was generated or billed.
+- `scripts/generate-pets.mjs`: a line describing that drawing, for a `--match` redo only.
+- `npm run build`: the frames, the roster, README table and stages chart. Record:
+  `changes/register-rgbee-and-sugarcube-20261203.md`.

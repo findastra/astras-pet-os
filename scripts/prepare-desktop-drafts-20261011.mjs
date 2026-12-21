@@ -28,12 +28,13 @@ const registry = JSON.parse(readFileSync(join(hub, 'pets.json'), 'utf8'));
 // the picture files' names; it defaults to 20261011, when most drafts were drawn.
 // Door Dormouse (The Threshold, Liminal Doors' caretaker; art by Astra, prepared with OpenAI Codex on 2026-10-18,
 // hub PR #61) joined on 2026-10-18 so Astra can see it on her desktop; its pictures are still a draft for her review.
+// RGBee and Spoonfed Sugarcube left this list when they were registered (2026-12-03): pets.json brings them out.
 export const DRAFTS = [
-  ['rgbee', 'rgbee'], ['mine-mole', 'mine-mole'], ['mail-snail', 'mail-snail'], ['patch-cat', 'patch-cat'],
+  ['mine-mole', 'mine-mole'], ['mail-snail', 'mail-snail'], ['patch-cat', 'patch-cat'],
   ['backup-beaver', 'backup-beaver'], ['rift-rabbit', 'rift-rabbit'], ['wifi-butterfly', 'wifi-butterfly'],
   ['chat-rat', 'chat-rat'], ['deck-duck', 'deck-duck'], ['raspberry-berry', 'raspberry-berry'],
   ['meme-fiend', 'meme-fiend'], ['fuzzboi-friend', 'fuzzboi-friend'], ['gif-giraffe', 'astras-gif-maker'],
-  ['workflow-whale', 'workflow-whirlpool'], ['mesh-moth', 'mesh-moth'], ['spoonfed-sugarcube', 'spoonfed'], ['door-dormouse', 'the-threshold', '20261018'],
+  ['workflow-whale', 'workflow-whirlpool'], ['mesh-moth', 'mesh-moth'], ['door-dormouse', 'the-threshold', '20261018'],
 ];
 
 /** True when both of the folder's pictures are the ones on its repo's main (read-only git; live sync keeps it fetched). */

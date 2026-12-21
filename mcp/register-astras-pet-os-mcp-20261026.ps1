@@ -174,4 +174,4 @@ if ($Clients -contains 'Codex') {
 }
 
 if ($Done.Count) { Say ('registered with: ' + ($Done -join '; ')) } else { Say 'registered with no client (none was found).' }
-Say 'read only: the server has no write tools. Try asking: "list the open handoff cards for claude".'
+Say 'read only: the server has no write tools. Try asking: "list the open work for claude".'

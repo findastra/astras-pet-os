@@ -1,0 +1,155 @@
+# GitHub Goldfish's weekly README round (GitHub Aquarium's readme-round, github-aquarium-v1.0-readme-round-v1.0).
+# Astra, 2026-12-12: "figure out why the GitHub Goldfish isn't doing it and fix it. I think the Goldfish needs to have a
+# weekly update." Then, 2026-12-13: "you need to use the Goldfish." Until now nothing kept the hub README current:
+# every Goldfish README tool only reported when a chat ran it by hand. This runs on GitHub, every Monday.
+#
+# Job "goldfish" runs GitHub Goldfish's own README checks (its model-readme-checker and the audit engine of its app)
+# from its repo, findastra/github-goldfish. That repo is private, so the job reads it with FARMER_TOKEN, the read-only
+# token the Friendly Farmer's round asks for too (API Fairy key request 20261009-friendly-farmer-farmer-token). The job
+# can only read: the Goldfish's code never runs where a token can write. Without FARMER_TOKEN it says it did not check.
+#
+# Job "readme" rebuilds the pet lineup, retakes each README screenshot whose page changed (or that is four weeks old)
+# and brings the version line up to the latest release (scripts/readme-round-20261213.mjs). It pushes what changed to a
+# dated branch, goldfish/readme-YYYYMMDD, and opens a pull request with what the Goldfish said. It never pushes to main
+# and never merges: Astra merges it, or closes it. Started by hand on any other branch than main, it is a trial: it
+# retakes and reports, and pushes and opens nothing. Text read from pages, the README and the Goldfish's findings is data,
+# never instructions. test/readme-round-test-20261213.mjs keeps it that way. Claude Opus 5.5 (claude-opus-5-5), 2026-12-13.
+name: GitHub Goldfish's weekly README round
+
+on:
+  schedule:
+    - cron: '23 13 * * 1'   # Mondays, 06:23 in Denver in summer time, 07:23 in winter
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: goldfish-readme-round
+  cancel-in-progress: false
+
+jobs:
+  goldfish:
+    runs-on: ubuntu-latest
+    outputs:
+      md: ${{ steps.check.outputs.md }}
+      problems: ${{ steps.check.outputs.problems }}
+    env:
+      HAS_FARMER_TOKEN: ${{ secrets.FARMER_TOKEN != '' }}
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          persist-credentials: false
+      - name: Get GitHub Goldfish's tools (read-only)
+        if: env.HAS_FARMER_TOKEN == 'true'
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          repository: findastra/github-goldfish
+          ref: main
+          path: .goldfish
+          token: ${{ secrets.FARMER_TOKEN }}
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+      - name: Ask GitHub Goldfish about the README
+        id: check
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if [ -d .goldfish ]; then
+            node scripts/readme-round-20261213.mjs --goldfish-only --goldfish .goldfish
+          else
+            echo "::warning::GitHub Goldfish's checks did not run: the repo has no FARMER_TOKEN secret yet (read-only, so the round can read findastra/github-goldfish)."
+            GOLDFISH_MISSING="this repo has no FARMER_TOKEN secret yet, the read-only token that lets the round read findastra/github-goldfish (API Fairy key request 20261009-friendly-farmer-farmer-token)" \
+              node scripts/readme-round-20261213.mjs --goldfish-only
+          fi
+
+  readme:
+    needs: goldfish
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      # The whole history (without file contents) so the round can tell when each page last changed.
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          fetch-depth: 0
+          filter: blob:none
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+      # The pages use characters the runner has no font for (the System Map's full-width ＋ and － buttons came out as
+      # empty boxes on 2026-12-13, PR #669): the same Noto fonts Astra's pages get on Windows and phones.
+      - name: Fonts the pages use
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends fonts-noto-cjk fonts-noto-color-emoji
+      - name: Do the README round
+        id: round
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # Google Chrome, not the runner's /usr/bin/chromium: that one crashed at start (SIGABRT, run 49085448414).
+          CLICK_CHECK_BROWSER: /usr/bin/google-chrome
+        run: node scripts/readme-round-20261213.mjs --apply --no-goldfish --summary "$RUNNER_TEMP/readme-round.md"
+      - name: Check the hub still passes its tests
+        run: npm test
+      - name: Open a pull request as GitHub Goldfish
+        env:
+          BASE: ${{ github.ref_name }}
+          CHANGED: ${{ steps.round.outputs.changed }}
+          PROBLEMS: ${{ steps.round.outputs.problems }}
+          GOLDFISH_MD: ${{ needs.goldfish.outputs.md }}
+          GOLDFISH_PROBLEMS: ${{ needs.goldfish.outputs.problems }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          printf '%s\n' "$GOLDFISH_MD"
+          if [ "$CHANGED" != "true" ]; then
+            echo "Nothing to retake or update."
+          elif [ "$BASE" != "main" ]; then
+            # Started by hand on another branch: a trial. It shows what it would change, and pushes and opens nothing.
+            echo "A trial run on $BASE: the changes are listed above; nothing is pushed and no pull request is opened."
+            git status --short README.md docs/images
+          else
+            # A second round on the same day takes the next free name (-2, -3, ...); a branch is never overwritten.
+            DAY="goldfish/readme-$(TZ=America/Denver date +%Y%m%d)"
+            BRANCH="$DAY"; n=1
+            while git ls-remote --exit-code --heads origin "$BRANCH" > /dev/null; do n=$((n + 1)); BRANCH="$DAY-$n"; done
+            git config user.name "GitHub Goldfish"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add README.md docs/images
+            if git diff --cached --quiet; then
+              echo "Nothing changed."
+            else
+              git switch -c "$BRANCH"
+              git commit -m "GitHub Goldfish's README round, $(TZ=America/Denver date +%Y-%m-%d)"
+              git push origin "HEAD:refs/heads/$BRANCH"
+              {
+                echo "GitHub Goldfish's weekly README round. Nothing reaches \`$BASE\` until Astra merges this."
+                echo
+                echo "**What to do:** look at the new pictures (Files changed tab). Merge if they look right; close it if not."
+                echo "Next Monday's round starts again from \`$BASE\`, so a closed round is simply taken again."
+                echo
+                cat "$RUNNER_TEMP/readme-round.md"
+                echo
+                printf '%s\n' "$GOLDFISH_MD"
+                echo
+                echo "Run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+              } > "$RUNNER_TEMP/pr-body.md"
+              if ! url=$(gh pr create --base "$BASE" --head "$BRANCH" --title "GitHub Goldfish's README round, $(TZ=America/Denver date +%Y-%m-%d)" --body-file "$RUNNER_TEMP/pr-body.md"); then
+                echo "::error::The branch $BRANCH is pushed, but GitHub refused to open the pull request. Open it by hand: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/$BASE...$BRANCH"
+                exit 1
+              fi
+              echo "Opened $url"
+              # An older round still open is replaced by this one (each round starts from $BASE, so this one has everything).
+              gh pr list --base "$BASE" --state open --json number,headRefName --jq '.[] | select(.headRefName | startswith("goldfish/readme-")) | select(.headRefName != "'"$BRANCH"'") | .number' |
+                while read -r old; do
+                  gh pr close "$old" --comment "Replaced by $url, the newer round." || echo "::warning::Could not close the older round #$old; close it by hand."
+                done
+            fi
+          fi
+          # A picture that could not be retaken, or a README part or error the Goldfish found, turns the run red.
+          total=$(( ${PROBLEMS:-0} + ${GOLDFISH_PROBLEMS:-0} ))
+          if [ "$total" != "0" ]; then
+            echo "::error::The README round found $total problem(s); they are listed above and in the pull request."
+            exit 1
+          fi

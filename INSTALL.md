@@ -7,7 +7,8 @@ for Windows 10 and 11. It installs for one Windows user and needs no administrat
 
 ## ⬇️ [astras-pet-os-installer.zip](https://github.com/findastra/astras-pet-os/releases/latest/download/astras-pet-os-installer.zip)
 
-It is about 100 MB, from the [latest release](https://github.com/findastra/astras-pet-os/releases/latest).
+It is about 530 MB (every pet's pictures and moods are inside), from the
+[latest release](https://github.com/findastra/astras-pet-os/releases/latest).
 
 Do **not** use the green **Code** button, `git clone`, or a release's **Source code (zip)**: those are the developer
 repo, not the installer. The two old releases from 2026-10-08 (`v0.2.0-20261008` and `v0.2.1-20261008`) were the
@@ -84,7 +85,7 @@ rules.
 2. **Download and unzip the installer**, nothing else (Windows PowerShell):
 
    ```powershell
-   $ProgressPreference = 'SilentlyContinue'   # the progress bar makes a 100 MB download very slow
+   $ProgressPreference = 'SilentlyContinue'   # the progress bar makes a 530 MB download very slow
    $zip = "$env:USERPROFILE\Downloads\astras-pet-os-installer.zip"
    Invoke-WebRequest 'https://github.com/findastra/astras-pet-os/releases/latest/download/astras-pet-os-installer.zip' -OutFile $zip -UseBasicParsing
    Expand-Archive $zip -DestinationPath "$env:USERPROFILE\Downloads\astras-pet-os-installer" -Force

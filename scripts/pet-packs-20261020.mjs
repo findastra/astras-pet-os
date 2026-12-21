@@ -34,7 +34,7 @@ import { fileURLToPath } from 'node:url';
 import { deflateRawSync, inflateRawSync } from 'node:zlib';
 import { assertAnimal } from './animal-guard-20261013.mjs';
 import { repoUrl, upstream } from './farm-owner-20261020.mjs';
-import { readSpawnerSources, spawnerPages, buildPetProgramPage, pagePath } from './pet-program-pages-20261018.mjs';
+import { readSpawnerSources, spawnerPages, buildPetProgramPage, pagePath, recordedChange } from './pet-program-pages-20261018.mjs';
 import { buildMarkdownPet, petFacts, petPath } from './markdown-pets-20261019.mjs';
 import { assertPublic, findSensitive } from './public-safety-20261014.mjs';
 
@@ -339,7 +339,8 @@ export function hubPart(src, repo, root = '.') {
   const appPath = d.appHref && !/^https?:/.test(d.appHref) ? posix.normalize(posix.join(posix.dirname(page), d.appHref)) : null;
   const app = appPath && src.exists(appPath) ? appPath : null;
   if (app) files.set(app, '');
-  files.set(page, relinkHtml(buildPetProgramPage(d), page, decideFor()));
+  // The page shows the day the hub's build recorded for it (#628), like the hub's own copy.
+  files.set(page, relinkHtml(buildPetProgramPage({ ...d, lastChange: recordedChange(src, repo) }), page, decideFor()));
   if (app) files.set(app, relinkHtml(readHub(app).toString('utf8'), app, decideFor()));
   // A stylesheet's url(...) pictures come too (today the page's has only data: pictures).
   for (const css of queue) {

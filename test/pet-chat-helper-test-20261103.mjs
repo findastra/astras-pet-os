@@ -44,8 +44,10 @@ function startHelper(confirm) {
   };
   const env = { ...process.env, CLAUDECODE: '1', CLAUDE_CODE_OAUTH_TOKEN: 'not-a-token', ANTHROPIC_API_KEY: 'not-a-key', OPENAI_API_KEY: 'not-a-key',
     GIT_AUTHOR_NAME: 'Pet chat test', GIT_AUTHOR_EMAIL: 'pet-chat@example.invalid', GIT_COMMITTER_NAME: 'Pet chat test', GIT_COMMITTER_EMAIL: 'pet-chat@example.invalid' };
+  // Every seat is pinned, so what the test sees never depends on the PC: Gemini CLI, Copilot CLI and the local model seat
+  // are left out (local=none asks no Ollama or LM Studio server; 2026-12-03, card 511).
   helper = spawn(process.env.ComSpec || 'cmd.exe', inUtf8Console(exe, ['--test', '--confirm', confirm, '--agent', `claude-code=${shim('claude')}`, '--agent', `codex=${shim('codex')}`,
-    '--agent', 'gemini=none', '--agent', 'copilot=none', '--hub', root, '--pets', pets, '--data', data, '--menu', path.join(dir, 'menu')]),
+    '--agent', 'gemini=none', '--agent', 'local=none', '--agent', 'copilot=none', '--hub', root, '--pets', pets, '--data', data, '--menu', path.join(dir, 'menu')]),
   { env, stdio: 'ignore', windowsHide: true, windowsVerbatimArguments: true });
   return waitFor(() => pageData().on === true && pageData().time > (startHelper.last || ''), 'the helper to start').then(() => { startHelper.last = pageData().time; });
 }
@@ -105,8 +107,9 @@ test('it writes where it listens (this PC only), its code, who it found in the f
   assert.equal(d.tool, 'the-farm-v1.0-pet-chat-helper-v1.0');
   assert.match(d.url, /^http:\/\/127\.0\.0\.1:\d+\/$/);
   assert.match(d.code, /^[0-9a-f]{48}$/);
-  assert.deepEqual(d.agents.map((a) => a.id), ['claude-code', 'codex', 'gemini', 'copilot'], 'Claude Code first, then Codex (Astra, 2026-11-03)');
-  assert.deepEqual(d.agents.map((a) => a.ready), [true, true, false, false]);
+  assert.deepEqual(d.agents.map((a) => a.id), ['claude-code', 'codex', 'gemini', 'local', 'copilot'],
+    'Claude Code first, then Codex (Astra, 2026-11-03), then Gemini CLI and a local model (2026-11-20); Copilot named, not seated');
+  assert.deepEqual(d.agents.map((a) => a.ready), [true, true, false, false, false]);
   const menu = JSON.parse(fs.readFileSync(path.join(dir, 'menu', 'menu-20261021.json'), 'utf8'));
   assert.equal(menu.schema, 'astras-pet-os-menu-v1');
   assert.deepEqual(menu.items[0], { text: 'Stop pet chat', args: ['--quit'] });

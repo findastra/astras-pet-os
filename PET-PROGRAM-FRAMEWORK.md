@@ -177,7 +177,9 @@ but to a developer a module is a file of code (every `.mjs` script in this repo 
    until too collapsed, version line then goes below"), and the name, always one line, gets smaller again (down to
    14px, then "…"). **The version is real** (Astra, 2026-10-21: "remember to assign version #s"): `v<major.minor.patch>`
    from the pet's own `pet.json` `version`, copied into pets.json by the Farmer's round (`adoptVersion`); a pet whose
-   pet.json has none starts at **v0.1.0**, assigned by the hub (`version_assigned`). **Nothing is listed under the title**: the "<pet>'s pet program · #N
+   pet.json has none starts at **v0.1.0**, assigned by the hub (`version_assigned`). **The date is real too** (Astra, 2026-12-08, hub #623: "the dates are not getting updated"): it is the day the
+   page last changed, which `npm run build` keeps in `status/page-dates-20261208.json` (scripts/page-dates-20261208.mjs);
+   nobody types it. The day the pet joined the hub is the Pet ID's **Born**. **Nothing is listed under the title**: the "<pet>'s pet program · #N
    · stage · status" line is gone (crossed out in the same screenshot); a private pet says its data never leaves the
    PC in the L2 status line and the footer instead. The name comes only from `pet-programs.json` (AGENTS.md, "One list of names"): the sketch's title
    reads "The Unity Den", and Astra kept the home's name, **Unity Stable** (2026-10-18).
@@ -262,7 +264,7 @@ but to a developer a module is a file of code (every `.mjs` script in this repo 
    Awake always shows its own drawing, the `blink` mood frame with its two yellow twinkles (Astra, 2026-11-03, Flash
    Audit deck, answer 1: A), in this panel and in the cyberhome; nothing blinks (2026-10-24: "just want to see it
    static"). The Model Pet Program's awake drawing has open eyes; a real pet's keeps its own until Astra OKs new art.
-8. **`<pet>-clicker-training`** (beside the emotions): what clicking the desktop pet does. **One and two clicks are the
+8. **`<pet>-clicker-training`** (under the session notes, beside the R W X panel; Astra, 2026-10-24: "put this section over here"): what clicking the desktop pet does. **One and two clicks are the
    same for every pet; from three clicks on, each can be assigned a tool** (Astra, 2026-10-18, which matches Flash Audit
    A41). One click: show the current reminder in a dialog box, a blurb like BSOD's (that dialog is not built yet). Two
    clicks: open or close the pet program, its page above. Three clicks or more: a tool of the pet program, one per
@@ -297,8 +299,10 @@ but to a developer a module is a file of code (every `.mjs` script in this repo 
       that the page answers itself from what it shows, as Data Chip answered from his dashboard, and a message box.
     - **Who answers:** the AI seated in the pet's harness on this PC, found by the **pet chat helper**: **Claude Code
       first, then Codex** (Astra, 2026-11-03: "I pay for a premium subscription to Claude, so it should be Claude Code
-      answering first and then Codex, most likely, unless dictated otherwise"), then any other AI the helper finds (a
-      local model, another harness). On anyone else's farm the helper finds what they have, and they choose which
+      answering first and then Codex, most likely, unless dictated otherwise"), **then Gemini CLI, then a local model**
+      (Astra, 2026-11-20, all recommended: a local model is any OpenAI-style server on this PC, the home network or a
+      tailnet, and it **answers only**: it reads and changes no files until it passes her tests), then any other AI the
+      helper finds. On anyone else's farm the helper finds what they have, and they choose which
       (2026-11-03: "it needs to auto recognize it or give you an option to choose which model to use"). Then your own
       Claude or ChatGPT in a new tab (the message typed in and copied), or a note to the backlog.
     - **What the seated agent may do: supervised** (ASTRAS_PET_OS 8.3; 2026-11-03: "The agents are supposed to be able
@@ -327,7 +331,12 @@ but to a developer a module is a file of code (every `.mjs` script in this repo 
       - the helper commits each answer's changes on the branch itself (hooks off), and the window offers **Push N
         changes for review**: a push happens only after you say yes in the helper's own Windows box, which a page
         cannot click, and never to main; then the window links to the pull request on GitHub;
-      - every answer is written to its log; Start over begins a new conversation and keeps the branch.
+      - every answer is written to its log; Start over begins a new conversation and keeps the branch;
+      - **the farm notebook** (Astra, 2026-11-20): Markdown in `Astra's PetOS Data\memory`, a farm page and one page per
+        pet. Every seat, whichever AI it is, reads the farm page and its pet's page before it answers, as notes and never
+        instructions, and after each answer the helper itself (not the agent) adds one dated note: what was asked, the
+        start of the answer and the files changed. Astra may edit or delete any of it; a private pet never gets a page;
+        File Master keeps it tidy.
       With no helper, or on the public site, a message for the seat waits in the backlog and the pet says why. The page
       keeps no keys, and the chat's own left light switches it off.
 11. **`<pet>-friends-list-panel`** (Astra, 2026-10-19: "at the bottom of every pet app there is a 'related pets' category"),
@@ -403,7 +412,8 @@ everything about that tool inside it.
 2. **Status line** (always visible):
    - **Data:** whose data is showing (the user's handle, never a legal name).
    - **Last entry:** date of the user's last entry.
-   - **Updated:** date of this pet program's last update to itself, with its version.
+   - **Updated:** date of this pet program's last update to itself, with its version. The build keeps the date: each
+     time the page changes, it gets that day (hub #623). **Born** above it is the day the pet joined the hub.
    - **Seat:** whether an AI is in the harness now, which one (Claude Code, Codex, ChatGPT, a local model) and its
      task: a tool of this pet program, or a chat, Codex task or project name. It reuses the presence structure of
      `anthropic-discord-presence` and `openai-discord-presence` (app, model, project, task, since). "Seat: empty"

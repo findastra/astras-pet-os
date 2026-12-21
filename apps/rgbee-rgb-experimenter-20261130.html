@@ -15,7 +15,9 @@
      below it, that device's ready-made patterns (modelled on iCUE's, Synapse's and Govee's effects) and, on the Govee
      lights, Govee's own effects by name. Patterns can be saved as hers. Talks to light-hive-server 1.49.0 and later
      (GET and POST /experiment, the theme "rgb-experimenter"), found the house way like dbd-sync's page; the live site
-     only previews. Server text goes in with textContent. Claude Opus 5.5 (claude-opus-5-5), 2026-11-30. -->
+     only previews. Server text goes in with textContent. Claude Opus 5.5 (claude-opus-5-5), 2026-11-30.
+     2026-12-07 (Codex's review of hub #622): each row's route as Light Hive with OpenRGB 1.9 has it (OpenRGB, our own mic
+     driver; no iCUE or Chroma), and MAKIMA's row says it takes the Razer row's colour. Claude Opus 5.5. -->
 <style>
 :root{color-scheme:dark;--bg:#050507;--card:rgba(255,255,255,.045);--card-line:rgba(255,255,255,.10);--ink:#f2f5f8;--soft:#c3ccd5;--dim:#9aa6b2;
   --cyan:#00e5ff;--amber:#ffc23d;--red:#ff2a2a;--pink:#ff2bd6;--c:#ff2bd6}
@@ -173,11 +175,11 @@ input.find{width:100%;background:#11131a;border:1px solid var(--card-line);borde
     <summary>More details</summary>
     <dl>
       <dt>What it is</dt><dd>Light Hive’s place to try new light patterns, one light at a time: the Corsair keyboard, the Razer mic and headset, the Razer mousepad, the Squiggle, the Light Strip, the Mirror and the APC64’s pads. Each row has its own pattern, a moving preview, and the ready-made patterns for that device under it.</dd>
-      <dt>The kinds</dt><dd>Static, breathe, blink, strobe, cycle (through your colours), rainbow, wave (your colours moving across the light), rainbow wave, scanner (a bar going back and forth), rain (twinkles on a dark base), fire, lightning, split (two halves swapping) and ripple (rings from the middle). The keyboard, the APC64 and, over Bluetooth, the Light Strip and Squiggle draw the moving kinds across their LEDs; the others show one colour at a time.</dd>
+      <dt>The kinds</dt><dd>Static, breathe, blink, strobe, cycle (through your colours), rainbow, wave (your colours moving across the light), rainbow wave, spiral rainbow (a rainbow turning around the middle, made for the keyboard), scanner (a bar going back and forth), rain (twinkles on a dark base), fire, lightning, split (two halves swapping) and ripple (rings from the middle). The keyboard, the APC64 and, over Bluetooth, the Light Strip and Squiggle draw the moving kinds across their LEDs; the others show one colour at a time.</dd>
       <dt>Ready-made</dt><dd>Modelled on each brand’s own effects: iCUE’s Rainbow Wave, Color Wave, Color Shift, Color Pulse, Visor, Rain and Spiral Rainbow for the keyboard; Synapse’s Spectrum Cycling and Breathing for the Razer lights; Govee’s gradient and breathe for the Govee lights. They are Light Hive’s own drawings of those effects, so you can change them. The Govee lights also list Govee’s own effects by name, read from Govee: those play exactly as Govee made them, inside the light.</dd>
       <dt>How fast</dt><dd>The keyboard, the Razer lights and the APC64 take about 30 frames a second; the Govee lights over Bluetooth about 10; through Govee’s cloud about one a second, so fast patterns there look slow.</dd>
-      <dt>Not here</dt><dd>MAKIMA (the PC’s own MSI lighting) is not reached by Light Hive yet; its row says so.</dd>
-      <dt>Where it comes from</dt><dd>Light Hive’s server on this PC (findastra/rgbee <code>server/</code>, light-hive-server 1.49.0 and later). Your patterns and what each light was playing are kept in Documents\Astra’s PetOS Data\rgbee\rgb-experimenter-20261130.json. Only your PC’s copy of this page reaches the lights; the live site only previews.</dd>
+      <dt>Not here</dt><dd>MAKIMA (the PC’s own MSI lighting: its fans and back panel) and the RAM have no row of their own yet. Light Hive reaches them through OpenRGB, so they take the Razer row’s color.</dd>
+      <dt>Where it comes from</dt><dd>Light Hive with OpenRGB’s server on this PC (findastra/rgbee <code>openrgb-server/</code>). Your patterns and what each light was playing are kept in Documents\Astra’s PetOS Data\rgbee\rgb-experimenter-20261130.json. Only your PC’s copy of this page reaches the lights; the live site only previews.</dd>
       <dt>Your rules</dt><dd>Fast strobing is on by your choice for your own room (2026-11-27). The previews stand still when your computer asks for less motion.</dd>
     </dl>
   </details>
@@ -195,13 +197,27 @@ document.querySelector('.about').addEventListener('toggle', tell);
 const ON_THIS_PC = location.protocol === 'file:' || /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
 const HELPER_DATA = "../../../Astra's PetOS Data/rgbee/light-hive-helper-data.js";
 let HELPER = null, lastFind = 0;
+// Opened from its file (Deck Duck's knob, the desktop pet), the page goes to the server's own copy of itself once the
+// address file says the server runs: Light Hive with OpenRGB 1.10.1 refuses the "null" Origin a file sends, since a
+// sandboxed frame on any website sends it too. From the file it asks the server nothing; it goes once, keeping its
+// ?query and #place. Claude Opus 5.5 (claude-opus-5-5), 2026-12-08.
+const SERVED_COPY = '/light-hive/apps/rgbee-rgb-experimenter-20261130.html';
+let leaving = false;
+// Fresh means the server wrote the address in the last minute, and not "in the future" (a clock set back since).
+function writtenLately(time) { const age = Date.now() - new Date(time).getTime(); return age >= 0 && age < 60000; }
+function servedCopy(control) {
+  if (!control || location.protocol !== 'file:') return control;
+  if (!leaving) { leaving = true; location.replace(control + SERVED_COPY + location.search + location.hash); }
+  return null;
+}
+if (location.protocol === 'file:') findHelper();   // at once, so a file page goes before anything on it is pressed
 function findHelper() {
   lastFind = Date.now();
   return new Promise((done) => {
     if (location.pathname.startsWith('/light-hive/')) { HELPER = location.origin; done(); return; }
     if (!ON_THIS_PC) { HELPER = null; done(); return; }
     const s = document.createElement('script'); s.src = HELPER_DATA + '?t=' + Date.now();
-    s.onload = () => { s.remove(); const d = window.lightHiveHelper; HELPER = d && d.schema === 'light-hive-helper-v1' && Date.now() - new Date(d.time).getTime() < 60000 && /^http:\/\/(127\.0\.0\.1|localhost):\d+$/.test(d.control) ? d.control : null; done(); };
+    s.onload = () => { s.remove(); const d = window.lightHiveHelper; HELPER = servedCopy(d && d.schema === 'light-hive-helper-v1' && writtenLately(d.time) && /^http:\/\/(127\.0\.0\.1|localhost):\d+$/.test(d.control) ? d.control : null); done(); };
     s.onerror = () => { s.remove(); HELPER = null; done(); };
     document.head.appendChild(s);
   });
@@ -216,16 +232,18 @@ async function ask(path, body) {
 }
 
 const DEVICES = [
-  { id: 'keyboard', name: 'Corsair keyboard', how: 'iCUE, every key', spatial: '2d' },
-  { id: 'razer', name: 'Razer Seiren + Kraken', how: 'Razer Chroma, one colour', spatial: '' },
-  { id: 'mousepad', name: 'Razer mousepad', how: 'Razer Chroma, one colour', spatial: '' },
+  // Routes since 2026-12-07 (Light Hive with OpenRGB 1.9): OpenRGB, and our own driver for the Seiren mic. The server's
+  // "razer" row is OpenRGB's main lights (everything but the mouse pad), so MAKIMA's board and the RAM take its colour.
+  { id: 'keyboard', name: 'Corsair keyboard', how: 'OpenRGB, every key', spatial: '2d' },
+  { id: 'razer', name: 'Razer Seiren + Kraken', how: 'OpenRGB and our mic driver, one color (MAKIMA’s board and the RAM too)', spatial: '' },
+  { id: 'mousepad', name: 'Razer mousepad', how: 'OpenRGB, one colour', spatial: '' },
   { id: 'squiggle', name: 'Squiggle', how: 'Govee H61A0: 15 sections over Bluetooth', spatial: '1d', govee: true },
   { id: 'strip', name: 'Light Strip', how: 'Govee H619E: 15 sections over Bluetooth, else Govee’s cloud', spatial: '1d', govee: true },
   { id: 'mirror', name: 'Mirror', how: 'Govee H6159: one colour', spatial: '', govee: true },
   { id: 'apc64', name: 'APC64 pads', how: '8 × 8 pads over MIDI', spatial: '2d' },
-  { id: 'makima', name: 'MAKIMA (MSI)', how: 'not reached by Light Hive yet', dead: true } ];
+  { id: 'makima', name: 'MAKIMA (MSI)', how: 'no row of its own yet: it takes the Razer row’s color', dead: true } ];
 const TYPES = [['static', 'Static'], ['breathe', 'Breathe'], ['blink', 'Blink'], ['strobe', 'Strobe'], ['cycle', 'Cycle colours'], ['rainbow', 'Rainbow'],
-  ['wave', 'Wave'], ['rainbow-wave', 'Rainbow wave'], ['scanner', 'Scanner'], ['sparkle', 'Rain / twinkle'], ['fire', 'Fire'], ['lightning', 'Lightning'],
+  ['wave', 'Wave'], ['rainbow-wave', 'Rainbow wave'], ['spiral-rainbow', 'Spiral rainbow'], ['scanner', 'Scanner'], ['sparkle', 'Rain / twinkle'], ['fire', 'Fire'], ['lightning', 'Lightning'],
   ['split', 'Split'], ['ripple', 'Ripple'], ['govee-scene', 'Govee’s own effect'], ['calibration-gradient', 'calibration-gradient']];
 const BASE = { type: 'wave', colors: ['#9e00ff', '#ff2bd6', '#00e5ff'], period: 3, bright: 100 };
 let state = { on: false, playing: {}, presets: {}, govee_scenes: {}, mine: [] }, online = false, loadedOnce = false;
@@ -251,6 +269,9 @@ function at(p, t, x, y) {
     case 'rainbow': return hue(ph);
     case 'wave': return along(cols, x - ph);
     case 'rainbow-wave': return hue(x - ph);
+    // spiral-rainbow (light-hive-with-openrgb-server 1.10.0): a rainbow turning around the middle, one turn per period,
+    // the colors ignored, as the server draws it.
+    case 'spiral-rainbow': return hue(Math.atan2((y - 0.5) * 0.4, x - 0.5) / (2 * Math.PI) - ph);
     case 'scanner': { const pos = 0.5 - 0.5 * Math.cos(ph * 2 * Math.PI); return mix(dim(b, 0.15), a, 1 - Math.abs(x - pos) / 0.15); }
     case 'split': return ((x < 0.5) === ((ph % 1) < 0.5)) ? a : b;
     case 'ripple': { const r = Math.hypot(x - 0.5, y - 0.5); const w = (((ph - r * 1.5) % 1) + 1) % 1; return mix(dim(b, 0.1), along(cols, Math.floor(ph - r * 1.5) / cols.length), w < 0.15 ? 1 - w / 0.15 : 0); }
@@ -266,7 +287,7 @@ function at(p, t, x, y) {
   }
 }
 const css = (c, br) => `rgb(${c.map((v) => Math.round(v * br / 100)).join(',')})`;
-const swatch = (p) => p.type === 'govee-scene' || p.type === 'rainbow' || p.type === 'rainbow-wave' || p.type === 'calibration-gradient' ? 'conic-gradient(#ff2a2a,#ff8a00,#ffe600,#00e04c,#2b6bff,#b23cff,#ff4fc8,#ff2a2a)' : p.colors.length > 1 ? `linear-gradient(90deg,${p.colors.join(',')})` : p.colors[0];
+const swatch = (p) => p.type === 'govee-scene' || p.type === 'rainbow' || p.type === 'rainbow-wave' || p.type === 'spiral-rainbow' || p.type === 'calibration-gradient' ? 'conic-gradient(#ff2a2a,#ff8a00,#ffe600,#00e04c,#2b6bff,#b23cff,#ff4fc8,#ff2a2a)' : p.colors.length > 1 ? `linear-gradient(90deg,${p.colors.join(',')})` : p.colors[0];
 const typeName = (t) => (TYPES.find((x) => x[0] === t) || [t, t])[1];
 const patName = (p) => p.type === 'govee-scene' ? 'Govee: ' + (p.scene || '?') : typeName(p.type);
 // Speed slider: 0 = 20 s a round, 100 = 0.15 s a round, even steps to the eye.
@@ -297,7 +318,7 @@ function buildRows() {
     const more = el('tr', 'more'); more.id = 'more-' + d.id; more.hidden = true;
     const td = el('td'); td.colSpan = 6; more.append(td); body.append(more);
     if (d.dead) {
-      td.append(el('p', 'hint', 'MSI Center’s Mystic Light drives it for now. Light Hive can’t reach this board yet: MSI’s SDK lists no LEDs for it, and OpenRGB’s test driver was accepted but the fans didn’t change. Being looked at.'));
+      td.append(el('p', 'hint', 'Light Hive reaches this board through OpenRGB since 2026-12-07: its fans and back panel, once Mystic Light’s “override other RGB programs” was switched off. The server has no experimenter row for it yet, so it takes the Razer row’s color (OpenRGB’s main lights), like the RAM.'));
       const show = el('button', 'chip', 'Why'); show.type = 'button'; show.addEventListener('click', () => { more.hidden = !more.hidden; tell(); }); tests.replaceChildren(show);
       return;
     }

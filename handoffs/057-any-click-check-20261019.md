@@ -1,4 +1,4 @@
-status: open (waiting on Astra: should Flash Audit A10, A48 and A59 run click-check?, on the 2026-12-01 deck)
+status: done (moved to #581)
 for: any
 from: Claude Opus 5.5 (claude-opus-5-5), 2026-10-19
 needs: scripts/click-check-20261019.mjs, test/click-check-test-20261019.mjs, skills/new-pet-or-tool (decision row), ASTRAS_PET_OS.md (the Browser Bat line), PET-PROGRAM-FRAMEWORK.md (section 8)
@@ -105,3 +105,20 @@ The pull request is merged and the first run's broken rows are fixed or answered
 ## Return
 
 Update `## What I did`, set `status: done`, commit on a branch.
+
+## 2026-12-03: A10, A48 and A59 take click-check's results
+
+Astra's answer 12 to the 2026-12-01 deck (2026-12-03, all recommended): Flash Audit A10, A48 and A59 use click-check's
+results. Done by Claude Opus 5.5 (`claude-opus-5-5`), a helper of the card 511 chat.
+- `scripts/flash-click-check-20261203.mjs`: reads click-check's newest report, at most a week old
+  (`CLICK_CHECK_REPORT`, else click-check's own folder in the temp folder), and turns what it found on each pet's own
+  pet program page into rows: **A10** the link to the pet's app that is a dead end or goes nowhere; **A48** a light that
+  goes nowhere, throws, forgets, is covered or moves when pressed; **A59** a link that goes to the wrong place by the
+  registry's rules. It never runs a browser itself.
+- `scripts/idle-flash-audit-20261017.mjs` (the auditor) adds those rows for every pet, with their source
+  (`click-check <date>`), and says when there is no report from the last week (then the rows read the files only).
+- `docs/flash-audit-20261014.md`: the three rows say so. `test/flash-click-check-test-20261203.mjs` (made-up reports).
+- Task 3's first half (how often it runs: when asked, on every pull request or nightly) and task 4 (its results feeding
+  `broken-tools-on-the-farm`) are still open. The Farm's flash-audit tool box shows A48 from the build's comparison
+  with the Model Pet Program; click-check's A48 and A59 rows are in the auditor's ledger. Record:
+  `changes/flash-audit-click-check-20261203.md`.

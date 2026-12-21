@@ -147,12 +147,25 @@ test('the addresses come from this PC only: no list, or one that is not loopback
 test('invalid bootstrap makes no request; connection loss clears stale publishing', async () => {
   const invalid = browser(); invalid.connect({ url: 'https://example.com', code: 'a'.repeat(64) }); await flush();
   assert.equal(invalid.posts.length, 0);
-  const b = browser(); b.connect(); await flush();
+  const b = browser('http:', false, '127.0.0.1'); b.connect(); await flush();
   b.offline(); b.cards.openai.parts['[data-presence-start]'].listeners.click(); await flush();
   assert.equal(b.tabs[0].closed, true);
   assert.equal(b.cards.openai.parts['[data-presence-start]'].disabled, true);
   assert.equal(b.lights[0].attrs['aria-pressed'], 'false');
   assert.match(b.note.textContent, /not answering/);
+});
+// Since discord-tower#12 (Astra's answer K3, 2026-12-03) her presence controls refuse a page opened from a file, so a
+// file page that loses them says that, never "double-click her desktop pet, then reload".
+test('a page opened from a file is told the presence controls answer only 127.0.0.1 pages', async () => {
+  const b = browser(); b.connect(); await flush();
+  b.offline(); b.cards.openai.parts['[data-presence-start]'].listeners.click(); await flush();
+  assert.match(b.note.textContent, /answer only pages served from 127\.0\.0\.1/);
+  assert.doesNotMatch(b.note.textContent, /Double-click|reload/);
+  assert.match(b.cards.openai.parts['[data-presence-status]'].textContent, /only pages served from 127\.0\.0\.1/);
+  assert.equal(b.cards.openai.parts['[data-presence-controls]'].href, OPENAI, 'each app\'s own controls link still works');
+  const local = browser('http:', false, '127.0.0.1'); local.connect(); await flush();
+  local.offline(); local.cards.openai.parts['[data-presence-start]'].listeners.click(); await flush();
+  assert.doesNotMatch(local.note.textContent, /only pages served/);
 });
 test('a late start reply after losing the connection cannot restore publishing or navigate its tab', async () => {
   const b = browser('file:', true); b.connect(); await flush();

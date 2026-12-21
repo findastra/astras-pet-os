@@ -13,7 +13,7 @@ const read = (f) => readFileSync(root + f, 'utf8');
 const registry = JSON.parse(read('pets.json'));
 const clone = () => JSON.parse(JSON.stringify(registry));
 const goodSnap = (over = {}) => ({
-  readable: true, private: false, topics: ['pet-app'],
+  readable: true, private: false, topics: ['astras-pet-os'],
   files: ['pet.json', 'README.md', 'AGENTS.md', 'CLAUDE.md', 'LICENSE', 'app.html'],
   petJson: { pet: 'P', job: 'Does a thing.', entry: 'app.html', status: 'hatching' },
   readme: '# P\n\n*By Astra.*\n\n## How to run it\n\nOpen it.\n\n## Limits\n\nSome.\n',
@@ -98,7 +98,8 @@ test('new work turns back to sleepy after a day, and a missed check is worried',
 
 test('submissions: taken once, only when dated, only known keys', () => {
   const r = clone();
-  const entry = r.pipeline.find((p) => p.repo === 'rgbee');
+  const entry = [...r.pets, ...r.pipeline].find((p) => p.repo === 'rgbee'); // registered since 2026-12-03
+  const kind = entry.kind;
   const pj = { hub: { submit: { date: '2026-10-11', job: 'New job.', says: ['bzz', 42, ''], moods: { happy: 'All lit.', nope: 'x' }, audit: { cadence: 'daily', needs: 'light brands' }, kind: 'dragon' } } };
   const changes = adoptSubmission(r, entry, pj);
   assert.deepEqual(changes, ['job', 'bubble lines', 'mood key', 'audit']);
@@ -106,7 +107,7 @@ test('submissions: taken once, only when dated, only known keys', () => {
   assert.deepEqual(entry.says, { rgbee: ['bzz'] });
   assert.deepEqual(entry.moods, { happy: 'All lit.' });
   assert.equal(entry.audit.cadence, 'daily');
-  assert.equal(entry.kind, undefined, 'kind belongs to the Farmer');
+  assert.equal(entry.kind, kind, 'kind belongs to the Farmer');
   assert.equal(entry.submitted, '2026-10-11');
   assert.deepEqual(adoptSubmission(r, entry, pj), [], 'the same submission is not taken twice');
   assert.deepEqual(adoptSubmission(r, entry, { hub: { submit: { job: 'undated' } } }), []);
@@ -176,8 +177,8 @@ test('a whole round, against a pretend GitHub', async () => {
   const status = {};
   const github = {
     listRepos: async () => [
-      ...allPets(r).filter((p) => p.visibility !== 'private').map((p) => ({ name: p.repo, private: false, topics: ['pet-app'], description: '' })),
-      { name: 'new-newt', private: false, topics: ['pet-app'], description: 'A newt.' },
+      ...allPets(r).filter((p) => p.visibility !== 'private').map((p) => ({ name: p.repo, private: false, topics: ['astras-pet-os'], description: '' })),
+      { name: 'new-newt', private: false, topics: ['astras-pet-os'], description: 'A newt.' },
     ],
     snapshot: async (repo) => (repo.name === 'new-newt' ? { readable: true, files: ['pet.json'], petJson: { pet: 'New Newt', job: 'Watches newts.' } } : goodSnap({ petJson: { pet: 'X', job: allPets(r).find((p) => p.repo === repo.name)?.job, entry: 'app.html', status: 'hatching' } })),
   };
@@ -198,7 +199,7 @@ test('a round names a missing "By Astra." and never quotes a retired credit line
   const r = clone();
   const status = {};
   const github = {
-    listRepos: async () => allPets(r).map((p) => ({ name: p.repo, private: false, topics: ['pet-app'], description: '' })),
+    listRepos: async () => allPets(r).map((p) => ({ name: p.repo, private: false, topics: ['astras-pet-os'], description: '' })),
     snapshot: async (repo) => goodSnap({ readme: '# P\n\n## How to run it\n\nOpen it.\n\n## Limits\n\nSome.\n', petJson: { pet: 'X', job: allPets(r).find((p) => p.repo === repo.name)?.job, entry: 'app.html', status: 'hatching' } }),
   };
   await runRound({ registry: r, status, github, token: null, ownerToken: null, now: new Date('2026-10-19T13:00:00Z'), log: () => {}, all: true });

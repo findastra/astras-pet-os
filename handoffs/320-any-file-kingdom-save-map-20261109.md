@@ -1,4 +1,4 @@
-status: open (waiting on Astra: the Everything Service settings; triaged 2026-12-01, card 511; also left: rename old labels to file-kingdom-v1.0-*, fit-check and click-check)
+status: done (moved to #596)
 for: any
 from: Claude Opus 5.5 (`claude-opus-5-5`), 2026-11-09
 needs: changes/file-kingdom-save-map-20261109.md, pull request 320, findastra/file-master pull request 13 and its card 013
@@ -61,3 +61,8 @@ Record receipt, review findings and anything changed under the next heading.
   (`6f849c2`), then this one with this card. No second reviewer looked at either: the evidence is the checks listed
   above. The PC's `file-master` folder is on `codex/l3-activity-20261016` with uncommitted work from October, so the
   tools are on GitHub and not in that folder yet.
+
+## 2026-12-03: item 3 answered
+
+Astra's answer 15 to the 2026-12-01 deck (2026-12-03, all recommended): the tool names stay (file-scan, cleanup-plan,
+undo-plan, and card 321's three). Items 1, 2 and 4 to 6 are left. Claude Opus 5.5 (`claude-opus-5-5`), a helper of the card 511 chat.
