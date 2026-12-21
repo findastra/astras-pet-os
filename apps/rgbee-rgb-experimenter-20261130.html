@@ -16,7 +16,7 @@
      lights, Govee's own effects by name. Patterns can be saved as hers. Talks to light-hive-server 1.49.0 and later
      (GET and POST /experiment, the theme "rgb-experimenter"), found the house way like dbd-sync's page; the live site
      only previews. Server text goes in with textContent. Claude Opus 5.5 (claude-opus-5-5), 2026-11-30.
-     2026-12-07 (Codex's review of hub #622): each row's route as Light Hive with OpenRGB 1.9 has it (OpenRGB, our own mic
+     2026-12-07 (Codex's review of hub #622): each row's route as Light Hive 1.9 has it (OpenRGB, our own mic
      driver; no iCUE or Chroma), and MAKIMA's row says it takes the Razer row's colour. Claude Opus 5.5. -->
 <style>
 :root{color-scheme:dark;--bg:#050507;--card:rgba(255,255,255,.045);--card-line:rgba(255,255,255,.10);--ink:#f2f5f8;--soft:#c3ccd5;--dim:#9aa6b2;
@@ -179,7 +179,7 @@ input.find{width:100%;background:#11131a;border:1px solid var(--card-line);borde
       <dt>Ready-made</dt><dd>Modelled on each brand’s own effects: iCUE’s Rainbow Wave, Color Wave, Color Shift, Color Pulse, Visor, Rain and Spiral Rainbow for the keyboard; Synapse’s Spectrum Cycling and Breathing for the Razer lights; Govee’s gradient and breathe for the Govee lights. They are Light Hive’s own drawings of those effects, so you can change them. The Govee lights also list Govee’s own effects by name, read from Govee: those play exactly as Govee made them, inside the light.</dd>
       <dt>How fast</dt><dd>The keyboard, the Razer lights and the APC64 take about 30 frames a second; the Govee lights over Bluetooth about 10; through Govee’s cloud about one a second, so fast patterns there look slow.</dd>
       <dt>Not here</dt><dd>MAKIMA (the PC’s own MSI lighting: its fans and back panel) and the RAM have no row of their own yet. Light Hive reaches them through OpenRGB, so they take the Razer row’s color.</dd>
-      <dt>Where it comes from</dt><dd>Light Hive with OpenRGB’s server on this PC (findastra/rgbee <code>openrgb-server/</code>). Your patterns and what each light was playing are kept in Documents\Astra’s PetOS Data\rgbee\rgb-experimenter-20261130.json. Only your PC’s copy of this page reaches the lights; the live site only previews.</dd>
+      <dt>Where it comes from</dt><dd>Light Hive’s server on this PC (findastra/rgbee <code>openrgb-server/</code>). Your patterns and what each light was playing are kept in Documents\Astra’s PetOS Data\rgbee\rgb-experimenter-20261130.json. Only your PC’s copy of this page reaches the lights; the live site only previews.</dd>
       <dt>Your rules</dt><dd>Fast strobing is on by your choice for your own room (2026-11-27). The previews stand still when your computer asks for less motion.</dd>
     </dl>
   </details>
@@ -198,7 +198,7 @@ const ON_THIS_PC = location.protocol === 'file:' || /^(localhost|127\.0\.0\.1|\[
 const HELPER_DATA = "../../../Astra's PetOS Data/rgbee/light-hive-helper-data.js";
 let HELPER = null, lastFind = 0;
 // Opened from its file (Deck Duck's knob, the desktop pet), the page goes to the server's own copy of itself once the
-// address file says the server runs: Light Hive with OpenRGB 1.10.1 refuses the "null" Origin a file sends, since a
+// address file says the server runs: Light Hive 1.10.1 refuses the "null" Origin a file sends, since a
 // sandboxed frame on any website sends it too. From the file it asks the server nothing; it goes once, keeping its
 // ?query and #place. Claude Opus 5.5 (claude-opus-5-5), 2026-12-08.
 const SERVED_COPY = '/light-hive/apps/rgbee-rgb-experimenter-20261130.html';
@@ -232,7 +232,7 @@ async function ask(path, body) {
 }
 
 const DEVICES = [
-  // Routes since 2026-12-07 (Light Hive with OpenRGB 1.9): OpenRGB, and our own driver for the Seiren mic. The server's
+  // Routes since 2026-12-07 (Light Hive 1.9): OpenRGB, and our own driver for the Seiren mic. The server's
   // "razer" row is OpenRGB's main lights (everything but the mouse pad), so MAKIMA's board and the RAM take its colour.
   { id: 'keyboard', name: 'Corsair keyboard', how: 'OpenRGB, every key', spatial: '2d' },
   { id: 'razer', name: 'Razer Seiren + Kraken', how: 'OpenRGB and our mic driver, one color (MAKIMA’s board and the RAM too)', spatial: '' },

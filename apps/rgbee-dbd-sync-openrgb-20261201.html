@@ -350,7 +350,7 @@ const ON_THIS_PC = location.protocol === 'file:' || /^(localhost|127\.0\.0\.1|\[
 const HELPER_DATA = "../../../Astra's PetOS Data/rgbee/openrgb-dbd/light-hive-openrgb-helper-data.js"; // from apps/ up to Documents
 let HELPER = null, lastFind = 0;
 // Opened from its file (Deck Duck's knob, the desktop pet), the page goes to the server's own copy of itself once the
-// address file says the server runs: Light Hive with OpenRGB 1.10.1 refuses the "null" Origin a file sends, since a
+// address file says the server runs: Light Hive 1.10.1 refuses the "null" Origin a file sends, since a
 // sandboxed frame on any website sends it too. From the file it asks the server nothing; it goes once, keeping its
 // ?query and #place. Claude Opus 5.5 (claude-opus-5-5), 2026-12-08.
 const SERVED_COPY = '/light-hive/apps/rgbee-dbd-sync-openrgb-20261201.html';
@@ -855,7 +855,7 @@ build(); fill(); draw();
 const PROGRAM_FOLDER = "%USERPROFILE%\\Documents\\Astra's PetOS Data\\rgbee\\openrgb-dbd";
 const KINDS_OF_DEVICE = ['keyboard', 'mouse', 'mouse pad', 'headset', 'microphone', 'speaker', 'LED strip', 'light bar', 'lamp', 'fan', 'drum pad'];
 const BRANDS = {
-  openrgb: ['OpenRGB (any device it supports)', 'Light Hive with OpenRGB lights the devices above through OpenRGB and its own drivers (Razer Chroma, iCUE, Govee, the APC64). To add a device OpenRGB supports:', [
+  openrgb: ['OpenRGB (any device it supports)', 'Light Hive lights the devices above through OpenRGB and its own drivers (Razer Chroma, iCUE, Govee, the APC64). To add a device OpenRGB supports:', [
     'Look for its exact model in OpenRGB’s supported devices list at <b>openrgb.org/devices</b>.',
     'Turn lighting control off in its own app (Synapse, iCUE, Govee Home), so two programs never fight over one light.',
     'Press <b>Hand back to Light Hive</b>, then start the clone again (<code>' + PROGRAM_FOLDER + '</code>), so OpenRGB looks for it.',

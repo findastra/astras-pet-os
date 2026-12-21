@@ -101,6 +101,7 @@ p>.why{display:block;margin-top:2px}
 .tool.off .devbody,.tool.off>.hint:not(.offsaid){opacity:.38}
 .hint.offsaid{color:var(--amber)}
 .hint.offsaid:empty{display:none}
+.toolhead.subhead{margin-top:6px}.toolhead.subhead h4{margin:0;font-size:.95em}
 @media (prefers-reduced-motion:reduce){.onoff .knob{transition:none}}
 .tool h3{margin:0;font-size:14px;font-weight:650;color:var(--ink)}
 .usebtns{display:flex;flex-wrap:wrap;gap:6px}
@@ -255,7 +256,7 @@ select{font:inherit;font-size:15px;color:var(--ink);background:#101016;border:1p
          holds its stretches, the mouse pad's shows its tick, and Ping-pong sides show only in Ping-pong (2026-11-29).
          Astra, 2026-12-13: "Change "Which device follows which part of the song" to "Devices" and give an obvious "On/Off"
          switch next to each one". Off: Light Hive sends that device nothing in any show (light-hive-server's light_on,
-         Light Hive with OpenRGB 1.12.0). -->
+         Light Hive 1.12.0). -->
     <h2 id="lightsTitle">Devices</h2>
     <p class="hint">Each device flashes when its part of the song hits. Its switch takes it out of every light show (DBD’s too) until you switch it back on. Tempo ticks evenly on the beat (the keyboard only when its picture is Solid). Brightness: Like Flash follows the Flash slider.</p>
     <p class="hint offsaid" id="switchWait" hidden>The On/Off switches start working once the new Light Hive (1.12.0) is installed.</p>
@@ -352,7 +353,7 @@ select{font:inherit;font-size:15px;color:var(--ink);background:#101016;border:1p
     <dl>
       <dt>What it is</dt><dd>The storm and Light Hive’s other themes react to whatever Voicemeeter plays (its A-bus meters), so Spotify on the PC drives the lightning. This page holds the spotify-sync show’s settings: start and stop, reset to default and a random mix; a cyan ring on every setting the show uses right now (the others dimmed, with the reason); a box for each device saying which part of the song it follows (kick and bass, bass line, vocals and melody, snares and claps, hi-hats and cymbals, every beat, the tempo or the song’s sections), how bright it flashes and, in Ping-pong, its side (the Light Strip’s box holds its stretches and what it does without Bluetooth: its own Govee music mode, the show through Govee’s cloud, or dark; the mouse pad ticks with the metronome on Tempo, its box showing it, and flashes with the show on any other part; a Govee light’s box says when it runs one of Govee’s own effects), and the APC64’s look (changing with the song, bars, drums, steps, session or a snake); presets (Black spots first, then Synesthesia, Patterns with the song and Song structure); four colour boxes (synesthesia, colour groups, the palette, part colours) with the one in use ringed; and, under More settings, everything else: Govee’s own effects (which Govee lights run effects from the Govee app at drops, rainbow moments and new phrases, for how long, how bright, and which effects), the wall line (changing with the music’s pace, or segments, wave, chase, fill, halves, stack, comet, snake, roll, bouncing balls, ripples, scanner, sparkle or swells), the keyboard’s picture (changing with the song, ripple, sparkle, sweep, gradient, chase, fill, halves, comet, snake, roll or solid; no bars), one-colour moments, colours that slow down when calm, rainbows at drops or new sections, colour scaling, the song colour converter (each song its own colours), how many colours the room shares each section, white strobes on drops and hard kicks, flash, base and hold, how many beats it finds and the shortest gap. The live view shows the song playing and its colours, the notes it hears, its BPM, sections, drops and accents, the mouse pad’s metronome, the five parts (each with the hits it has counted since the server started), the 15-section line and what the show is doing now (its pace, the strip’s and keyboard’s patterns, the room’s colours, the Squiggle and the APC64).</dd>
       <dt>How it works</dt><dd>Press Start the show and play something on Spotify on this PC. The device boxes at the top say which part of the song each device follows: the kick and bass, the bass line, vocals and melody, snares and claps, hi-hats and cymbals, every beat, the tempo or the song’s sections. Song structure gives each device its job (the wall line the hard hits, snares and kick; Squiggle, the mic and the headset the vocals; the keyboard the hats in ripples, the mouse pad an even metronome, the Mirror the sections) and each part its own colour family. Synesthesia colours each part by the notes it hears, in rainbow order through the scale (C red, D orange, E yellow, F green, G cyan, A blue, B violet, the sharps between) and paler as the melody sits higher, after the pitch-class synesthesia studies Paper Girl’s chromesthesia quiz cites (Itoh et al. 2017; Ward, Huckstep and Tsakanikos 2006). Patterns with the song lets the wall line and the keyboard change pattern with the music’s pace: calm stretches roll slowly and swell, steady ones flash, bounce, ripple and sparkle on the hits, loud ones and drops snake, bounce, comet, scan and chase. The room shares a few colours each section, colours hold longer when it’s calm, now and then the whole room goes one colour, and a rainbow runs through every light at a drop. The APC64’s pads show the bars. Pick a preset or change any setting: it goes to the lights straight away and is saved on the PC. In Pulse every light sits dark (or at Base) and flashes on its own part’s hits; White patterns does it in white, to learn the patterns first. The live view shows what the server hears: the song’s tempo in the dot, its sections, drops and accents, the five parts (a part’s bar lights up on its hits), the line from the lowest to the highest notes, and what the show is doing now (the pace, the strip’s and the keyboard’s patterns, the room’s colours, the Squiggle and the APC64).</dd>
-      <dt>Where it comes from</dt><dd>Light Hive with OpenRGB’s server on this PC (findastra/rgbee <code>openrgb-server/</code>; its newest version is on rgbee’s working branch). It hears Windows’ loopback of the default speakers (Voicemeeter Input on this PC, where Spotify plays), splits the sound into bands and finds the beats. Nothing is recorded or saved. The APC64’s pads are lit through its DAW port (the protocol from github.com/esazhin/apc64-control, not Akai’s); the server hands the APC64 back to Ableton whenever the show stops. Only your PC’s copy of this page reaches it; the live site only previews.</dd>
+      <dt>Where it comes from</dt><dd>Light Hive’s server on this PC (findastra/rgbee <code>openrgb-server/</code>; its newest version is on rgbee’s working branch). It hears Windows’ loopback of the default speakers (Voicemeeter Input on this PC, where Spotify plays), splits the sound into bands and finds the beats. Nothing is recorded or saved. The APC64’s pads are lit through its DAW port (the protocol from github.com/esazhin/apc64-control, not Akai’s); the server hands the APC64 back to Ableton whenever the show stops. Only your PC’s copy of this page reaches it; the live site only previews.</dd>
       <dt>Your rules</dt><dd>2026-11-27: every beat changes the colour, parts of the line answer different parts of the sound, the line is the wave length, lots of settings to experiment with, solid blocks; dim lighting with bright flashes on the beats, one colour across larger sections, plain white to learn the patterns; more patterns and longer runs, sometimes only one colour; colours that slow down in some stretches and fit together; no bars on the keyboard (they’re on the APC64 now); snakes, rainbows and gradual rolls; the mouse pad just the tempo; more than one colour on the Squiggle. Fast strobing is on by your choice: you lifted Light Hive’s flash limit for your own room on 2026-11-27 (it was three a second, then six), so the lights can change every 16 ms, the hardware floor (light-hive-server 1.52.0). This page’s own preview changes about eight times a second at most, and a lit bar stays on at least 170 ms, and nothing on it moves when your computer asks for less motion.</dd>
       <dt>While it runs</dt><dd>The show runs only while this page is open (this page keeps a line open to the server, on screen or not). Press Stop and every light goes dark, unless you set a color by hand (it stays) or Dead by Daylight’s lights are on (they keep playing). Close the page and the server lets the lights go: the OpenRGB lights and the mic keep their last color (Synapse, Chroma and iCUE stay closed), the Govee lights go back to how they were and the APC64 goes back to Ableton. Dead by Daylight’s lights come first: while dbd-sync (their own tool since 2026-11-29, <a href="pet-programs/rgbee-20261018.html#dbd-sync-openrgb-tool" target="_top">its tool box on Light Hive’s page</a>) is on, the show waits underneath.</dd>
       <dt>Not built yet</dt><dd>The Startup Star starts the server at sign-in (hub #460), but the show doesn’t come back on after a restart (your settings do). Music playing on another device can’t be heard: pick this PC in Spotify Connect.</dd>
@@ -378,7 +379,7 @@ const ON_THIS_PC = location.protocol === 'file:' || /^(localhost|127\.0\.0\.1|\[
 const HELPER_DATA = "../../../Astra's PetOS Data/rgbee/light-hive-helper-data.js"; // from apps/ up to Documents
 let HELPER = null, lastFind = 0;
 // Opened from its file (Deck Duck's knob, the desktop pet), the page goes to the server's own copy of itself once the
-// address file says the server runs: Light Hive with OpenRGB 1.10.1 refuses the "null" Origin a file sends, since a
+// address file says the server runs: Light Hive 1.10.1 refuses the "null" Origin a file sends, since a
 // sandboxed frame on any website sends it too. From the file it asks the server nothing; it goes once, keeping its
 // ?query and #place. Claude Opus 5.5 (claude-opus-5-5), 2026-12-08.
 const SERVED_COPY = '/light-hive/apps/rgbee-spotify-sync-20261127.html';
@@ -431,7 +432,7 @@ const LINES = [['auto', 'Changes with the song', 'A new pattern at every song se
   ['comet', 'Comet', 'Each hit sends a comet Run sections long, with a stepped tail, along the strip, each from the other end.'],
   ['snake', 'Snake', 'A run of the section’s colours, in blocks, slithers along the line without stopping: a pass a bar when loud (and longer), two when steady, four when calm.'],
   ['roll', 'Roll', 'The section’s colours as a gradient that travels along the line, a pass every 4 bars.'],
-  // Light Hive with OpenRGB 1.11.0 (Astra, 2026-12-10: “we need more interesting patterns and waves and bouncey things on the strip”).
+  // Light Hive 1.11.0 (Astra, 2026-12-10: “we need more interesting patterns and waves and bouncey things on the strip”).
   ['balls', 'Bouncing balls', 'Each hit throws a ball up the line from section 1, higher the louder it is, in its part’s color; it falls back and bounces lower each time. Up to three at once.'],
   ['ripple', 'Ripples', 'Each hit drops a ripple somewhere on the line that spreads out to both ends (Wave speed, Wave tail).'],
   ['scanner', 'Scanner', 'A light sweeps from end to end, reaching an end on every beat (every other beat when calm), with a tail half Run long; a hit gives it its part’s color.'],
@@ -524,7 +525,7 @@ const LIGHTS = [
   { id: 'mirror', name: 'Mirror', note: 'H6159 · Govee cloud only: about once a second at most' },
   { id: 'squiggle', name: 'Squiggle', note: 'H61A0 · 15 sections over Bluetooth; the whole light on the home network until Bluetooth connects' },
   { id: 'keyboard', name: 'Keyboard', note: 'Corsair K65' },
-  { id: 'razer', name: 'Razer mic and headset', note: 'Seiren and Kraken' },
+  { id: 'razer', name: 'Razer mic and headset', note: 'Kraken and Seiren · the Seiren mic also has its own On/Off below' },
   { id: 'mousepad', name: 'Mouse pad', note: 'Razer Goliathus Chroma · one color at a time: on Tempo it ticks with the metronome; on any other part it flashes, strobes and runs rainbows with the show' }];
 // [setting, label, lowest, highest, step, unit, what it does, its card (Feel unless named)]
 const FEEL = [['brightness', 'Brightness', 5, 100, 1, '%', ''],
@@ -571,7 +572,7 @@ const DEFAULTS = { mode: 'pulse', line: 'auto', scale: 'blocks', colors_by: 'gro
   brightness: 60, flash: 100, base: 0, hold_ms: 200, change_every: 16, heat: 0, wave_speed: 30, wave_tail: 4, white_ms: 60,
   strobe_count: 3, strobe_div: 4, accent: 6, run: 8, sparkle_keys: 18, color_set: 3, calm_beats: 16, mono_every: 3, mono_beats: 16, rainbow_beats: 8,
   strobe_bars: 2, pattern_bars: 4, bed: 25, light_brightness: { strip: 0, mirror: 0, squiggle: 0, keyboard: 35, razer: 0, mousepad: 0, apc64: 50 },
-  light_on: { strip: true, mirror: true, squiggle: true, keyboard: true, razer: true, mousepad: true, apc64: true },
+  light_on: { strip: true, mirror: true, squiggle: true, keyboard: true, razer: true, seiren: true, mousepad: true, apc64: true },
   sensitivity: 11, gap_ms: 60, floor: 10, steps: 4, contrast: 5,
   strip_cloud: 'music', strip_music: 'Rhythm', govee_fx: 'moments', govee_fx_lights: ['squiggle', 'mirror'], govee_fx_beats: 16, govee_fx_every: 2, govee_fx_brightness: 0,
   govee_fx_loud: ['Electro Dance', 'Poppin', 'Disco', 'Dance Party', 'Fireworks', 'Party', 'Crazy', 'Rush', 'Energetic', 'Flash'],
@@ -630,6 +631,8 @@ const LISTS = [['mode', 'modes', MODES], ['line', 'line', LINES], ['scale', 'sca
   ['order', 'order', ORDERS], ['part', 'parts', PARTS], ['light', 'lights', LIGHTS.map((l) => [l.id, l.name, l.note])]];
 const NAMES = Object.fromEntries(LISTS.map(([k, , list]) => [k, list]));
 const OPTS = Object.fromEntries(LISTS.map(([k, , list]) => [k, ids(list)]));
+// Every device with an On/Off switch: the lights, the APC64 and the Seiren mic (its own since Light Hive 1.16.0).
+const SWITCHED = [...OPTS.light, 'apc64', 'seiren'];
 const nameOf = (key, v) => NAMES[key].find((x) => x[0] === v) || [v, v.replace(/-/g, ' '), ''];
 function learn(options) {   // the server's own lists; says which changed
   const changed = new Set();
@@ -664,10 +667,10 @@ function clean(s) {
   const lb = s.light_brightness && typeof s.light_brightness === 'object' ? s.light_brightness : {};
   out.light_brightness = {};
   for (const id of Object.keys({ ...DEFAULTS.light_brightness, ...lb })) if (/^[a-z][a-z0-9-]{0,23}$/.test(id)) out.light_brightness[id] = int(lb[id], 0, 100, DEFAULTS.light_brightness[id] || 0);
-  // Each device's On/Off switch (Light Hive with OpenRGB 1.12.0): every device starts on.
+  // Each device's On/Off switch (Light Hive 1.12.0): every device starts on.
   const lo = s.light_on && typeof s.light_on === 'object' ? s.light_on : {};
   out.light_on = {};
-  for (const id of [...OPTS.light, 'apc64']) out.light_on[id] = typeof lo[id] === 'boolean' ? lo[id] : true;
+  for (const id of SWITCHED) out.light_on[id] = typeof lo[id] === 'boolean' ? lo[id] : true;
   for (const id of OPTS.light) {
     out.assign[id] = one(s.assign && s.assign[id], OPTS.part, one(DEFAULTS.assign[id], OPTS.part, 'beat'));
     out.side[id] = one(s.side && s.side[id], ['A', 'B'], DEFAULTS.side[id] || 'A');
@@ -985,7 +988,7 @@ function lightRows() {   // the main control: one tool box per device the server
 }
 // Each light's brightness, in rough steps (a value set another way shows as its own %).
 const BRIGHTS = [[0, 'Like Flash'], [10, 'Very dim'], [25, 'Dim'], [50, 'Medium'], [75, 'Bright'], [100, 'Full']];
-const lightName = (id) => (id === 'apc64' ? 'APC64' : nameOf('light', id)[1].replace(/ \(.*\)$/, ''));
+const lightName = (id) => (id === 'apc64' ? 'APC64' : id === 'seiren' ? 'Seiren mic' : nameOf('light', id)[1].replace(/ \(.*\)$/, ''));
 let brightSig = '';
 function brightRows() {   // each device's brightness step, second in its box (after Follows)
   const ids = Object.keys(S.light_brightness), sig = ids.join();
@@ -1002,14 +1005,21 @@ function brightRows() {   // each device's brightness step, second in its box (a
 }
 // Each device's On/Off switch, at the top right of its box (Astra, 2026-12-13: "Change "Which device follows which part
 // of the song" to "Devices" and give an obvious "On/Off" switch next to each one"). Off: Light Hive sends that device
-// nothing in any show (Light Hive with OpenRGB 1.12.0 keeps the switches as light_on). Until that Light Hive runs, the
+// nothing in any show (Light Hive 1.12.0 keeps the switches as light_on). Until that Light Hive runs, the
 // switches show but can't be moved, and a line says so.
 const OFF_SAID = (id) => (id === 'apc64' ? 'Off: back to Ableton. Light Hive sends it nothing.'
   : GOVEE.lights.includes(id) || ['strip', 'mirror', 'squiggle'].includes(id) ? 'Off: Light Hive sends it nothing and lets go of it, so the Govee app can reach it.'
   : 'Off: it holds one steady color (the first Palette color) and Light Hive sends it nothing more.');
+// The Seiren mic's own switch (Light Hive 1.16.0; Astra, 2026-12-21: "theres not a button for the razor sieren mic"):
+// a second row in the Razer box. Off, the mic holds one steady color while the headset keeps following the show; the
+// Razer switch still turns both off.
+const boxOf = (id) => $('dev-' + (id === 'seiren' ? 'razer' : id));
 function switchRows() {
-  for (const id of [...OPTS.light, 'apc64']) {
-    const box = $('dev-' + id), head = box && box.querySelector('.toolhead');
+  for (const id of SWITCHED) {
+    const box = boxOf(id); let head = box && box.querySelector('.toolhead');
+    if (id === 'seiren' && box && !$('onoff-seiren')) {
+      const row = el('div', 'toolhead subhead'); row.append(el('h4', null, 'Seiren mic')); (box.querySelector('.offsaid') || head).after(row); head = row;
+    }
     if (!head || head.querySelector('.onoff')) continue;
     const b = el('button', 'onoff'); b.type = 'button'; b.id = 'onoff-' + id; b.setAttribute('role', 'switch');
     b.append(el('span', 'word'), el('span', 'knob'));
@@ -1021,14 +1031,14 @@ function switchRows() {
 }
 function drawSwitches() {
   const ready = !online || !serverKeys.size || serverKeys.has('light_on');
-  for (const id of [...OPTS.light, 'apc64']) {
+  for (const id of SWITCHED) {
     const b = $('onoff-' + id); if (!b) continue;
     const lit = S.light_on[id] !== false, name = lightName(id);
     b.setAttribute('aria-checked', String(lit)); b.setAttribute('aria-label', name + ' in the light show');
     b.querySelector('.word').textContent = lit ? 'ON' : 'OFF';
     b.disabled = !ready;
     b.title = !ready ? 'Starts working once the new Light Hive (1.12.0) is installed' : lit ? name + ' is in the light show: click to take it out' : name + ' is out of every light show: click to bring it back';
-    $('dev-' + id).classList.toggle('off', !lit);
+    if (id !== 'seiren') $('dev-' + id).classList.toggle('off', !lit);
     $('offsaid-' + id).textContent = lit ? '' : OFF_SAID(id);
   }
   $('switchWait').hidden = ready;

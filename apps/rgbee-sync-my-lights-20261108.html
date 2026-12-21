@@ -19,7 +19,7 @@
      light-hive-server has (spotify-sync, night-storm, purple-storm and dnb added), Corsair through iCUE's SDK, each Govee
      light by how it is reached (home network, Bluetooth or Govee's cloud), MSI still not reached.
      Claude Opus 5.5 (claude-opus-5-5), 2026-11-08, 2026-11-11, 2026-11-13 and 2026-11-20.
-     2026-12-07 (Codex's review of hub #622): each light as Light Hive with OpenRGB 1.9 reaches it. The headset, mouse
+     2026-12-07 (Codex's review of hub #622): each light as Light Hive 1.9 reaches it. The headset, mouse
      pad, K65, board and RAM (new here) through OpenRGB, the Seiren mic through our own driver; no "open Chroma" or
      "open iCUE" any more (they stay closed; iCUE running is now a warning). Claude Opus 5.5 (claude-opus-5-5). -->
 <style>
@@ -209,7 +209,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
     <summary>More details</summary>
     <dl>
       <dt>How it works</dt><dd>Tap a colour or scene and the lights change; Resync sends it again. Click a light’s dot to give it its own colour in this scene. A theme keeps playing after you close the page; tapping a colour or Lights off stops it. spotify-sync’s and dbd-sync’s own settings are in their tools.</dd>
-      <dt>Where it comes from</dt><dd>Light Hive with OpenRGB’s server on this PC (findastra/rgbee <code>openrgb-server/</code>). The live site only previews.</dd>
+      <dt>Where it comes from</dt><dd>Light Hive’s server on this PC (findastra/rgbee <code>openrgb-server/</code>). The live site only previews.</dd>
       <dt>Your rules</dt><dd>Every RGB light in the apartment (2026-11-08); easy to read, details in here (2026-11-11); fewer words, the old app’s features in here (2026-11-13); themes that follow the music (2026-11-20); every theme the server has, the lights as they are reached today (2026-11-27). Fast strobing is on by your choice: you lifted Light Hive’s flash limit for your own room on 2026-11-27 (it was three a second, then six).</dd>
       <dt>Not built yet</dt><dd>Every reached light takes the scene colour: a light’s own colour shows on the desk only. The storms and moods follow how loud the music is; spotify-sync and D&amp;B follow the beat.</dd>
     </dl>
@@ -237,7 +237,7 @@ const ON_THIS_PC = location.protocol === 'file:' || /^(localhost|127\.0\.0\.1|\[
 const HELPER_DATA = "../../../Astra's PetOS Data/rgbee/light-hive-helper-data.js"; // from apps/ up to Documents
 let HELPER = null;
 // Opened from its file (Deck Duck's knob, the desktop pet), the page goes to the server's own copy of itself once the
-// address file says the server runs: Light Hive with OpenRGB 1.10.1 refuses the "null" Origin a file sends, since a
+// address file says the server runs: Light Hive 1.10.1 refuses the "null" Origin a file sends, since a
 // sandboxed frame on any website sends it too. From the file it asks the server nothing; it goes once, keeping its
 // ?query and #place. Claude Opus 5.5 (claude-opus-5-5), 2026-12-08.
 const SERVED_COPY = '/light-hive/apps/rgbee-sync-my-lights-20261108.html';
@@ -294,7 +294,7 @@ function findHelper() {
 const PRESETS = [['Neon green', '#39ff88'], ['Astra purple', '#aa3cff'], ['Ice cyan', '#00e5ff'], ['Hot pink', '#ff2bd6'], ['Sunset', '#ff7a1a'], ['Rainforest', '#127a3c'], ['Warm white', '#ffd9a8']];
 // Every light Light Hive knows. `via`: how it is reached; the helper's answer decides whether it is on.
 const KNOWN = [
-  // How each light is reached since 2026-12-07 (Light Hive with OpenRGB 1.9): OpenRGB, matched by the model name in
+  // How each light is reached since 2026-12-07 (Light Hive 1.9): OpenRGB, matched by the model name in
   // /lights' razer.devices, and our own driver for the mic. Synapse, Chroma and iCUE stay closed.
   { id: 'seiren', name: 'Razer Seiren V3 Chroma', via: 'seiren' },
   { id: 'kraken', name: 'Razer Kraken Ultimate', via: 'openrgb', re: /kraken/i },

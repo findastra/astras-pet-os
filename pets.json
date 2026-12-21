@@ -342,7 +342,7 @@
         "to": "api-fairy",
         "carries": "keys",
         "state": "now",
-        "why": "Govee’s cloud key came through an API Fairy key request; Light Hive with OpenRGB reads it by name (the Mirror, and Govee’s own effects) and never writes it down."
+        "why": "Govee’s cloud key came through an API Fairy key request; Light Hive reads it by name (the Mirror, and Govee’s own effects) and never writes it down."
       },
       {
         "from": "claude-bot",
@@ -2275,7 +2275,7 @@
           {
             "node": "openrgb",
             "how": "required",
-            "why": "Light Hive with OpenRGB sends every color through OpenRGB’s SDK server, which its server starts itself through the Windows task “OpenRGB for Light Hive” (the local build in Astra’s PetOS Data\\rgbee\\openrgb-build-20261127). Since 2026-12-07 OpenRGB reaches the Razer headset and mouse pad, the K65 PLUS, MAKIMA’s board and both memory sticks."
+            "why": "Light Hive sends every color through OpenRGB’s SDK server, which its server starts itself through the Windows task “OpenRGB for Light Hive” (the local build in Astra’s PetOS Data\\rgbee\\openrgb-build-20261127). Since 2026-12-07 OpenRGB reaches the Razer headset and mouse pad, the K65 PLUS, MAKIMA’s board and both memory sticks."
           },
           {
             "node": "msi-center",

@@ -22,7 +22,11 @@ test('each server is named after its pet program, then -server- and the date, in
     assert.ok(program, `${pet.repo}: a pet program in pet-programs.json`);
     const file = pet.server.split('/').pop();
     assert.match(pet.server, /^([a-z0-9][a-z0-9-]*\/)*[a-z0-9][a-z0-9-]*-server-20[0-9]{6}\.(exe|mjs|js|ps1)$/, `${pet.repo}: a plain path`);
-    assert.ok(file.startsWith(`${slug(program.program)}-server-`), `${pet.repo}: ${file} starts with ${slug(program.program)}-server-`);
+    // Light Hive (Astra, 2026-12-21: "chagne the name to just plain Light Hive") keeps its file's older name,
+    // light-hive-with-openrgb-server-: light-hive-server- is the first server's own name, which the one-at-a-time switch
+    // (rgbee's light-hive-switch-20261206.cs) uses to tell the two apart. Renaming the file waits on her word.
+    const stem = pet.repo === 'rgbee' && program.program === 'Light Hive' ? 'light-hive-with-openrgb' : slug(program.program);
+    assert.ok(file.startsWith(`${stem}-server-`), `${pet.repo}: ${file} starts with ${stem}-server-`);
   }
 });
 
@@ -100,7 +104,7 @@ test("Light Hive's server (2026-11-28): the star starts it at sign-in from its i
   const pet = (repo) => [...pets.pets, ...pets.pipeline].find((p) => p.repo === repo);
   const rgbee = pet('rgbee');
   // A plain file name: rgbee's build script installs the server in Documents\Astra's PetOS Data\rgbee\server, never in
-  // the repo, so the name is a file there (like Wonderland Launchpad's). Since 2026-12-01 it is Light Hive with OpenRGB's
+  // the repo, so the name is a file there (like Wonderland Launchpad's). Since 2026-12-01 it is Light Hive's
   // server (Astra chose the OpenRGB version), installed in the same folder by rgbee's openrgb-server build script.
   assert.match(rgbee.server, /^light-hive-with-openrgb-server-20[0-9]{6}\.exe$/);
   assert.equal(rgbee.host, 'windows-pc');

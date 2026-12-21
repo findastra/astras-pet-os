@@ -20,7 +20,7 @@ const js = readFileSync(new URL(`../apps/pet-programs/${SERVER_SWITCH_JS}`, impo
 const page = readFileSync(new URL('../apps/pet-programs/rgbee-20261018.html', import.meta.url), 'utf8');
 const map = JSON.parse(readFileSync(new URL('../system-map.json', import.meta.url), 'utf8'));
 
-test('Light Hive with OpenRGB\'s server is the only switch; the retired server is gone from the map', () => {
+test('Light Hive\'s server is the only switch; the retired server is gone from the map', () => {
   const nodes = map.nodes.filter((n) => n.server_switch);
   assert.deepEqual(nodes.map((n) => [n.id, n.server_switch]), [['light-hive-with-openrgb-server', 'openrgb']]);
   for (const n of nodes) assert.ok(SERVER_SWITCH.test(n.server_switch), n.id);
@@ -58,7 +58,7 @@ test('the switch script asks only the server that served the page, and follows o
   ]);
   assert.equal(js.split('localStorage').length - 1, 4, 'no other use of storage');
   assert.match(js, /credentials: 'omit'/);
-  assert.match(js, /\/\^openrgb\$\/\.test\(a\.server\)/, 'only Light Hive with OpenRGB\'s server counts as on');
+  assert.match(js, /\/\^openrgb\$\/\.test\(a\.server\)/, 'only Light Hive\'s server counts as on');
 });
 
 test('turning a server off asks first', () => {
@@ -66,7 +66,7 @@ test('turning a server off asks first', () => {
   assert.doesNotMatch(js, /Neither Light Hive server/);
 });
 
-// The script in a pretend page served by Light Hive with OpenRGB on 127.0.0.1. quit is what POST /quit does: 'stops'
+// The script in a pretend page served by Light Hive on 127.0.0.1. quit is what POST /quit does: 'stops'
 // (answers ok; the first look still finds the server, then nothing answers), 'refuses' (answers {"ok": false}), 'stays'
 // (answers ok and keeps answering) or 'drops' (the connection closes mid-answer, then nothing answers). probes(n), when
 // given, says whether the nth look at /switch after the press is answered. The page's timers are pretend: each one runs
@@ -94,7 +94,7 @@ async function turnOff(quit, { confirm = true, probes } = {}) {
     if (path === '/quit') {
       if (quit === 'refuses') return answer({ ok: false, said: 'Not from this page.' });
       if (quit === 'drops') return Promise.reject(new TypeError('Failed to fetch'));
-      return answer({ ok: true, said: 'Light Hive with OpenRGB is stopping.' });
+      return answer({ ok: true, said: 'Light Hive is stopping.' });
     }
     return Promise.reject(new Error('unexpected ' + path));
   };
