@@ -123,3 +123,19 @@ While #510 is open, record receipt, review findings and fixes in this card on th
     level changed; that row belongs to the Bug's own chat.
   - After her Test: voicemeeter-bug#19 adds a `voice_check` entry to `pet.json` `audit.local_verification`, with
     her real result kept apart from the test results (the Bug's AGENTS.md).
+- **Checked again 2026-12-20 (Astra: "can you check it again").**
+  - #510 had conflicts: main was 239 commits ahead. The one source conflict was in
+    `scripts/pet-program-pages-20261018.mjs`, where main added `serverSwitch` on the same lines as `mic`. Both fields
+    were kept. Main's generated files were taken and rebuilt (`b1c2668d`).
+  - `npm test`: 826 tests, 809 pass, 1 fail, 16 skipped. The failure was the real-browser click-check test ("one of
+    every kind of button"); run alone, it passed.
+  - The routing question is settled. It was not changed by this chat. This is her setup, read only through Windows'
+    audio settings and Voicemeeter's Remote API:
+    - Strip 2 is the Seiren, on, feeding B1.
+    - Strip 1 is the speaker bar mic, now muted.
+    - Windows' default input for all three roles (console, multimedia, communications) is Voicemeeter Out B1.
+    - The Seiren's Windows level is 75%.
+    - Also on B1: Strip 4, Virtual Desktop Audio (the Quest's mic), on. Strip 3, the Steam Streaming mic, is muted.
+    - B3 and VAIO3 were not touched.
+  - Still open: her real-voice Test on "Listen to: Voicemeeter Out B1". That is the check that B1 now has full-band
+    detail. Then her merge OK.
