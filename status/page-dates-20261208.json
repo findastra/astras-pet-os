@@ -2,244 +2,244 @@
   "about": "The day each generated page last changed, written by npm run build (scripts/page-dates-20261208.mjs). Never edit it by hand: a page whose fingerprint changed gets the day it was built.",
   "pages": {
     "apps/pet-programs/ai-doghouse-20261018.html": {
-      "changed": "2026-12-14",
-      "fingerprint": "7782edd85593109a"
+      "changed": "2026-12-21",
+      "fingerprint": "0c961b1f1d7287a7"
     },
     "apps/pet-programs/api-fairy-20261018.html": {
-      "changed": "2026-12-14",
-      "fingerprint": "207417c1947ea22a"
+      "changed": "2026-12-21",
+      "fingerprint": "3361c59d4031c5db"
     },
     "apps/pet-programs/astras-gif-maker-20261018.html": {
-      "changed": "2026-12-14",
-      "fingerprint": "c915af41a9224813"
+      "changed": "2026-12-21",
+      "fingerprint": "2ad5a388cfbf5df5"
     },
     "apps/pet-programs/astras-pet-os-20261018.html": {
-      "changed": "2026-12-14",
-      "fingerprint": "77da60455bb264a8"
+      "changed": "2026-12-21",
+      "fingerprint": "7e112085ad0b1657"
     },
     "apps/pet-programs/backup-beaver-20261018.html": {
-      "changed": "2026-12-14",
-      "fingerprint": "39318793127cb3a1"
+      "changed": "2026-12-21",
+      "fingerprint": "901663caa2d7b4fb"
     },
     "apps/pet-programs/benchmark-rock-20261018.html": {
-      "changed": "2026-12-14",
-      "fingerprint": "bbe4cc1aea2a1360"
+      "changed": "2026-12-21",
+      "fingerprint": "0e4bba48c348c793"
     },
     "apps/pet-programs/chat-rat-20261018.html": {
-      "changed": "2026-12-14",
-      "fingerprint": "6d639aa8d1b1cd8b"
+      "changed": "2026-12-21",
+      "fingerprint": "5c1e303152316bbb"
     },
     "apps/pet-programs/cipher-hollow-20261018.html": {
-      "changed": "2026-12-14",
-      "fingerprint": "4924031ed6a2c321"
+      "changed": "2026-12-21",
+      "fingerprint": "68faaf390cc0a3b9"
     },
     "apps/pet-programs/claude-bot-20261018.html": {
       "changed": "2026-12-14",
       "fingerprint": "d788fc293eb852f6"
     },
     "apps/pet-programs/cluster-shore-20261018.html": {
-      "changed": "2026-12-14",
-      "fingerprint": "da11369a656f72a7"
+      "changed": "2026-12-21",
+      "fingerprint": "28fb26e8a368eb98"
     },
     "apps/pet-programs/container-hoard-20261018.html": {
-      "changed": "2026-12-14",
-      "fingerprint": "6548b42fb3445692"
+      "changed": "2026-12-21",
+      "fingerprint": "7f20594af63228da"
     },
     "apps/pet-programs/data-dealer-20261018.html": {
       "changed": "2026-12-14",
       "fingerprint": "34630e8c2fd92fd8"
     },
     "apps/pet-programs/deck-duck-20261018.html": {
-      "changed": "2026-12-14",
-      "fingerprint": "080f7be85c7d9905"
+      "changed": "2026-12-21",
+      "fingerprint": "94ef1ce048393b68"
     },
     "apps/pet-programs/discord-tower-20261018.html": {
-      "changed": "2026-12-14",
-      "fingerprint": "fff027b671d7da16"
+      "changed": "2026-12-21",
+      "fingerprint": "9a660658cad14904"
     },
     "apps/pet-programs/drum-dog-20261018.html": {
-      "changed": "2026-12-14",
-      "fingerprint": "35c38e7dc16faa72"
+      "changed": "2026-12-21",
+      "fingerprint": "ec098c4f0b1761ff"
     },
     "apps/pet-programs/evidence-locker-20261018.html": {
-      "changed": "2026-12-14",
-      "fingerprint": "126d72391ec4a3a9"
+      "changed": "2026-12-21",
+      "fingerprint": "ca8cf1508abf5101"
     },
     "apps/pet-programs/file-master-20261018.html": {
-      "changed": "2026-12-14",
-      "fingerprint": "bc861bbc04843c7e"
+      "changed": "2026-12-21",
+      "fingerprint": "809754d539cc1bd2"
     },
     "apps/pet-programs/finance-finch-20261018.html": {
-      "changed": "2026-12-14",
-      "fingerprint": "d9b7d7ec2850b039"
+      "changed": "2026-12-21",
+      "fingerprint": "ce8868c9b9b5cc6b"
     },
     "apps/pet-programs/fuzzboi-friend-20261018.html": {
-      "changed": "2026-12-14",
-      "fingerprint": "785591cbd3360d28"
+      "changed": "2026-12-21",
+      "fingerprint": "a43a488575045ebb"
     },
     "apps/pet-programs/ghost-protocol-20261018.html": {
-      "changed": "2026-12-14",
-      "fingerprint": "598ed185defadef1"
+      "changed": "2026-12-21",
+      "fingerprint": "9c2ba7389052c7b9"
     },
     "apps/pet-programs/github-goldfish-20261018.html": {
-      "changed": "2026-12-14",
-      "fingerprint": "901534dae7493227"
+      "changed": "2026-12-21",
+      "fingerprint": "ddfe7fdc72d06039"
     },
     "apps/pet-programs/health-hummy-20261018.html": {
-      "changed": "2026-12-14",
-      "fingerprint": "591a46bcf91224b9"
+      "changed": "2026-12-21",
+      "fingerprint": "a3f8e8a9e8c34ca4"
     },
     "apps/pet-programs/iron-gates-20261018.html": {
-      "changed": "2026-12-14",
-      "fingerprint": "9b586fb985fb36c2"
+      "changed": "2026-12-21",
+      "fingerprint": "97e9950c99f3b26b"
     },
     "apps/pet-programs/journal-lagoon-20261018.html": {
-      "changed": "2026-12-14",
-      "fingerprint": "86956180a8f6cc2d"
+      "changed": "2026-12-21",
+      "fingerprint": "55eefbd6a0741110"
     },
     "apps/pet-programs/kernel-grove-20261018.html": {
-      "changed": "2026-12-14",
-      "fingerprint": "5a857e5d329a2ab2"
+      "changed": "2026-12-21",
+      "fingerprint": "35ad46e9e88cadf8"
     },
     "apps/pet-programs/learn-python-20261018.html": {
-      "changed": "2026-12-14",
-      "fingerprint": "496d13413b32d291"
+      "changed": "2026-12-21",
+      "fingerprint": "a2ee201e9cfeec0a"
     },
     "apps/pet-programs/linux-iceberg-20261018.html": {
-      "changed": "2026-12-14",
-      "fingerprint": "ee0822bf19a05b1b"
+      "changed": "2026-12-21",
+      "fingerprint": "818522a7cd3eac26"
     },
     "apps/pet-programs/log-den-20261018.html": {
-      "changed": "2026-12-14",
-      "fingerprint": "41fb9cccc2ba263b"
+      "changed": "2026-12-21",
+      "fingerprint": "f6f674189954715e"
     },
     "apps/pet-programs/lunas-log-20261018.html": {
-      "changed": "2026-12-14",
-      "fingerprint": "bf1cfc48cafccb2f"
+      "changed": "2026-12-21",
+      "fingerprint": "3d64848cceb7cf41"
     },
     "apps/pet-programs/mail-snail-20261018.html": {
-      "changed": "2026-12-14",
-      "fingerprint": "d116ad8676364e8e"
+      "changed": "2026-12-21",
+      "fingerprint": "620697cd2da040ff"
     },
     "apps/pet-programs/meme-fiend-20261018.html": {
-      "changed": "2026-12-14",
-      "fingerprint": "470c0699ea9c5eac"
+      "changed": "2026-12-21",
+      "fingerprint": "5ca32950490727eb"
     },
     "apps/pet-programs/mesh-moth-20261018.html": {
-      "changed": "2026-12-14",
-      "fingerprint": "3aa2c6bb4de68b23"
+      "changed": "2026-12-21",
+      "fingerprint": "2a90e958ce4a5d25"
     },
     "apps/pet-programs/mine-mole-20261018.html": {
-      "changed": "2026-12-14",
-      "fingerprint": "c42736ac3649750d"
+      "changed": "2026-12-21",
+      "fingerprint": "b5e81dff837a8a1a"
     },
     "apps/pet-programs/mommys-mommies-20261018.html": {
-      "changed": "2026-12-14",
-      "fingerprint": "a2d770eec03f478b"
+      "changed": "2026-12-21",
+      "fingerprint": "c8bb8ffa88e56a3d"
     },
     "apps/pet-programs/packet-river-20261018.html": {
-      "changed": "2026-12-14",
-      "fingerprint": "c7895ad9e27e7043"
+      "changed": "2026-12-21",
+      "fingerprint": "5354b417f0cf797d"
     },
     "apps/pet-programs/paper-girl-20261018.html": {
-      "changed": "2026-12-14",
-      "fingerprint": "0010d4ce1382a802"
+      "changed": "2026-12-21",
+      "fingerprint": "03213861a8bbaf73"
     },
     "apps/pet-programs/patch-cat-20261018.html": {
-      "changed": "2026-12-14",
-      "fingerprint": "b99dd2dfc25fc433"
+      "changed": "2026-12-21",
+      "fingerprint": "d44329eb7765f632"
     },
     "apps/pet-programs/pc-master-race-20261018.html": {
-      "changed": "2026-12-14",
-      "fingerprint": "701bb636f15d25dc"
+      "changed": "2026-12-21",
+      "fingerprint": "6ab14f460efe5861"
     },
     "apps/pet-programs/platform-platypus-20261018.html": {
-      "changed": "2026-12-14",
-      "fingerprint": "5a1350f2a213d757"
+      "changed": "2026-12-21",
+      "fingerprint": "1e76ca76b6295372"
     },
     "apps/pet-programs/portfolio-puffer-20261018.html": {
-      "changed": "2026-12-14",
-      "fingerprint": "f213187e1e7aeb36"
+      "changed": "2026-12-21",
+      "fingerprint": "43e229a541326f5b"
     },
     "apps/pet-programs/project-parrot-20261018.html": {
-      "changed": "2026-12-14",
-      "fingerprint": "2006214624d1ca4d"
+      "changed": "2026-12-21",
+      "fingerprint": "8f6668e427cb47fb"
     },
     "apps/pet-programs/raspberry-berry-20261018.html": {
-      "changed": "2026-12-14",
-      "fingerprint": "7703a771769ebead"
+      "changed": "2026-12-21",
+      "fingerprint": "22054f5534a05c76"
     },
     "apps/pet-programs/rgbee-20261018.html": {
-      "changed": "2026-12-14",
-      "fingerprint": "16de8f74df5caa8c"
+      "changed": "2026-12-21",
+      "fingerprint": "fd31a97ff9274fb6"
     },
     "apps/pet-programs/rift-rabbit-20261018.html": {
-      "changed": "2026-12-14",
-      "fingerprint": "c91f156480b391f6"
+      "changed": "2026-12-21",
+      "fingerprint": "6f68fa16cdbba87d"
     },
     "apps/pet-programs/roam-map-20261018.html": {
-      "changed": "2026-12-14",
-      "fingerprint": "02165ba9f908e834"
+      "changed": "2026-12-21",
+      "fingerprint": "7c2df9cfc461c8f8"
     },
     "apps/pet-programs/role-fairy-20261018.html": {
-      "changed": "2026-12-14",
-      "fingerprint": "8261232ffde6bfbc"
+      "changed": "2026-12-21",
+      "fingerprint": "9d16d5aab9ca95a1"
     },
     "apps/pet-programs/server-hearth-20261018.html": {
-      "changed": "2026-12-14",
-      "fingerprint": "faf604e5594c57d1"
+      "changed": "2026-12-21",
+      "fingerprint": "f2926b7ddceaaa5b"
     },
     "apps/pet-programs/spoonfed-20261018.html": {
-      "changed": "2026-12-14",
-      "fingerprint": "e00f6db4fb0a3955"
+      "changed": "2026-12-21",
+      "fingerprint": "f53969cf0b943e86"
     },
     "apps/pet-programs/the-astral-plane-20261018.html": {
-      "changed": "2026-12-14",
-      "fingerprint": "a2e5864eb8a78e83"
+      "changed": "2026-12-21",
+      "fingerprint": "2f1eda2029b77c72"
     },
     "apps/pet-programs/the-pilot-plant-20261018.html": {
-      "changed": "2026-12-14",
-      "fingerprint": "a24247d65fe380a2"
+      "changed": "2026-12-21",
+      "fingerprint": "240564580e194649"
     },
     "apps/pet-programs/the-police-station-20261018.html": {
-      "changed": "2026-12-14",
-      "fingerprint": "ef9edc6940419850"
+      "changed": "2026-12-21",
+      "fingerprint": "134af093543f8129"
     },
     "apps/pet-programs/the-threshold-20261018.html": {
-      "changed": "2026-12-14",
-      "fingerprint": "bf7b6ba8a7190992"
+      "changed": "2026-12-21",
+      "fingerprint": "7cb68100ff6a137c"
     },
     "apps/pet-programs/threat-observatory-20261018.html": {
-      "changed": "2026-12-14",
-      "fingerprint": "59dbc05634cb9c30"
+      "changed": "2026-12-21",
+      "fingerprint": "c1c30e413592e96a"
     },
     "apps/pet-programs/unity-unicorn-20261018.html": {
-      "changed": "2026-12-14",
-      "fingerprint": "b52523415f7b43b0"
+      "changed": "2026-12-21",
+      "fingerprint": "75681758aff29d05"
     },
     "apps/pet-programs/update-tidepool-20261018.html": {
-      "changed": "2026-12-14",
-      "fingerprint": "fdffaddc2cf64f07"
+      "changed": "2026-12-21",
+      "fingerprint": "8698a705c7f0bcf7"
     },
     "apps/pet-programs/voicemeeter-bug-20261018.html": {
-      "changed": "2026-12-14",
-      "fingerprint": "48840109ced937ae"
+      "changed": "2026-12-21",
+      "fingerprint": "d9239efee6c2306e"
     },
     "apps/pet-programs/vscode-angel-20261018.html": {
-      "changed": "2026-12-14",
-      "fingerprint": "4bb8f86cd12e58b7"
+      "changed": "2026-12-21",
+      "fingerprint": "9e6dcfe93fda0ee6"
     },
     "apps/pet-programs/white-hat-lab-20261018.html": {
-      "changed": "2026-12-14",
-      "fingerprint": "5979ce96533a0f09"
+      "changed": "2026-12-21",
+      "fingerprint": "65eb3e000ea5b4dd"
     },
     "apps/pet-programs/wifi-butterfly-20261018.html": {
-      "changed": "2026-12-14",
-      "fingerprint": "d40e57ef2f55fb5c"
+      "changed": "2026-12-21",
+      "fingerprint": "ba1e6b8ce12902a1"
     },
     "apps/pet-programs/workflow-whirlpool-20261018.html": {
-      "changed": "2026-12-14",
-      "fingerprint": "c2c63cc95866c7f0"
+      "changed": "2026-12-21",
+      "fingerprint": "d1bd6ead18b5ceb9"
     }
   }
 }
