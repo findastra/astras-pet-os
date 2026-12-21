@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>openrgb-hookup-tool · Light Hive with OpenRGB</title>
+<title>openrgb-hookup-tool · Light Hive</title>
 <!--
-  openrgb-hookup-tool (Light Hive with OpenRGB). Astra, 2026-12-01: "Give me the instructions for how to hook everything
+  openrgb-hookup-tool (Light Hive). Astra, 2026-12-01: "Give me the instructions for how to hook everything
   up with the OpenRGB", then "we were going to make our own drivers for all of this stuff if it wasn't available ... do it
   all for me, please." One card per light in her room: which route reaches it (OpenRGB, or our own driver where OpenRGB
   has none), whether that route answers right now (from the running server's GET /lights and GET /sync, on this PC
@@ -14,7 +14,7 @@
   Controllers/), its 1.1 release (2026-10-16) and the local build in Documents\Astra's PetOS Data\rgbee\
   openrgb-build-20261127 (master 664118d plus one MSI board line, card 002). Not from memory.
   Claude Opus 5.5 (claude-opus-5-5), 2026-12-01.
-  2026-12-07: every card brought up to date with Light Hive with OpenRGB 1.9 (its GET /lights and rgbee's change notes):
+  2026-12-07: every card brought up to date with Light Hive 1.9 (its GET /lights and rgbee's change notes):
   the Razers, the K65, the board and the RAM through OpenRGB, the Seiren mic through our own driver, and Synapse, Chroma
   and iCUE closed (Codex's review of hub #622). Claude Opus 5.5 (claude-opus-5-5).
 -->
@@ -49,13 +49,13 @@ a{color:var(--cyan)}
 <body>
 <main>
   <h1>How every light is hooked up</h1>
-  <p class="lead">Light Hive with OpenRGB sends each colour through OpenRGB where OpenRGB reaches the light, and through our own driver where it doesn't. Each card says the route, whether it answers right now, and what to do if it doesn't.</p>
-  <p class="live" id="live" aria-live="polite">Asking Light Hive with OpenRGB what answers…</p>
+  <p class="lead">Light Hive sends each colour through OpenRGB where OpenRGB reaches the light, and through our own driver where it doesn't. Each card says the route, whether it answers right now, and what to do if it doesn't.</p>
+  <p class="live" id="live" aria-live="polite">Asking Light Hive what answers…</p>
 
   <details class="start" id="start">
-    <summary>Start here: how Light Hive with OpenRGB runs</summary>
+    <summary>Start here: how Light Hive runs</summary>
     <ol>
-      <li>Light Hive with OpenRGB is <code>light-hive-with-openrgb-server-20261201.exe</code> in <code>%USERPROFILE%\Documents\Astra's PetOS Data\rgbee\server</code> (its settings in <code>rgbee\openrgb-dbd</code>); Startup Star starts it at sign-in. It serves Light Hive's pages itself, under <code>/light-hive/</code> (this PC only); RGBee's Stream Deck key opens them.</li>
+      <li>Light Hive is <code>light-hive-with-openrgb-server-20261201.exe</code> in <code>%USERPROFILE%\Documents\Astra's PetOS Data\rgbee\server</code> (its settings in <code>rgbee\openrgb-dbd</code>); Startup Star starts it at sign-in. It serves Light Hive's pages itself, under <code>/light-hive/</code> (this PC only); RGBee's Stream Deck key opens them.</li>
       <li>It starts OpenRGB itself, hidden, as an SDK server, through the Windows task “OpenRGB for Light Hive” (administrator rights, for the memory sticks), from the local build in <code>rgbee\openrgb-build-20261127</code>. Don't also open OpenRGB's own window: two OpenRGBs fight over the USB devices.</li>
       <li>Since 2026-12-07 Razer Synapse, the Chroma App and Corsair iCUE stay closed: the Razer headset and mouse pad, the keyboard, MAKIMA's board and both memory sticks go through OpenRGB, and the Seiren mic through our own driver. While Synapse runs, it puts its own lighting back over OpenRGB's.</li>
       <li>It is Light Hive's only server: the first one, without OpenRGB, was retired on 2026-12-07.</li>
@@ -64,7 +64,7 @@ a{color:var(--cyan)}
   </details>
 
   <div class="cards" id="cards"></div>
-  <p class="src">Routes checked 2026-12-07 against Light Hive with OpenRGB 1.9's own list of what answers. OpenRGB facts checked 2026-12-01 against OpenRGB's source code (master, <code>Controllers/</code>), its 1.1 release of 2026-10-16 and our own build, not memory. OpenRGB's <a href="https://openrgb.org/devices.html" target="_blank" rel="noopener">devices page</a> still shows the old 1.0rc3 list, so the source is the better guide.</p>
+  <p class="src">Routes checked 2026-12-07 against Light Hive 1.9's own list of what answers. OpenRGB facts checked 2026-12-01 against OpenRGB's source code (master, <code>Controllers/</code>), its 1.1 release of 2026-10-16 and our own build, not memory. OpenRGB's <a href="https://openrgb.org/devices.html" target="_blank" rel="noopener">devices page</a> still shows the old 1.0rc3 list, so the source is the better guide.</p>
 </main>
 <script>
 const $ = (id) => document.getElementById(id);
@@ -80,7 +80,7 @@ const ON_THIS_PC = location.protocol === 'file:' || /^(localhost|127\.0\.0\.1|\[
 const HELPER_DATA = "../../../Astra's PetOS Data/rgbee/light-hive-helper-data.js";
 let HELPER = null, lastFind = 0;
 // Opened from its file (Deck Duck's knob, the desktop pet), the page goes to the server's own copy of itself once the
-// address file says the server runs: Light Hive with OpenRGB 1.10.1 refuses the "null" Origin a file sends, since a
+// address file says the server runs: Light Hive 1.10.1 refuses the "null" Origin a file sends, since a
 // sandboxed frame on any website sends it too. From the file it asks the server nothing; it goes once, keeping its
 // ?query and #place. Claude Opus 5.5 (claude-opus-5-5), 2026-12-08.
 const SERVED_COPY = '/light-hive/apps/rgbee-openrgb-hookup-20261201.html';
@@ -125,7 +125,7 @@ function goveeSays(L, sku) {
   return out;
 }
 // One card per light. route: openrgb, own (our driver) or held (left to its own app; none since 2026-12-07).
-// Routes checked 2026-12-07 against Light Hive with OpenRGB 1.9's own GET /lights and rgbee's change notes.
+// Routes checked 2026-12-07 against Light Hive 1.9's own GET /lights and rgbee's change notes.
 const LIGHTS = [
   { name: 'Razer Kraken Ultimate', what: 'headset · USB 1532:0527', route: 'openrgb', label: 'OpenRGB', live: viaOpenrgb(/kraken/i),
     steps: ['Nothing to do: OpenRGB\'s Razer controller drives it, with no Razer program.', 'Not answering? Plug it in: OpenRGB lists only what is connected.'],
@@ -192,9 +192,9 @@ async function look() {
   const ok = L && L.ok === true;
   const S = ok ? await ask('/sync') : null;
   const helper = ok ? str(L.helper) : '';
-  $('live').textContent = !ok ? (ON_THIS_PC ? 'Light Hive with OpenRGB isn\'t running, so this page can\'t check what answers. The steps below still apply.' : 'Live page: the steps only. On the PC, this page also shows what answers right now.')
-    : !helper.startsWith('openrgb-') ? 'An older Light Hive server is answering (retired on 2026-12-07), not Light Hive with OpenRGB, so these ticks are for that one.'
-    : 'Light Hive with OpenRGB ' + helper.split(' ')[0].replace('openrgb-', '') + ' is running. Each card says what answers.';
+  $('live').textContent = !ok ? (ON_THIS_PC ? 'Light Hive isn\'t running, so this page can\'t check what answers. The steps below still apply.' : 'Live page: the steps only. On the PC, this page also shows what answers right now.')
+    : !helper.startsWith('openrgb-') ? 'An older Light Hive server is answering (retired on 2026-12-07), not Light Hive, so these ticks are for that one.'
+    : 'Light Hive ' + helper.split(' ')[0].replace('openrgb-', '') + ' is running. Each card says what answers.';
   build(ok ? L : null, S);
 }
 build(null, null); look(); setInterval(look, 15000);

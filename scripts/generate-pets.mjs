@@ -104,7 +104,7 @@ export const PETS = [
   // Her wings carry the five Discord role colours she hands out, so she never reads as API Fairy.
   // From now on redo her only with --match. Claude Opus 5.5.
   { id: 'role-fairy', ref: 'art/seeds/role-fairy-idle-20261031.png', what: 'EXACTLY the fairy girl in the reference image, same slim full-body proportions from head to boots: white hair in two round buns with pink scrunchies, large rainbow butterfly wings, a pink sweetheart dress with a ruffled pink skirt, white gloves, tall pink boots, holding her small gold and pink star wand in front of her in EVERY one of the nine cells, the wand always clearly visible, no key and no props besides the wand', colours: 'wing panels in royal blue, bubblegum pink, lavender purple, ice blue and butter yellow, hot pink dress and boots, snow-white hair, gold and pink star wand' },
-  // RGBee (Light Hive with OpenRGB, #22) and Spoonfed Sugarcube (Spoonfed, #20): registered on 2026-12-03 with the
+  // RGBee (Light Hive, #22) and Spoonfed Sugarcube (Spoonfed, #20): registered on 2026-12-03 with the
   // drawings they have (Astra's answer 9 to the 2026-12-01 deck, cards 004 and 009). Nothing was generated for them here:
   // each sheet is GPT-6-Astra's nine faces of 2026-11-14 (desktop-art/<id>/sheet-20261114.png), laid on the hub's grey.
   // These lines describe those drawings, so redo either one only with --match. Claude Opus 5.5.

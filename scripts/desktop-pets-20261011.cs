@@ -1777,7 +1777,7 @@ namespace AstraDesktopPets {
       // Light Hive's server (2026-11-28): the program named in pets.json, in its install folder in Astra's PetOS Data,
       // started at sign-in, and never stopped to be taken over: it runs OpenRGB for her lights, and stopping it leaves
       // them on whatever each device falls back to while she sleeps. A copy an older star left behind is found as a
-      // leftover, and left alone. Since 2026-12-07 the only one is Light Hive with OpenRGB (the first, light-hive-server,
+      // leftover, and left alone. Since 2026-12-07 the only one is Light Hive (the first, light-hive-server,
       // is retired; Codex's review of hub #622 found this check still named it).
       {
         var lights=BackgroundPets.Find("rgbee");string lightServer;

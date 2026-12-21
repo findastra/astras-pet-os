@@ -154,11 +154,11 @@ test('the page is Automatic, On and Off on its title row (Automatic first and pr
   assert.doesNotMatch(script, /innerHTML|insertAdjacentHTML|outerHTML/, 'server text goes in with textContent');
 });
 
-test('More details: over every tool but the guest sleeper, no cloud, and Light Hive with OpenRGB as the source', () => {
+test('More details: over every tool but the guest sleeper, no cloud, and Light Hive as the source', () => {
   const about = html.slice(html.indexOf('<details class="about">'), html.indexOf('</details>'));
   assert.match(about, /on top of every Light Hive tool; only the guest sleeper’s dark guest-room end wins over it/);
   assert.match(about, /over the home network and Bluetooth, not Govee’s cloud/);
-  assert.match(about, /<dt>Where it comes from<\/dt><dd>Light Hive with OpenRGB’s server on this PC \(findastra\/rgbee <code>openrgb-server\/<\/code>\)/);
+  assert.match(about, /<dt>Where it comes from<\/dt><dd>Light Hive’s server on this PC \(findastra\/rgbee <code>openrgb-server\/<\/code>\)/);
   assert.doesNotMatch(about, /light-hive-server|<code>server\/<\/code>|colour/);
   assert.deepEqual([...about.matchAll(/<dt>([^<]+)<\/dt>/g)].map((m) => m[1]), ['How it works', 'Where it comes from', 'Your rules', 'Not built yet']);
 });

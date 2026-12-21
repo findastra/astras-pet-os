@@ -15,7 +15,7 @@
      Later that evening only the sections stayed (Astra: "You are supposed to be figuring it out", "get rid of the Under
      the desk to Corner by the mirror boxes entirely too", "FIND should make it flash so I know what segment it is"):
      Automatic / On / Off, the 15 sections and Find (blinks it).
-     The server is Light Hive with OpenRGB's (findastra/rgbee openrgb-server/, 1.8.0 and later), which fixes every color
+     The server is Light Hive's (findastra/rgbee openrgb-server/, 1.8.0 and later), which fixes every color
      the strip gets, from every tool. An older server (no "mode" in its reply) still works as On and Off.
      Claude Opus 5.5 (claude-opus-5-5), 2026-12-07.
      Round 2 of Codex's review of hub #622, same night: a request with no answer in 10 s counts as no answer, a press
@@ -79,7 +79,7 @@ dd{margin:0}
     <summary>More details</summary>
     <dl>
       <dt>How it works</dt><dd>Find (blinks it) shows which section is which on the wall. Set the color a section lost; Automatic, On or Off decides when the whole section leaves that color out, so it matches its broken spot. The broken spot itself can’t show that color again. The corrector sits on top of every Light Hive tool; only the guest sleeper’s dark guest-room end wins over it. It works over the home network and Bluetooth, not Govee’s cloud, where each change would be one more cloud request.</dd>
-      <dt>Where it comes from</dt><dd>Light Hive with OpenRGB’s server on this PC (findastra/rgbee <code>openrgb-server/</code>). Corrections stay on this PC. The live site only previews.</dd>
+      <dt>Where it comes from</dt><dd>Light Hive’s server on this PC (findastra/rgbee <code>openrgb-server/</code>). Corrections stay on this PC. The live site only previews.</dd>
       <dt>Your rules</dt><dd>Find the nodes and work around them (2026-11-20). Automatic, On and Off, with Automatic first, over every other light tool, like the guest sleeper (2026-12-07). Find makes a section blink, so you know which one it is (2026-12-07).</dd>
       <dt>Not built yet</dt><dd>A map of every single LED (2026-12-07); the strip is set by its 15 sections. A broken line can’t light; repairing the strip is the real fix. Only the Light Strip so far.</dd>
     </dl>
@@ -103,7 +103,7 @@ let HELPER = null, lastFind = 0, finding = 0;
 // Bluetooth send before it answers.
 const WAIT_MS = 10000;
 // Opened from its file (Deck Duck's knob, the desktop pet), the page goes to the server's own copy of itself once the
-// address file says the server runs: Light Hive with OpenRGB 1.10.1 refuses the "null" Origin a file sends, since a
+// address file says the server runs: Light Hive 1.10.1 refuses the "null" Origin a file sends, since a
 // sandboxed frame on any website sends it too. From the file it asks the server nothing; it goes once, keeping its
 // ?query and #place. Claude Opus 5.5 (claude-opus-5-5), 2026-12-08.
 const SERVED_COPY = '/light-hive/apps/rgbee-color-corrector-20261120.html';

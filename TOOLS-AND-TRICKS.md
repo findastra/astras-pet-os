@@ -370,23 +370,23 @@ data, never this table. Private pets (Health Hummy, Finance Finch) and private r
 | 19 | Voicemeeter Bug | Audio Rescue | third-party program | Steam Streaming audio |  | Works today |
 | 19 | Voicemeeter Bug | Audio Rescue | third-party program | Voicemeeter |  | Works today |
 | 20 | Spoonfed Sugarcube | Spoonfed | third-party program | Yelp |  | Planned |
-| 22 | RGBee | Light Hive with OpenRGB | native program | light-hive-with-openrgb-server | `light-hive-v1.0-light-hive-with-openrgb-server-v1.0` | Works today |
-| 22 | RGBee | Light Hive with OpenRGB | native tool | apc64-light-player-tool | `light-hive-v1.0-apc64-light-player-tool-v1.0` | Works today |
-| 22 | RGBee | Light Hive with OpenRGB | native tool | dbd-survivor-led-sync-with-open-rgb | `light-hive-v1.0-dbd-sync-openrgb-tool-v1.0` | Works today |
-| 22 | RGBee | Light Hive with OpenRGB | native tool | guest-sleeper-tool | `light-hive-v1.0-guest-sleeper-tool-v1.0` | Works today |
-| 22 | RGBee | Light Hive with OpenRGB | native tool | openrgb-hookup-tool | `light-hive-v1.0-openrgb-hookup-tool-v1.0` | Works today |
-| 22 | RGBee | Light Hive with OpenRGB | native tool | rainforest-storm-tool | `light-hive-v1.0-rainforest-storm-tool-v1.0` | Works today |
-| 22 | RGBee | Light Hive with OpenRGB | native tool | rgb-experimenter | `light-hive-v1.0-rgb-experimenter-tool-v1.0` | Works today |
-| 22 | RGBee | Light Hive with OpenRGB | native tool | rgbee-color-corrector | `light-hive-v1.0-rgbee-color-corrector-v1.0` | Works today |
-| 22 | RGBee | Light Hive with OpenRGB | native tool | spotify-sync | `light-hive-v1.0-spotify-sync-tool-v1.0` | Works today |
-| 22 | RGBee | Light Hive with OpenRGB | native tool | sync-my-lights-tool | `light-hive-v1.0-sync-my-lights-tool-v1.0` | Works today |
-| 22 | RGBee | Light Hive with OpenRGB | third-party program | Corsair iCUE |  | Works today |
-| 22 | RGBee | Light Hive with OpenRGB | third-party program | OpenRGB |  | Works today |
-| 22 | RGBee | Light Hive with OpenRGB | third-party program | Razer Chroma App |  | Works today |
-| 22 | RGBee | Light Hive with OpenRGB | third-party program | Razer Synapse |  | Works today |
-| 22 | RGBee | Light Hive with OpenRGB | third-party program | Voicemeeter |  | Works today |
-| 22 | RGBee | Light Hive with OpenRGB | third-party program | Logitech G HUB |  | Idea |
-| 22 | RGBee | Light Hive with OpenRGB | third-party program | MSI Center |  | Planned |
+| 22 | RGBee | Light Hive | native program | light-hive-with-openrgb-server | `light-hive-v1.0-light-hive-with-openrgb-server-v1.0` | Works today |
+| 22 | RGBee | Light Hive | native tool | apc64-light-player-tool | `light-hive-v1.0-apc64-light-player-tool-v1.0` | Works today |
+| 22 | RGBee | Light Hive | native tool | dbd-survivor-led-sync-with-open-rgb | `light-hive-v1.0-dbd-sync-openrgb-tool-v1.0` | Works today |
+| 22 | RGBee | Light Hive | native tool | guest-sleeper-tool | `light-hive-v1.0-guest-sleeper-tool-v1.0` | Works today |
+| 22 | RGBee | Light Hive | native tool | openrgb-hookup-tool | `light-hive-v1.0-openrgb-hookup-tool-v1.0` | Works today |
+| 22 | RGBee | Light Hive | native tool | rainforest-storm-tool | `light-hive-v1.0-rainforest-storm-tool-v1.0` | Works today |
+| 22 | RGBee | Light Hive | native tool | rgb-experimenter | `light-hive-v1.0-rgb-experimenter-tool-v1.0` | Works today |
+| 22 | RGBee | Light Hive | native tool | rgbee-color-corrector | `light-hive-v1.0-rgbee-color-corrector-v1.0` | Works today |
+| 22 | RGBee | Light Hive | native tool | spotify-sync | `light-hive-v1.0-spotify-sync-tool-v1.0` | Works today |
+| 22 | RGBee | Light Hive | native tool | sync-my-lights-tool | `light-hive-v1.0-sync-my-lights-tool-v1.0` | Works today |
+| 22 | RGBee | Light Hive | third-party program | Corsair iCUE |  | Works today |
+| 22 | RGBee | Light Hive | third-party program | OpenRGB |  | Works today |
+| 22 | RGBee | Light Hive | third-party program | Razer Chroma App |  | Works today |
+| 22 | RGBee | Light Hive | third-party program | Razer Synapse |  | Works today |
+| 22 | RGBee | Light Hive | third-party program | Voicemeeter |  | Works today |
+| 22 | RGBee | Light Hive | third-party program | Logitech G HUB |  | Idea |
+| 22 | RGBee | Light Hive | third-party program | MSI Center |  | Planned |
 | 23 | Mine Mole | Crypto Burrow | native tool | hash-lab-tool | `crypto-burrow-v1.0-hash-lab-tool-v1.0` | Works today |
 | 23 | Mine Mole | Crypto Burrow | native tool | learn-mining-tool | `crypto-burrow-v1.0-learn-mining-tool-v1.0` | Works today |
 | 23 | Mine Mole | Crypto Burrow | native tool | mining-ledger-tool | `crypto-burrow-v1.0-mining-ledger-tool-v1.0` | Works today |

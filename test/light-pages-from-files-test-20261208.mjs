@@ -1,4 +1,4 @@
-// Light Hive's pages opened from a file go to the server's own copy of themselves. Since Light Hive with OpenRGB
+// Light Hive's pages opened from a file go to the server's own copy of themselves. Since Light Hive
 // 1.10.1 (findastra/rgbee#43, installed 2026-12-08) the server refuses every request whose Origin is "null", which a
 // page opened from a file sends (and so does a sandboxed frame on any website), so Deck Duck's knob tools and the
 // desktop pet's double click, which open files, got 403 on every route. Now a tool page opened from its file reads the

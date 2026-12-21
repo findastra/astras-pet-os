@@ -28,7 +28,7 @@ test('the three rows are the ones Astra named, and the problems are click-check\
 test('a light that a click shows broken is A48; a wrong place is A59; the app link that leads nowhere is A10', () => {
   const rows = clickCheckRows(report([
     finding('forgets', 'spotify-sync: report issues', { tag: 'button', why: 'after a reload it is back to how it was' }),
-    finding('wrong-place', 'Open Light Hive with OpenRGB on the System Map', { why: 'it opens node deck-duck, not rgbee' }),
+    finding('wrong-place', 'Open Light Hive on the System Map', { why: 'it opens node deck-duck, not rgbee' }),
     finding('dead-end', 'the app it had before', { target: 'https://findastra.github.io/rgbee/', why: 'the page is not there (404)' }),
     finding('dead-end', 'a link to something else', { target: 'https://example.com/x' }),
     finding('throws', '(the page itself)', { why: 'when it opens: TypeError' }),
