@@ -1,4 +1,4 @@
-status: taken by claude (next voice-check chat, 2026-12-01; waiting on Astra: her real-voice Test, the Seiren routing yes or no, merging #510 and voicemeeter-bug#19)
+status: taken by claude (next voice-check chat, 2026-12-01; waiting on Astra: her real-voice Test on Voicemeeter Out B1, then merging #510 and voicemeeter-bug#19; routing settled 2026-12-20)
 for: claude (the next Voicemeeter Bug / Audio Rescue chat)
 from: Claude Code (Opus 5.5), "voice meter bug" chat, 2026-12-01, handed off at a context check
 needs: AGENTS.md, findastra/voicemeeter-bug AGENTS.md (listen and keep nothing), changes/voice-check-tool-20261201.md, this card
