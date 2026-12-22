@@ -1,4 +1,4 @@
-# The timed tools after ChatGPT's review of hub #618, rounds 1 to 3 · 2026-12-16
+# The timed tools after ChatGPT's review of hub #618, rounds 1 to 4 · 2026-12-16
 
 By Claude Opus 5.5 (`claude-opus-5-5`) for Astra, hub #618 (card 511, finding E4), handoff #624. Astra, 2026-12-16:
 "Yes, fix here".
@@ -124,4 +124,43 @@ Astra's 2026-12-07 decision stands.
   (Windows 11, Node 24): 843 tests, 842 passed, 1 skipped, none failed, and nothing was left running afterwards.
   GitHub's tests run them on Linux.
 
-Claude Opus 5.5 (`claude-opus-5-5`), 2026-12-16 and 2026-12-17.
+## Round 4
+
+ChatGPT's round 4 (`gpt-6.2-astra`, read only, on the change since round 3) found 2 Must fix and 3 Should fix at
+`f5f66e03`. It counted round 3's points 4, 5 and 6 as fixed, and 1, 2 and 3 as partly fixed. Astra, 2026-12-22: "Fix
+all five". All five are fixed below, each with a test that fails on `f5f66e03`. None needed a job object, a handle the
+helper keeps or a keeper, so Astra's 2026-12-07 decision stands.
+
+- **1. A look that finds another run's record starts nothing** (Must fix 1). When a look finds that a run the last
+  helper left is over, but its record is another run's by then, that run holds the timed tools in the same look, and it
+  is checked at the next one. Just before a tool is chosen, the look reads the state again, and nothing starts while any
+  record there may be of a run that is still going, such as one put there while the look was checking.
+- **2. A full Run waits for a run whose record took the place of an end still waiting to be saved** (Must fix 2). Such
+  an end hides its tool from a full Flash Audit Run only while the record there is still its own run's. Another run's
+  record in its place holds a full Run, even before the next look.
+- **3. A run's digest is written only once its end is saved** (Should fix 3). Its end is saved first, with its digest's
+  text in it, and only over its own record; then the digest is written; then the record says so. A run whose record is
+  another run's by then writes neither, and the log says so. An end that cannot be saved yet waits with its digest.
+- **4. A new run's record replaces only a record checked in the state it is saved into** (Should fix 4). Just before a
+  tool starts, it is checked again in the state its new record is written into: nothing starts while that state shows a
+  run that may be going, and a new run replaces only a record that is due and owes no digest. Otherwise the log says it
+  was not started, and it is looked at again at the next look.
+- **5. Test cleanup that runs out of time stops the run through the test's own handle** (Should fix 5). Every run the
+  tests start goes through a spawn that keeps its handle. A run still going when cleanup's wait is over is stopped
+  through that handle, by Node's own stop, never by its number. The helper is stopped only once it has noted that run
+  as over, and then the test fails and says why.
+- **What is left:** the helper is meant to be the only program that writes these files, and only one runs on a PC.
+  Without a lock that every writer keeps, a check and the write after it are still two steps, so only a second writer
+  of these files, such as a hand edit while the helper runs, could slip a record in between. Each of those gaps is now
+  a few lines of code with no wait in them, and every decision is made on the record the write replaces. If another
+  run's record and digest arrive just after a run's end was saved and before its digest is written, that digest is
+  still written, and the log says the record is another run's now.
+- **Checked:** `test/timed-tools-test-20261207.mjs`, 41 tests (37 before). New: a look that finds a run's record
+  replaced while it checks that run, a digest written only once its end is saved, a record that owes its digest put in
+  place while a tool is being chosen, and cleanup that runs out of time. The test of a run that ends while the state
+  cannot be read now asks about a full Run before the next look. Each of the five fails on `f5f66e03` at the line it is
+  for. With `test/flash-audit-test-20261108.mjs`, 48 of 48 pass on this PC (Windows 11, Node 24). The full `npm test`:
+  847 tests, 846 passed, 1 skipped, none failed, and nothing was left running afterwards. GitHub's tests run them on
+  Linux.
+
+Claude Opus 5.5 (`claude-opus-5-5`), 2026-12-16, 2026-12-17 and 2026-12-22.
