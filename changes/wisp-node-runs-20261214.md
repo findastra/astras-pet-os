@@ -18,7 +18,7 @@ map into line with those records.
     row in that README: 10 of 300 refused, KL 0.0439;
   - the 262,144-token window since 2026-12-13 15:48 (heretic-on-strix-halo#20; Astra: "yes, raise it now, do it all
     for me");
-  - Iron Gates' Tor gate since 2026-12-13 (#675): each access made with Astra's yes, and it does not start at boot yet;
+  - Iron Gates' private gate since 2026-12-13 (#675): each access made with Astra's yes, and it does not start at boot yet;
   - no internet and no tools yet: web search and page reading (heretic-on-strix-halo#15) and speech to text
     (heretic-on-strix-halo#16) are open pull requests, and the report in heretic-on-strix-halo#15 says the line in
     Wisp's System Message saying it has no internet and no tools stays true until that work runs.
@@ -28,8 +28,8 @@ map into line with those records.
   "model account"). Its rules (only its own folders, no stored sign-ins or keys, no way into other accounts' folders)
   stay written only.
 - **Link `wisp` to `wisp-account`:** `planned` to `now`, for the same reason.
-- **New link `wisp-remote-access-tokenization-tool` to `wisp`** (carries `model`, `now`): Iron Gates' Tor gate in front
-  of Wisp's chat, which #675 recorded as a tool but not as a line to Wisp.
+- **New link `wisp-remote-access-tokenization-tool` to `wisp`** (carries `model`, `now`): Iron Gates' private gate in
+  front of Wisp's chat, which #675 recorded as a tool but not as a line to Wisp.
 - **Grant `wisp-own-sandbox`, text only:** Wisp's chat runs in that account today, nothing checks the account yet, and
   Wisp runs no tests in the sandbox VM because it has no tools. Its `next` no longer waits for "When Wisp first runs".
   The status stays written only.
