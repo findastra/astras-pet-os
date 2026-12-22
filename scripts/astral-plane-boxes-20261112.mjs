@@ -83,6 +83,40 @@ const trials = [
   ['Test boundary', 'Begin in standalone simulation. Confirm permitted use with VRChat before independent client operation. Use supported interfaces and supervised, consenting tests. Test a lost connection, a frozen view, a busy model and a manual stop before expanding travel.'],
 ];
 
+const voicePlan = [
+  ['01', 'Audition a voice', 'Keep one identity across model upgrades. Compare original voice design, a private clone of Astra with permission, and an independent voice informed by her rhythm. Audition Fish Audio S3 Pro, ElevenLabs and local Qwen3-TTS on the same seven scenes. Measure latency, consistency and naturalness before paying or uploading anything.'],
+  ['02', 'Choose the word that matters', 'The language model proposes intent and a focus word. Validate them outside the model. Compare “I found the stairs” with stress on I, found or stairs. Use only supported controls and escape spoken text so a sign cannot insert commands. Keep neutral delivery when unsure.'],
+  ['03', 'Connect state to delivery', 'Use the eight current Norn values below. Seven delivery cues are directions, not emotions. Tune them from feedback. Test the same words under different states and different words under the same state. Avoid making every line theatrical.'],
+  ['04', 'Perform the line', 'Plan pauses, pitch, pace, word length, breath, intensity, laughter and hesitation. Test curiosity, sarcasm, affection, excitement, embarrassment, reflection and recognition. Align voice, mouth, eyes and gesture to the stressed word using audio timing. Cancel pending cues on interruption.'],
+  ['05', 'Learn over time', 'Vary a word in milliseconds, conversational style across a session and recurring habits over weeks. Save only approved style summaries. Compare a held-out greeting to a stable baseline. Roll back drift, accidental imitation and repeated quirks.'],
+];
+
+const signals = [
+  ['Slow · uncertainty or fatigue', 'Lower confidence, clarification or high fatigue can lengthen a key word. Add a small tilt or pause.'],
+  ['Fast · excited discovery', 'High arousal with low fatigue and high satisfaction can quicken a phrase. Test wider eyes and open hands when standing.'],
+  ['Emphasis · curiosity', 'Curiosity plus novelty need can highlight a discovery. Try a brow lift timed to the selected word.'],
+  ['Stress · contrast', 'A deliberate correction selects which word changes the meaning. Keep the rest of the sentence natural.'],
+  ['Soft · warmth or repair', 'Affiliation and satisfaction can soften a greeting. Frustration can trigger a gentler repair instead of escalation.'],
+  ['Whisper · chosen delivery', 'Require an intentional quiet cue. A whisper can still be heard by others. Reduce gesture size.'],
+  ['Forceful · urgency', 'Reserve for explicit urgency. Do not infer permission to shout from frustration. Suppress the smile and orient attention.'],
+  ['Optional reward experiment', 'The existing controller uses bounded software values. No dopamine receptor was identified. Compare predicted and observed feedback as a possible reward prediction error signal. Test whether it improves later choices before adopting it. Do not infer human hormone levels from recordings.'],
+];
+
+const bodyPlan = [
+  ['01', 'Calibrate without puppeteering', 'Astra plays on Makima. Iris runs on Dragon. In an explicit start/stop session, measure only Astra’s available tracker channels, speech timing and facial ranges on her device. Verify axes, tracker placement, sample times, missing joints and drift. Never mirror Astra live by default.'],
+  ['02', 'Build a movement vocabulary', 'Start with existing locomotion and licensed Unity Humanoid clips. Retarget to Avatar B. Add idle weight shifts, turns, walking, running, jump and landing, sit down, seated idle, stand up, reach, wave, shrug, point and conversational hands. Test free or owned clips first. Check rights for avatar use and redistribution.'],
+  ['03', 'Blend pose and movement', 'Use measured velocity and grounded state for gait and landing. Separate legs, torso, hands, head and face through masks and tracking controls. Give each joint one active driver. Blend in and out, align feet, and restore tracking after a clip. A jump animation cannot move the player over an obstacle.'],
+  ['04', 'Sit and stand', 'Approach a possible seat and check for a usable station, an empty place and clearance. Request a supported interaction only when allowed. Wait for a seated signal before seated idle. Respect station overrides and exit rules. Confirm standing and a clear route before walking. On timeout stop and ask. A decorative couch may offer no seat. Stay standing or choose another.'],
+  ['05', 'Express a reaction', 'Time head turns, gaze, shoulders, spine, pelvis, hands and weight shifts to one shared event. Keep legs stable while seated. Avoid reaching through people. Fade to neutral on lost tracking. Test holding a conversation, being interrupted and standing up again.'],
+  ['06', 'Validate in unfamiliar worlds', 'Replay Hello Astra on both avatars. Compare collision count, foot sliding, timing error, hand clipping, successful seat exits and manual interventions. Evaluate unseen rooms and different heights. Keep station features optional. Never require a world author to install code.'],
+];
+
+const fullFace = [
+  ['Coverage', 'Inventory the actual rig and tracker outputs. Map available gaze, blinks, lids, brows, cheeks, nose, jaw, lips and tongue to supported shapes. Flag missing channels. Give Iris generated values when no physical sensor is available.'],
+  ['Synchronization', 'Start with neutral, then calibrate range and asymmetry. Let speech own jaw and lip timing. Blend smiles, blinks and gaze around speech. Check double-driving, clipping and recovery on interruption. Compare a local preview with what a second player sees when approved for live testing.'],
+  ['Training boundaries', 'Prefer synthetic tests and suitably licensed motion examples. Use only volunteered, isolated samples from Astra for personal timing. Keep raw voice, body and face data local and separate. Exclude bystanders. Check whether people or classifiers can identify Astra from combined voice, motion and face before release.'],
+];
+
 function cards(items) {
   return items.map(([name, detail]) => `<p style="margin:.7em 0"><b>${esc(name)}</b><br>${esc(detail)}</p>`).join('');
 }
@@ -95,10 +129,10 @@ function more(title, body) {
 
 export function roadmapBody() {
   return `<article id="iris-roadmaps" style="line-height:1.55;overflow-wrap:anywhere;max-width:72ch">
-<h2>Iris · Three roadmaps</h2>
+<h2>Iris · Five roadmaps</h2>
 <p class="small">Astra’s plan · December 21, 2026 · Design and offline prototypes</p>
 <p><b>Hello Astra</b> is the first end-to-end test. Iris chooses whom to approach and why. Her controller finds a route and checks progress. Her animation follows the movement she actually makes. All three work toward the same greeting.</p>
-<nav aria-label="Iris roadmaps" style="display:flex;gap:.6em 1em;flex-wrap:wrap"><a href="#iris-body">01 · Embodiment</a><a href="#iris-mind">02 · Cognition</a><a href="#iris-face">03 · Expression</a></nav>
+<nav aria-label="Iris roadmaps" style="display:flex;gap:.6em 1em;flex-wrap:wrap"><a href="#iris-body">01 · Embodiment</a><a href="#iris-mind">02 · Cognition</a><a href="#iris-face">03 · Face</a><a href="#iris-voice">04 · Voice</a><a href="#iris-gesture">05 · Full body</a></nav>
 <p><b>The Astral Plane contains the proposed MCP bridge.</b> The server sends goals to Dragon through MCP. Dragon translates them into local VRChat inputs through Open Sound Control (OSC) and returns progress. The existing connector has offline tests for chat and timed movement. Live navigation remains unverified.</p>
 ${more('Two players, two gaming computers, one model server', cards(setup))}
 <h3 id="iris-body">01 · Embodied Intelligence Roadmap</h3>
@@ -115,7 +149,16 @@ ${steps(cognition)}
 <p>Keep the original step numbers. Astralese is the working name for the expression language. The Face Codec represents Unified Expressions as frames and clips. AI Astra may model Astra’s reactions. Iris develops her own style.</p>
 ${steps(ROADMAP)}
 <p>Use stable pseudonyms for other participants. Keep face output limited to face and eye shapes. Body gestures have a separate test path on Avatar B.</p>
-<a href="#iris-roadmaps">Back to all three roadmaps</a>
+${more('Full face tracking and speech timing',cards(fullFace))}
+<h3 id="iris-voice">04 · Vocal Expression Roadmap</h3>
+<p>Use the same words to test different meanings. One shared event drives speech, face and body. The initial offline rehearsal uses a scripted greeting, a selected word and simulated outputs.</p>
+${more('Seven ways to deliver a word · initial hypotheses',cards(signals))}
+${steps(voicePlan)}
+<h3 id="iris-gesture">05 · Full-Body Expression Roadmap</h3>
+<p>Navigation chooses a route. Animation follows the actual movement. A pose does not guarantee that an interaction succeeded.</p>
+${steps(bodyPlan)}
+<p><b>Dragon handoff</b> · ${link(ASTRAL + '/pull/36', 'Offline expression rehearsal and tests (private GitHub)')}. The first prototype uses synthetic input. Live tracking, speech synthesis and avatar control are future work.</p>
+<a href="#iris-roadmaps">Back to all five roadmaps</a>
 </article>`;
 }
 
