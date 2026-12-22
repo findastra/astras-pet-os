@@ -36,6 +36,22 @@ Discord Damsel's pet program page (`apps/pet-programs/discord-tower-20261018.htm
 the file, or without `discord-damsel-presence-control` in it, the buttons stay off and make no request. The
 presence controls' own one-time code (`Astra's PetOS Data/discord-tower/`) must name the same address.
 
+### Any other pet program page (2026-12-22)
+
+A 3rd party program whose System Map node says `opens: "local:<name>"` gets a live light and an Open it on its pet
+program page: the light is green while the address answers, and Open it opens it in a tab of its own, or says it is not
+running and how to start it (the node's `local_start`). The page reads `apps/<repo>-local-services-20261014.js` through
+`apps/pet-programs/local-services-20261222.js`. White Hat Lab's (`apps/white-hat-lab-local-services-20261014.js`):
+
+```js
+window.LOCAL_SERVICES = {
+  shadowbroker: '<the address of ShadowBroker\'s map on this PC>',
+};
+```
+
+Without the file, or without the name in it, the light stays off and Open it says the address is missing. Discord
+Tower's page keeps its own script above. Claude Opus 5.5, 2026-12-22.
+
 Each companion prints its control panel address when it starts, and its README lists the default address. The page
 only accepts `http://127.0.0.1:<port>/` or `http://localhost:<port>/`, so an edited file cannot send a button anywhere
 else. The installer copies the whole folder, so an install made from your own copy keeps this file, and reinstalling

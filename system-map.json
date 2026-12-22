@@ -3066,10 +3066,12 @@
       "id": "shadowbroker",
       "name": "ShadowBroker",
       "type": "program",
-      "state": "planned",
+      "state": "now",
+      "opens": "local:shadowbroker",
+      "local_start": "It runs in Docker Desktop: start Docker Desktop and ShadowBroker comes back by itself in about a minute.",
       "layer": 6,
       "category": "OSINT dashboard",
-      "job": "Third-party program (BigBodyCobain, AGPL-3.0, github.com/BigBodyCobain/Shadowbroker): a self-hosted map of public signals (aircraft, ships, satellites, outages, CISA KEV and malware C2 threat feeds) with a recon toolkit (DNS, WHOIS, BGP, CVE lookups) and an optional Shodan connector. Added to White Hat Lab by Astra, 2026-11-20. Runs as Docker containers on 127.0.0.1 (ports 3000 and 8000) and needs an ADMIN_KEY. Downloaded into quarantine and read on 2026-11-20 (commit 3f786b1); not installed or run on Astra's PC. It is set up with MESH_INFONET_FLEET_JOIN=false, so it never joins its public peer-to-peer test network, and with its agent command channel off; it is installed later, with Astra there (Astra, 2026-12-03). Its recon and Shodan tools follow White Hat Weasel's rule: Astra's own devices and network only.",
+      "job": "Third-party program (BigBodyCobain, AGPL-3.0, github.com/BigBodyCobain/Shadowbroker): a self-hosted map of public signals (aircraft, ships, satellites, outages, CISA KEV and malware C2 threat feeds) with a recon toolkit (DNS, WHOIS, BGP, CVE lookups) and an optional Shodan connector. Added to White Hat Lab by Astra, 2026-11-20. Downloaded into quarantine and read on 2026-11-20 (commit 3f786b1); installed on Astra's PC on 2026-12-07 from a pinned release, with White Hat Lab's own files. It runs in Docker Desktop, answers only on this PC, and needs an ADMIN_KEY that stays on the PC. It is set up with MESH_INFONET_FLEET_JOIN=false, so it never joins its public peer-to-peer test network, and with its agent channel off (no agent secret set) (Astra, 2026-12-03). Its recon and Shodan tools follow White Hat Weasel's rule: Astra's own devices and network only. Its own page refuses to be shown inside another page, so White Hat Lab's page shows whether it is running and opens it in a tab of its own (Astra, 2026-12-22: \"I wanted to see it on the Pet Program too\").",
       "does": "Shows public threat feeds and world events on one map, with lookups for IPs, domains and CVEs.",
       "url": "https://github.com/BigBodyCobain/Shadowbroker"
     },
@@ -4240,7 +4242,7 @@
     },
     {
       "id": "macbook-pro",
-      "name": "Old MacBook Pro",
+      "name": "Old MacBook Pro (MacAttack)",
       "type": "host-machine",
       "state": "now",
       "layer": 1,
@@ -9133,10 +9135,206 @@
     },
     {
       "from": "white-hat-lab",
-      "to": "macattack",
-      "carries": "opens",
-      "state": "idea",
-      "why": "The port check from another device that is still to run (2026-11-12 and 2026-11-17): from the Kali MacBook, with Astra's OK. Linux Penguin looks after the MacBook itself."
+      "to": "windows-pc",
+      "carries": "findings",
+      "state": "now",
+      "why": "White Hat Weasel looks over every device Astra has: authorized security checks of her own devices, each only with her OK (Astra, 2026-12-22: \"technically all devices I have, this thing looks over\")."
+    },
+    {
+      "from": "white-hat-lab",
+      "to": "laptop-pc",
+      "carries": "findings",
+      "state": "now",
+      "why": "White Hat Weasel looks over every device Astra has: authorized security checks of her own devices, each only with her OK (Astra, 2026-12-22: \"technically all devices I have, this thing looks over\")."
+    },
+    {
+      "from": "white-hat-lab",
+      "to": "ipad",
+      "carries": "findings",
+      "state": "now",
+      "why": "White Hat Weasel looks over every device Astra has: authorized security checks of her own devices, each only with her OK (Astra, 2026-12-22: \"technically all devices I have, this thing looks over\")."
+    },
+    {
+      "from": "white-hat-lab",
+      "to": "iphone-new",
+      "carries": "findings",
+      "state": "now",
+      "why": "White Hat Weasel looks over every device Astra has: authorized security checks of her own devices, each only with her OK (Astra, 2026-12-22: \"technically all devices I have, this thing looks over\")."
+    },
+    {
+      "from": "white-hat-lab",
+      "to": "iphone-old",
+      "carries": "findings",
+      "state": "now",
+      "why": "White Hat Weasel looks over every device Astra has: authorized security checks of her own devices, each only with her OK (Astra, 2026-12-22: \"technically all devices I have, this thing looks over\")."
+    },
+    {
+      "from": "white-hat-lab",
+      "to": "android",
+      "carries": "findings",
+      "state": "now",
+      "why": "White Hat Weasel looks over every device Astra has: authorized security checks of her own devices, each only with her OK (Astra, 2026-12-22: \"technically all devices I have, this thing looks over\")."
+    },
+    {
+      "from": "white-hat-lab",
+      "to": "raspberry-pi",
+      "carries": "findings",
+      "state": "now",
+      "why": "White Hat Weasel looks over every device Astra has: authorized security checks of her own devices, each only with her OK (Astra, 2026-12-22: \"technically all devices I have, this thing looks over\")."
+    },
+    {
+      "from": "white-hat-lab",
+      "to": "security-key",
+      "carries": "findings",
+      "state": "now",
+      "why": "White Hat Weasel looks over every device Astra has: authorized security checks of her own devices, each only with her OK (Astra, 2026-12-22: \"technically all devices I have, this thing looks over\")."
+    },
+    {
+      "from": "white-hat-lab",
+      "to": "quest-pro",
+      "carries": "findings",
+      "state": "now",
+      "why": "White Hat Weasel looks over every device Astra has: authorized security checks of her own devices, each only with her OK (Astra, 2026-12-22: \"technically all devices I have, this thing looks over\")."
+    },
+    {
+      "from": "white-hat-lab",
+      "to": "quest-3",
+      "carries": "findings",
+      "state": "now",
+      "why": "White Hat Weasel looks over every device Astra has: authorized security checks of her own devices, each only with her OK (Astra, 2026-12-22: \"technically all devices I have, this thing looks over\")."
+    },
+    {
+      "from": "white-hat-lab",
+      "to": "index-controllers",
+      "carries": "findings",
+      "state": "now",
+      "why": "White Hat Weasel looks over every device Astra has: authorized security checks of her own devices, each only with her OK (Astra, 2026-12-22: \"technically all devices I have, this thing looks over\")."
+    },
+    {
+      "from": "white-hat-lab",
+      "to": "vr-trackers",
+      "carries": "findings",
+      "state": "now",
+      "why": "White Hat Weasel looks over every device Astra has: authorized security checks of her own devices, each only with her OK (Astra, 2026-12-22: \"technically all devices I have, this thing looks over\")."
+    },
+    {
+      "from": "white-hat-lab",
+      "to": "base-stations",
+      "carries": "findings",
+      "state": "now",
+      "why": "White Hat Weasel looks over every device Astra has: authorized security checks of her own devices, each only with her OK (Astra, 2026-12-22: \"technically all devices I have, this thing looks over\")."
+    },
+    {
+      "from": "white-hat-lab",
+      "to": "woojer-vest",
+      "carries": "findings",
+      "state": "now",
+      "why": "White Hat Weasel looks over every device Astra has: authorized security checks of her own devices, each only with her OK (Astra, 2026-12-22: \"technically all devices I have, this thing looks over\")."
+    },
+    {
+      "from": "white-hat-lab",
+      "to": "macbook-pro",
+      "carries": "findings",
+      "state": "now",
+      "why": "MacAttack: Kali Linux on drives in this MacBook, the port check from another device that is still to run, from the Kali MacBook, only with Astra's OK (2026-11-12 and 2026-11-17); not set up for White Hat Lab yet. Linux Penguin looks after the MacBook itself. MacAttack is listed with the devices, on the MacBook it runs on (Astra, 2026-12-22: \"MacAttack should be under Devices\"). White Hat Weasel looks over every device Astra has: authorized security checks of her own devices, each only with her OK (Astra, 2026-12-22: \"technically all devices I have, this thing looks over\")."
+    },
+    {
+      "from": "white-hat-lab",
+      "to": "logitech-brio",
+      "carries": "findings",
+      "state": "now",
+      "why": "White Hat Weasel looks over every device Astra has: authorized security checks of her own devices, each only with her OK (Astra, 2026-12-22: \"technically all devices I have, this thing looks over\")."
+    },
+    {
+      "from": "white-hat-lab",
+      "to": "razer-kraken",
+      "carries": "findings",
+      "state": "now",
+      "why": "White Hat Weasel looks over every device Astra has: authorized security checks of her own devices, each only with her OK (Astra, 2026-12-22: \"technically all devices I have, this thing looks over\")."
+    },
+    {
+      "from": "white-hat-lab",
+      "to": "razer-viper",
+      "carries": "findings",
+      "state": "now",
+      "why": "White Hat Weasel looks over every device Astra has: authorized security checks of her own devices, each only with her OK (Astra, 2026-12-22: \"technically all devices I have, this thing looks over\")."
+    },
+    {
+      "from": "white-hat-lab",
+      "to": "razer-goliathus-chroma",
+      "carries": "findings",
+      "state": "now",
+      "why": "White Hat Weasel looks over every device Astra has: authorized security checks of her own devices, each only with her OK (Astra, 2026-12-22: \"technically all devices I have, this thing looks over\")."
+    },
+    {
+      "from": "white-hat-lab",
+      "to": "razer-seiren-v3-chroma",
+      "carries": "findings",
+      "state": "now",
+      "why": "White Hat Weasel looks over every device Astra has: authorized security checks of her own devices, each only with her OK (Astra, 2026-12-22: \"technically all devices I have, this thing looks over\")."
+    },
+    {
+      "from": "white-hat-lab",
+      "to": "govee-mirror",
+      "carries": "findings",
+      "state": "now",
+      "why": "White Hat Weasel looks over every device Astra has: authorized security checks of her own devices, each only with her OK (Astra, 2026-12-22: \"technically all devices I have, this thing looks over\")."
+    },
+    {
+      "from": "white-hat-lab",
+      "to": "govee-squiggle",
+      "carries": "findings",
+      "state": "now",
+      "why": "White Hat Weasel looks over every device Astra has: authorized security checks of her own devices, each only with her OK (Astra, 2026-12-22: \"technically all devices I have, this thing looks over\")."
+    },
+    {
+      "from": "white-hat-lab",
+      "to": "govee-lightstrip",
+      "carries": "findings",
+      "state": "now",
+      "why": "White Hat Weasel looks over every device Astra has: authorized security checks of her own devices, each only with her OK (Astra, 2026-12-22: \"technically all devices I have, this thing looks over\")."
+    },
+    {
+      "from": "white-hat-lab",
+      "to": "corsair-k65-plus",
+      "carries": "findings",
+      "state": "now",
+      "why": "White Hat Weasel looks over every device Astra has: authorized security checks of her own devices, each only with her OK (Astra, 2026-12-22: \"technically all devices I have, this thing looks over\")."
+    },
+    {
+      "from": "white-hat-lab",
+      "to": "dell-monitor",
+      "carries": "findings",
+      "state": "now",
+      "why": "White Hat Weasel looks over every device Astra has: authorized security checks of her own devices, each only with her OK (Astra, 2026-12-22: \"technically all devices I have, this thing looks over\")."
+    },
+    {
+      "from": "white-hat-lab",
+      "to": "akai-apc64",
+      "carries": "findings",
+      "state": "now",
+      "why": "White Hat Weasel looks over every device Astra has: authorized security checks of her own devices, each only with her OK (Astra, 2026-12-22: \"technically all devices I have, this thing looks over\")."
+    },
+    {
+      "from": "white-hat-lab",
+      "to": "elgato-stream-deck-plus",
+      "carries": "findings",
+      "state": "now",
+      "why": "White Hat Weasel looks over every device Astra has: authorized security checks of her own devices, each only with her OK (Astra, 2026-12-22: \"technically all devices I have, this thing looks over\")."
+    },
+    {
+      "from": "white-hat-lab",
+      "to": "speaker-bar",
+      "carries": "findings",
+      "state": "now",
+      "why": "White Hat Weasel looks over every device Astra has: authorized security checks of her own devices, each only with her OK (Astra, 2026-12-22: \"technically all devices I have, this thing looks over\")."
+    },
+    {
+      "from": "white-hat-lab",
+      "to": "home-router",
+      "carries": "findings",
+      "state": "now",
+      "why": "White Hat Weasel looks over every device Astra has: authorized security checks of her own devices, each only with her OK (Astra, 2026-12-22: \"technically all devices I have, this thing looks over\")."
     },
     {
       "from": "chat-rat",
@@ -9149,8 +9347,8 @@
       "from": "white-hat-lab",
       "to": "shadowbroker",
       "carries": "opens",
-      "state": "planned",
-      "why": "White Hat Weasel uses ShadowBroker for threat context: CISA KEV and malware C2 feeds, and lookups of an IP, domain or CVE a port check turns up (Astra, 2026-11-20). Recon and Shodan only on Astra's own devices and network; not installed yet: it is installed later, with Astra there, set up with MESH_INFONET_FLEET_JOIN=false (Astra, 2026-12-03)."
+      "state": "now",
+      "why": "White Hat Weasel uses ShadowBroker for threat context: CISA KEV and malware C2 feeds, and lookups of an IP, domain or CVE a port check turns up (Astra, 2026-11-20). Recon and Shodan only on Astra's own devices and network. Installed 2026-12-07 with MESH_INFONET_FLEET_JOIN=false (Astra, 2026-12-03); it runs in Docker Desktop, so it is off whenever Docker Desktop is."
     },
     {
       "from": "white-hat-lab",
