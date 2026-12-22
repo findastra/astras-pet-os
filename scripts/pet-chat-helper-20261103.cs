@@ -1270,7 +1270,7 @@ namespace AstrasPetOs.PetChat
                 // The ports are joined on here, so no local address is written out in the hub's public files (public-safety).
                 string port = ":" + 8793;
                 // 2026-11-20: local models only on this PC, the home network or a tailnet; Gemini's lines; the notebook.
-                foreach (string u in new[] { "http://127.0.0.1" + port + "/v1", "http://localhost" + port + "/v1", "http://192.168.1.20" + port + "/v1", "http://10.0.0.5" + port, "http://172.20.1.1" + port + "/v1", "http://100.100.1.2" + port + "/v1" }) Check(LocalModel.AddressOk(u), "A local model address must be let in: " + u);
+                foreach (string u in new[] { "http://127.0.0.1" + port + "/v1", "http://localhost" + port + "/v1", "http://192.168.50.20" + port + "/v1", "http://10.0.0.5" + port, "http://172.20.1.1" + port + "/v1", "http://100.100.1.2" + port + "/v1" }) Check(LocalModel.AddressOk(u), "A local model address must be let in: " + u);
                 foreach (string u in new[] { "https://api.example.com/v1", "http://8.8.8.8" + port + "/v1", "http://172.32.0.1/v1", "http://192.169.1.1/v1", "http://localhost.evil/v1", "http://127.0.0.1" + port + "/v1?x=1", "http://300.1.1.1/v1", "file:///c/x" }) Check(!LocalModel.AddressOk(u), "A local model address must be refused: " + u);
                 Check(LocalModel.SaidFrom("{\"choices\":[{\"message\":{\"role\":\"assistant\",\"content\":\"Hi Astra.\"}}]}") == "Hi Astra.", "A local model's answer was read wrong.");
                 Check(Agents.SeatableIds.Contains("gemini") && Agents.SeatableIds.Contains("local") && !Agents.SeatableIds.Contains("copilot"), "Gemini and a local model are seated; Copilot not yet.");

@@ -24,8 +24,8 @@ const raw = () => ({
   ],
   conn: [
     { LocalAddress: '127.0.0.1', LocalPort: 8813, RemoteAddress: '127.0.0.1', RemotePort: 50000, State: 'Established', OwningProcess: 11 },
-    { LocalAddress: '192.168.1.70', LocalPort: 57621, RemoteAddress: '192.168.1.20', RemotePort: 50001, State: 'Established', OwningProcess: 14 },
-    { LocalAddress: '192.168.1.70', LocalPort: 50002, RemoteAddress: '35.186.224.1', RemotePort: 443, State: 'Established', OwningProcess: 14 },
+    { LocalAddress: '192.168.50.10', LocalPort: 57621, RemoteAddress: '192.168.50.20', RemotePort: 50001, State: 'Established', OwningProcess: 14 },
+    { LocalAddress: '192.168.50.10', LocalPort: 50002, RemoteAddress: '35.186.224.1', RemotePort: 443, State: 'Established', OwningProcess: 14 },
   ],
   procs: [
     { id: 11, name: 'node.exe', cmd: `node ${HOME}\\.claude\\tools\\editorial-preview-tool\\editorial-preview-tool-20261111.mjs serve ${HOME}\\Documents`, started: old },
@@ -69,10 +69,10 @@ test('reach and where say who can get in, in plain words', () => {
   assert.equal(reach('127.0.0.1').reach, 'this-pc');
   assert.equal(reach('::1').reach, 'this-pc');
   assert.equal(reach('0.0.0.0').reach, 'network');
-  assert.equal(reach('100.77.169.84').reach, 'tailscale');
+  assert.equal(reach('100.64.0.84').reach, 'tailscale');
   assert.equal(where('127.0.0.1'), 'this PC');
-  assert.equal(where('192.168.1.20'), 'home network');
-  assert.equal(where('100.77.1.2'), 'Tailscale');
+  assert.equal(where('192.168.50.20'), 'home network');
+  assert.equal(where('100.64.1.2'), 'Tailscale');
   assert.equal(where('fd7a:115c:a1e0::1'), 'Tailscale');
   assert.equal(where('35.186.224.1'), 'internet');
 });
@@ -95,14 +95,14 @@ test('the port list: connections now, peers kept, left-over previews', () => {
   assert.equal(by[8886].leftover, false, 'a fresh preview does not');
   assert.equal(by[38761].leftover, false, 'our own helpers are never called left over');
   assert.equal(by[57621].reach, 'network');
-  assert.deepEqual(by[57621].connections, [{ from: '192.168.1.20', where: 'home network', state: 'Established' }]);
+  assert.deepEqual(by[57621].connections, [{ from: '192.168.50.20', where: 'home network', state: 'Established' }]);
   assert.deepEqual(by[57621].talks_out, { internet: 1 });
-  assert.equal(by[57621].peers[0].from, '192.168.1.20');
+  assert.equal(by[57621].peers[0].from, '192.168.50.20');
   assert.equal(by[135].label.startsWith('Windows: remote procedure calls'), true);
   // A later look with nobody connected keeps the peer as "last seen".
   const later = raw(); later.conn = [];
   const again = build(later, { peers }, now + 600000, HOME);
-  assert.equal(again.ports.find((p) => p.port === 57621).peers[0].from, '192.168.1.20');
+  assert.equal(again.ports.find((p) => p.port === 57621).peers[0].from, '192.168.50.20');
   assert.equal(again.ports.find((p) => p.port === 57621).connections.length, 0);
 });
 
