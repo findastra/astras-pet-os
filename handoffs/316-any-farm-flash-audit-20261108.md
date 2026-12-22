@@ -16,7 +16,7 @@ it, GitHub Goldfish keeps the checks about words on GitHub.
 - The Farm's L1 has the `flash-audit` tool box: 61 checks as tools, matrix order, grey or blue dot, each with the last
   run over every pet program (today's run in `docs/flash-audit-rounds-20261108/`, local addresses cleaned out by the
   hub's public-safety cleaner), and Run on the 37 the auditor checks.
-- The Flash Audit helper (`scripts/flash-audit-helper-20261108.mjs`, port 38778 on this PC only) runs the auditor when
+- The Flash Audit helper (`scripts/flash-audit-helper-20261108.mjs`, on its own port, on this PC only) runs the auditor when
   asked from a page this PC serves, and writes where it answers into its data folder for the page to read; Startup Star
   starts it at sign-in. The full list: `changes/farm-flash-audit-20261108.md`.
 - The Flash Audit is The Farm's on the System Map and in both docs; Goldfish keeps A15, A31, A57.
