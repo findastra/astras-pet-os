@@ -554,7 +554,8 @@ img.fit, .den img.pet, .den img.pet.fit, .mood img, .mood img.fit {
 .item-desc { margin: 4px 0 2px; font-size: 13px; line-height: 1.4; color: var(--chalk); overflow-wrap: anywhere; }
 .item-desc.empty { color: var(--chalk-dim); }
 .pill > .label { overflow-wrap: anywhere; }
-.pill-body { margin-top: 6px; font-size: 13.5px; }
+/* A long setting name (MESH_INFONET_FLEET_JOIN=false) breaks inside the pill instead of running past it (2026-12-22). */
+.pill-body { margin-top: 6px; font-size: 13.5px; overflow-wrap: anywhere; }
 .pill-body p { margin: 4px 0; }
 .pill-picture img { display: block; width: 160px; max-width: 100%; height: auto; }
 /* a tool that works right on the page, in its own tool panel inside L1 (Astra's Window Star, 2026-10-20) */

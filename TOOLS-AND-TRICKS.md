@@ -127,7 +127,7 @@ runs, by pet program number. Generated from `system-map.json` and `pet-programs.
 data, never this table. Private pets (Health Hummy, Finance Finch) and private repos are left out.
 
 <!-- registry:start (generated from system-map.json by scripts/system-map-20261012.mjs; do not edit by hand) -->
-515 rows: 24 native programs, 226 native tools, 37 native tricks, 228 third-party programs. A pet program itself is listed in [PET-PROGRAMS.md](PET-PROGRAMS.md); a third-party program is listed once for each pet program that runs it.
+514 rows: 24 native programs, 226 native tools, 37 native tricks, 227 third-party programs. A pet program itself is listed in [PET-PROGRAMS.md](PET-PROGRAMS.md); a third-party program is listed once for each pet program that runs it.
 
 | # | Pet | Pet program | Kind | Name | Label | State |
 |---|---|---|---|---|---|---|
@@ -503,11 +503,10 @@ data, never this table. Private pets (Health Hummy, Finance Finch) and private r
 | 67 | White Hat Weasel | White Hat Lab | native trick | reverse-engineer-anything | `white-hat-lab-v1.0-reverse-engineer-anything-trick-v1.0` | Works today |
 | 67 | White Hat Weasel | White Hat Lab | third-party program | A sandbox VM |  | Works today |
 | 67 | White Hat Weasel | White Hat Lab | third-party program | REA |  | Works today |
+| 67 | White Hat Weasel | White Hat Lab | third-party program | ShadowBroker |  | Works today |
 | 67 | White Hat Weasel | White Hat Lab | third-party program | tplinkrouterc6u |  | Works today |
 | 67 | White Hat Weasel | White Hat Lab | third-party program | Wireshark |  | Works today |
-| 67 | White Hat Weasel | White Hat Lab | third-party program | MacAttack |  | Idea |
 | 67 | White Hat Weasel | White Hat Lab | third-party program | MCP Inspector |  | Planned |
-| 67 | White Hat Weasel | White Hat Lab | third-party program | ShadowBroker |  | Planned |
 | 70 | Forensic Ferret | Evidence Locker | native tool | Case opener | `evidence-locker-v1.0-case-opener-v1.0` | Works today |
 | 70 | Forensic Ferret | Evidence Locker | native tool | Custody log | `evidence-locker-v1.0-custody-log-v1.0` | Works today |
 | 70 | Forensic Ferret | Evidence Locker | native tool | Evidence collector | `evidence-locker-v1.0-evidence-collector-v1.0` | Works today |

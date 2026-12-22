@@ -184,6 +184,7 @@
       if (b.classList.contains('onoff')) {
         if (b.dataset.presenceManaged) { managed[k] = true; continue; }
         if (b.dataset.serverSwitch) continue; // a real server switch: server-switch-20261206.js paints it
+        if (b.dataset.local) continue; // answers at an address on this PC: local-services-20261222.js paints it
         // A tool or a driver is green while it is installed (2026-11-07); everything else in a 3rd party pill while it runs.
         var kd = kindOf(b);
         var p = b.dataset.unseen ? (notWindow(kd) ? (installed[itemId(b)] === true ? 'on' : 'off') : seen(b) ? 'on' : 'off') : power(k, planned[k]);
@@ -298,6 +299,7 @@
     if (b.dataset.presenceManaged) return; // Damsel's local controls own these two live power lights.
     e.preventDefault();
     if (b.dataset.serverSwitch && b.classList.contains('onoff')) return; // server-switch-20261206.js owns these
+    if (b.dataset.local && b.classList.contains('onoff')) return; // local-services-20261222.js owns these
     var k = b.dataset.item, planned = !!b.dataset.planned, next;
     if (b.dataset.unseen && b.classList.contains('onoff')) { pressed(b); return; }
     if (b.classList.contains('care')) {

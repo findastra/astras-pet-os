@@ -4162,10 +4162,10 @@
           "note": "Planned (hub card 319): not set up on this PC yet.",
           "on": "2026-11-27"
         },
-        "third-party:macattack": {
-          "result": "missing",
-          "note": "An idea: Kali on the old MacBook is not set up for White Hat Lab yet.",
-          "on": "2026-11-27"
+        "third-party:shadowbroker": {
+          "result": "works",
+          "note": "Its map answered on this PC and drew its layers after Docker Desktop was started again. It stops whenever Docker Desktop does.",
+          "on": "2026-12-22"
         }
       },
       "audit": {
@@ -4216,7 +4216,7 @@
           {
             "node": "shadowbroker",
             "how": "optional",
-            "why": "Threat feeds and IP, domain and CVE lookups for what a port check finds (Astra, 2026-11-20). Not installed yet: it is installed later, with Astra there, in Docker, set up with MESH_INFONET_FLEET_JOIN=false so it never joins its public test network (Astra, 2026-12-03)."
+            "why": "Threat feeds and IP, domain and CVE lookups for what a port check finds (Astra, 2026-11-20). Installed 2026-12-07, in Docker Desktop, set up with MESH_INFONET_FLEET_JOIN=false so it never joins its public test network (Astra, 2026-12-03)."
           },
           {
             "node": "white-hat-lab-sandbox-vm",

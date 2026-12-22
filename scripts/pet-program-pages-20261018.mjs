@@ -59,12 +59,18 @@ export const CYBERHOMES = {
     frame: '<span class="ch-antenna" aria-hidden="true"></span>',
     decor: '<span class="aq-tank" aria-hidden="true"></span><span class="aq-weed w1" aria-hidden="true"></span><span class="aq-weed w2" aria-hidden="true"></span><span class="aq-weed w3" aria-hidden="true"></span><span class="aq-bubble b1" aria-hidden="true"></span><span class="aq-bubble b2" aria-hidden="true"></span><span class="aq-bubble b3" aria-hidden="true"></span>' },
 };
-// Pet programs whose native tools come first in L1, above their programs. White Hat Lab (Astra, 2026-11-17: "need to
-// see an assessment. port assessment must be first"): its port-check-tool is the assessment.
-export const TOOLS_FIRST = new Set(['white-hat-lab']);
+// Pet programs whose native tools come first in L1, above their programs. White Hat Lab was the one (Astra, 2026-11-17:
+// "need to see an assessment. port assessment must be first") until Astra, 2026-12-22: "the 3rd party programs section
+// comes before the native tools", so today none is; the switch stays for a pet that asks for it again.
+export const TOOLS_FIRST = new Set([]);
 export const PRESENCE_JS ='../discord-damsel-presence-control-20261030.js';
 // A real server switch's light (Light Hive's two servers, 2026-12-06): its own script, only on a page that has one.
 export const SERVER_SWITCH_JS = 'server-switch-20261206.js';
+// A pill whose Open it goes to an address on this PC (`opens: "local:<name>"`) on any page but Discord Tower's, whose
+// presence controls already answer its own: the address comes from the page's gitignored list, one folder up
+// (docs/local-services-20261014.md). Claude Opus 5.5, 2026-12-22.
+export const LOCAL_SERVICES_JS = 'local-services-20261222.js';
+export const localList = (repo) => `../${repo}-local-services-20261014.js`;
 // The Flash Audit's Run buttons and newest results on The Farm's page (2026-11-08); the page script itself sends nothing.
 export const FLASH_AUDIT_JS = '../flash-audit-control-20261108.js';
 // Developer mode (Astra, 2026-10-19): the installer's choice of words, then the word swap, both in <head> so the page
@@ -274,7 +280,7 @@ export function pageData({ reg, prog, registry, map, frameIndex, drafts, status,
   // built yet" (Astra, 2026-11-07, "all recommended"), and Benchmark Rock's table leaves it out too.
   const watched = new Map(map.links.filter((l) => l.from === PROGRAM_WATCH && l.carries === 'manages' && built(nodes.get(l.to)?.state))
     .map((l) => [l.to, WATCH_KINDS.includes(nodes.get(l.to)?.watch) ? nodes.get(l.to).watch : 'window']));
-  const item = (n, l) => ({ id: n.id, name: n.name, watch: watched.get(n.id) || null, site: isSite(n.site) ? n.site : null, state: l?.state || n.state || 'now', unmade: !!n.state && n.state !== 'now', opensWithPage: from.some((x) => x.to === n.id && x.opens_with_page === true), why: l?.why || n.job || '', desc: n.does || brief(n.job), url: isUrl(n.url) ? n.url : null, opens: OPENS.test(n.opens || '') ? n.opens : null, picture: isUrl(n.picture) ? n.picture : null, embed: isUrl(n.embed) ? hubRelative(n.embed) : null, frame: ['wide', 'square'].includes(n.frame) ? n.frame : null, inL1: n.in_l1 === true, inPill: n.in_pill === true || isUrl(n.embed), pillOpen: (n.in_pill === true || isUrl(n.embed)) && n.start_closed !== true, startClosed: n.start_closed === true, panel: n.panel || null, sharedWith: n.shared_with || null, serverSwitch: SERVER_SWITCH.test(n.server_switch || '') ? n.server_switch : null, cadence: n.cadence || null, serial: n.serial || null, group: n.in || null, groupName: (n.in && nodes.get(n.in)?.name) || null });
+  const item = (n, l) => ({ id: n.id, name: n.name, watch: watched.get(n.id) || null, site: isSite(n.site) ? n.site : null, state: l?.state || n.state || 'now', unmade: !!n.state && n.state !== 'now', opensWithPage: from.some((x) => x.to === n.id && x.opens_with_page === true), why: l?.why || n.job || '', desc: n.does || brief(n.job), url: isUrl(n.url) ? n.url : null, opens: OPENS.test(n.opens || '') ? n.opens : null, localStart: typeof n.local_start === 'string' && n.local_start.trim() ? n.local_start.trim() : null, picture: isUrl(n.picture) ? n.picture : null, embed: isUrl(n.embed) ? hubRelative(n.embed) : null, frame: ['wide', 'square'].includes(n.frame) ? n.frame : null, inL1: n.in_l1 === true, inPill: n.in_pill === true || isUrl(n.embed), pillOpen: (n.in_pill === true || isUrl(n.embed)) && n.start_closed !== true, startClosed: n.start_closed === true, panel: n.panel || null, sharedWith: n.shared_with || null, serverSwitch: SERVER_SWITCH.test(n.server_switch || '') ? n.server_switch : null, cadence: n.cadence || null, serial: n.serial || null, group: n.in || null, groupName: (n.in && nodes.get(n.in)?.name) || null });
   const uniq = (arr) => [...new Map(arr.map((x) => [x.id, x])).values()];
   const ofType = (types, links = from) => uniq(links.filter((l) => types.includes(nodes.get(l.to)?.type)).map((l) => item(nodes.get(l.to), l)));
   // A tool node may say which side it is on, avatar or world (Astra, 2026-10-19, for Unity Stable: "separate the page by
@@ -483,12 +489,17 @@ const isSite = (u) => typeof u === 'string' && /^https:\/\/[^\s"'<>\\]+$/.test(u
 // Zero's light talked about SteamVR); pageData fills the list from the map.
 const VR_DEVICES = new Set();
 const deviceTip = (key) => (VR_DEVICES.has(String(key).replace(/^device:/, '')) ? 'ON/OFF: green while SteamVR has it on' : 'ON/OFF: green while it is plugged in');
-const lights = (key, name, { planned = false, unseen = false, presence = false, watch = null, site = null, opens = false, unmade = false, serverSwitch = null } = {}) => {
+// A 3rd party program that answers on this PC at an address of its own (System Map `opens: "local:<name>"`, ShadowBroker
+// on White Hat Lab; Astra, 2026-12-22: "I wanted to see it on the Pet Program too"): its light is green while that
+// address answers. local-services-20261222.js asks and paints it; the address stays in the page's gitignored
+// apps/<repo>-local-services-20261014.js (docs/local-services-20261014.md). Claude Opus 5.5, 2026-12-22.
+export const LOCAL_SAYS = 'ON/OFF: green while it answers on this PC. Press it to hear how it is; Open it opens it in a tab of its own.';
+const lights = (key, name, { planned = false, unseen = false, presence = false, watch = null, site = null, opens = false, unmade = false, serverSwitch = null, local = null } = {}) => {
   const p = (planned ? ' data-planned="1"' : '') + (unseen ? ' data-unseen="1"' : '') + (planned && unmade ? ' data-unmade="1"' : '');
   // A window program the pet opens with its page (Drum Dog and Ableton Live, Astra 2026-11-30).
-  const button = (serverSwitch ? ` data-server-switch="${esc(serverSwitch)}"` : '') + (watch ? ` data-watch="${esc(watch)}"` : '') + (site ? ` data-site="${esc(site)}"` : '') + (opens && watch === 'window' && !planned ? ' data-opens-with-page="1"' : '');
+  const button = (serverSwitch ? ` data-server-switch="${esc(serverSwitch)}"` : '') + (local ? ` data-local="${esc(local)}"` : '') + (watch ? ` data-watch="${esc(watch)}"` : '') + (site ? ` data-site="${esc(site)}"` : '') + (opens && watch === 'window' && !planned ? ' data-opens-with-page="1"' : '');
   const [careClass, careSays] = careOf(key, planned, unseen, unmade);
-  return `<span class="lights"><button type="button" class="light onoff${planned || unseen || presence ? ' is-off' : ''}" data-item="${esc(key)}" data-name="${esc(name)}"${p}${presence ? ' data-presence-managed="1"' : ''} aria-label="${esc(name)}: ${watch === 'tool' || watch === 'driver' ? 'not found' : presence || unseen ? 'not seen running' : planned ? 'off, not built yet' : 'on'}" title="${presence ? 'Live Discord sharing: use the presence controls above' : serverSwitch ? SERVER_SWITCH_SAYS : watch === 'window' ? 'Red: press to open it. Green: press to close it, after you say yes' : watch ? 'Green while it is installed: press to see what it is' : site ? 'A website: press to open it in a new tab' : /^device:/.test(key) ? deviceTip(key) : ONOFF_SAYS}"${button}></button><button type="button" class="light care${careClass ? ` ${careClass}` : ''}" data-item="${esc(key)}" data-name="${esc(name)}"${p}${checkAttrs(key)} aria-label="${esc(name)}: ${careSays}" title="Checked and works, report issues, update waiting, or not created: click to report an issue"></button></span>`;
+  return `<span class="lights"><button type="button" class="light onoff${planned || unseen || presence ? ' is-off' : ''}" data-item="${esc(key)}" data-name="${esc(name)}"${p}${presence ? ' data-presence-managed="1"' : ''} aria-label="${esc(name)}: ${watch === 'tool' || watch === 'driver' ? 'not found' : presence || unseen ? 'not seen running' : planned ? 'off, not built yet' : 'on'}" title="${presence ? 'Live Discord sharing: use the presence controls above' : serverSwitch ? SERVER_SWITCH_SAYS : local ? LOCAL_SAYS : watch === 'window' ? 'Red: press to open it. Green: press to close it, after you say yes' : watch ? 'Green while it is installed: press to see what it is' : site ? 'A website: press to open it in a new tab' : /^device:/.test(key) ? deviceTip(key) : ONOFF_SAYS}"${button}></button><button type="button" class="light care${careClass ? ` ${careClass}` : ''}" data-item="${esc(key)}" data-name="${esc(name)}"${p}${checkAttrs(key)} aria-label="${esc(name)}: ${careSays}" title="Checked and works, report issues, update waiting, or not created: click to report an issue"></button></span>`;
 };
 
 export const SIDES = { avatar: 'Avatar tools', world: 'World tools' };
@@ -598,7 +609,7 @@ function itemList(items, prefix, empty) {
     const href = opensKind ? null : inPanel ? `#${i.id}-tool-panel` : null;
     const open = opensKind === 'presence' ? `\n<p><a class="button" href="#discord-damsel-presence-control" data-presence-open="${esc(opensWhat)}">Open it</a></p>`
       : opensKind === 'program' ? `\n<p><button type="button" class="button" data-open-program="${esc(opensWhat)}" data-item="third-party:${esc(opensWhat)}" data-name="${esc(i.name)}">Open it</button></p>`
-      : opensKind === 'local' ? `\n<p><button type="button" class="button" data-open-local="${esc(opensWhat)}" data-name="${esc(i.name)}">Open it</button></p>`
+      : opensKind === 'local' ? `\n<p><button type="button" class="button" data-open-local="${esc(opensWhat)}" data-name="${esc(i.name)}"${i.localStart ? ` data-start="${esc(i.localStart)}"` : ''}>Open it</button></p>`
       : opensKind === 'not-built' ? '\n<p class="small">Not built yet, so there is nothing to open.</p>'
       : href && !inBox ? `\n<p><a class="button" href="${esc(href)}">Use it below</a></p>` : '';
     const tool = inBox ? `\n<div class="pill-tool" id="${esc(i.id)}"><iframe class="tool-frame${i.frame ? ` ${i.frame}` : ''}" src="${esc(i.embed)}" title="${esc(i.name)}" allow="midi; autoplay; fullscreen; hid"${i.pillOpen ? "" : " loading=\"lazy\""}></iframe></div>` : '';
@@ -610,7 +621,7 @@ function itemList(items, prefix, empty) {
     // and no switch: it is a question, not a tool you turn on or off.
     const pillLights = i.waiting
       ? `<span class="lights"><span class="light care is-update" role="img" aria-label="${esc(i.name)}: waiting for your OK" title="Waiting for your OK"></span></span>`
-      : lights(`${prefix}:${i.id}`, i.name, { planned: !built(i.state), unseen: prefix === 'third-party' || prefix === 'device', watch: prefix === 'third-party' ? i.watch : null, site: prefix === 'third-party' ? i.site : null, opens: prefix === 'third-party' && i.opensWithPage, unmade: prefix === 'third-party' && !!i.unmade, serverSwitch: prefix === 'program' ? i.serverSwitch : null, presence: prefix === 'program' && ['openai-discord-presence', 'anthropic-discord-presence', 'ableton-live-discord-presence', 'anthropic-ipo-countdown', 'openai-ipo-countdown'].includes(i.id) });
+      : lights(`${prefix}:${i.id}`, i.name, { planned: !built(i.state), unseen: prefix === 'third-party' || prefix === 'device', watch: prefix === 'third-party' ? i.watch : null, site: prefix === 'third-party' ? i.site : null, opens: prefix === 'third-party' && i.opensWithPage, unmade: prefix === 'third-party' && !!i.unmade, serverSwitch: prefix === 'program' ? i.serverSwitch : null, local: prefix === 'third-party' && opensKind === 'local' && built(i.state) ? opensWhat : null, presence: prefix === 'program' && ['openai-discord-presence', 'anthropic-discord-presence', 'ableton-live-discord-presence', 'anthropic-ipo-countdown', 'openai-ipo-countdown'].includes(i.id) });
     // Its state ("planned" and so on) shows only once it is opened, in the line above (Astra, 2026-10-23: "the
     // "planned" should only show up upon expansion").
     return `<li class="pill">${pillLights}${name}${i.cadence ? ` <span class="tag cadence" title="How often it runs">${esc(i.cadence)}</span>` : ''}${desc}${i.label ? `<code class="label">${esc(i.label)}</code>` : ''}<details class="pill-more"${showPicture(i) || i.pillOpen ? ' open' : ''}><summary aria-label="More about ${esc(i.name)}"></summary><div class="pill-body">${more}</div></details></li>`;
@@ -1400,7 +1411,7 @@ ${chat}
 <script type="application/json" id="pet-program-data">${json}</script>
 ${(PET_BOXES[d.repo] || []).some((b) => b.body === keyRequestsBody) ? `<script type="application/json" id="key-request-examples">${JSON.stringify(KEY_REQUEST_EXAMPLES).replaceAll('<', '\\u003c')}</script>\n` : ''}${d.repo === 'github-goldfish' ? `<script type="application/json" id="outstanding-examples">${JSON.stringify(OUTSTANDING_EXAMPLES).replaceAll('<', '\\u003c')}</script>\n<script type="application/json" id="branch-sweeper-examples">${JSON.stringify(SWEEPER_EXAMPLES).replaceAll('<', '\\u003c')}</script>\n` : ''}<script src="${PET_CHAT_JS}"></script>
 <script src="${ASSETS.js}"></script>
-${d.flashAudit?.matrix?.length ? `<script src="${FLASH_AUDIT_JS}"></script>\n` : ''}${d.repo === 'discord-tower' ? `<script src="${PRESENCE_JS}"></script>\n` : ''}${/data-server-switch=/.test(levels) ? `<script src="${SERVER_SWITCH_JS}"></script>\n` : ''}${d.repo === 'rift-rabbit' ? `<script src="${LAUNCHER_JS}"></script>
+${d.flashAudit?.matrix?.length ? `<script src="${FLASH_AUDIT_JS}"></script>\n` : ''}${d.repo === 'discord-tower' ? `<script src="${PRESENCE_JS}"></script>\n` : ''}${/data-server-switch=/.test(levels) ? `<script src="${SERVER_SWITCH_JS}"></script>\n` : ''}${d.repo !== 'discord-tower' && /data-local=|data-open-local=/.test(levels) ? `<script src="${LOCAL_SERVICES_JS}" data-list="${esc(localList(d.repo))}"></script>\n` : ''}${d.repo === 'rift-rabbit' ? `<script src="${LAUNCHER_JS}"></script>
 ` : ''}</body>
 </html>
 `, pagePath(d.repo));
@@ -1493,7 +1504,7 @@ export function modelProgramData(src) {
   const map = systemMapData(src.registry, src.extra, src.programs);
   const frames = Object.fromEntries(MOODS.map((m) => [m, `${MODEL_PROGRAM.art}/${m}-${MODEL_PROGRAM.date}.svg`]));
   // Its 3rd party programs are placeholders, so program-watch knows neither (`watch`) and neither is a website (`site`).
-  const item = (id, name, desc, more = {}) => ({ id: `model-${id}`, name, watch: null, site: null, state: 'now', unmade: false, opensWithPage: false, why: '', desc, url: null, opens: null, picture: null, embed: null, frame: null,
+  const item = (id, name, desc, more = {}) => ({ id: `model-${id}`, name, watch: null, site: null, state: 'now', unmade: false, opensWithPage: false, why: '', desc, url: null, opens: null, localStart: null, picture: null, embed: null, frame: null,
     inL1: false, inPill: false, pillOpen: false, startClosed: false, panel: null, sharedWith: null, serverSwitch: null, cadence: null, serial: null, group: null, groupName: null, ...more });
   const guide = `https://github.com/${OWNER}/${HUB}/blob/main/PET-PROGRAM-FRAMEWORK.md`;
   const tool = (n, desc, more) => ({ ...item(`tool-${n}`, `tool-${n}`, desc, more), label: `pet-program-name-v1.0-tool-${n}-v1.0`, side: null });
