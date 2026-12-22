@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>voice-check-tool · Audio Rescue</title>
+<!--
+  voice-check-tool (Audio Rescue · Voicemeeter Bug). Astra, 2026-12-01: "I got a new mic and it just doesn't sound the
+  greatest ... all the standard things that you would check for a voice engineering, like your sound of your voice. All
+  of those little things need to be like checkoffs in a toolkit on voice meter bug. And like, I want to click test and
+  then get a response, okay or not okay, like as I'm talking."
+  Click Test: three seconds of quiet (the room), then talk. Sixteen checks turn ok / not ok live, each with the number
+  it measured and what to do. The listening engine is voicemeeter-bug-voice-check-tool-20261201.js. It hears the
+  microphone only while a test runs and keeps nothing: no sound is recorded, saved or sent (the Bug's rule since
+  2026-11-08). The browser's own cleanup (echo cancellation, noise suppression, auto gain) is asked off, so the checks
+  hear the mic itself; "Listen to" can also pick Voicemeeter Out B1, which is what apps set to Voicemeeter hear.
+  Claude Opus 5.5 (claude-opus-5-5), 2026-12-01.
+-->
+<style>
+:root{--bg:#0e0f13;--panel:#16171d;--panel2:#1c1d25;--ink:#f1f1f5;--soft:#b6b8c3;--dim:#7b7e8c;--line:#2b2d38;
+  --ok:#39ff88;--warn:#ffcc33;--bad:#ff3d6e;--wait:#4a4c58;--pink:#ff2bd6;--cyan:#00e5ff}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 system-ui,-apple-system,'Segoe UI',sans-serif}
+html.in-tool,html.in-tool body{background:transparent;overflow:hidden}
+main{max-width:980px;margin:0 auto;padding:14px 16px}
+html.in-tool main{padding:4px 2px 8px}
+.head{display:flex;gap:14px;align-items:center;padding:12px 14px;border-radius:16px;border:1px solid rgba(255,43,214,.4);background:linear-gradient(90deg,rgba(255,43,214,.10),rgba(0,229,255,.06))}
+.go{flex:none;min-width:96px;padding:12px 18px;border-radius:999px;border:2px solid var(--pink);background:#24101f;color:#fff;font:700 16px/1 system-ui,sans-serif;letter-spacing:.06em;cursor:pointer}
+.go:hover{box-shadow:0 0 14px rgba(255,43,214,.6)}
+.go.on{border-color:var(--cyan);background:#0d2026;box-shadow:0 0 14px rgba(0,229,255,.5)}
+.head b{display:block;letter-spacing:.08em;color:var(--pink)}
+.head small{display:block;color:var(--soft);font-size:13px;line-height:1.35;margin-top:2px}
+.bar{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin:10px 2px 0}
+.bar label{color:var(--soft);font-size:13px;display:flex;gap:8px;align-items:center;min-width:0}
+.bar select{max-width:min(420px,70vw);background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:5px 8px;font:inherit;font-size:13px}
+.meter{flex:1 1 200px;min-width:160px;height:14px;border-radius:999px;background:var(--panel2);border:1px solid var(--line);position:relative;overflow:hidden}
+.meter i{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--c,var(--ok));transition:width .08s linear}
+.meter b{position:absolute;top:0;bottom:0;width:2px;background:#fff;opacity:0;left:0}
+.meter span{position:absolute;right:8px;top:-1px;font-size:11px;color:var(--soft)}
+.read{margin:10px 2px 0;padding:10px 12px;border-left:3px solid var(--cyan);background:var(--panel);border-radius:0 10px 10px 0;color:var(--ink)}
+.read em{color:var(--dim);font-style:normal;font-size:12px;display:block;margin-bottom:2px;letter-spacing:.06em;text-transform:uppercase}
+.summary{margin:10px 2px 0;font-size:14px;color:var(--soft);min-height:1.3em}
+.summary strong{color:var(--ink)}
+.groups{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:10px;margin-top:10px}
+.group{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:8px 10px}
+.group h3{margin:2px 2px 6px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);font-weight:600}
+.check{display:grid;grid-template-columns:14px 1fr auto;gap:2px 8px;align-items:baseline;padding:5px 2px;border-top:1px solid var(--line)}
+.group h3+.check{border-top:0}
+.dot{width:11px;height:11px;border-radius:50%;background:var(--wait);align-self:center;transition:background .2s,box-shadow .2s}
+.check[data-s=ok] .dot{background:var(--ok);box-shadow:0 0 8px var(--ok)}
+.check[data-s=warn] .dot{background:var(--warn);box-shadow:0 0 8px var(--warn)}
+.check[data-s=bad] .dot{background:var(--bad);box-shadow:0 0 10px var(--bad)}
+.name{font-weight:600;font-size:14px}
+.val{font-size:12px;color:var(--soft);font-variant-numeric:tabular-nums;white-space:nowrap}
+.check[data-s=ok] .val{color:var(--ok)}.check[data-s=warn] .val{color:var(--warn)}.check[data-s=bad] .val{color:var(--bad)}
+.say{grid-column:2/4;font-size:12px;color:var(--soft)}
+.fix{grid-column:2/4;font-size:12px;color:var(--ink);background:rgba(255,61,110,.08);border-radius:6px;padding:3px 6px;margin-top:2px}
+.check[data-s=warn] .fix{background:rgba(255,204,51,.08)}
+.fix:empty{display:none}
+.foot{margin:12px 2px 0;color:var(--dim);font-size:12px}
+details.numbers{margin:8px 2px 0;color:var(--dim);font-size:12px}
+details.numbers pre{white-space:pre-wrap;color:var(--soft);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px;margin:6px 0 0;max-height:220px;overflow:auto}
+@media (max-width:520px){.head{flex-direction:column;align-items:flex-start}.groups{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+  <div class="head">
+    <button type="button" class="go" id="go">Test</button>
+    <div><b>🎙️ VOICE CHECK</b>
+      <small id="said">Click Test, stay quiet for 3 seconds so it hears your room, then read the lines below out loud. Each check turns green (ok), yellow (close) or red (not ok) while you talk.</small></div>
+  </div>
+  <div class="bar">
+    <label>Listen to <select id="input"><option value="">Windows' default microphone</option></select></label>
+    <div class="meter" aria-hidden="true"><i id="meter"></i><b id="peak"></b><span id="meterTxt"></span></div>
+  </div>
+  <p class="read" id="read"><em>Read out loud</em>Peter Piper picked a peck of pickled peppers. She sells seashells by the seashore. Big brown bears bounce back and forth. How now, brown cow? Today I'm testing my new microphone: one, two, three.</p>
+  <p class="summary" id="summary" aria-live="polite"></p>
+  <div class="groups" id="groups"></div>
+  <details class="numbers"><summary>Show the numbers</summary><pre id="numbers">Nothing measured yet.</pre></details>
+  <p class="foot">Listens only while a test runs. No sound is recorded, saved or sent: this page works out numbers and forgets the sound. The limits are first settings from voice and podcast practice (speaking level about −24 to −18 dBFS, peaks under −3, room under −60) and get tuned on your own voice.</p>
+</main>
+<script src="voicemeeter-bug-voice-check-tool-20261201.js"></script>
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const VC = window.VoiceCheck;
+  let inTool = false; try { inTool = window.self !== window.top; } catch (e) { inTool = true; }
+  if (inTool) document.documentElement.classList.add('in-tool');
+  function tell() { if (inTool) try { parent.postMessage({ type: 'tool-panel-height', height: Math.ceil(document.querySelector('main').getBoundingClientRect().height) + 2 }, '*'); } catch (e) {} }
+  if (window.ResizeObserver) new ResizeObserver(tell).observe(document.querySelector('main'));
+
+  // The check rows, by group, drawn once.
+  const rows = {};
+  const groups = [...new Set(VC.CHECKS.map((c) => c.group))];
+  for (const g of groups) {
+    const box = document.createElement('section'); box.className = 'group';
+    const h = document.createElement('h3'); h.textContent = g; box.append(h);
+    for (const c of VC.CHECKS.filter((x) => x.group === g)) {
+      const row = document.createElement('div'); row.className = 'check'; row.dataset.s = 'wait';
+      row.innerHTML = '<span class="dot"></span><span class="name"></span><span class="val"></span><span class="say"></span><span class="fix"></span>';
+      row.querySelector('.name').textContent = c.name;
+      row.querySelector('.say').textContent = 'Waiting for a test.';
+      box.append(row); rows[c.id] = row;
+    }
+    $('groups').append(box);
+  }
+
+  // What to fix first when several are not ok.
+  const ORDER = ['clipping', 'level', 'crackle', 'choppy', 'noise', 'snr', 'treble', 'echo', 'hum', 'bass', 'middle', 'sibilance', 'pops', 'hiss', 'rumble', 'steady'];
+  const NAME = Object.fromEntries(VC.CHECKS.map((c) => [c.id, c.name]));
+
+  const KEY = 'voice-check-input';
+  const remember = (v) => { try { localStorage.setItem(KEY, v); } catch (e) {} };
+  const remembered = () => { try { return localStorage.getItem(KEY) || ''; } catch (e) { return ''; } };
+  const hint = (label) => /voicemeeter out b1/i.test(label) ? ' — what apps set to Voicemeeter hear' : /seiren/i.test(label) ? ' — your Seiren, straight from the mic' : /speaker bar|ca-2890/i.test(label) ? ' — the speaker bar’s own mic (16 kHz)' : '';
+  async function listInputs(currentId) {
+    let devs = [];
+    try { devs = (await navigator.mediaDevices.enumerateDevices()).filter((d) => d.kind === 'audioinput' && d.deviceId && d.deviceId !== 'default' && d.deviceId !== 'communications'); } catch (e) { return; }
+    const sel = $('input'), keep = currentId || sel.value;
+    sel.replaceChildren(new Option("Windows' default microphone", ''));
+    for (const d of devs) sel.append(new Option((d.label || 'Microphone') + hint(d.label || ''), d.deviceId));
+    if ([...sel.options].some((o) => o.value === keep)) sel.value = keep;
+  }
+
+  let ctx = null, stream = null, node = null, analyzer = null, timer = 0, phaseTimer = 0, stopAt = 0, running = false;
+  let lastPeak = 0, lastRms = 0, peakHoldAt = 0, peakHold = 0;
+  const said = (t) => { $('said').textContent = t; tell(); };
+
+  function onSamples(x) {
+    analyzer.push(x);
+    let s = 0, p = 0; for (let i = 0; i < x.length; i++) { const v = x[i]; s += v * v; const a = v < 0 ? -v : v; if (a > p) p = a; }
+    lastRms = Math.sqrt(s / x.length); lastPeak = Math.max(lastPeak, p);
+  }
+  function drawMeter() {
+    const db = (v) => (v > 1e-6 ? 20 * Math.log10(v) : -120);
+    const toPct = (d) => Math.max(0, Math.min(100, (d + 60) / 60 * 100));   // −60 to 0 dBFS
+    const r = db(lastRms), p = db(lastPeak);
+    if (p > peakHold || performance.now() - peakHoldAt > 1500) { peakHold = p; peakHoldAt = performance.now(); }
+    $('meter').style.width = toPct(r) + '%';
+    $('meter').style.setProperty('--c', peakHold > -1 ? 'var(--bad)' : peakHold > -6 ? 'var(--warn)' : 'var(--ok)');   // the peak sets the colour
+    $('peak').style.left = 'calc(' + toPct(peakHold) + '% - 1px)'; $('peak').style.opacity = peakHold > -60 ? 1 : 0;
+    $('meterTxt').textContent = running ? 'peak ' + (peakHold > -100 ? peakHold.toFixed(0) : '–') + ' dBFS' : '';
+    lastPeak = 0;
+  }
+
+  function draw() {
+    if (!analyzer) return;
+    const r = analyzer.results(), c = r.checks, m = r.metrics;
+    let ok = 0, warn = 0, bad = 0;
+    for (const k of VC.CHECKS) {
+      const x = c[k.id], row = rows[k.id];
+      row.dataset.s = x.status;
+      row.querySelector('.val').textContent = x.status === 'wait' ? '' : x.value;
+      row.querySelector('.say').textContent = x.say;
+      row.querySelector('.fix').textContent = x.fix;
+      if (x.status === 'ok') ok++; else if (x.status === 'warn') warn++; else if (x.status === 'bad') bad++;
+    }
+    const waiting = VC.CHECKS.length - ok - warn - bad;
+    const first = ORDER.filter((id) => c[id].status === 'bad').concat(ORDER.filter((id) => c[id].status === 'warn')).slice(0, 3).map((id) => NAME[id]);
+    $('summary').innerHTML = '';
+    const strong = document.createElement('strong'); strong.textContent = ok + ' of ' + VC.CHECKS.length + ' ok';
+    $('summary').append(strong, document.createTextNode((bad ? ' · ' + bad + ' not ok' : '') + (warn ? ' · ' + warn + ' close' : '') + (waiting ? ' · ' + waiting + ' still listening' : '') + (first.length ? '. Fix first: ' + first.join(', ') + '.' : '.')));
+    const fmt = (v, d = 1) => (Number.isFinite(v) ? v.toFixed(d) : '–');
+    $('numbers').textContent = [
+      'talking ' + fmt(m.speechSeconds) + ' s, quiet ' + fmt(m.quietSeconds) + ' s (last 15 s)',
+      'speaking level ' + fmt(m.speechDb) + ' dBFS · peak ' + fmt(m.peakDb) + ' dBFS · clipped ' + (m.clips || 0),
+      'room ' + fmt(m.noise) + ' dBFS · hiss ' + fmt(m.room && m.room.hiss) + ' · rumble ' + fmt(m.room && m.room.rumble),
+      'hum ' + (m.hum ? m.hum.f + ' Hz, ' + fmt(m.hum.ratio) + ' dB above its neighbours, ' + fmt(m.hum.level) + ' dBFS' : '–'),
+      'ring time ' + (m.echo && m.echo.seconds != null ? fmt(m.echo.seconds, 2) + ' s from ' + m.echo.count + ' word endings' : '–'),
+      'clicks ' + fmt(m.clicksPerMin, 0) + '/min · gaps ' + (m.holes ?? '–') + ' · gate cuts ' + fmt(m.cutsPerMin, 0) + '/min · gate ' + (m.gated ? 'on' : 'off'),
+      'tone vs the standard speech spectrum (dB): ' + (m.tone ? Object.entries(m.tone).map(([k, v]) => k + ' ' + fmt(v)).join(', ') : '–'),
+      's peaks ' + fmt(m.sibilance) + ' dB · pops ' + (m.pops ?? '–') + ' · loudness spread ' + fmt(m.steady) + ' dB',
+      'sample rate ' + (analyzer.sampleRate || '–') + ' Hz' + (settingsNote ? ' · ' + settingsNote : ''),
+    ].join('\n');
+    tell();
+  }
+
+  let settingsNote = '';
+  // The tap: the microphone's samples, a block at a time, mixed to one channel. Nothing goes to the speakers.
+  const TAP = "class Tap extends AudioWorkletProcessor{constructor(){super();this.b=new Float32Array(2048);this.n=0}process(inputs){const i=inputs[0];if(i&&i.length){const n=i[0].length,c=i.length;for(let k=0;k<n;k++){let v=0;for(let j=0;j<c;j++)v+=i[j][k];this.b[this.n++]=v/c;if(this.n===2048){this.port.postMessage(this.b,[this.b.buffer]);this.b=new Float32Array(2048);this.n=0}}}return true}}registerProcessor('voice-check-tap',Tap);";
+
+  async function start(given) {
+    if (running) return;
+    const deviceId = $('input').value;
+    try {
+      stream = given || await navigator.mediaDevices.getUserMedia({ audio: {
+        deviceId: deviceId ? { exact: deviceId } : undefined,
+        echoCancellation: false, noiseSuppression: false, autoGainControl: false,
+        channelCount: { ideal: 1 }, sampleRate: { ideal: 48000 },
+      } });
+    } catch (e) {
+      said(e && e.name === 'NotAllowedError' ? 'This window isn’t allowed to use the microphone. Open Audio Rescue’s page in your own browser (Brave or Edge), click Test there, and choose Allow when it asks.'
+        : e && e.name === 'NotFoundError' ? 'No microphone found. Plug the Seiren in, then click Test again.'
+        : e && e.name === 'OverconstrainedError' ? 'That microphone isn’t there any more. Pick another in “Listen to”.'
+        : 'The microphone could not start (' + (e && e.name || 'error') + ').');
+      return;
+    }
+    const track = stream.getAudioTracks()[0];
+    const st = track && track.getSettings ? track.getSettings() : {};
+    const kept = ['echoCancellation', 'noiseSuppression', 'autoGainControl'].filter((k) => st[k] === true);
+    settingsNote = kept.length ? 'the browser kept its own ' + kept.join(', ') + ' on' : 'browser cleanup off';
+    if (!given) { await listInputs(st.deviceId); if (st.deviceId) remember($('input').value); }
+
+    ctx = new (window.AudioContext || window.webkitAudioContext)();
+    try { await ctx.resume(); } catch (e) {}
+    analyzer = VC.createAnalyzer(ctx.sampleRate);
+    const source = ctx.createMediaStreamSource(stream);
+    const silent = ctx.createGain(); silent.gain.value = 0; silent.connect(ctx.destination);
+    try {
+      const url = URL.createObjectURL(new Blob([TAP], { type: 'application/javascript' }));
+      await ctx.audioWorklet.addModule(url); URL.revokeObjectURL(url);
+      node = new AudioWorkletNode(ctx, 'voice-check-tap', { numberOfInputs: 1, numberOfOutputs: 1, channelCountMode: 'max' });
+      node.port.onmessage = (ev) => onSamples(ev.data);
+    } catch (e) {   // older browsers
+      node = ctx.createScriptProcessor(2048, 2, 1);
+      node.onaudioprocess = (ev) => { const b = ev.inputBuffer, n = b.length, c = b.numberOfChannels, x = new Float32Array(n); for (let j = 0; j < c; j++) { const d = b.getChannelData(j); for (let k = 0; k < n; k++) x[k] += d[k] / c; } onSamples(x); };
+    }
+    source.connect(node); node.connect(silent);
+    running = true; $('go').textContent = 'Stop'; $('go').classList.add('on');
+    if (track) track.onended = () => stop('The microphone went away (unplugged or taken by another app).');
+
+    // Three seconds of quiet first: that is the room.
+    analyzer.setCalibrating(true);
+    let left = 3;
+    said('Shh… listening to your room: ' + left);
+    phaseTimer = setInterval(() => {
+      left--;
+      if (left > 0) { said('Shh… listening to your room: ' + left); return; }
+      clearInterval(phaseTimer); phaseTimer = 0;
+      analyzer.setCalibrating(false);
+      said('Now read the lines out loud, with your normal voice. Pause between sentences. Click Stop when you’re done.');
+      $('read').scrollIntoView({ block: 'nearest' });
+    }, 1000);
+    stopAt = Date.now() + 120000;   // never leave the microphone open: it stops itself after 2 minutes
+    timer = setInterval(() => { drawMeter(); if (!phaseTimer) draw(); if (Date.now() > stopAt) stop('Stopped after 2 minutes. Click Test to go again.'); }, 250);
+  }
+
+  function stop(why) {
+    if (!running) return;
+    running = false;
+    clearInterval(timer); clearInterval(phaseTimer); timer = phaseTimer = 0;
+    try { node && node.disconnect(); } catch (e) {}
+    try { stream && stream.getTracks().forEach((t) => t.stop()); } catch (e) {}
+    try { ctx && ctx.close(); } catch (e) {}
+    node = null; stream = null; ctx = null;
+    if (analyzer) draw();
+    lastPeak = lastRms = 0; peakHold = -120; drawMeter();
+    $('go').textContent = 'Test'; $('go').classList.remove('on');
+    said(why || 'Stopped. The checks show your last 15 seconds. Click Test to go again.');
+  }
+
+  $('go').addEventListener('click', () => (running ? stop() : start()));
+  $('input').addEventListener('change', () => { remember($('input').value); if (running) { stop(); start(); } });
+  // Labels show once the browser has been allowed the microphone; before that only the saved choice is kept.
+  (async () => {
+    try {
+      const perm = navigator.permissions ? await navigator.permissions.query({ name: 'microphone' }) : null;
+      if (perm && perm.state === 'granted') await listInputs(remembered());
+    } catch (e) {}
+  })();
+  // For checking the page without a microphone (tests): VoiceCheckPage.start(aMediaStream).
+  window.VoiceCheckPage = { start: (s) => start(s), stop: () => stop(), results: () => (analyzer ? analyzer.results() : null) };
+  tell();
+})();
+</script>
+</body>
+</html>
