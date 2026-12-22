@@ -194,6 +194,8 @@ Play never changes a pet's mood: moods report the app's state (below), not the g
 
 ## Adding a pet to the hub
 
+Use the [official language standard](docs/language-stack-20261222.md) when choosing a pet's runtime. Python is a first-class option for analysis and AI. Keep working code and document new dependencies.
+
 Saving goes upward: the pet's repo first, then the Farmer, then everything generated ([RELATIONS.md](RELATIONS.md) has the picture).
 
 1. **In the new pet's repo:** `pet.json` (with an `audit` block, below), README, AGENTS.md and CLAUDE.md. AGENTS.md links this repo (`findastra/astras-pet-os`) and says changes are submitted to the Farmer. Never add the GitHub topic `pet-app`: it is retired (Astra, 2026-12-02, removed it from every repo), and the checks flag a repo that carries it.

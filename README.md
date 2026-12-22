@@ -228,6 +228,8 @@ one. Report a vulnerability privately as [SECURITY.md](SECURITY.md) says. The ve
 
 ## Developer Notes
 
+Use the [official language standard](docs/language-stack-20261222.md) when choosing a pet's runtime. Python is a first-class option for analysis and AI. Keep working code and document new dependencies.
+
 1. **What's where:** `pets.json` (the pets), `pet-programs.json` (their names and pet programs), `system-map.json`
    (rings, grants and nodes), `apps/` (pet program pages and apps), `scripts/` (the builders), `art/latest/` (the one
    art source), `handoffs/` (open work cards), `skills/` (shared skills for every assistant), `changes/` (one file per
