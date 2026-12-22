@@ -1,13 +1,13 @@
-# Iron Gates' page summary names the Tor gate · 2026-12-14
+# Iron Gates' page summary names the private gate · 2026-12-14
 
-#675 (issue #674) gave Iron Gates' job in `pets.json` the Tor gate in front of Wisp's chat. A pet program page's quick
-summary, PET-PROGRAMS.md and the System Map's pet program node read the mini-descriptor in `pet-programs.json` instead,
-which still had the old sentence, so Iron Gates' live page went on saying only that it issues the grants and the
-short-lived agent keys. Astra, 2026-12-14, to "Name the Tor gate in Iron Gates' page summary too?": "Yes, open a PR".
+#675 (issue #674) gave Iron Gates' job in `pets.json` the private gate in front of Wisp's chat. A pet program page's
+quick summary, PET-PROGRAMS.md and the System Map's pet program node read the mini-descriptor in `pet-programs.json`
+instead, which still had the old sentence, so Iron Gates' live page went on saying only that it issues the grants and
+the short-lived agent keys. Astra, 2026-12-14, asked whether the page summary should name the gate too: "Yes, open a PR".
 
 - **pet-programs.json:** program 46's `mini_descriptor.text` now matches the job in `pets.json` word for word: "…
-  Issues the grants and the short-lived agent keys, and runs the Tor gate in front of Wisp's chat (one token and one
-  password per access); never approves her own." The label stays `iron-gates-v1.0-mini-descriptor-v1.0` (the rounds
+  Issues the grants and the short-lived agent keys, and runs a private gate in front of Wisp's chat (each access made
+  with Astra's yes); never approves her own." The label stays `iron-gates-v1.0-mini-descriptor-v1.0` (the rounds
   test wants that ending) and it stays a draft (`reviewed: false`): only Astra marks a mini-descriptor reviewed.
 - **`npm run build`** rewrote what is made from it: Iron Gates' row in PET-PROGRAMS.md, its page
   (`apps/pet-programs/iron-gates-20261018.html`: the quick summary and the page data), its node in
@@ -23,4 +23,6 @@ Not changed, and why:
 - Iron Gates' own repo quotes the mini-descriptor in its `pet.json` and README. Its AGENTS.md says the hub's copy is
   the one to change; the repo's copies belong to the chat that owns findastra/iron-gates.
 
-Claude Opus 5.5 (`claude-opus-5-5`), 2026-12-14, issue #678.
+Claude Opus 5.5 (`claude-opus-5-5`), 2026-12-14, issue #678. On 2026-12-21 the gate's description here was made
+general (it is called a private gate, and how a tester gets in is left out); see
+`changes/private-gate-words-20261221.md`.

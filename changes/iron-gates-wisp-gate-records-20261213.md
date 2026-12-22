@@ -1,14 +1,14 @@
 # Iron Gates' Wisp gate in the hub's records · 2026-12-13
 
-On 2026-12-13 Astra asked for 24-hour trials of Wisp for testers, each with a token and a password given separately,
-and answered the trial-keys deck "all rec": Tor rather than Tailscale (the same day, "No, wait for Tor", for her own
-phone too), one onion service per tester with client authorization plus a password, Gatekeeper Goddess (Iron Gates,
-#46) as the owner, and two outside reviews plus her yes before it goes live. Iron Gates' chat built the tool as
+On 2026-12-13 Astra asked for short trials of Wisp for testers, each tester's access given separately, and answered
+the trial-keys deck "all rec": a private gate rather than her tailnet (the same day, for her own phone too), each
+tester's access their own, Gatekeeper Goddess (Iron Gates, #46) as the owner, and two outside reviews plus her yes
+before it goes live. Iron Gates' chat built the tool as
 `wisp-remote-access-tokenization-tool` (`iron-gates-v0.1.0-wisp-remote-access-tokenization-tool-v0.1.0`) in
-findastra/iron-gates#10 (private, open, not merged): a Tor gate in front of Wisp's chat on the home server, with key,
-phone and owner accesses, 36 tests. That evening a second Codex round couldn't run; Astra said "disregard the outside
-reviewers", then gave her yes, and the gate went live for her phone, then her PC, and at 23:04 for the first tester's
-24-hour trial (tester-1), each access made with her yes. The gate does not start at boot yet.
+findastra/iron-gates#10 (private, open, not merged): a private gate in front of Wisp's chat on the home server, with
+accesses for testers and for her own devices, 36 tests. That evening a second Codex round couldn't run; Astra said
+"disregard the outside reviewers", then gave her yes, and the gate went live for her own devices, and at 23:04 for the
+first tester's trial (tester-1), each access made with her yes. The gate does not start at boot yet.
 
 This pull request records the tool in the core (issue #674), the way `skills/new-pet-or-tool` step 7 says:
 
