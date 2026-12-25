@@ -7,6 +7,8 @@ the page layout redrawn from her sketch of 2026-10-18 by Claude Opus 5.5 (`claud
 
 > 🐾 Everything inside the harness is an animal. Agents can only control animals. L4 approves everything that matters.
 
+Use the [official language standard](docs/language-stack-20261222.md) when choosing a pet's runtime. Python is a first-class option for analysis and AI. Keep working code and document new dependencies.
+
 ## 1. Words (developer language, no marketing)
 
 | Word | Meaning |
@@ -628,6 +630,7 @@ copies a request for the user's own AI to start a seed like it on their farm.
 
 - [ ] It looks like the Model Pet Program (section 3), and a change to how pages look was made on the Model Pet Program
       first and checked on every screen with Platform Platypus's fit-check.
+- [ ] Developer Notes identify entry points, runtimes, storage, dependencies and tests for the changed components.
 - [ ] Names and versions follow section 2 everywhere: repo, files, icons, tool box labels, backlog.
 - [ ] `pet.json` lists `framework`, every tool (name, version, intended use, public or private) and its links by kind.
 - [ ] Page has every tool panel of Astra's 2026-10-18 sketch (section 3), in that order, with the four L1 to L4 tool panels

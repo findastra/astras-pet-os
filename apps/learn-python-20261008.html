@@ -63,6 +63,9 @@
       { topic: 'Strings', code: 'print("mint".upper())', answer: 'MINT', why: 'upper returns an uppercase version of the string.' },
       { topic: 'Loops', code: 'for n in range(3):\n    print(n)', answer: '0\n1\n2', why: 'range(3) supplies zero, one, and two, with one print per line.' },
       { topic: 'Functions', code: 'def double(n):\n    return n * 2\nprint(double(6))', answer: '12', why: 'The function returns six multiplied by two.' },
+      {"topic":"Rift Rabbit · Read JSON","code":"import json\nrequest = json.loads('{\"version\":1,\"fps\":[60,45,38,41]}')\nprint(request[\"fps\"][1])","answer":"45","why":"JSON carries data between languages. Python counts list positions from zero, so index 1 gives the second sample."},
+      {"topic":"Rift Rabbit · Count slow samples","code":"fps = [60, 45, 38, 41]\nprint(sum(value < 45 for value in fps))","answer":"2","why":"Only 38 and 41 fall below 45. Each true comparison contributes one to the sum."},
+      {"topic":"Rift Rabbit · Missing data","code":"fps = []\nprint(\"ready\" if fps else \"unavailable\")","answer":"unavailable","why":"An empty list is false in Python. With no measurements the dashboard cannot report a successful run."},
     ];
     const box = card('Predict the output', 'Type exactly what the example prints.'); const select = field(box, 'Exercise', 'exercise', exercises.map((q, i) => String(i + 1) + ' · ' + q.topic)); const code = h('pre', '', '', box), answer = field(box, 'Your expected output', 'notes'), result = h('p', '', 'result', box), progress = h('p', '', 'badge', box);
     const update = () => { code.textContent = exercises[select.selectedIndex].code; answer.value = ''; result.textContent = ''; progress.textContent = state.solved.length + ' of ' + exercises.length + ' completed'; };
