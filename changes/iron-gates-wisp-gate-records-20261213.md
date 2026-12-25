@@ -5,7 +5,7 @@ and answered the trial-keys deck "all rec": Tor rather than Tailscale (the same 
 phone too), one onion service per tester with client authorization plus a password, Gatekeeper Goddess (Iron Gates,
 #46) as the owner, and two outside reviews plus her yes before it goes live. Iron Gates' chat built the tool as
 `wisp-remote-access-tokenization-tool` (`iron-gates-v0.1.0-wisp-remote-access-tokenization-tool-v0.1.0`) in
-findastra/iron-gates#10 (private, open, not merged): a Tor gate in front of Wisp's chat on the home server, with key,
+findastra/iron-gates#10 (private, open, not merged): a Tor gate in front of Wisp's chat on the mini PC, with key,
 phone and owner accesses, 36 tests. That evening a second Codex round couldn't run; Astra said "disregard the outside
 reviewers", then gave her yes, and the gate went live for her phone, then her PC, and at 23:04 for the first tester's
 24-hour trial (tester-1), each access made with her yes. The gate does not start at boot yet.

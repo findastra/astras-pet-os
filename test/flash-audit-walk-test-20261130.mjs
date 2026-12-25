@@ -245,10 +245,10 @@ test('he walks only on Astra\'s farm, on the one device he is placed on', () => 
   };
   try {
     assert.equal(farmWith('findastra', [WALK_HOST], null).ok, true, 'a one-device farm needs no farm-host file');
-    assert.equal(farmWith('findastra', [WALK_HOST, 'home-server'], WALK_HOST).ok, true);
+    assert.equal(farmWith('findastra', [WALK_HOST, 'mini-pc'], WALK_HOST).ok, true);
     assert.match(farmWith('someone-else', [WALK_HOST], null).why, /not findastra's/, 'never on a beta tester\'s farm');
-    assert.match(farmWith('findastra', [WALK_HOST, 'home-server'], 'home-server').why, /this computer is home-server/, 'never on a second device');
-    assert.equal(farmWith('findastra', [WALK_HOST, 'home-server'], null).ok, false, 'two devices and no farm-host file: nobody walks');
+    assert.match(farmWith('findastra', [WALK_HOST, 'mini-pc'], 'mini-pc').why, /this computer is mini-pc/, 'never on a second device');
+    assert.equal(farmWith('findastra', [WALK_HOST, 'mini-pc'], null).ok, false, 'two devices and no farm-host file: nobody walks');
     // A farm-host file that is there but unreadable joins nothing, as Startup Star decides.
     farmWith('findastra', [WALK_HOST], null);
     writeFileSync(join(dir, 'farm-host-20261128.json'), '');
@@ -256,13 +256,13 @@ test('he walks only on Astra\'s farm, on the one device he is placed on', () => 
     assert.equal(thisDevice(dir, { hosts: { about: 'x', [WALK_HOST]: {} } }), null);
     // Where the Flash Audit helper is placed (pets.json `helpers`) is where he walks.
     const placedOn = (host, mine) => {
-      writeFileSync(join(dir, 'pets.json'), JSON.stringify({ github_owner: 'findastra', hosts: { about: 'x', [WALK_HOST]: {}, 'home-server': {} }, helpers: { 'flash-audit': { host } } }));
+      writeFileSync(join(dir, 'pets.json'), JSON.stringify({ github_owner: 'findastra', hosts: { about: 'x', [WALK_HOST]: {}, 'mini-pc': {} }, helpers: { 'flash-audit': { host } } }));
       writeFileSync(join(dir, 'farm-host-20261128.json'), JSON.stringify({ schema: 'astras-pet-os-farm-host-v1', host: mine }));
       return walkPlace(dir).ok;
     };
-    assert.equal(placedOn('home-server', 'home-server'), true, 'placed on the home server, he walks there');
-    assert.equal(placedOn('home-server', WALK_HOST), false, 'and not here');
-    assert.equal(placedOn('every-device', 'home-server'), false, 'never on every device at once: then he stays on ' + WALK_HOST);
+    assert.equal(placedOn('mini-pc', 'mini-pc'), true, 'placed on the mini PC, he walks there');
+    assert.equal(placedOn('mini-pc', WALK_HOST), false, 'and not here');
+    assert.equal(placedOn('every-device', 'mini-pc'), false, 'never on every device at once: then he stays on ' + WALK_HOST);
     const hub = JSON.parse(readFileSync(`${root}/pets.json`, 'utf8'));
     assert.ok(Object.keys(hub.hosts).includes(WALK_HOST), 'he is placed on one of the farm\'s devices');
     assert.equal(WALK_OWNER, 'findastra');
