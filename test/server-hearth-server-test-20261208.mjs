@@ -23,13 +23,13 @@ const HOME = 'C:\\Users\\example';
 const now = Date.parse('2026-12-08T18:00:00Z');
 
 const pets = {
-  hosts: { 'windows-pc': {}, 'home-server': {} },
+  hosts: { 'windows-pc': {}, 'mini-pc': {} },
   pets: [{ repo: 'log-den', pet: 'Log Lynx', server: 'bin/log-den-server-20261126.exe', host: 'windows-pc' }],
   pipeline: [
     { repo: 'packet-river', pet: 'Packet Piranha', server: 'bin/packet-river-server-20261126.exe', host: 'windows-pc' },
     { repo: 'white-hat-lab', pet: 'White Hat Weasel', server: 'scripts/white-hat-lab-server-20261120.mjs', host: 'windows-pc' },
     { repo: 'kernel-grove', pet: 'Kernel Koala', server: 'bin/kernel-grove-server-20261120.exe', host: 'windows-pc' },
-    { repo: 'far-away', pet: 'Far Pet', server: 'far-away-server-20261201.mjs', host: 'home-server' },
+    { repo: 'far-away', pet: 'Far Pet', server: 'far-away-server-20261201.mjs', host: 'mini-pc' },
   ],
   helpers: {
     about: 'x',

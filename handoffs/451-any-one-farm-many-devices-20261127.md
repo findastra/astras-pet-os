@@ -5,13 +5,13 @@ for: any
 implementer: Claude Opus 5.5 (`claude-opus-5-5`), 2026-11-27
 reviewer: Astra
 
-Astra, 2026-11-27, with a home server next to her desktop PC: "We dont want duplicate pets right? This Pet OS is
+Astra, 2026-11-27, with a mini PC next to her desktop PC: "We dont want duplicate pets right? This Pet OS is
 being designed so pets can live across devices in a unified group of devices right? That only makes sense." Then
 "Yes, start step 1" (the words-first pull request), "Yes, merge #451", "Yes, start it" (step 1 below), "yes" to
 "Merge #455?", on 2026-11-28 "Yes, start step 2", and on 2026-11-30 "im ready lets do this" (merge #465 and roll it
 out) and "I need visibility somehow of where helpers are" (she chose The Farm's page).
 
-Devices in this hub are named by their kind only ("Desktop PC", "Home server"), never a model, computer name or
+Devices in this hub are named by their kind only ("Desktop PC", "Mini PC"), never a model, computer name or
 address (PROTECTION-RINGS.md, known gap 12); the details are in White Hat Weasel's private `devices.md`.
 
 ## What I did
@@ -58,22 +58,22 @@ address (PROTECTION-RINGS.md, known gap 12); the details are in White Hat Weasel
 ## Not done (in this order, one pull request each)
 
 1. ~~**Hosts in the registry.**~~ Hub #455. Left from it: Astra's answer on whether `role: "host"` becomes
-   `orchestrator` (proposed, not decided; its own pull request if yes). The home server joins `hosts` when it has a
-   System Map node (draft #384 adds a "Home server" node) and something is placed on it.
+   `orchestrator` (proposed, not decided; its own pull request if yes). The mini PC joins `hosts` when it has a
+   System Map node (draft #384 adds one) and something is placed on it.
 2. ~~**Startup Star starts only what is placed on its own PC.**~~ Hub #465. Left from it:
    - ~~On Astra's PC after the merge: the farm-host file, then rebuild and restart the star.~~ Done 2026-11-30.
    - ~~The helpers with no `server` line yet still start on every computer's star.~~ Placed in `helpers`, hub
      #473. A helper that gets its own server (Flash Audit A72) moves to its `server` line.
 3. **The Linux package joins a farm instead of making one:** a host agent that runs only the servers placed on that
-   host. This comes before any part of Astra's PetOS goes on the home server.
+   host. This comes before any part of Astra's PetOS goes on the mini PC.
 4. **Phase 8 proper:** leases (one copy at a time), heartbeats, "runs on" on the Farm's cards, the farm lock listing
-   hosts, and PLAN decision 6 (where the Farm itself runs), best decided after the home server's Ubuntu install.
+   hosts, and PLAN decision 6 (where the Farm itself runs), best decided after the mini PC's Ubuntu install.
 5. ~~**After #451 merges:** install dev-mindset and farm-security.~~ Done 2026-11-27, again after #455, and after
    #465 (2026-11-30). After #473 merges, install them again (both change in it).
 
 ## Rule until then
 
-Never install the Linux package on the home server or on any other of Astra's devices. Startup Star goes on another
+Never install the Linux package on the mini PC or on any other of Astra's devices. Startup Star goes on another
 Windows device only after that device has joined `hosts` (Astra's OK) and has its own `farm-host-20261128.json`;
-with no lease yet (step 4), never copy one computer's farm-host file to another. Working on the home server over
-SSH (the Astra Wisp setup) installs no pets.
+with no lease yet (step 4), never copy one computer's farm-host file to another. Working on the mini PC (the
+Astra Wisp setup) installs no pets.

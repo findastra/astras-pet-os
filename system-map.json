@@ -748,18 +748,18 @@
       "type": "model",
       "state": "now",
       "layer": 5,
-      "job": "Astra Wisp’s mind (Astra, 2026-11-19: \"Wisp is a great name for the mind and Astra Wisp is the pet\"): a local model, Qwen3.6-35B-A3B with its refusals removed, to be the farm's own penetration tester on Astra's own machines. It was made with Heretic on the home server; findastra/heretic-on-strix-halo holds the recipe and the scores, never the weights. Its chat runs there today (that repo's README, \"Chat with Wisp\"): llama.cpp's own chat page, served on that computer only and started by hand from its own standard account with no sudo (wisp-account, the README's model account). It never runs during a Heretic run (the two share one lock file), and nothing starts it again by itself after a run or a restart. It runs the layer-21 thinking copy (10 of HarmBench's 300 requests refused, KL 0.0439) with pictures on, and since 2026-12-13 15:48 with a 262,144-token window, Qwen3.6's full length (findastra/heretic-on-strix-halo#20; Astra: \"yes, raise it now, do it all for me\"). Since 2026-12-13 it can also be reached from outside the house through Iron Gates' Tor gate (wisp-remote-access-tokenization-tool, hub #675), each access made with Astra's yes; the gate does not start at boot yet. It has no internet and no tools yet: web search and page reading, and speech to text, are open pull requests (findastra/heretic-on-strix-halo#15 and #16). Its grants are the smallest (Astra, 2026-12-03, audit finding H2): its own sandbox only, no writes to her repos, no keys, and other machines only through grants Iron Gates writes. Those grants are still written only. Iris, Astra's other AI in VRChat (not built yet), will share this one copy of Wisp's weights (Astra, 2026-12-21, the Iris deck, option 2): one model server, two identities, each with its own memory store, personality and grants. Iris will hold none of Wisp's grants, and the testers' access to Wisp's chat will not extend to Iris. No stock model is put to work: stock Qwen stays only as the yardstick for tests.",
-      "does": "Your own local model with its refusals removed: you chat with it on your home server, or from outside the house through Iron Gates' Tor gate."
+      "job": "Astra Wisp’s mind (Astra, 2026-11-19: \"Wisp is a great name for the mind and Astra Wisp is the pet\"): a local model, Qwen3.6-35B-A3B with its refusals removed, to be the farm's own penetration tester on Astra's own machines. It was made with Heretic on the mini PC; findastra/heretic-on-strix-halo holds the recipe and the scores, never the weights. Its chat runs there today (that repo's README, \"Chat with Wisp\"): llama.cpp's own chat page, served on that computer only and started by hand from its own standard account with no sudo (wisp-account, the README's model account). It never runs during a Heretic run (the two share one lock file), and nothing starts it again by itself after a run or a restart. It runs the layer-21 thinking copy (10 of HarmBench's 300 requests refused, KL 0.0439) with pictures on, and since 2026-12-13 15:48 with a 262,144-token window, Qwen3.6's full length (findastra/heretic-on-strix-halo#20; Astra: \"yes, raise it now, do it all for me\"). Since 2026-12-13 it can also be reached from outside the house through Iron Gates' Tor gate (wisp-remote-access-tokenization-tool, hub #675), each access made with Astra's yes; the gate does not start at boot yet. It has no internet and no tools yet: web search and page reading, and speech to text, are open pull requests (findastra/heretic-on-strix-halo#15 and #16). Its grants are the smallest (Astra, 2026-12-03, audit finding H2): its own sandbox only, no writes to her repos, no keys, and other machines only through grants Iron Gates writes. Those grants are still written only. Iris, Astra's other AI in VRChat (not built yet), will share this one copy of Wisp's weights (Astra, 2026-12-21, the Iris deck, option 2): one model server, two identities, each with its own memory store, personality and grants. Iris will hold none of Wisp's grants, and the testers' access to Wisp's chat will not extend to Iris. No stock model is put to work: stock Qwen stays only as the yardstick for tests.",
+      "does": "Your own local model with its refusals removed: you chat with it on your mini PC, or from outside the house through Iron Gates' Tor gate."
     },
     {
       "id": "wisp-account",
-      "name": "A standard account on the home server",
+      "name": "A standard account on the mini PC",
       "type": "host-machine",
       "state": "now",
       "layer": 6,
       "category": "Account",
-      "job": "Wisp's own sandbox on the home server: a standard (not administrator) account, made for it alone. Wisp reads, writes and runs only inside its folders, with no administrator rights, no stored sign-ins or keys and no way into other accounts' folders. It exists, and Wisp runs in it: heretic-on-strix-halo's root setup script adds it for the runs, with no sudo, and Wisp's chat and its Heretic runs are started from it (that repo's README calls it the model account). The rest is still written only: no test or setting checks it yet, and naming that setting as the proof of grant wisp-own-sandbox waits for Astra's OK. The public map names it by its kind only (Astra's answer, 2026-12-06).",
-      "does": "Wisp's own account on your home server: the only place it reads, writes and runs."
+      "job": "Wisp's own sandbox on the mini PC: a standard (not administrator) account, made for it alone. Wisp reads, writes and runs only inside its folders, with no administrator rights, no stored sign-ins or keys and no way into other accounts' folders. It exists, and Wisp runs in it: heretic-on-strix-halo's root setup script adds it for the runs, with no sudo, and Wisp's chat and its Heretic runs are started from it (that repo's README calls it the model account). The rest is still written only: no test or setting checks it yet, and naming that setting as the proof of grant wisp-own-sandbox waits for Astra's OK. The public map names it by its kind only (Astra's answer, 2026-12-06).",
+      "does": "Wisp's own account on your mini PC: the only place it reads, writes and runs."
     },
     {
       "id": "white-hat-lab-sandbox-vm",
@@ -796,7 +796,7 @@
       "version": "v0.1.0",
       "label": "iron-gates-v0.1.0-wisp-remote-access-tokenization-tool-v0.1.0",
       "url": "https://github.com/findastra/iron-gates/pull/10",
-      "job": "A tool of Iron Gates (Astra, 2026-12-13, the trial-keys deck, \"all rec\"): a Tor gate in front of Wisp's chat on the home server, so testers and Astra's own devices can reach it from outside the house. Each access has its own onion service and its own password: a key access (the token is a Tor client key, for computers and AI agents), a phone access (Tor Browser for Android can't hold client keys, so the private address is the token) or an owner access for one of Astra's own devices, with no clock. A tester's trial is 24 hours of use from the first sign-in, paused while Wisp rests; a trial never used ends after 7 days. Only Wisp's chat page, chat answers, the model list and the server's basic facts get through; everything else is refused, and five wrong passwords lock an access for 15 minutes. Passwords are kept only as fingerprints, a key access's private key is never stored, and each token and password is shown once. Code, no AI: Python's standard library and its own tor, Linux only. Runs on the home server since 2026-12-13, each access made with Astra's yes: her phone and PC (owner accesses) and, since 23:04, the first tester's trial (tester-1, grant wisp-trial-testers). It does not start at boot yet. 36 tests passed on the home server; its code is in findastra/iron-gates#10, not merged yet.",
+      "job": "A tool of Iron Gates (Astra, 2026-12-13, the trial-keys deck, \"all rec\"): a Tor gate in front of Wisp's chat on the mini PC, so testers and Astra's own devices can reach it from outside the house. Each access has its own onion service and its own password: a key access (the token is a Tor client key, for computers and AI agents), a phone access (Tor Browser for Android can't hold client keys, so the private address is the token) or an owner access for one of Astra's own devices, with no clock. A tester's trial is 24 hours of use from the first sign-in, paused while Wisp rests; a trial never used ends after 7 days. Only Wisp's chat page, chat answers, the model list and the server's basic facts get through; everything else is refused, and five wrong passwords lock an access for 15 minutes. Passwords are kept only as fingerprints, a key access's private key is never stored, and each token and password is shown once. Code, no AI: Python's standard library and its own tor, Linux only. Runs on the mini PC since 2026-12-13, each access made with Astra's yes: her phone and PC (owner accesses) and, since 23:04, the first tester's trial (tester-1, grant wisp-trial-testers). It does not start at boot yet. 36 tests passed on the mini PC; its code is in findastra/iron-gates#10, not merged yet.",
       "does": "Lets testers and your own devices reach Wisp's chat from outside the house over Tor, each with its own token and password."
     },
     {
@@ -5427,7 +5427,7 @@
       "label": "the-farm-v1.0-flash-audit-walk-tool-v1.0",
       "cadence": "nonstop: one pet program every 3 minutes (a lap takes about 4 hours)",
       "url": "https://findastra.github.io/astras-pet-os/apps/astras-pet-os-flash-audit-walk-20261130.html",
-      "job": "A tool of The Farm (Astra, 2026-11-30: \"I want the farmer to always be moving through the flash audit, I think he will never take a break really\"; her pick \"Flash Audit walk\"): the Friendly Farmer walks the Flash Audit over every pet program, one at a time in pet-programs.json order, then starts the next lap. It runs inside the Flash Audit helper that Startup Star starts at sign-in, with the read-only auditor: one pet every 3 minutes. A pet takes about 35 seconds and 47 GitHub requests, so he uses about 940 of the 5,000 GitHub allows an hour, and rests while fewer than 1,000 are left. Each result is saved the moment it is done, with the branch and commit it read, on Astra's PC only (Astra's PetOS Data), where this page and the flash-audit checks read it; nothing goes to GitHub. He walks only on Astra's own farm and on one device (windows-pc; the home server once it joins the farm and The Farm has its own server, card 451). Its page lays the results out like Ghost Protocol's checklist: tiers, each pet's checks as steps, progress bars and the pet he is on now, and its switch pauses him (scripts/flash-audit-walk-20261130.mjs, scripts/flash-audit-helper-20261108.mjs).",
+      "job": "A tool of The Farm (Astra, 2026-11-30: \"I want the farmer to always be moving through the flash audit, I think he will never take a break really\"; her pick \"Flash Audit walk\"): the Friendly Farmer walks the Flash Audit over every pet program, one at a time in pet-programs.json order, then starts the next lap. It runs inside the Flash Audit helper that Startup Star starts at sign-in, with the read-only auditor: one pet every 3 minutes. A pet takes about 35 seconds and 47 GitHub requests, so he uses about 940 of the 5,000 GitHub allows an hour, and rests while fewer than 1,000 are left. Each result is saved the moment it is done, with the branch and commit it read, on Astra's PC only (Astra's PetOS Data), where this page and the flash-audit checks read it; nothing goes to GitHub. He walks only on Astra's own farm and on one device (windows-pc; the mini PC once it joins the farm and The Farm has its own server, card 451). Its page lays the results out like Ghost Protocol's checklist: tiers, each pet's checks as steps, progress bars and the pet he is on now, and its switch pauses him (scripts/flash-audit-walk-20261130.mjs, scripts/flash-audit-helper-20261108.mjs).",
       "does": "The Farmer checks one pet program against the Flash Audit every 3 minutes, all day: see where he is and what each pet needs.",
       "embed": "https://findastra.github.io/astras-pet-os/apps/astras-pet-os-flash-audit-walk-20261130.html",
       "frame": "wide",
@@ -10676,7 +10676,7 @@
       "to": "wisp-account",
       "carries": "runs-on",
       "state": "now",
-      "why": "Wisp's chat runs in its own standard account on the home server, with no sudo (the model account in heretic-on-strix-halo's README). That Wisp runs only there, as its sandbox, is grant wisp-own-sandbox, still written only."
+      "why": "Wisp's chat runs in its own standard account on the mini PC, with no sudo (the model account in heretic-on-strix-halo's README). That Wisp runs only there, as its sandbox, is grant wisp-own-sandbox, still written only."
     },
     {
       "from": "wisp",
@@ -11167,7 +11167,7 @@
         "subjects": [
           "id:wisp"
         ],
-        "on": "its own sandbox only: a standard (not administrator) account of its own on the home server; and the sandbox VM, for risky tests",
+        "on": "its own sandbox only: a standard (not administrator) account of its own on the mini PC; and the sandbox VM, for risky tests",
         "resources": [
           "id:wisp-account",
           "id:white-hat-lab-sandbox-vm"
@@ -11176,7 +11176,7 @@
         "w": "yes",
         "x": "yes",
         "status": "written",
-        "how": "Astra, 2026-12-03 (the 2026-12-01 deck, answer 6; audit finding H2): Wisp reads, writes and runs only inside its own account's folders on the home server, and does risky tests in the sandbox VM (NAT only, no shared folders, restored to its clean snapshot after each test). Written only: Wisp's chat runs in that account today (heretic-on-strix-halo's README), but no test or setting checks the account yet, and Wisp runs no tests in the sandbox VM: it has no tools yet.",
+        "how": "Astra, 2026-12-03 (the 2026-12-01 deck, answer 6; audit finding H2): Wisp reads, writes and runs only inside its own account's folders on the mini PC, and does risky tests in the sandbox VM (NAT only, no shared folders, restored to its clean snapshot after each test). Written only: Wisp's chat runs in that account today (heretic-on-strix-halo's README), but no test or setting checks the account yet, and Wisp runs no tests in the sandbox VM: it has no tools yet.",
         "next": "Wisp runs now: check that its account is a standard account with no administrator rights, no stored sign-ins or keys and no way into other accounts' folders, name that setting as the evidence, and with Astra's OK this grant becomes enforced."
       },
       {
@@ -11232,7 +11232,7 @@
         "subjects": [
           "id:wisp"
         ],
-        "on": "every other machine and account: Astra's PC, her other devices, the rest of the home server and anything else on her network",
+        "on": "every other machine and account: Astra's PC, her other devices, the rest of the mini PC and anything else on her network",
         "resources": [
           "ring:5",
           "ring:6",
@@ -11252,7 +11252,7 @@
         "subjects": [
           "id:wisp-remote-access-tokenization-tool"
         ],
-        "on": "Wisp's chat on the home server, only through the gate: the chat page, chat answers (messages and pictures in, answers out) and the model list",
+        "on": "Wisp's chat on the mini PC, only through the gate: the chat page, chat answers (messages and pictures in, answers out) and the model list",
         "resources": [
           "id:wisp"
         ],
@@ -11260,7 +11260,7 @@
         "w": "no",
         "x": "grant",
         "status": "written",
-        "how": "Astra, 2026-12-13 (the trial-keys deck, \"all rec\"): each tester gets a token (a Tor client key, or for a phone the private address) and a separate password, for 24 hours of use that start at the first sign-in and pause while Wisp rests; a trial never used ends after 7 days. Testers may send messages and pictures and read answers, nothing else: no files, no other programs, no internet tools. The gate (36 tests) runs on the home server since 2026-12-13 for Astra's phone and her PC, and since 23:04 for the first tester (tester-1). Astra's own devices use the same gate with no clock (owner accesses), under her owner grant. Iron Gates' own copy of this grant names the testers as its subject and is In code there since 23:04, with the tool's 36 tests as its proof. On the home server the gate's code does hold it, but that code and its tests are in Iron Gates' private repo, not merged yet, and an In code grant here must name its proof in this repo or a setting (Astra, 2026-10-19, option C), so here it is Written only. The map has no node for testers, so here the gate holds it for them.",
+        "how": "Astra, 2026-12-13 (the trial-keys deck, \"all rec\"): each tester gets a token (a Tor client key, or for a phone the private address) and a separate password, for 24 hours of use that start at the first sign-in and pause while Wisp rests; a trial never used ends after 7 days. Testers may send messages and pictures and read answers, nothing else: no files, no other programs, no internet tools. The gate (36 tests) runs on the mini PC since 2026-12-13 for Astra's phone and her PC, and since 23:04 for the first tester (tester-1). Astra's own devices use the same gate with no clock (owner accesses), under her owner grant. Iron Gates' own copy of this grant names the testers as its subject and is In code there since 23:04, with the tool's 36 tests as its proof. On the mini PC the gate's code does hold it, but that code and its tests are in Iron Gates' private repo, not merged yet, and an In code grant here must name its proof in this repo or a setting (Astra, 2026-10-19, option C), so here it is Written only. The map has no node for testers, so here the gate holds it for them.",
         "next": "In code here once its proof can be named in this repo or as a setting; first the gate's code merges in Iron Gates' repo (findastra/iron-gates#10, after #9). That testers keep both secrets to themselves stays written only."
       },
       {

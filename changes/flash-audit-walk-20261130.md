@@ -33,8 +33,8 @@ flash-audit checks still showed the run of 2026-11-16. The audit itself is code,
   - **First run:** he starts from the last full run, so the page is never empty.
   - **Where he walks:**
     - Only on Astra's own farm: pets.json `github_owner` is findastra, the account the auditor checks.
-    - Only on the device he is placed on: `helpers["flash-audit"].host` in pets.json (windows-pc), from the Geekom
-      chat's where-it-runs change (#473, merged first as the two chats agreed on 2026-11-30). With no `host` there,
+    - Only on the device he is placed on: `helpers["flash-audit"].host` in pets.json (windows-pc), from the
+      where-it-runs change (#473, merged first as the two chats agreed on 2026-11-30). With no `host` there,
       windows-pc. That helper's `job` line now names the walk.
     - The device is decided exactly as Startup Star does: the farm-host file, or with no file the farm's only device;
       a file that is there but unreadable means no device.
@@ -73,7 +73,7 @@ flash-audit checks still showed the run of 2026-11-16. The audit itself is code,
 
 ## Not done here
 
-- **Moving him to the home server:** that needs the home server in `hosts`, The Farm's own server (A72's join) and the
+- **Moving him to the mini PC:** that needs the mini PC in `hosts`, The Farm's own server (A72's join) and the
   Linux package as a host agent (card 451, steps 3 and 4). Then `WALK_HOST` changes.
 - **Pausing from Startup Star's menu** (the framework's `--tool` switch): his switch is on his page for now.
 - **The daily AI round** (by-hand checks for the next few pets, with one pull request of fixes): a separate trick.

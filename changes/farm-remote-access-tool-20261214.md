@@ -51,7 +51,7 @@ In developer terms it is a ***reverse proxy*** with an ***allowlist***, behind *
   grant (the list), no W; **written only** until it runs on the PC behind its Serve entry with her phone on the list.
   It names known gap 2 (a phone's path into the farm).
 - **skills/new-pet-or-tool:** the decision row: a tool of The Farm, not a new pet; why not Iron Gates' Tor gate (that
-  one is Wisp's, on the home server); Roaming Raven or Proxy Axolotl could take it over once their programs are built.
+  one is Wisp's, on the mini PC); Roaming Raven or Proxy Axolotl could take it over once their programs are built.
 - **Tests:** `test/farm-remote-access-tool-test-20261214.mjs` (a pretend helper, a pretend helper file with a made-up
   code, a pretend device list and a stand-in for `tailscale whois`), and new cases in
   `test/cyberhome-chat-test-20261019.mjs` for the page on her own devices and on a device that cannot reach a seat.

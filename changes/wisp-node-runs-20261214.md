@@ -11,7 +11,7 @@ map into line with those records.
 - **Node `wisp`:** state `planned` to `now`, a new job and a new `does` line. The job keeps Astra's naming
   (2026-11-19), the penetration-tester plan and the smallest grants (2026-12-03, audit finding H2), and adds what runs
   today, each part from a record:
-  - the chat on the home server: llama.cpp's own chat page, on that computer only, started by hand from Wisp's own
+  - the chat on the mini PC: llama.cpp's own chat page, on that computer only, started by hand from Wisp's own
     standard account with no sudo. It never runs during a Heretic run (one shared lock file), and nothing starts it
     again by itself (heretic-on-strix-halo's README, "Chat with Wisp");
   - the layer-21 thinking copy, with pictures on (heretic-on-strix-halo#10 and #20, both merged), and its HarmBench
@@ -56,7 +56,7 @@ map into line with those records.
    the plan as it is, or say where Wisp lives now?
 2. `local-models`, "Astra's local farmhand (in training)" (planned), is a local model that starts on a short leash and
    earns trust by passing her tests. Is that Wisp now, or a model still to come?
-3. The home server has no device node, so Wisp's account hangs off nothing on the map. Add one named by its kind only,
+3. The mini PC has no device node, so Wisp's account hangs off nothing on the map. Add one named by its kind only,
    or wait until it joins the farm? `pets.json` `hosts` says Astra approves every device that joins.
 4. Grant `wisp-own-sandbox` can become enforced once the account's settings are checked and named as its evidence. That
    is a security change: it needs that check and her OK (L4).

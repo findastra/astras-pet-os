@@ -37,8 +37,8 @@ export const WALK_WEEK_DAYS = 7;
 
 // Where he walks: one device of the farm, like a pet server's `host` (Astra, 2026-11-27: one farm across all her
 // devices, every pet once; card 451). When pets.json places the Flash Audit helper (`helpers["flash-audit"].host`,
-// the Geekom chat's where-it-runs change, 2026-11-30), he walks where the helper is placed; until then, here. He moves to
-// the home server once that device has joined pets.json's `hosts` (card 451, steps 3 and 4).
+// the where-it-runs change, #473, 2026-11-30), he walks where the helper is placed; until then, here. He moves to
+// the mini PC once that device has joined pets.json's `hosts` (card 451, steps 3 and 4).
 export const WALK_HOST = 'windows-pc';
 // How long one pet may take before he notes it and goes on (one takes about 35 seconds).
 export const WALK_CHILD_LIMIT_MS = 10 * 60 * 1000;

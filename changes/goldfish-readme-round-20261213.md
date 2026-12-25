@@ -63,7 +63,7 @@ change: "you need to use the Goldfish." The README itself was rewritten the day 
 
 ## First runs on GitHub (after the merge, #667)
 
-Astra, 2026-12-13: "skip outside reviews or use our local modem." Wisp (her local model on the GEEKOM) reviewed #667;
+Astra, 2026-12-13: "skip outside reviews or use our local modem." Wisp (her local model on the mini PC) reviewed #667;
 its one real finding was fixed before the merge. The first run by hand on `main` (Actions run 49084620334) then
 showed what no test on her PC could:
 
