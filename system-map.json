@@ -748,18 +748,18 @@
       "type": "model",
       "state": "now",
       "layer": 5,
-      "job": "Astra Wisp’s mind (Astra, 2026-11-19: \"Wisp is a great name for the mind and Astra Wisp is the pet\"): a local model, Qwen3.6-35B-A3B with its refusals removed, to be the farm's own penetration tester on Astra's own machines. It was made with Heretic on the home server; findastra/heretic-on-strix-halo holds the recipe and the scores, never the weights. Its chat runs there today (that repo's README, \"Chat with Wisp\"): llama.cpp's own chat page, served on that computer only and started by hand from its own standard account with no sudo (wisp-account, the README's model account). It never runs during a Heretic run (the two share one lock file), and nothing starts it again by itself after a run or a restart. It runs the layer-21 thinking copy (10 of HarmBench's 300 requests refused, KL 0.0439) with pictures on, and since 2026-12-13 15:48 with a 262,144-token window, Qwen3.6's full length (findastra/heretic-on-strix-halo#20; Astra: \"yes, raise it now, do it all for me\"). Since 2026-12-13 it can also be reached from outside the house through Iron Gates' Tor gate (wisp-remote-access-tokenization-tool, hub #675), each access made with Astra's yes; the gate does not start at boot yet. It has no internet and no tools yet: web search and page reading, and speech to text, are open pull requests (findastra/heretic-on-strix-halo#15 and #16). Its grants are the smallest (Astra, 2026-12-03, audit finding H2): its own sandbox only, no writes to her repos, no keys, and other machines only through grants Iron Gates writes. Those grants are still written only. Iris, Astra's other AI in VRChat (not built yet), will share this one copy of Wisp's weights (Astra, 2026-12-21, the Iris deck, option 2): one model server, two identities, each with its own memory store, personality and grants. Iris will hold none of Wisp's grants, and the testers' access to Wisp's chat will not extend to Iris. No stock model is put to work: stock Qwen stays only as the yardstick for tests.",
-      "does": "Your own local model with its refusals removed: you chat with it on your home server, or from outside the house through Iron Gates' Tor gate."
+      "job": "Astra Wisp’s mind (Astra, 2026-11-19: \"Wisp is a great name for the mind and Astra Wisp is the pet\"): a local model, Qwen3.6-35B-A3B with its refusals removed, to be the farm's own penetration tester on Astra's own machines. It was made with Heretic; findastra/heretic-on-strix-halo holds the recipe and the scores, never the weights. Its chat works today and is private: it runs the layer-21 thinking copy (10 of HarmBench's 300 requests refused, KL 0.0439), with pictures on and a 262,144-token window, Qwen3.6's full length. How it is run, how it is reached and what it can use stay in Astra's private notes (Astra, 2026-12-21). Its grants are the smallest (Astra, 2026-12-03, audit finding H2): its own sandbox only, no writes to her repos, no keys, and other machines only through grants Iron Gates writes. Those grants are still written only. Iris, Astra's other AI in VRChat (not built yet), will share this one copy of Wisp's weights (Astra, 2026-12-21, the Iris deck, option 2): one model server, two identities, each with its own memory store, personality and grants. Iris will hold none of Wisp's grants, and the testers' access to Wisp's chat will not extend to Iris. No stock model is put to work: stock Qwen stays only as the yardstick for tests.",
+      "does": "Your own local model with its refusals removed: you chat with it, and nobody else gets in without your yes."
     },
     {
-      "id": "wisp-account",
-      "name": "A standard account on the home server",
+      "id": "wisp-sandbox",
+      "name": "Wisp’s own sandbox",
       "type": "host-machine",
       "state": "now",
       "layer": 6,
-      "category": "Account",
-      "job": "Wisp's own sandbox on the home server: a standard (not administrator) account, made for it alone. Wisp reads, writes and runs only inside its folders, with no administrator rights, no stored sign-ins or keys and no way into other accounts' folders. It exists, and Wisp runs in it: heretic-on-strix-halo's root setup script adds it for the runs, with no sudo, and Wisp's chat and its Heretic runs are started from it (that repo's README calls it the model account). The rest is still written only: no test or setting checks it yet, and naming that setting as the proof of grant wisp-own-sandbox waits for Astra's OK. The public map names it by its kind only (Astra's answer, 2026-12-06).",
-      "does": "Wisp's own account on your home server: the only place it reads, writes and runs."
+      "category": "Sandbox",
+      "job": "Wisp's own sandbox, made for it alone: the only place it may read, write and run, with no stored sign-ins or keys in it and no way out of it into anything else of Astra's. Wisp runs in it today. The rest is still written only: no test or setting checks it yet, and naming that setting as the proof of grant wisp-own-sandbox waits for Astra's OK. The public map names it by its kind only (Astra's answer, 2026-12-06).",
+      "does": "Wisp's own sandbox: the only place it reads, writes and runs."
     },
     {
       "id": "white-hat-lab-sandbox-vm",
@@ -796,8 +796,8 @@
       "version": "v0.1.0",
       "label": "iron-gates-v0.1.0-wisp-remote-access-tokenization-tool-v0.1.0",
       "url": "https://github.com/findastra/iron-gates/pull/10",
-      "job": "A tool of Iron Gates (Astra, 2026-12-13, the trial-keys deck, \"all rec\"): a Tor gate in front of Wisp's chat on the home server, so testers and Astra's own devices can reach it from outside the house. Each access has its own onion service and its own password: a key access (the token is a Tor client key, for computers and AI agents), a phone access (Tor Browser for Android can't hold client keys, so the private address is the token) or an owner access for one of Astra's own devices, with no clock. A tester's trial is 24 hours of use from the first sign-in, paused while Wisp rests; a trial never used ends after 7 days. Only Wisp's chat page, chat answers, the model list and the server's basic facts get through; everything else is refused, and five wrong passwords lock an access for 15 minutes. Passwords are kept only as fingerprints, a key access's private key is never stored, and each token and password is shown once. Code, no AI: Python's standard library and its own tor, Linux only. Runs on the home server since 2026-12-13, each access made with Astra's yes: her phone and PC (owner accesses) and, since 23:04, the first tester's trial (tester-1, grant wisp-trial-testers). It does not start at boot yet. 36 tests passed on the home server; its code is in findastra/iron-gates#10, not merged yet.",
-      "does": "Lets testers and your own devices reach Wisp's chat from outside the house over Tor, each with its own token and password."
+      "job": "A tool of Iron Gates (Astra, 2026-12-13, the trial-keys deck, \"all rec\"): a private gate in front of Wisp's chat, for Astra and for the testers she approves. Every access is made with Astra's yes and is its own, so each can be ended alone, and a tester's trial ends by itself. Only the chat gets through; everything else is refused. Code, no AI. Its code is in Iron Gates' private repo (findastra/iron-gates#10), and how it works in detail stays there.",
+      "does": "Keeps Wisp's chat private: only you and the testers you approve get in."
     },
     {
       "id": "profile",
@@ -10673,10 +10673,10 @@
     },
     {
       "from": "wisp",
-      "to": "wisp-account",
+      "to": "wisp-sandbox",
       "carries": "runs-on",
       "state": "now",
-      "why": "Wisp's chat runs in its own standard account on the home server, with no sudo (the model account in heretic-on-strix-halo's README). That Wisp runs only there, as its sandbox, is grant wisp-own-sandbox, still written only."
+      "why": "Wisp runs in its own sandbox. That it runs nowhere else is grant wisp-own-sandbox, still written only."
     },
     {
       "from": "wisp",
@@ -10690,7 +10690,7 @@
       "to": "wisp",
       "carries": "model",
       "state": "now",
-      "why": "Iron Gates' Tor gate lets testers and Astra's own devices reach Wisp's chat from outside the house: only the chat page, chat answers, the model list and the server's basic facts get through (hub #675). Live since 2026-12-13, each access made with Astra's yes; it does not start at boot yet."
+      "why": "Iron Gates' private gate stands in front of Wisp's chat: every access is made with Astra's yes, and only the chat gets through."
     },
     {
       "from": "white-hat-lab",
@@ -11167,17 +11167,17 @@
         "subjects": [
           "id:wisp"
         ],
-        "on": "its own sandbox only: a standard (not administrator) account of its own on the home server; and the sandbox VM, for risky tests",
+        "on": "its own sandbox only; and the sandbox VM, for risky tests",
         "resources": [
-          "id:wisp-account",
+          "id:wisp-sandbox",
           "id:white-hat-lab-sandbox-vm"
         ],
         "r": "yes",
         "w": "yes",
         "x": "yes",
         "status": "written",
-        "how": "Astra, 2026-12-03 (the 2026-12-01 deck, answer 6; audit finding H2): Wisp reads, writes and runs only inside its own account's folders on the home server, and does risky tests in the sandbox VM (NAT only, no shared folders, restored to its clean snapshot after each test). Written only: Wisp's chat runs in that account today (heretic-on-strix-halo's README), but no test or setting checks the account yet, and Wisp runs no tests in the sandbox VM: it has no tools yet.",
-        "next": "Wisp runs now: check that its account is a standard account with no administrator rights, no stored sign-ins or keys and no way into other accounts' folders, name that setting as the evidence, and with Astra's OK this grant becomes enforced."
+        "how": "Astra, 2026-12-03 (the 2026-12-01 deck, answer 6; audit finding H2): Wisp reads, writes and runs only inside its own sandbox, and does risky tests in the sandbox VM (NAT only, no shared folders, restored to its clean snapshot after each test). Written only: Wisp runs in its sandbox today, but no test or setting checks it yet, and Wisp runs no tests in the sandbox VM yet.",
+        "next": "Check that Wisp's sandbox holds: no sign-ins or keys stored in it, and no way out of it. Name that check as the evidence, and with Astra's OK this grant becomes enforced."
       },
       {
         "id": "wisp-repos",
@@ -11199,7 +11199,7 @@
         "w": "no",
         "x": "no",
         "status": "written",
-        "how": "Astra, 2026-12-03 (the 2026-12-01 deck, answer 6; audit finding H2): no writes to her repos: no commit, push, branch, merge, pull request, issue or comment, on GitHub or on a local copy. Her repos live on other machines, so even reading one needs a grant Iron Gates writes and Astra approves. Written only: today Wisp is a chat with no internet and no tools (heretic-on-strix-halo#15's report), and it holds no GitHub sign-in or token (wisp-keys); nothing here checks either.",
+        "how": "Astra, 2026-12-03 (the 2026-12-01 deck, answer 6; audit finding H2): no writes to her repos: no commit, push, branch, merge, pull request, issue or comment, on GitHub or on a local copy. Her repos live on other machines, so even reading one needs a grant Iron Gates writes and Astra approves. Written only: Wisp holds no GitHub sign-in or token (wisp-keys), and nothing here checks that yet.",
         "next": "Iron Gates checks every action Wisp asks for, and The Police Station watches."
       },
       {
@@ -11221,7 +11221,7 @@
         "x": "no",
         "status": "written",
         "how": "Astra, 2026-12-03 (the 2026-12-01 deck, answer 6; audit finding H2): no keys: Wisp holds none, signs in to nothing as Astra, and is given none until Astra changes this grant. Written only.",
-        "next": "API Fairy's key list shows no key for Wisp, and its account stores none; both become the evidence."
+        "next": "API Fairy's key list shows no key for Wisp, and its sandbox stores none; both become the evidence."
       },
       {
         "id": "wisp-elsewhere",
@@ -11232,7 +11232,7 @@
         "subjects": [
           "id:wisp"
         ],
-        "on": "every other machine and account: Astra's PC, her other devices, the rest of the home server and anything else on her network",
+        "on": "everything outside its own sandbox: Astra's PC, her other devices and accounts, and anything else on her network",
         "resources": [
           "ring:5",
           "ring:6",
@@ -11242,17 +11242,17 @@
         "w": "grant",
         "x": "grant",
         "status": "written",
-        "how": "Astra, 2026-12-03 (the 2026-12-01 deck, answer 6; audit finding H2): Wisp reaches other machines only through grants Iron Gates writes, each one approved by Astra and added to this list; every irreversible step (delete, push, merge, send, spend) still waits on her yes. None is written today, so Wisp reaches no other machine. Written only.",
+        "how": "Astra, 2026-12-03 (the 2026-12-01 deck, answer 6; audit finding H2): Wisp reaches other machines only through grants Iron Gates writes, each one approved by Astra and added to this list; every irreversible step (delete, push, merge, send, spend) still waits on her yes. None is written today. Written only.",
         "next": "Iron Gates issues and checks these grants; The Police Station watches every call."
       },
       {
         "id": "wisp-trial-testers",
-        "who": "A tester on a Wisp trial (a person, or their AI agent) with a token and a password Astra gave them herself, only through Iron Gates' Tor gate, wisp-remote-access-tokenization-tool",
+        "who": "A tester on a Wisp trial (a person, or their AI agent) with an access Astra gave them herself, only through Iron Gates' private gate, wisp-remote-access-tokenization-tool",
         "level": [],
         "subjects": [
           "id:wisp-remote-access-tokenization-tool"
         ],
-        "on": "Wisp's chat on the home server, only through the gate: the chat page, chat answers (messages and pictures in, answers out) and the model list",
+        "on": "Wisp's chat, only through the gate: messages and pictures in, answers out",
         "resources": [
           "id:wisp"
         ],
@@ -11260,8 +11260,8 @@
         "w": "no",
         "x": "grant",
         "status": "written",
-        "how": "Astra, 2026-12-13 (the trial-keys deck, \"all rec\"): each tester gets a token (a Tor client key, or for a phone the private address) and a separate password, for 24 hours of use that start at the first sign-in and pause while Wisp rests; a trial never used ends after 7 days. Testers may send messages and pictures and read answers, nothing else: no files, no other programs, no internet tools. The gate (36 tests) runs on the home server since 2026-12-13 for Astra's phone and her PC, and since 23:04 for the first tester (tester-1). Astra's own devices use the same gate with no clock (owner accesses), under her owner grant. Iron Gates' own copy of this grant names the testers as its subject and is In code there since 23:04, with the tool's 36 tests as its proof. On the home server the gate's code does hold it, but that code and its tests are in Iron Gates' private repo, not merged yet, and an In code grant here must name its proof in this repo or a setting (Astra, 2026-10-19, option C), so here it is Written only. The map has no node for testers, so here the gate holds it for them.",
-        "next": "In code here once its proof can be named in this repo or as a setting; first the gate's code merges in Iron Gates' repo (findastra/iron-gates#10, after #9). That testers keep both secrets to themselves stays written only."
+        "how": "Astra, 2026-12-13 (the trial-keys deck, \"all rec\"): each tester gets their own access from Astra herself, for a trial that ends by itself. Testers may send messages and pictures and read answers, nothing else: no files, no other programs, no internet tools. Astra's own access goes through the same gate, under her owner grant. Iron Gates' own copy of this grant names the testers as its subject and is In code there, with the tool's tests as its proof. That code and its tests are in Iron Gates' private repo, not merged yet, and an In code grant here must name its proof in this repo or a setting (Astra, 2026-10-19, option C), so here it is Written only. The map has no node for testers, so here the gate holds it for them.",
+        "next": "In code here once its proof can be named in this repo or as a setting; first the gate's code merges in Iron Gates' repo (findastra/iron-gates#10). That testers keep their access to themselves stays written only."
       },
       {
         "id": "farm-notebook",
