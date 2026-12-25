@@ -85,7 +85,8 @@
     }
     return n;
   }
-  // The first 48 bits of a hash as a number from 0 to just under 1: a hash "wins" when this is below 2^-bits, which
+  // The first 48 bits of a hash as a number from 0 to just under 1 (enough for difficulties up to 48 bits; the
+  // operation caps them at 32): a hash "wins" when this is below 2^-bits, which
   // also works for difficulties between whole bits (12.5 bits).
   function hashFraction(bytes) {
     return (bytes[0] * 1099511627776 + bytes[1] * 4294967296 + bytes[2] * 16777216 + bytes[3] * 65536 + bytes[4] * 256 + bytes[5]) / 281474976710656;
@@ -116,26 +117,47 @@
   // ---- The ledger (tracking) ----
   var LEDGER_KEY = 'crypto-burrow-ledger', LEDGER_SCHEMA = 'crypto-burrow-ledger-v1';
   function emptyLedger() { return { schema: LEDGER_SCHEMA, coin: 'ConceptCoin (CC), pretend', blocks: [], sessions: [] }; }
+  // Names that would write onto Object.prototype if used as keys (checker review, 2026-12-06).
+  var BAD_KEYS = { __proto__: 1, constructor: 1, prototype: 1 };
+  function cleanPayouts(p) {
+    var out = {};
+    if (!p || typeof p !== 'object') return out;
+    Object.keys(p).forEach(function (k) {
+      var v = p[k];
+      if (!Object.prototype.hasOwnProperty.call(BAD_KEYS, k) && k.length <= 40 && typeof v === 'number' && isFinite(v)) out[k] = v;
+    });
+    return out;
+  }
   function parseLedger(text) {
     var data = JSON.parse(text);
     if (!data || data.schema !== LEDGER_SCHEMA) throw new Error('Not a Crypto Burrow ledger: its schema is not ' + LEDGER_SCHEMA);
-    var blocks = Array.isArray(data.blocks) ? data.blocks : [];
-    var sessions = Array.isArray(data.sessions) ? data.sessions : [];
+    var isObj = function (x) { return x && typeof x === 'object' && !Array.isArray(x); };
+    var blocks = Array.isArray(data.blocks) ? data.blocks.filter(isObj) : [];
+    var sessions = Array.isArray(data.sessions) ? data.sessions.filter(isObj) : [];
     var num = function (v) { return typeof v === 'number' && isFinite(v) ? v : 0; };
+    var name = function (v) { var t = String(v || '').slice(0, 40); return Object.prototype.hasOwnProperty.call(BAD_KEYS, t) ? 'rig' : t; };
     return {
       schema: LEDGER_SCHEMA, coin: String(data.coin || 'ConceptCoin (CC), pretend'),
       blocks: blocks.slice(-5000).map(function (b) {
-        return { block: num(b.block), reward: num(b.reward), finder: String(b.finder || '').slice(0, 40), seconds: num(b.seconds),
+        return { block: num(b.block), reward: num(b.reward), finder: name(b.finder), seconds: num(b.seconds),
           hashes: num(b.hashes), bits: num(b.bits), kwh: num(b.kwh), cost: num(b.cost), at: String(b.at || '').slice(0, 30),
-          hash: String(b.hash || '').slice(0, 64), payouts: (b.payouts && typeof b.payouts === 'object') ? b.payouts : {} };
+          hash: String(b.hash || '').slice(0, 64), payouts: cleanPayouts(b.payouts) };
       }),
       sessions: sessions.slice(-500).map(function (s) {
         return { started: String(s.started || '').slice(0, 30), seconds: num(s.seconds), hashes: num(s.hashes), kwh: num(s.kwh), cost: num(s.cost), blocks: num(s.blocks) };
       })
     };
   }
+  // A stored ledger that cannot be read is copied to its own key before an empty one takes its place, so the next save
+  // never wipes it (checker review, 2026-12-06).
   function loadLedger(storage) {
-    try { var t = storage && storage.getItem(LEDGER_KEY); return t ? parseLedger(t) : emptyLedger(); } catch (e) { return emptyLedger(); }
+    var t = null;
+    try { t = storage && storage.getItem(LEDGER_KEY); } catch (e) { return emptyLedger(); }
+    if (!t) return emptyLedger();
+    try { return parseLedger(t); } catch (e) {
+      try { storage.setItem(LEDGER_KEY + '-unreadable-' + Date.now(), t); } catch (e2) { /* storage full or blocked */ }
+      return emptyLedger();
+    }
   }
   function saveLedger(storage, ledger) {
     try { storage.setItem(LEDGER_KEY, JSON.stringify(ledger)); return true; } catch (e) { return false; }
