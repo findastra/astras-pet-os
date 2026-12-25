@@ -758,8 +758,8 @@
       "state": "now",
       "layer": 6,
       "category": "Sandbox",
-      "job": "Wisp's own sandbox, made for it alone: the only place it may read, write and run, with no stored sign-ins or keys in it and no way out of it into anything else of Astra's. Wisp runs in it today. The rest is still written only: no test or setting checks it yet, and naming that setting as the proof of grant wisp-own-sandbox waits for Astra's OK. The public map names it by its kind only (Astra's answer, 2026-12-06).",
-      "does": "Wisp's own sandbox: the only place it reads, writes and runs."
+      "job": "Wisp's own sandbox, made for it alone. Wisp runs in it today. Its rule is grant wisp-own-sandbox, still written only: no test or setting checks yet that it holds no stored sign-ins or keys and that nothing leads out of it into anything else of Astra's. Naming that check as the grant's proof waits for Astra's OK. The public map names it by its kind only (Astra's answer, 2026-12-06).",
+      "does": "The place Wisp runs in, made for it alone."
     },
     {
       "id": "white-hat-lab-sandbox-vm",
