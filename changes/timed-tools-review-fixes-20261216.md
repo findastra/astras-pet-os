@@ -1,4 +1,4 @@
-# The timed tools after ChatGPT's review of hub #618, rounds 1 to 4 · 2026-12-16
+# The timed tools after ChatGPT's review of hub #618, rounds 1 to 5 · 2026-12-16
 
 By Claude Opus 5.5 (`claude-opus-5-5`) for Astra, hub #618 (card 511, finding E4), handoff #624. Astra, 2026-12-16:
 "Yes, fix here".
@@ -163,4 +163,42 @@ helper keeps or a keeper, so Astra's 2026-12-07 decision stands.
   847 tests, 846 passed, 1 skipped, none failed, and nothing was left running afterwards. GitHub's tests run them on
   Linux.
 
-Claude Opus 5.5 (`claude-opus-5-5`), 2026-12-16, 2026-12-17 and 2026-12-22.
+## Round 5
+
+ChatGPT's round 5 (`gpt-6.2-astra`, read only, on the change since round 4) found no Must fix and 2 Should fix at
+`7e74c4b3`. It counted round 4's points 1, 2, 4 and 5 as fixed, and point 3 as partly fixed. Astra, 2026-12-25: "Fix,
+then round 6". All three are fixed below (1 to 3). Points 4 to 6 are additions that ChatGPT did not ask for: 4 and 5 are
+for the same kind of fault as point 1, and 6 is about the tests.
+
+- **1. A digest still owed is written from its record as it is at that moment** (round 4's Should fix 3). A look read
+  the state once, then wrote every digest still owed. Now each record is read again just before its digest is written,
+  and what is written is what that record owes then. A run whose record was replaced, paid or removed since the look
+  began writes none, so a newer digest is never written over by an older one.
+- **2. The log says whether a replaced run's digest was written** (Should fix 1). If a run's record is another run's by
+  the time its digest is noted, the log says either that the digest was written, or that it could not be written and is
+  not tried again. It said "written" in both cases before.
+- **3. Cleanup stops a stand-in that ignores its lifeline, even one that has not noted itself yet** (Should fix 2). That
+  test now cleans up through the handle it keeps, and waits until the run has ended before its folder is removed.
+- **4. A look reads a record again after it has looked up its run's process.** That takes a second or more, and the look
+  then wrote for the record as it was before: a note over a newer digest, or its own end over the one the run's own
+  helper had saved meanwhile. A record that changed in that time now stays as it is, with its digest. Nothing starts in
+  that look, and the record is checked at the next one. So round 4's note on what is left was wrong to say that none of
+  these gaps had a wait in it: this one did.
+- **5. An end that a look could not save gives way to the run's own.** When a look finds a run over but cannot save
+  that, its end waits for the next look. If the helper that ran the tool has saved the run's end since, that end now
+  stays. Before, the waiting one replaced it, and the tool ran again an hour later.
+- **6. Four tests wait longer for their programs to start.** Each waits until six programs are up, one of them started by
+  a PowerShell. On a busy PC that took up to 37 seconds, about as long as the wait lasted there, so a full run could fail
+  for no other reason. The limit was 30 seconds and is now 90.
+- **What is left:** only a second writer of these files could still slip a record in, between a record's last reading
+  and the write right after it, with no wait in between. ChatGPT accepted that in its round 5.
+- **Checked:** `test/timed-tools-test-20261207.mjs`, 45 tests (41 before). New: a digest still owed whose record changed
+  since the look began, a record replaced just as its digest is written, a record that changes while its run is looked
+  up, and an end that waits while the run's own helper saves one. Each fails on `29047d20` at the line it is for. Point
+  3 was shown once on a copy of its test whose wait runs out at once: the stand-in was still running after the old
+  cleanup, and not after the new one. With `test/flash-audit-test-20261108.mjs`, 52 of 52 pass on this PC (Windows 11,
+  Node 24). The full suite ran before point 6: 851 tests, 849 passed, 1 skipped, and 1 of those four ran out of time.
+  With point 6 it passes, also with twelve such tests running at once. GitHub's tests run the full suite on Linux.
+
+Claude Opus 5.5 (`claude-opus-5-5`), 2026-12-16, 2026-12-17 and 2026-12-22. Claude Opus 5.6 (`claude-opus-5-6`),
+2026-12-25.
