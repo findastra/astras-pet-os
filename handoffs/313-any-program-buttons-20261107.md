@@ -26,7 +26,7 @@ on Astra's PC.
 
 ### Open items
 - Security: the link code sits in `programs-page-data.js` in `Documents\Astra's PetOS Data`. If the local web server she
-  uses (the one at port 8791) serves that folder to any site, a web page she visits could read the code and open or
+  uses for that page serves that folder to any site, a web page she visits could read the code and open or
   close programs in the table (never forced). Same pattern as the pet chat helper and Rift Rabbit's launcher. Fix in
   that server (do not serve `Astra's PetOS Data` to other origins) or move the code out of a JS global. Not decided.
 - Process names and Start menu shortcut names for the 44 new programs come from general knowledge, not her PC: any

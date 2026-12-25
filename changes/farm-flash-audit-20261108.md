@@ -17,7 +17,7 @@ GitHub Goldfish keeps the checks about words on GitHub).
   (`scripts/idle-flash-audit-20261017.mjs`) over every pet program on 2026-11-08, with Goldfish's preflight.
 - **Run** (`apps/flash-audit-control-20261108.js`, only on The Farm's page): on a page this PC serves, it asks the
   Flash Audit helper to check every pet program again and shows the newest run in every check when it is done.
-- **The helper** (`scripts/flash-audit-helper-20261108.mjs`, port 38778): runs the auditor, one run at a time, and
+- **The helper** (`scripts/flash-audit-helper-20261108.mjs`, on its own port, set in that script): runs the auditor, one run at a time, and
   writes the newest run to `Documents\Astra's PetOS Data\astras-pet-os\flash-audit`. It answers only on 127.0.0.1 and
   takes a run only from a page this PC serves. Where it answers goes into a file there when it starts, so no published
   file names a local address (the saved run's few local addresses were cleaned the same way). Startup Star starts it at sign-in (`scripts/desktop-pets-20261011.cs`,

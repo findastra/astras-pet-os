@@ -15,7 +15,7 @@ In developer terms it is a ***reverse proxy*** with an ***allowlist***, behind *
 ***identity-aware proxy***: Serve proves who is asking, the tool decides what they may reach.
 
 - **farm-remote-access-tool** (`scripts/farm-remote-access-tool-20261214.mjs`, `the-farm-v1.0-farm-remote-access-tool-v0.1.0`):
-  Node's built-in modules only. It answers on 127.0.0.1 only, on port 38779 (picked free beside the Flash Audit helper,
+  Node's built-in modules only. It answers on this PC only (loopback), on its own local port (`PORT` in the script,
   written as a number, never as an address), and refuses every request unless all of these hold:
   - the device list exists on the PC, is on and names at least one device (with none it lets nobody in and says how to
     add one);
@@ -69,9 +69,9 @@ it. A later version can check that the connection comes from Tailscale's own pro
 1. Rebuild Startup Star (`build-desktop-pets-20261011.ps1`) and restart it, so it starts the tool at sign-in.
 2. Add her phone: `node scripts/farm-remote-access-tool-20261214.mjs --add-device <her phone's Tailscale address> --name "her phone"`,
    then again with `--yes`.
-3. Add the Serve entry, tailnet only (port 8446, which Funnel cannot use; the Funnel entry stays as it is):
-   `tailscale serve --bg --https=8446 38779`. Check it with `tailscale serve status`; take it away with
-   `tailscale serve --https=8446 off`.
-4. On her phone, with Tailscale on, open the PC's tailnet name on port 8446 over https.
+3. Add the Serve entry, tailnet only and never Funnel, on an HTTPS port Funnel cannot use (`SERVE_PORT` in the
+   script), pointing at the tool's own port (`PORT`): `tailscale serve --bg --https=<SERVE_PORT> <PORT>`. Check it with
+   `tailscale serve status`; take it away with `tailscale serve --https=<SERVE_PORT> off`.
+4. On her phone, with Tailscale on, open the PC's tailnet name on that HTTPS port.
 
 Claude Opus 5.5 (`claude-opus-5-5`), 2026-12-14.
