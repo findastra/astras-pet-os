@@ -184,21 +184,33 @@ for the same kind of fault as point 1, and 6 is about the tests.
   helper had saved meanwhile. A record that changed in that time now stays as it is, with its digest. Nothing starts in
   that look, and the record is checked at the next one. So round 4's note on what is left was wrong to say that none of
   these gaps had a wait in it: this one did.
-- **5. An end that a look could not save gives way to the run's own.** When a look finds a run over but cannot save
-  that, its end waits for the next look. If the helper that ran the tool has saved the run's end since, that end now
-  stays. Before, the waiting one replaced it, and the tool ran again an hour later.
+- **5. An end that a look makes gives way to one saved for that run since.** A look that finds a run over makes its end
+  from the record it read. If the helper that ran the tool has saved the run's end since, that end now stays, and its
+  digest is the one left in place. Before, the look's end replaced it, and the tool ran again an hour later. The rule is
+  in `putEnd`, the one place that saves ends, so it holds as a run is let go, for an end that waited because it could
+  not be saved, and as a digest is noted as written. The other way round nothing changes: the helper that ran the tool
+  knows how it ended, so its end still replaces a look's.
 - **6. Four tests wait longer for their programs to start.** Each waits until six programs are up, one of them started by
   a PowerShell. On a busy PC that took up to 37 seconds, about as long as the wait lasted there, so a full run could fail
   for no other reason. The limit was 30 seconds and is now 90.
+- **A fresh read before round 6.** ChatGPT could not run on 2026-12-25, so another Claude (Claude Opus 5.6), which had
+  not seen the reasons above, read the change first. It is no other provider's review, and does not count as one. It
+  passed the change at `3db04abd` with six Nits. Five are fixed here: point 5's rule was only in one of its three
+  places; the log said that a lost digest was written when another run's was, and that a removed record "stays as it is";
+  a comment; and faults planted in the new lines that no test noticed. Its runs also showed that the log could name the
+  wrong writer of an end, so it now names none. The sixth is older and stays: while the state cannot be saved, a due tool
+  says at every look that it was not started.
 - **What is left:** only a second writer of these files could still slip a record in, between a record's last reading
   and the write right after it, with no wait in between. ChatGPT accepted that in its round 5.
-- **Checked:** `test/timed-tools-test-20261207.mjs`, 45 tests (41 before). New: a digest still owed whose record changed
+- **Checked:** `test/timed-tools-test-20261207.mjs`, 46 tests (41 before). New: a digest still owed whose record changed
   since the look began, a record replaced just as its digest is written, a record that changes while its run is looked
-  up, and an end that waits while the run's own helper saves one. Each fails on `29047d20` at the line it is for. Point
-  3 was shown once on a copy of its test whose wait runs out at once: the stand-in was still running after the old
-  cleanup, and not after the new one. With `test/flash-audit-test-20261108.mjs`, 52 of 52 pass on this PC (Windows 11,
-  Node 24). The full suite ran before point 6: 851 tests, 849 passed, 1 skipped, and 1 of those four ran out of time.
-  With point 6 it passes, also with twelve such tests running at once. GitHub's tests run the full suite on Linux.
+  up, an end that waits while the run's own helper saves one, and an end saved just as a look lets its run go or writes
+  its digest. Each fails on `29047d20` at the line it is for. Point 3 was shown once on a copy of its test whose wait
+  runs out at once: the stand-in was still running after the old cleanup, and not after the new one. For point 6, twelve
+  such tests at once pass. Fifteen faults planted in the new lines, one at a time, are each noticed by a test. In 7,500
+  random schedules of several helpers at once no older record or digest was put over a newer one; at `3db04abd` that
+  happened in 116 of 1,500. (Those two checks were run by hand, and are not in this repo.) The full suite on this PC
+  (Windows 11, Node 24): 852 tests, 851 passed, 1 skipped, none failed. GitHub's tests run them on Linux.
 
 Claude Opus 5.5 (`claude-opus-5-5`), 2026-12-16, 2026-12-17 and 2026-12-22. Claude Opus 5.6 (`claude-opus-5-6`),
 2026-12-25.

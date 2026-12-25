@@ -846,15 +846,17 @@ test('a record that changes while a look checks a last run\'s process stays as i
   const digest = (id) => join(data, 'farm', id, `${id}-digest.md`);
   const script = join(hub, 'stand-in.mjs');
   const spawned = Date.parse(LEFT.started);
-  // Three runs the last helper left: one still going, one whose first process has ended, and one whose record names no
-  // process, which Windows lets go without looking one up.
+  // Four runs the last helper left: one still going, one whose first process has ended, one whose record names no
+  // process, which Windows lets go without looking one up, and one more that has ended.
   const going = { ...LEFT, pid: 4242, spawned, script }, gone = { ...going, pid: 4243 };
-  leftBehind(data, { going, gone, old: LEFT });
+  leftBehind(data, { going, gone, old: LEFT, cleared: { ...going, pid: 4245 } });
   const kept = readFileSync(file, 'utf8');
   // What every record says by the time the first is looked up (found with ChatGPT's review of hub #618, round 5): a run
-  // is over, and its digest is in place. For the first that is another run, and for the other two their own.
+  // is over, and its digest is in place. For the first that is another run, and for the next two their own. The fourth's
+  // record is removed.
   const over = (js) => ({ ...js, running: false, finished: '2026-12-07T09:41:00.000Z', code: 0, ok: true, summary: 'made' });
-  const since = { going: { ...over(going), started: '2026-12-07T09:35:00.000Z', pid: 4244 }, gone: over(gone), old: over(LEFT) };
+  const another = { ...going, started: '2026-12-07T09:35:00.000Z', spawned: Date.parse('2026-12-07T09:35:00.000Z'), pid: 4244 };
+  const since = { going: over(another), gone: over(gone), old: over(LEFT), cleared: undefined };
   const ids = Object.keys(since);
   const theirs = '# a digest written meanwhile\n';
   let meanwhile = () => {
@@ -862,30 +864,43 @@ test('a record that changes while a look checks a last run\'s process stays as i
     for (const id of ids) { mkdirSync(dirname(digest(id)), { recursive: true }); writeFileSync(digest(id), theirs); }
   };
   const infoImpl = async (pid) => {
-    if (pid !== going.pid) return null;
+    const js = [going, another].find((r) => r.pid === pid);
+    if (!js) return null;
     meanwhile();
-    return { cmd: `node ${script}`, created: spawned + 400 };
+    return { cmd: `node ${script}`, created: js.spawned + 400 };
   };
-  const t = timedTools({ root: hub, dataRoot: data, tools: [...ids, 'next'].map((id) => standIn(id)), now: () => MONDAY, tokenOf: () => null, firstMs: HOUR, everyMs: HOUR,
+  const t = timedTools({ root: hub, dataRoot: data, tools: ['next', ...ids].map((id) => standIn(id)), now: () => MONDAY, tokenOf: () => null, firstMs: HOUR, everyMs: HOUR,
     log: (l) => said.push(l), infoImpl });
   try {
     await t.look();
     for (const id of ids) {
       assert.deepEqual(stateOf(data).tools[id], since[id], `${id}: its record stays as it is now`);
       assert.equal(readFileSync(digest(id), 'utf8'), theirs, `${id}: and so does its digest`);
-      assert.ok(said.includes(`${id}: its record changed while its run was checked: it stays as it is, and is checked at the next look`), said.join(' | '));
+      assert.ok(said.includes(`${id}: its record changed or was removed while its run was checked: nothing is written for it in this look`), said.join(' | '));
     }
     assert.deepEqual([t.kids.length, t.status().running], [0, null], 'nothing starts in that look');
     await t.look();
     assert.equal(t.status().running, 'next', 'at the next look every run is over, so the next due tool starts');
     await until(() => stateOf(data).tools.next?.finished && t.status().running === null);
-    // The same three again, but this time the state cannot be read by then: nothing is written for what it said before.
+    // The same four again, but this time the state cannot be read by then: nothing is written for what it said before.
     writeFileSync(file, kept);
     for (const id of ids) rmSync(digest(id));
     meanwhile = () => writeFileSync(file, '{ not json');
     await t.look();
     assert.deepEqual(ids.filter((id) => existsSync(digest(id))), [], 'no digest is written');
     assert.deepEqual([t.kids.length, t.status().running], [1, null], 'and nothing starts');
+    assert.match(said.at(-1), /^timed tools hold: their state \(.*\) could not be read: /, 'and the log says why');
+    // One still going is noted. By the next lookup another run's record, of one still going too, is in its place: what
+    // was noted of the first is not taken for the second.
+    leftBehind(data, { going });
+    meanwhile = () => {};
+    await t.look();
+    assert.match(readFileSync(digest('going'), 'utf8'), /\(process 4242\) is still running/);
+    meanwhile = () => leftBehind(data, { going: another });
+    await t.look();
+    assert.match(t.working(), /not yet checked/, 'the second is not checked yet');
+    await t.look();
+    assert.match(readFileSync(digest('going'), 'utf8'), /\(process 4244\) is still running/);
   } finally { await calm(t, dir); rmSync(dir, { recursive: true, force: true }); }
 });
 
@@ -897,13 +912,14 @@ test('an end that a look could not save gives way to the one the run\'s own help
   const jam = () => mkdirSync(`${file}.tmp`), unjam = () => rmSync(`${file}.tmp`, { recursive: true, force: true });
   const over = (js) => ({ ...js, running: false, finished: '2026-12-07T09:41:00.000Z' });
   const left = { ...LEFT, pid: 4242, spawned: Date.parse(LEFT.started), script: join(hub, 'stand-in.mjs') };
-  leftBehind(data, { left });
+  leftBehind(data, { left, cleared: { ...left, pid: 4243 } });
   let busy = true;
-  const t = timedTools({ root: hub, dataRoot: data, tools: [standIn('left'), standIn('mine')], now: () => MONDAY, tokenOf: () => null, firstMs: HOUR, everyMs: HOUR,
+  const t = timedTools({ root: hub, dataRoot: data, tools: [standIn('left'), standIn('mine'), standIn('cleared')], now: () => MONDAY, tokenOf: () => null, firstMs: HOUR, everyMs: HOUR,
     busy: () => busy, log: (l) => said.push(l), infoImpl: async () => null });
   try {
-    // A look finds that a run the last helper left is over, but cannot save that. By the next look that helper has saved
-    // the run's end and written its digest (found with ChatGPT's review of hub #618, round 5).
+    // A look finds that two runs the last helper left are over, but cannot save that. By the next look that helper has
+    // saved the first one's end and written its digest (found with ChatGPT's review of hub #618, round 5), and the
+    // second one's record has been removed.
     jam();
     await t.look();
     assert.deepEqual([stateOf(data).tools.left, existsSync(digest('left'))], [left, false], 'neither is saved yet');
@@ -915,7 +931,9 @@ test('an end that a look could not save gives way to the one the run\'s own help
     await t.look();
     assert.deepEqual(stateOf(data).tools.left, own, 'the end that helper saved stays');
     assert.equal(readFileSync(digest('left'), 'utf8'), '# made\n', 'and so does its digest');
-    assert.ok(said.includes('left: the helper that ran it has saved its end since: that end stays as it is'), said.join(' | '));
+    assert.ok(said.includes('left: its end has been saved since: that end stays as it is'), said.join(' | '));
+    assert.equal(stateOf(data).tools.cleared.error, 'the helper stopped before the run finished', 'where no record is left, the look\'s end is saved');
+    assert.ok(!said.some((l) => l.startsWith('cleared: its end has been saved since')), said.join(' | '));
     // The other way round: this helper cannot save the end of its own run, and by the next look another helper has
     // found that run over. This one knows how it ended, so its end is saved.
     busy = false;
@@ -926,7 +944,7 @@ test('an end that a look could not save gives way to the one the run\'s own help
     unjam();
     const { mine } = stateOf(data).tools;
     assert.equal(mine.running, true, 'its end is not saved yet');
-    leftBehind(data, { left: own, mine: { ...over(mine), error: 'the helper stopped before the run finished' } });
+    leftBehind(data, { ...stateOf(data).tools, mine: { ...over(mine), error: 'the helper stopped before the run finished' } });
     await t.look();
     const now = stateOf(data).tools.mine;
     assert.deepEqual([now.code, now.ok, now.error, now.summary], [0, true, null, 'made'], 'its own end replaces the other\'s');
@@ -1025,15 +1043,16 @@ test('a record replaced just as its run\'s digest is written stays as it is, and
   const file = join(data, ...TIMED_STATE);
   const digest = (id) => join(data, 'farm', id, `${id}-digest.md`);
   // Neither digest can be written at first. Another run's record takes the first's place as the log says it could not
-  // be written, and the second's as the log says, at the next look, that it is written now (ChatGPT's review of hub
-  // #618, round 5, Should fix 1).
+  // be written, with a digest of its own still owed, and the second's as the log says, at the next look, that it is
+  // written now (ChatGPT's review of hub #618, round 5, Should fix 1).
   leftBehind(data, { lost: owing('lost'), late: owing('late') });
   for (const id of ['lost', 'late']) mkdirSync(`${digest(id)}.tmp`, { recursive: true });
-  const other = paid({ ...owing('other'), started: '2026-12-07T09:35:00.000Z', pid: 4243 });
+  const other = { ...owing('other'), started: '2026-12-07T09:35:00.000Z', pid: 4243 };
+  const theirs = { lost: other, late: paid(other) };
   const log = (l) => {
     said.push(l);
     const id = l.startsWith('lost: could not write its digest') ? 'lost' : l === 'late: its digest is written now' ? 'late' : null;
-    if (id) writeFileSync(file, JSON.stringify({ schema: TIMED_SCHEMA, tools: { ...stateOf(data).tools, [id]: other } }));
+    if (id) writeFileSync(file, JSON.stringify({ schema: TIMED_SCHEMA, tools: { ...stateOf(data).tools, [id]: theirs[id] } }));
   };
   const t = timedTools({ root: hub, dataRoot: data, tools: [standIn('lost'), standIn('late')], now: () => MONDAY, tokenOf: () => null, firstMs: HOUR, everyMs: HOUR, busy: () => true, log });
   try {
@@ -1043,8 +1062,40 @@ test('a record replaced just as its run\'s digest is written stays as it is, and
     await t.look();
     assert.ok(said.includes("late: its digest was written once its end was saved, but its record is another run's now: that record stays as it is"), said.join(' | '));
     assert.equal(readFileSync(digest('late'), 'utf8'), owing('late').digestOwed, 'that one was written');
-    assert.ok(!existsSync(digest('lost')), 'the other was not, and is not tried again');
-    assert.deepEqual(stateOf(data).tools, { lost: other, late: other }, 'the other runs\' records stay as they are');
+    assert.equal(readFileSync(digest('lost'), 'utf8'), other.digestOwed, 'the first was not, and is not tried again: the other run\'s is written');
+    assert.ok(!said.includes('lost: its digest is written now'), 'which the log does not take for the lost one');
+    assert.deepEqual(stateOf(data).tools, { lost: paid(other), late: paid(other) }, 'the other runs\' records stay, and their digests are noted as written');
+  } finally { await calm(t, dir); rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('an end saved for a run just as a look lets that run go, or writes the digest of its own end, stays too, and its digest is the one left in place', async () => {
+  const { dir, hub, data } = farm();
+  const said = [];
+  const digest = (id) => join(data, 'farm', id, `${id}-digest.md`);
+  // Two runs the last helper left, both over. That helper saves the first one's end, its digest still owed, as this
+  // helper's look lets the run go; and the second one's only at the next look, as the digest of the look's own end,
+  // which could not be written before, is written.
+  const left = { ...LEFT, pid: 4242, spawned: Date.parse(LEFT.started), script: join(hub, 'stand-in.mjs') };
+  const when = { 'goes: the helper stopped before the run finished': 'goes', 'late: its digest is written now': 'late' };
+  const log = (l) => { said.push(l); if (when[l]) leftBehind(data, { ...stateOf(data).tools, [when[l]]: owing(when[l]) }); };
+  leftBehind(data, { goes: left, late: left });
+  mkdirSync(`${digest('late')}.tmp`, { recursive: true });
+  const t = timedTools({ root: hub, dataRoot: data, tools: [standIn('goes'), standIn('late')], now: () => MONDAY, tokenOf: () => null, firstMs: HOUR, everyMs: HOUR, busy: () => true,
+    log, infoImpl: async () => null });
+  try {
+    await t.look();
+    assert.deepEqual(stateOf(data).tools.goes, owing('goes'), 'the end saved as the run was let go stays');
+    assert.ok(!existsSync(digest('goes')), 'and the look writes no digest of its own');
+    assert.equal(stateOf(data).tools.late.error, 'the helper stopped before the run finished', 'the other run is let go');
+    rmSync(`${digest('late')}.tmp`, { recursive: true });
+    await t.look();
+    assert.deepEqual(stateOf(data).tools.late, owing('late'), 'the end saved as the look wrote its own digest stays');
+    await t.look();
+    for (const id of ['goes', 'late']) {
+      assert.deepEqual(stateOf(data).tools[id], paid(owing(id)));
+      assert.equal(readFileSync(digest(id), 'utf8'), owing(id).digestOwed);
+      assert.ok(said.includes(`${id}: its end has been saved since: that end stays as it is`), said.join(' | '));
+    }
   } finally { await calm(t, dir); rmSync(dir, { recursive: true, force: true }); }
 });
 
