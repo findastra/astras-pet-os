@@ -748,7 +748,7 @@
       "type": "model",
       "state": "now",
       "layer": 5,
-      "job": "Astra Wisp’s mind (Astra, 2026-11-19: \"Wisp is a great name for the mind and Astra Wisp is the pet\"): a local model, Qwen3.6-35B-A3B with its refusals removed, to be the farm's own penetration tester on Astra's own machines. It was made with Heretic; findastra/heretic-on-strix-halo holds the recipe and the scores, never the weights. Its chat works today and is private: it runs the layer-21 thinking copy (10 of HarmBench's 300 requests refused, KL 0.0439), with pictures on and a 262,144-token window, Qwen3.6's full length. How it is run, how it is reached and what it can use stay in Astra's private notes (Astra, 2026-12-21). Its grants are the smallest (Astra, 2026-12-03, audit finding H2): its own sandbox only, no writes to her repos, no keys, and other machines only through grants Iron Gates writes. Those grants are still written only. Iris, Astra's other AI in VRChat (not built yet), will share this one copy of Wisp's weights (Astra, 2026-12-21, the Iris deck, option 2): one model server, two identities, each with its own memory store, personality and grants. Iris will hold none of Wisp's grants, and the testers' access to Wisp's chat will not extend to Iris. No stock model is put to work: stock Qwen stays only as the yardstick for tests.",
+      "job": "Astra Wisp’s mind (Astra, 2026-11-19: \"Wisp is a great name for the mind and Astra Wisp is the pet\"): a local model, Qwen3.6-35B-A3B with its refusals removed, to be the farm's own penetration tester on Astra's own systems. It was made with Heretic; findastra/heretic-on-strix-halo holds the recipe and the scores, never the weights. Its chat works today and is private: it runs the layer-21 thinking copy (10 of HarmBench's 300 requests refused, KL 0.0439), with pictures on and a 262,144-token window, Qwen3.6's full length. How it is run, how it is reached and what it can use stay in Astra's private notes (Astra, 2026-12-21). Its grants are the smallest (Astra, 2026-12-03, audit finding H2): its own sandbox only, no writes to her repos, no keys, and other machines only through grants Iron Gates writes. Those grants are still written only. Iris, Astra's other AI in VRChat (not built yet), will share this one copy of Wisp's weights (Astra, 2026-12-21, the Iris deck, option 2): one model server, two identities, each with its own memory store, personality and grants. Iris will hold none of Wisp's grants, and the testers' access to Wisp's chat will not extend to Iris. No stock model is put to work: stock Qwen stays only as the yardstick for tests.",
       "does": "Your own local model with its refusals removed: you chat with it, and nobody else gets in without your yes."
     },
     {
@@ -11176,7 +11176,7 @@
         "w": "yes",
         "x": "yes",
         "status": "written",
-        "how": "Astra, 2026-12-03 (the 2026-12-01 deck, answer 6; audit finding H2): Wisp reads, writes and runs only inside its own sandbox, and does risky tests in the sandbox VM (NAT only, no shared folders, restored to its clean snapshot after each test). Written only: Wisp runs in its sandbox today, but no test or setting checks it yet, and Wisp runs no tests in the sandbox VM yet.",
+        "how": "Astra, 2026-12-03 (the 2026-12-01 deck, answer 6; audit finding H2): Wisp may read, write and run only inside its own sandbox, and may do risky tests only in the sandbox VM, restored to its clean snapshot after each one. Written only: Wisp runs in its sandbox today, but no test or setting checks it yet, and Wisp runs no tests in the sandbox VM yet.",
         "next": "Check that Wisp's sandbox holds: no sign-ins or keys stored in it, and no way out of it. Name that check as the evidence, and with Astra's OK this grant becomes enforced."
       },
       {
@@ -11199,7 +11199,7 @@
         "w": "no",
         "x": "no",
         "status": "written",
-        "how": "Astra, 2026-12-03 (the 2026-12-01 deck, answer 6; audit finding H2): no writes to her repos: no commit, push, branch, merge, pull request, issue or comment, on GitHub or on a local copy. Her repos live on other machines, so even reading one needs a grant Iron Gates writes and Astra approves. Written only: Wisp holds no GitHub sign-in or token (wisp-keys), and nothing here checks that yet.",
+        "how": "Astra, 2026-12-03 (the 2026-12-01 deck, answer 6; audit finding H2): no writes to her repos: no commit, push, branch, merge, pull request, issue or comment, on GitHub or on a local copy. Her repos live outside its sandbox, so even reading one needs a grant Iron Gates writes and Astra approves. Written only: Wisp holds no GitHub sign-in or token (wisp-keys), and nothing here checks that yet.",
         "next": "Iron Gates checks every action Wisp asks for, and The Police Station watches."
       },
       {
@@ -11232,7 +11232,7 @@
         "subjects": [
           "id:wisp"
         ],
-        "on": "everything outside its own sandbox: Astra's PC, her other devices and accounts, and anything else on her network",
+        "on": "everything outside its own sandbox: Astra's PC, her other devices and accounts, and anything connected to them",
         "resources": [
           "ring:5",
           "ring:6",
