@@ -1067,6 +1067,18 @@
       "job": "A tool of Linux Iceberg (Astra, 2026-10-19): a read-only look at a Linux computer: which distribution and family it is (from /etc/os-release), which of his tricks fits, updates waiting, failed services, the SSH server, disk, memory and anything listening beyond the computer. Never runs sudo. Merged (linux-iceberg PR #3); Astra's PetOS's Linux package carries it (astras-pet-os PR #109): astras-pet-os penguin."
     },
     {
+      "id": "build-list",
+      "name": "Build list",
+      "type": "tool",
+      "of": "program-58",
+      "state": "planned",
+      "layer": 6,
+      "category": "Tool",
+      "version": "v1.0",
+      "label": "linux-iceberg-v0.1-build-list-v1.0",
+      "job": "A tool of Linux Iceberg (Astra, 2026-12-08: \"Linux Penguin almost needs to be a list of builds and what tools we want for each build so we can print OSs when we crash or we want a change.\"): the build list \u2014 for each OS build the farm flashes onto a device, the tools and programs wanted on it, so a build can be re-printed after a crash or a change. Standard term: per-device provisioning manifests. The data is linux-iceberg builds-20261208.json (PR #11); today it is a record only \u2014 two builds, MacAttack (built) and a planned Kali pentest live-USB. The reader that provisions a device and the build-list panel come with Linux Penguin's pet program, which is not built yet."
+    },
+    {
       "id": "kali-on-a-mac",
       "name": "kali-on-a-mac",
       "type": "trick",
@@ -3072,6 +3084,17 @@
       "job": "Third-party program (BigBodyCobain, AGPL-3.0, github.com/BigBodyCobain/Shadowbroker): a self-hosted map of public signals (aircraft, ships, satellites, outages, CISA KEV and malware C2 threat feeds) with a recon toolkit (DNS, WHOIS, BGP, CVE lookups) and an optional Shodan connector. Added to White Hat Lab by Astra, 2026-11-20. Runs as Docker containers on 127.0.0.1 (ports 3000 and 8000) and needs an ADMIN_KEY. Downloaded into quarantine and read on 2026-11-20 (commit 3f786b1); not installed or run on Astra's PC. It is set up with MESH_INFONET_FLEET_JOIN=false, so it never joins its public peer-to-peer test network, and with its agent command channel off; it is installed later, with Astra there (Astra, 2026-12-03). Its recon and Shodan tools follow White Hat Weasel's rule: Astra's own devices and network only.",
       "does": "Shows public threat feeds and world events on one map, with lookups for IPs, domains and CVEs.",
       "url": "https://github.com/BigBodyCobain/Shadowbroker"
+    },
+    {
+      "id": "artex",
+      "name": "ARTEX",
+      "type": "program",
+      "state": "idea",
+      "layer": 6,
+      "category": "Pentest framework",
+      "job": "Third-party program (community continuation of the deleted Autumn-27/ARTEX, AGPL-3.0): an LLM multi-agent autonomous penetration-testing system (Go, Next.js and PostgreSQL, under Docker). A candidate for the Kali pentest build on Linux Penguin's build list (linux-iceberg PR #11); it would run as one of White Hat Weasel's pentest tools, in his sandbox VM (Astra, 2026-12-08: \"ok to go on list\"). Not adopted: it clears The Shed (quarantined, read, checked, L4) first. Vetting 2026-12-08: the upstream was deleted and the author signalled going closed source, so forks have no canonical source to diff against; the BaaRai fork's git history was rewritten (~2026-10-23); it drives the Docker socket (root-equivalent) and runs Chromium --no-sandbox; it needs an LLM API key and sends target data and findings out. If adopted: a fork and commit are pinned and two forks diffed first, a sandbox-only grant is written, and it runs only against Astra's own or authorized targets, with a burner key capped through API Fairy and the tool's own approval, scope and budget gates on. No install or run automation has been written.",
+      "does": "AI that runs a penetration test on its own, in a sandbox, against targets you are allowed to test.",
+      "url": "https://github.com/BaaRai/ARTEX"
     },
     {
       "id": "mcp-inspector",
@@ -9151,6 +9174,13 @@
       "carries": "opens",
       "state": "planned",
       "why": "White Hat Weasel uses ShadowBroker for threat context: CISA KEV and malware C2 feeds, and lookups of an IP, domain or CVE a port check turns up (Astra, 2026-11-20). Recon and Shodan only on Astra's own devices and network; not installed yet: it is installed later, with Astra there, set up with MESH_INFONET_FLEET_JOIN=false (Astra, 2026-12-03)."
+    },
+    {
+      "from": "white-hat-lab",
+      "to": "artex",
+      "carries": "opens",
+      "state": "idea",
+      "why": "ARTEX, an AI autonomous penetration-testing system, is a candidate for White Hat Weasel's sandbox VM (Astra, 2026-12-08: \"ok to go on list\"), recorded on Linux Penguin's build list (linux-iceberg PR #11). Not adopted: it clears The Shed (quarantine, read, check, L4) first, then runs only in the sandbox VM, against Astra's own or authorized targets, with a pinned commit and a capped burner key. Vetting flags: deleted upstream, rewritten fork history, root-level Docker access, external LLM egress."
     },
     {
       "from": "white-hat-lab",
