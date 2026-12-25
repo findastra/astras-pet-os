@@ -7,7 +7,7 @@ it may do and what still waits on her. The rest is in her private notes.
 - **`system-map.json`:** Wisp's card, its sandbox's card (with a new name and id), the gate tool's card, the lines
   between them and the five grants whose id starts with `wisp-`. Only words changed: no item was added or removed, and
   no grant changed its status, level or R W X.
-- **What Wisp can use** came off too: some of it had gone out of date, and that list is private now.
+- **What Wisp can use** came off too: that list is private.
 - **`changes/wisp-node-runs-20261214.md`:** the same, shortened.
 - **`npm run build`** rewrote what is made from the map: PROTECTION-RINGS.md, the System Map page, Iron Gates' pet
   program page, the Markdown pets and the pages' fingerprints.
