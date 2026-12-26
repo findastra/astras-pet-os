@@ -1,9 +1,10 @@
 # Wisp on the System Map: what runs today · 2026-12-14
 
 The System Map's Wisp items still described Wisp before it was made: "The Astral Plane will run it", "Wisp has not run
-yet", "Written only until Wisp first runs". Wisp's own records say it runs, and #675's changes note left these items for
-them. On 2026-12-14, at about 03:00 MST, Astra added: "SYSTEM MAP LOOKS WRONG TOO, NAMES NEED UPDATED AND STUFF
-INVOLVING WISP". This pull request (issue #676) brings every Wisp item on the map into line with those records.
+yet", "Written only until Wisp first runs". Wisp's own records say it runs. #675's changes note had left the `wisp` card
+as it was, because that card belongs to those records. On 2026-12-14, at about 03:00 MST, Astra added: "SYSTEM MAP LOOKS
+WRONG TOO, NAMES NEED UPDATED AND STUFF INVOLVING WISP". This pull request (issue #676) brings every Wisp item on the map
+into line with Wisp's records.
 
 Shortened on 2026-12-25 (issue #710): how Wisp is run and reached stays in Astra's private notes.
 
