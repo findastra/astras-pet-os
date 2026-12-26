@@ -758,7 +758,7 @@
       "state": "now",
       "layer": 6,
       "category": "Sandbox",
-      "job": "Wisp's own sandbox, made for it alone. Wisp runs in it today. Its rule is grant wisp-own-sandbox, still written only: no test or setting yet verifies that Wisp has no administrator rights, stores no sign-ins or keys, and cannot access anything outside its sandbox, except for risky tests in the sandbox VM or as permitted by another grant that Iron Gates writes and Astra approves. Naming that check as proof waits for Astra's OK. The public map names it by its kind only (Astra's answer, 2026-12-06).",
+      "job": "Wisp's own sandbox, made for it alone. Wisp runs in it today. Its rule is grant wisp-own-sandbox, still written only: no test or setting yet verifies that Wisp has no elevated privileges, stores no sign-ins or keys, and cannot access anything outside its sandbox, except for risky tests in the sandbox VM or as permitted by another grant that Iron Gates writes and Astra approves. Naming that check as proof waits for Astra's OK. The public map names it by its kind only (Astra's answer, 2026-12-06).",
       "does": "The place Wisp runs in, made for it alone."
     },
     {
@@ -11167,7 +11167,7 @@
         "subjects": [
           "id:wisp"
         ],
-        "on": "its own sandbox only, with no administrator rights; and the sandbox VM, for risky tests",
+        "on": "its own sandbox only, with no elevated privileges; and the sandbox VM, for risky tests",
         "resources": [
           "id:wisp-sandbox",
           "id:white-hat-lab-sandbox-vm"
@@ -11176,8 +11176,8 @@
         "w": "yes",
         "x": "yes",
         "status": "written",
-        "how": "Astra, 2026-12-03 (the 2026-12-01 deck, answer 6; audit finding H2): Wisp may read, write and run only inside its own sandbox, with no administrator rights, and may do risky tests only in the sandbox VM, which must stay isolated (no files shared with it, nothing connecting into it) and go back to its clean snapshot after each test. Written only: Wisp runs in its sandbox today, but no test or setting checks it yet, and Wisp runs no tests in the sandbox VM yet.",
-        "next": "Check that Wisp's sandbox holds: no administrator rights, no sign-ins or keys stored in it, and no access to anything outside it, except for risky tests in the sandbox VM under this grant or as permitted by another grant that Iron Gates writes and Astra approves. Check that the sandbox VM stays isolated and goes back to its clean snapshot after each test. Name both checks as the evidence; enforcing this grant also needs Astra's OK."
+        "how": "Astra, 2026-12-03 (the 2026-12-01 deck, answer 6; audit finding H2): Wisp may read, write and run only inside its own sandbox, with no elevated privileges, and may do risky tests only in the sandbox VM, which must stay isolated (no files shared with it, nothing connecting into it) and go back to its clean snapshot after each test. Written only: Wisp runs in its sandbox today, but no test or setting checks it yet, and Wisp runs no tests in the sandbox VM yet.",
+        "next": "Check that Wisp's sandbox holds: no elevated privileges, no sign-ins or keys stored in it, and no access to anything outside it, except for risky tests in the sandbox VM under this grant or as permitted by another grant that Iron Gates writes and Astra approves. Check that the sandbox VM stays isolated and goes back to its clean snapshot after each test. Name both checks as the evidence; enforcing this grant also needs Astra's OK."
       },
       {
         "id": "wisp-repos",
