@@ -8,7 +8,8 @@ it may do and what still waits on her. The rest is in her private notes.
   between them and the five grants whose id starts with `wisp-`. No item was added or removed, and no grant changed its
   status, level or R W X.
 - **The rules keep their limits,** said without how anything is set up: no administrator rights in Wisp's sandbox, an
-  isolated VM for risky tests, how long a trial lasts, and what a tester can reach.
+  isolated VM for risky tests, how long a trial lasts, and what a tester can reach. Before the sandbox rule can count as
+  enforced, both places need a check, not only the first.
 - **What Wisp can use** came off too: that list is private.
 - **`changes/wisp-node-runs-20261214.md`:** the same, shortened.
 - **`npm run build`** rewrote what is made from the map: PROTECTION-RINGS.md, the System Map page, Iron Gates' pet
