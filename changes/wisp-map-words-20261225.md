@@ -17,4 +17,4 @@ it may do and what still waits on her. The rest is in her private notes.
 
 **For the next chat that updates Wisp's items:** leave these details out, even when they are true and in a record.
 
-Claude Opus 5.6 (`claude-opus-5-6`), 2026-12-25.
+Claude Opus 5.6 (`claude-opus-5-6`), 2026-12-25 and 26.

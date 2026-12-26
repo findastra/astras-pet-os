@@ -6,7 +6,8 @@ as it was, because that card belongs to those records. On 2026-12-14, at about 0
 WRONG TOO, NAMES NEED UPDATED AND STUFF INVOLVING WISP". This pull request (issue #676) brings every Wisp item on the map
 into line with Wisp's records.
 
-Shortened on 2026-12-25 (issue #710): how Wisp is run and reached stays in Astra's private notes.
+Shortened on 2026-12-25 (issue #710): how Wisp is run and reached stays in Astra's private notes. Question 4 follows the
+rule's wording of 2026-12-26.
 
 ## Changed
 
@@ -43,8 +44,8 @@ Shortened on 2026-12-25 (issue #710): how Wisp is run and reached stays in Astra
 2. `local-models`, "Astra's local farmhand (in training)" (planned), is a local model that starts on a short leash and
    earns trust by passing her tests. Is that Wisp now, or a model still to come?
 3. Wisp's sandbox hangs off no device on the map. Leave it that way?
-4. Grant `wisp-own-sandbox` can become enforced once the sandbox is checked and that check is named as its evidence.
-   That is a security change: it needs that check and her OK (L4).
+4. Grant `wisp-own-sandbox` can become enforced once both Wisp's own sandbox and the sandbox VM have been checked and
+   both checks are named as its evidence. That is a security change: it needs those checks and her OK (L4).
 
 No address, key, tester name or user-folder path was added to the hub.
 

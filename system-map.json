@@ -758,7 +758,7 @@
       "state": "now",
       "layer": 6,
       "category": "Sandbox",
-      "job": "Wisp's own sandbox, made for it alone. Wisp runs in it today. Its rule is grant wisp-own-sandbox, still written only: no test or setting yet verifies that Wisp has no administrator rights, stores no sign-ins or keys, and cannot access anything outside its sandbox without a separate approved grant. Naming that check as proof waits for Astra's OK. The public map names it by its kind only (Astra's answer, 2026-12-06).",
+      "job": "Wisp's own sandbox, made for it alone. Wisp runs in it today. Its rule is grant wisp-own-sandbox, still written only: no test or setting yet verifies that Wisp has no administrator rights, stores no sign-ins or keys, and cannot access anything outside its sandbox, except for risky tests in the sandbox VM or as permitted by another grant that Iron Gates writes and Astra approves. Naming that check as proof waits for Astra's OK. The public map names it by its kind only (Astra's answer, 2026-12-06).",
       "does": "The place Wisp runs in, made for it alone."
     },
     {
@@ -796,7 +796,7 @@
       "version": "v0.1.0",
       "label": "iron-gates-v0.1.0-wisp-remote-access-tokenization-tool-v0.1.0",
       "url": "https://github.com/findastra/iron-gates/pull/10",
-      "job": "A tool of Iron Gates (Astra, 2026-12-13, the trial-keys deck, \"all rec\"): a private gate in front of Wisp's chat, for Astra and for the testers she approves. Each access is separate and needs Astra's yes, so each can be ended alone. A tester's access is a trial that ends by itself (its limits are in grant wisp-trial-testers), and the gate is made to let it reach only the chat, the model list and the basic facts the chat page needs. Iron Gates' own tests check that, in its private repo; nothing in this repo does. Code, no AI. The code is in that repo too (findastra/iron-gates#10, not merged yet), and how it works in detail stays there.",
+      "job": "A tool of Iron Gates (Astra, 2026-12-13, the trial-keys deck, \"all rec\"): a private gate in front of Wisp's chat, for Astra and for the testers she approves. Each access is separate and needs Astra's yes, so each can be ended alone. A tester's access is a trial that ends by itself (its limits are in grant wisp-trial-testers), and the gate is made to let it reach only the chat page, Wisp's answers, the model list and the basic facts the page needs. Iron Gates' own tests check that, in its private repo; nothing in this repo does. Code, no AI. The code is in that repo too (findastra/iron-gates#10, not merged yet), and how it works in detail stays there.",
       "does": "Keeps Wisp's chat private: only you and the testers you approve get in."
     },
     {
@@ -10690,7 +10690,7 @@
       "to": "wisp",
       "carries": "model",
       "state": "now",
-      "why": "Iron Gates' private gate stands in front of Wisp's chat: each access is separate and needs Astra's yes, and a tester's is made to reach only the chat, the model list and the basic facts the chat page needs (grant wisp-trial-testers)."
+      "why": "Iron Gates' private gate stands in front of Wisp's chat: each access is separate and needs Astra's yes, and a tester's is made to reach only the chat page, Wisp's answers, the model list and the basic facts the page needs (grant wisp-trial-testers)."
     },
     {
       "from": "white-hat-lab",
@@ -11177,7 +11177,7 @@
         "x": "yes",
         "status": "written",
         "how": "Astra, 2026-12-03 (the 2026-12-01 deck, answer 6; audit finding H2): Wisp may read, write and run only inside its own sandbox, with no administrator rights, and may do risky tests only in the sandbox VM, which must stay isolated (no files shared with it, nothing connecting into it) and go back to its clean snapshot after each test. Written only: Wisp runs in its sandbox today, but no test or setting checks it yet, and Wisp runs no tests in the sandbox VM yet.",
-        "next": "Check that Wisp's sandbox holds: no administrator rights, no sign-ins or keys stored in it, and no access to anything outside it without a separate approved grant. Check that the sandbox VM stays isolated and goes back to its clean snapshot after each test. Name both checks as the evidence; enforcing this grant also needs Astra's OK."
+        "next": "Check that Wisp's sandbox holds: no administrator rights, no sign-ins or keys stored in it, and no access to anything outside it, except for risky tests in the sandbox VM under this grant or as permitted by another grant that Iron Gates writes and Astra approves. Check that the sandbox VM stays isolated and goes back to its clean snapshot after each test. Name both checks as the evidence; enforcing this grant also needs Astra's OK."
       },
       {
         "id": "wisp-repos",
