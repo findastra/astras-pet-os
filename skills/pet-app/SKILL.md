@@ -26,6 +26,8 @@ Carry forward the user's explicit authorization for the current task. New GitHub
 
 ## Implementation and publication
 
+Use the [official language standard](../../docs/language-stack-20261222.md) when choosing a pet's runtime. Python is a first-class option for analysis and AI. Keep working code and document new dependencies.
+
 Read PET-FILES.md, PET-PROGRAM-FRAMEWORK.md, INTELLIGENCE-LEVELS.md, PROTECTION-RINGS.md and TOOLS-AND-TRICKS.md from the current hub. Use their current schema and UI checklist. Each pet has pet.json, README.md, AGENTS.md, CLAUDE.md and LICENSE; required filenames are explicit exceptions to the owner's dated lowercase convention. Credit Astra. Record author/model/date. Never commit personal paths, legal names, tokens, captures or private notes.
 
 Keep pet artwork in the hub's canonical art directories, with draft art clearly distinguished. Reuse existing art before considering paid generation; do not regenerate approved artwork. Other programs reference the single art source. Check every required mood visually and the actual UI, not only a build result.

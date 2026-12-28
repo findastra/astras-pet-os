@@ -222,6 +222,8 @@ Validation milestones: real end-to-end demo; 10–20 external users who install 
 
 ---
 
+Use the [official language standard](docs/language-stack-20261222.md) when choosing a pet's runtime. Python is a first-class option for analysis and AI. Keep working code and document new dependencies.
+
 ## Baseline technical architecture (retained)
 
 # Astra's PetOS — FINAL CLAUDE HANDOFF
