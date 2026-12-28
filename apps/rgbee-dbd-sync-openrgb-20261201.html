@@ -314,7 +314,7 @@ table.chart{width:100%;border-collapse:collapse;font-size:14px}
     <summary>More details</summary>
     <dl>
       <dt>What it is</dt><dd>Light Hive’s lights for Dead by Daylight: every light dim red and the keyboard breathing red, with a show over the red for each game moment. This page holds all of it: Start and Stop, when it turns on by itself (with the game, always, or off for this game), the room’s red, the breath’s peak and length, a switch to let it watch the game for its moments with a line saying what it sees (watching or not, the generators left, your portrait’s look, the last moment it saw and any problem), and the chart: every effect the server knows, numbered, with its colors and length, a tick box to turn it on or off and a Test button (End too for a held one): the round start, a generator, a great skill check, a reward, a chest, an achievement, Sable’s perk, the exit gates powered, a gate opened, a totem cleansed, an escape, a hit, a miss, a stun, getting free, a self-unhook, a teammate hooked, the hatch, being picked up and being unhooked; and the chase, downed, the hook, a teammate dead, dead, healing, a locker, the killer near, exposed and the Endgame Collapse, each with its end.</dd>
-      <dt>How it works</dt><dd>Press Start dbd-sync, or just start Dead by Daylight: it turns on by itself. Stop turns it off; while the game runs it then stays off until the game closes, and the next game turns it on again. If the spotify-sync show is on, dbd-sync goes over it and the show waits underneath. With Watch the game on, the server looks at the game’s picture four times a second while the game is the window in front and plays each moment’s show by itself; the buttons here play one now.</dd>
+      <dt>How it works</dt><dd>Press Start dbd-sync, or just start Dead by Daylight: it turns on by itself. Stop turns it off, and it stays off (game or no game) until you press Start again (Light Hive with OpenRGB 1.3.5). If the spotify-sync show is on, dbd-sync goes over it and the show waits underneath. With Watch the game on, the server looks at the game’s picture four times a second while the game is the window in front and plays each moment’s show by itself; the buttons here play one now.</dd>
       <dt>Where it comes from</dt><dd>The OpenRGB clone of Light Hive's server on this PC (findastra/rgbee <code>openrgb-server/</code>, light-hive-openrgb-server, port 38781): the same effects, chart and eyes, with every colour sent through OpenRGB's SDK server where OpenRGB reaches a light, and through our own drivers where it doesn't (Razer's Chroma library while Synapse runs, iCUE's SDK, Govee on the home network, Bluetooth or cloud, the APC64 in DAW mode; Astra, 2026-12-01: "we were going to make our own drivers"). MSI's board stays with MSI Center. Starting it stops Light Hive's own server, which stays off (Astra chose this version, 2026-12-01). Dead by Daylight's lights play only while a Light Hive page is open; this page holds that open even behind the game, and says when it is paused. Its settings start as a copy of Light Hive's and are kept apart, in Documents\Astra's PetOS Data\rgbee\openrgb-dbd. Only your PC's copy of this page reaches it; the live site only previews.</dd>
       <dt>Your rules</dt><dd>2026-11-29: a setting for when you play DBD that makes everything dim red and the keyboard a breathing bright red, on auto detect; then “bro wwayyy too red” (the room at 3%, the breath’s peak at 35%); only red, white or black, flashing fast like a strobe, RGB for the big rewards, white and red for getting away from the killer, deaths that slow down and fade, raindrop keys on the keyboard; alerts a second at most; and DBD as its own tool, dbd-sync, like spotify-sync. Fast strobing is on by your choice: you lifted Light Hive’s flash limit for your own room on 2026-11-27. Nothing on this page moves when your computer asks for less motion.</dd>
       <dt>Not built yet</dt><dd>OpenRGB reaches only the Razer Kraken headset and the Goliathus mouse pad today (2026-12-01). The Corsair K65 PLUS keyboard and the Seiren mic aren't supported by OpenRGB, the Govee lights weren't found by its Govee driver yet, and MSI's board ignores it, so while the clone runs they keep their own apps' lighting and the keyboard doesn't breathe. A chase shows nothing on screen, so the eyes find it only from your portrait. The eyes' positions are for a 16:9 game picture.</dd>
@@ -438,7 +438,7 @@ const MOMENTS = { start: 'Trial start', 'start-end': 'Trial begins', 'gen-fill':
   'recover-fill': 'Recovering in the Dying State', struggle: 'Struggle phase (on the hook)', 'bless-fill': 'Blessing a Totem (Boon)', bless: 'Boon Totem blessed',
   'perk-done': 'Invocation completed', 'pallet-drop': 'Pallet dropped (in a chase)', vault: 'Vaulted a window (in a chase)',
   'grasp-rescue': 'Freed a teammate from the Killer', distraction: 'Distraction (the Killer switched to you)', 'safe-rescue': 'Safe Hook Rescue',
-  'open-hatch': 'Hatch opened with a Key', basement: 'Basement Time', bold: 'Bold', play: 'PLAY clicked (main menu)', ready: 'READY clicked (lobby)', heartbeat: 'Heartbeat (Terror Radius)', 'locker-grab': 'Pulled out of a locker (caught)' };
+  'open-hatch': 'Hatch opened with a Key', basement: 'Basement Time', bold: 'Bold', play: 'PLAY or START clicked (main menu)', ready: 'READY or the second START clicked (lobby)', survivor: 'SURVIVOR picked', heartbeat: 'Heartbeat (Terror Radius)', 'locker-grab': 'Pulled out of a locker (caught)' };
 // The table in groups, in the order a Trial goes (Astra, 2026-11-30: "reorganize it so it makes sense"). A game action
 // the server adds later and no group names goes under Other.
 const PAIRS = { 'gen-fill': 'gen', 'heal-fill': 'heal', 'gate-fill': 'gate', 'totem-fill': 'totem', 'chest-fill': 'chest', 'unhook-fill': 'rescue', 'sabotage-fill': 'sabotage',
@@ -448,7 +448,7 @@ const PAIRS = { 'gen-fill': 'gen', 'heal-fill': 'heal', 'gate-fill': 'gate', 'to
 // where every killer's own rows (options.dbd_chart's "killer", light-hive-server 1.64.0) get a group of their own.
 const SECTIONS = [
   ['The Trial', [
-    ['Start and end', ['play', 'ready', 'start', 'start-end', 'escape', 'open-hatch', 'hatch', 'dead']],
+    ['Start and end', ['play', 'survivor', 'ready', 'start', 'start-end', 'escape', 'open-hatch', 'hatch', 'dead']],
     ['Exit Gates and the Endgame', ['endgame', 'gate-fill', 'gate', 'collapse']],
     ['Rewards', ['reward', 'bold', 'basement', 'achievement']]]],
   ['Survivor actions', [
@@ -540,7 +540,7 @@ async function power() {
     if (picked()) await ask('/theme', { theme: 'none' });
     if (d && d.lights) await ask('/sync', { dbd: 'off' });
     await look();
-    said('dbd-sync off' + (d && d.game ? ' until the game closes; the next game turns it on again' : '') + (showOn() ? ': back to the spotify-sync show.' : '.'));
+    said('dbd-sync off' + (d && d.game ? ' until you press Start again' : '') + (showOn() ? ': back to the spotify-sync show.' : '.'));
     return;
   }
   if (S.dbd === 'off') await ask('/sync', { dbd: 'auto' });   // her Start wins over Off for this game
@@ -773,7 +773,7 @@ function draw() {
   st.textContent = !online ? offline() : r0 && r0.doing === 'paused' ? 'Paused: ' + (d && d.game ? 'Dead by Daylight is running' : 'the show is on') + ', but no Light Hive page is open, so your lights went back to their own apps. Keep this page open (it can sit behind the game).'
     : !d ? 'This server has no dbd-sync yet: light-hive-server 1.25.0 or later has it.'
     : lit ? (picked() ? 'dbd-sync is on (you started it).' : d.setting === 'on' ? 'dbd-sync is on (Always on).' : 'dbd-sync is on by itself: Dead by Daylight is running.') + (showOn() ? ' The spotify-sync show waits underneath.' : '')
-    : d.setting === 'off' && d.game ? 'dbd-sync is off for this game; the next game turns it on again.'
+    : d.setting === 'off' ? 'dbd-sync is off. It stays off until you press Start dbd-sync.'
     : 'dbd-sync is off.' + (d.setting === 'auto' ? ' It turns on by itself when Dead by Daylight starts.' : '');
   st.classList.toggle('no', !online);
   $('game').textContent = !d ? '' : d.game ? 'Dead by Daylight is running.' : 'Dead by Daylight isn’t running.';
