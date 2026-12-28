@@ -16,7 +16,7 @@ the main board, then it loads it immediately on the irl one", and, asked which w
   44.1 kHz, full strength), from the same voices the page plays, with a fixed "random" so the same kit always makes the
   same files.
 - `apps/drum-dog-ableton-20261105/drum_dog/__init__.py`: the Drum Dog add-on, a control surface script for Ableton Live
-  (`drum_dog` and `__init__.py` are the names Ableton needs). It listens on this PC only (port 38771) and takes
+  (`drum_dog` and `__init__.py` are the names Ableton needs). It listens on this PC only (on its own port, set in that file) and takes
   kits only from Bass & Biscuits' page (this PC, or findastra.github.io). It keeps each kit's sounds once in the User
   Library (`Samples/Drum Dog/<kit>-<hash>`), makes a "Drum Dog" track with Astra's Velocity settings (Drive 0.65,
   Out Low 50) and a Drum Rack the first time, and loads the 16 sounds into the quarter's pads, each pad named after its
