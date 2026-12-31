@@ -125,6 +125,8 @@
       fetch(HELPER + '/run', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ check: id }) })
         .then(function (r) { return r.json(); })
         .then(function (j) {
+          // The Farm's timed tools are working: the helper says on what, and Run can be pressed again later.
+          if (!j.ok && j.busy) { button.disabled = false; say(id, j.error || 'A full Run cannot start now. Press Run again later.'); return; }
           if (!j.ok && !j.running) throw new Error(j.error || 'refused');
           finished(id, button);
         })
