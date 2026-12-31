@@ -119,12 +119,32 @@ export function launchOrder(headset, mode) {
     { streamer: true, name: STREAMERS[0][1] },
     { name: headset.device },
     { streamer: true, name: STREAMERS[0][1], after: ` on the ${headset.device}` },
-    { name: 'SteamVR', note: 'which opens', opens: [...(headset.face ? [{ name: 'VRCFaceTracking', extra: 'face' }] : []), { name: 'OVR Advanced Settings' }, { name: 'OVR Dynamic Resolution' }, ...mode.runs.map((r) => ({ name: r }))] },
+    // openhouse (Astra, 2026-12-16) is a SteamVR driver, so it runs inside SteamVR rather than opening on its own.
+    { name: 'SteamVR', note: 'which opens', opens: [{ name: 'openhouse, in place of SteamVR’s Lighthouse driver', extra: 'openhouse' }, ...(headset.face ? [{ name: 'VRCFaceTracking', extra: 'face' }] : []), { name: 'OVR Advanced Settings' }, { name: 'OVR Dynamic Resolution' }, ...mode.runs.map((r) => ({ name: r }))] },
     { name: 'Then open', opens: [{ name: 'DoubleHip DoubleChest Tracker', extra: 'double-hip' }, { name: 'Object Track VR', extra: 'object-track' }, { name: 'OVR Smooth Tracking' }, { name: 'Base Station FOV Viewer', extra: 'fov' }, { name: 'VR Pole Overlay', extra: 'pole' }, { name: 'OSCGoesBrrr', extra: 'oscgoesbrrr' }, { name: 'Woojer vest (Voicemeeter)', extra: 'woojer' }, ...LOVENSE.map(([id, name]) => ({ name: `Lovense ${name} (connect it in its app)`, extra: `lovense-${id}` }))] },
     { wait: 'Wait until all of those are connected and the trackers look smooth.' },
     { name: 'VRChat' },
   ];
 }
+
+// How to set openhouse up (Astra, 2026-12-30: "add this option out as a launch option", with RozenixVR's guide). openhouse
+// is the only part of that guide a launch can turn on; Doorman and Borealis / Aurora are ***firmware***, flashed once onto
+// the devices, so they are listed here and are not ticks. Facts from the guide, openhouse's docs/doorman.md and Borealis's
+// README, read 2026-12-30. Claude Opus 5.6 (claude-opus-5-6), 2026-12-30.
+const link = (url, text) => `<a href="${esc(url)}" target="_blank" rel="noopener">${esc(text)}</a>`;
+const OPENHOUSE_SETUP = `<details class="small launch-openhouse-setup"><summary>Set up openhouse</summary>
+<ol>
+<li>Close SteamVR.</li>
+<li>Download and extract ${link('https://github.com/YusufOzmen01/openhouse/releases/latest', 'the latest openhouse')}, run its installer and press <b>Install Driver</b>.</li>
+<li>Tick <b>openhouse (Lighthouse Driver)</b> here, then launch. If a SteamVR update puts its own driver back, press <b>Fix</b> in openhouse's popup.</li>
+</ol>
+<p><b>Nothing needs flashing for that.</b> Two optional extras are firmware, flashed once, so they are not launch options:</p>
+<ul>
+<li>${link('https://github.com/YusufOzmen01/openhouse/blob/master/docs/doorman.md', 'Doorman')} (wireless, up to 10 devices on one dongle): works only with openhouse. It needs a new dongle, because Vive Tracker dongles cannot run it, and every device flashed too. Before going back to SteamVR's driver, restore the devices' original radio firmware.</li>
+<li>${link('https://github.com/Nyabsi/Borealis', 'Borealis')} with ${link('https://github.com/Nyabsi/Aurora', 'Aurora')} (battery life): never unplug a device until the flashing tool says both steps worked.</li>
+</ul>
+<p>Guide: ${link('https://gist.github.com/RozenixVR/5db98138fc3b05a35fd44e93782d6ee4', 'Improving your Lighthouse Devices, by RozenixVR')}</p>
+</details>`;
 
 function switchRow(h) {
   const sw = (key, label, on) => `<label class="launch-switch"><input type="checkbox" data-launch-switch="${esc(key)}"${on ? ' checked' : ''}> ${esc(label)}</label>`;
@@ -143,13 +163,19 @@ ${/* Her two overlays: a tick adds it to the launch, which opens it in order (20
    sequence until launched"). */ ''}${sw('fov', 'Base Station FOV Viewer', false)}
 ${sw('pole', 'VR Pole Overlay', false)}
 ${sw('oscgoesbrrr', 'OSCGoesBrrr', true)}
+${/* openhouse (Astra, 2026-12-16: "put it in Rift Rabbit's Wonderland Launchpad as another launch option"): an
+   open-source replacement for SteamVR's Lighthouse tracking driver (YusufOzmen01/openhouse, MIT), so it works under
+   every mode and is a tick, not a sixth mode. Ticked, a launch expects openhouse; unticked, SteamVR's own driver. The
+   launcher only reads which one SteamVR has and stops a launch that does not match; installing stays in openhouse's own
+   installer. Claude Opus 5.5 (claude-opus-5-5), 2026-12-16. */ ''}${sw('openhouse', 'openhouse (Lighthouse Driver)', false)}
 ${/* Mode x.4 needs the headset rooted with Magisk (Astra, 2026-10-25); she ticks this once it is. A headset setting, so
    it is in the software colour (2026-10-26: "the root one is wrong color too"). */ ''}${sw('rooted', 'Rooted with Magisk', false)}
 ${/* One program, three ways to use it (Astra, 2026-10-24: "DoubleHip and DoubleChest can be used independently, or
    together. that would be 3 options but 1 software"): a menu like the streamer's. */ ''}<label class="launch-switch" hidden>DoubleHip DoubleChest Tracker <select data-launch-switch="double-hip" data-auto>${DOUBLE.map(([id, name]) => `<option value="${esc(id)}">${esc(name)}</option>`).join('')}</select></label>
 <label class="launch-switch" title="Not out yet: a launch only says so">Object Track VR <select data-launch-switch="object-track">${OBJECTS.map(([id, name]) => `<option value="${esc(id)}">${esc(name)}</option>`).join('')}</select></label>
 <label class="launch-switch">Streamer <select data-launch-switch="streamer">${STREAMERS.map(([id, name]) => `<option value="${esc(id)}">${esc(name)}</option>`).join('')}</select></label>
-</div>`;
+</div>
+${OPENHOUSE_SETUP}`;
 }
 
 // One step of the start list; a program a switch adds shows only while its switch is on.

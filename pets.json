@@ -2924,6 +2924,11 @@
             "why": "Rift Rabbit's launcher switches its SteamVR add-on on in mode x.4 only, once the headset is rooted (Astra, 2026-10-25)."
           },
           {
+            "node": "openhouse",
+            "how": "optional",
+            "why": "The openhouse tick on each headset: Rift Rabbit's launcher reads which Lighthouse driver SteamVR has and stops a launch that does not match; openhouse's own installer installs it (Astra, 2026-12-16)."
+          },
+          {
             "node": "singularity",
             "how": "optional",
             "why": "How the headset gets rooted for mode x.4; Astra roots it herself (2026-10-25)."

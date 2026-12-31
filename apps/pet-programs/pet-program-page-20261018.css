@@ -989,6 +989,9 @@ input[type="checkbox"] { accent-color: var(--line); }
 .launch-mode[data-rating="bad"] { border-color: var(--off); }
 .launch-tracker { margin: 4px 0; color: var(--link); font-size: 14px; }
 /* How it works and what to expect, as bullets right under the yellow line (Astra, 2026-10-24). */
+.launch-openhouse-setup { margin: 0 0 14px; max-width: 70ch; }
+.launch-openhouse-setup summary { cursor: pointer; }
+.launch-openhouse-setup :is(ol, ul) { margin: 6px 0; padding-left: 20px; }
 .launch-points { margin: 6px 0 10px; padding-left: 18px; display: grid; gap: 3px; }
 .launch-points li::marker { color: var(--accent); }
 /* What a mode starts, one program per line, in order (Astra, 2026-10-24). */

@@ -80,3 +80,25 @@ test('dongle map: a tool after tracker-strapper, off until the launcher answers'
   assert.match(rabbit, /<button type="button" class="button off" disabled data-dongle-scan>Scan USB<\/button>/);
   assert.match(js, /ask\('\/usb-map'\)/);
 });
+
+// openhouse (Astra, 2026-12-16: "put it in Rift Rabbit's Wonderland Launchpad as another launch option"): one tick on
+// each headset, off until she ticks it, that works with every mode. A ticked launch shows openhouse under SteamVR in each
+// mode's start list, and the Launch button sends the tick as true or false, never as a name or a path. The launcher on
+// her PC only reads which Lighthouse driver SteamVR has; installing openhouse stays in openhouse's own installer.
+// Claude Opus 5.5 (claude-opus-5-5), 2026-12-16.
+test('openhouse: one tick per headset, shown under SteamVR in every mode when ticked, sent as true or false', async () => {
+  const { MODES } = await import('../scripts/vrchat-launch-panel-20261023.mjs');
+  assert.equal((rabbit.match(/<input type="checkbox" data-launch-switch="openhouse">/g) || []).length, 2, 'one tick on each headset, unticked');
+  assert.equal((rabbit.match(/data-launch-extra="openhouse"/g) || []).length, 2 * MODES.length, 'a line in every mode of both headsets');
+  assert.match(rabbit, /data-launch-extra="openhouse" data-launch-base="openhouse, in place of SteamVR’s Lighthouse driver" hidden/);
+  assert.match(js, /openhouse: !!pick\('openhouse'\)/);
+  assert.equal((rabbit.match(/data-launch-go/g) || []).length, 10, 'still five modes on each headset: openhouse is a tick, not a mode');
+});
+
+// Setup steps under the tick (Astra, 2026-12-30, with RozenixVR's guide): once per headset, crediting the guide; firmware
+// (Doorman, Borealis / Aurora) is explained there and never becomes a switch. Claude Opus 5.6 (claude-opus-5-6), 2026-12-30.
+test('openhouse: its setup steps are on each headset, and firmware is never a launch switch', () => {
+  assert.equal((rabbit.match(/<summary>Set up openhouse<\/summary>/g) || []).length, 2);
+  assert.equal((rabbit.match(/gist\.github\.com\/RozenixVR\/5db98138fc3b05a35fd44e93782d6ee4/g) || []).length, 2, 'the guide is credited');
+  assert.doesNotMatch(rabbit, /data-launch-switch="(doorman|borealis|aurora)"/);
+});
