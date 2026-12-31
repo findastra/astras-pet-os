@@ -75,5 +75,5 @@ address (PROTECTION-RINGS.md, known gap 12); the details are in White Hat Weasel
 
 Never install the Linux package on the mini PC or on any other of Astra's devices. Startup Star goes on another
 Windows device only after that device has joined `hosts` (Astra's OK) and has its own `farm-host-20261128.json`;
-with no lease yet (step 4), never copy one computer's farm-host file to another. Working on the mini PC (the
-Astra Wisp setup) installs no pets.
+with no lease yet (step 4), never copy one computer's farm-host file to another. Working on the mini PC
+installs no pets.
