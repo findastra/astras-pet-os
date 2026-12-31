@@ -71,7 +71,7 @@ Evidence: [AUDIT.md](AUDIT.md), [GAP-ANALYSIS.md](GAP-ANALYSIS.md).
 | 5 Harness | One agent framework chosen after a short comparison against Node and C#; observe → verify loop for Deck Duck | B, F |
 | 6 Pet-to-pet | Deck Duck asks Patch Cat for diagnostics with the typed envelope | B |
 | 7 Desktop | Tray double-click = all desktop pets, triple-click = lineup; cross-monitor roaming; desktop moods from real status | E |
-| 8 More hosts and pets | More devices join the same farm as hosts (home server, Pi): one registry, one Friendly Farmer, a host agent per device, each pet's server placed on one host with a lease, probes where a pet must see another device; never a second farm (Astra, 2026-11-27). Then the v5.2 pets in the order v5.2 gives | M–R |
+| 8 More hosts and pets | More devices join the same farm as hosts (mini PC, Pi): one registry, one Friendly Farmer, a host agent per device, each pet's server placed on one host with a lease, probes where a pet must see another device; never a second farm (Astra, 2026-11-27). Then the v5.2 pets in the order v5.2 gives | M–R |
 
 Kennel, marketing site and Farmer's pet incubation (G, H, J, L) start after Phase 3 proves the
 Farm, because they all list or create Farm cards.

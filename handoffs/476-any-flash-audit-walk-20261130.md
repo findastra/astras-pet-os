@@ -21,7 +21,7 @@ his page shows it like Ghost Protocol's checklist.
   - Flash Audit A keeps A72, card 372's status line and the A72 sheet.
   - Flash Audit A does The Farm's join (the helper into `the-farm-server`) after this merges; the walk moves with the
     helper.
-  - The Geekom chat's #473 places the helper (`helpers["flash-audit"].host`). The walk reads that placement once it
+  - The other chat's #473 places the helper (`helpers["flash-audit"].host`). The walk reads that placement once it
     is on main.
 
 ## What I did
@@ -74,4 +74,4 @@ his page shows it like Ghost Protocol's checklist.
 4. **Later:**
    - the walk's pause item in Startup Star's menu;
    - the daily AI round (the by-hand checks for the next few pets, one PR of fixes);
-   - moving to the home server once it joins `hosts` (card 451, steps 3 and 4).
+   - moving to the mini PC once it joins `hosts` (card 451, steps 3 and 4).

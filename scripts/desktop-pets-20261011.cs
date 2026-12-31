@@ -1796,14 +1796,14 @@ namespace AstraDesktopPets {
       // without one; a server with no `host` (an older farm's pets.json) starts as before. Since 2026-11-30 every helper
       // is placed too, in pets.json's `helpers`: on one device, or on every device (Live Sync).
       {
-        var one=new List<string>{"windows-pc"};var two=new List<string>{"windows-pc","home-server"};
-        string joined="{\"schema\":\""+BackgroundPets.HostSchema+"\",\"host\":\"home-server\"}";
+        var one=new List<string>{"windows-pc"};var two=new List<string>{"windows-pc","mini-pc"};
+        string joined="{\"schema\":\""+BackgroundPets.HostSchema+"\",\"host\":\"mini-pc\"}";
         if(BackgroundPets.HostFrom(null,one)!="windows-pc"||BackgroundPets.HostFrom(null,two)!=null||BackgroundPets.HostFrom(null,new List<string>())!=null
-          ||BackgroundPets.HostFrom(joined,two)!="home-server"||BackgroundPets.HostFrom(joined,one)!=null||BackgroundPets.HostFrom(joined.Replace("home-server","Home-Server"),two)!=null
-          ||BackgroundPets.HostFrom("{\"host\":\"home-server\"}",two)!=null||BackgroundPets.HostFrom("not json",two)!=null||BackgroundPets.HostFrom("",one)!=null)
+          ||BackgroundPets.HostFrom(joined,two)!="mini-pc"||BackgroundPets.HostFrom(joined,one)!=null||BackgroundPets.HostFrom(joined.Replace("mini-pc","Mini-PC"),two)!=null
+          ||BackgroundPets.HostFrom("{\"host\":\"mini-pc\"}",two)!=null||BackgroundPets.HostFrom("not json",two)!=null||BackgroundPets.HostFrom("",one)!=null)
           throw new Exception("This computer's device must come from its own farm-host file, one of pets.json's hosts; only a one-device farm goes without the file.");
         var placed=new Dictionary<string,string>{{"log-den","windows-pc"}};
-        if(!BackgroundPets.PlacedOn("log-den",placed,"windows-pc")||BackgroundPets.PlacedOn("log-den",placed,"home-server")||BackgroundPets.PlacedOn("log-den",placed,null)||!BackgroundPets.PlacedOn("chat-rat",placed,null))
+        if(!BackgroundPets.PlacedOn("log-den",placed,"windows-pc")||BackgroundPets.PlacedOn("log-den",placed,"mini-pc")||BackgroundPets.PlacedOn("log-den",placed,null)||!BackgroundPets.PlacedOn("chat-rat",placed,null))
           throw new Exception("A server placed on a device starts only there; one with no host starts as before.");
         foreach(string repo in BackgroundPets.Servers().Keys)if(!BackgroundPets.Placements().ContainsKey(repo))throw new Exception(repo+"'s server must name its host in pets.json, and the star must read it.");
         if(BackgroundPets.Hosts().Count<1||BackgroundPets.AtSignIn(BackgroundPets.Hosts()[0]).Find(x=>x.Repo=="log-den")==null)throw new Exception("The servers placed on a device start there.");
