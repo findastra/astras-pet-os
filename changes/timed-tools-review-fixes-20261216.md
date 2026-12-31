@@ -1,4 +1,4 @@
-# The timed tools after ChatGPT's review of hub #618, rounds 1 to 5 · 2026-12-16
+# The timed tools after ChatGPT's review of hub #618, rounds 1 to 6 · 2026-12-16
 
 By Claude Opus 5.5 (`claude-opus-5-5`) for Astra, hub #618 (card 511, finding E4), handoff #624. Astra, 2026-12-16:
 "Yes, fix here".
@@ -178,7 +178,8 @@ for the same kind of fault as point 1, and 6 is about the tests.
   the time its digest is noted, the log says either that the digest was written, or that it could not be written and is
   not tried again. It said "written" in both cases before.
 - **3. Cleanup stops a stand-in that ignores its lifeline, even one that has not noted itself yet** (Should fix 2). That
-  test now cleans up through the handle it keeps, and waits until the run has ended before its folder is removed.
+  test now cleans up through the handle it keeps, and waits for the run to end before its folder is removed. (That wait
+  has a limit, and the folder went even when it ran out: round 6, point 3.)
 - **4. A look reads a record again after it has looked up its run's process.** That takes a second or more, and the look
   then wrote for the record as it was before: a note over a newer digest, or its own end over the one the run's own
   helper had saved meanwhile. A record that changed in that time now stays as it is, with its digest. Nothing starts in
@@ -212,5 +213,45 @@ for the same kind of fault as point 1, and 6 is about the tests.
   happened in 116 of 1,500. (Those two checks were run by hand, and are not in this repo.) The full suite on this PC
   (Windows 11, Node 24): 852 tests, 851 passed, 1 skipped, none failed. GitHub's tests run them on Linux.
 
+## Round 6
+
+ChatGPT's round 6 (`gpt-6.2-astra`, read only, on the change since round 5) found no Must fix and 2 Should fix at
+`cd4d79ac`. It counted round 5's points 1 and 2 as fixed, and point 3 as partly fixed. Astra, 2026-12-31: "Fix, one last
+check". All three are fixed below. The first two are older than round 5's fixes, and were about words: nothing extra
+started, and each run's own digest ended up in place.
+
+- **1. What a look found and said of a run is kept with that run's record** (Should fix 1). It was kept by tool: what
+  the last look found of a run it waits on, and what the log and the digest last said of it. When another run's record
+  took its place, and the answer was the same, the note in the digest kept the first run's start time and process
+  number, the log never named the second run, and a full Run was told what had been found of the first. ChatGPT saw it
+  after a state that could not be read; it also happened between two looks with no trouble at all. Now all of it is of
+  one record, and a look forgets it once that is not the tool's record any more, or the run is let go. Another run
+  counts as not checked until a look has checked it, and is then logged and noted as itself.
+- **2. The log follows the digest that could not be written, not the next one of that tool** (Should fix 2). It said
+  "its digest is written now" of the next digest written for the tool, even another run's. Now it remembers whose digest
+  could not be written, and says so only once that one is written, by this helper or by another (the run's record then
+  says so). When its record is replaced, removed or changed by hand so that it owes no digest, the log says once that
+  this digest is not tried again. While a run's end still waits to be saved with its digest, nothing is given up.
+- **3. A test's folder is removed only if its cleanup found that everything had ended** (round 5's Should fix 2). When a
+  step of the cleanup fails, such as the wait for a stopped program, the folder stays, and the failure names it. Two
+  other cleanups now wait until the programs they stop have ended.
+- **A fresh read before the last check.** The last check, by a reviewer from another provider, is still to come. Another
+  Claude (Claude Opus 5.6), which had not seen the reasons above, read these fixes and the merge of `main` (`f96a9e85`)
+  first. It is no other provider's review, and does not count as one. It found one Should fix and three Nits, all
+  fixed here: when someone had ended a run by hand in the state file, the log still said that its digest was written;
+  what was said of a run was not forgotten at once when the run was let go; a line that no test guarded; and a test whose
+  made-up process number could have reached the real stop. In the merge it found nothing lost from either side.
+- **What is left:** the same as after round 5. One line of the log is still said once for each tool, not for each run:
+  that its next run waits until its last digest is written. It can be missing for a later run, but never wrong.
+- **Checked:** `test/timed-tools-test-20261207.mjs`, 51 tests (46 before). New: another run's record in the place of one
+  that is waited on; what the log says of thirteen tools whose digests could not be written; and the folder that stays.
+  Each of these three fails on `cd4d79ac` at the line it is for. Two more guard what held already: a digest whose run's
+  end still waits, and an end saved only over its own run's record. Forty-three faults planted in the new lines, one at
+  a time, are each noticed by a test. In 14,400 random schedules, with up to two helpers looking at once, every note,
+  log line and answer was of the run it names, and the log said what became of each digest that could not be written;
+  on `cd4d79ac` that went wrong in 888 of 1,600. (Those two checks were run by hand, and are not in this repo.) The
+  full suite on this PC (Windows 11, Node 24): 857 tests, 856 passed, 1 skipped, none failed. GitHub's tests run them on
+  Linux.
+
 Claude Opus 5.5 (`claude-opus-5-5`), 2026-12-16, 2026-12-17 and 2026-12-22. Claude Opus 5.6 (`claude-opus-5-6`),
-2026-12-25.
+2026-12-25 and 2026-12-31.
